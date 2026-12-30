@@ -680,6 +680,8 @@
     },
     "quickAddLanguages": "Quick add languages",
     "quickAddLanguagesDesc": "Languages whose keywords, such as \"tomorrow\", are recognized while you type a new task.",
+    "quickAddMoreLanguages_one": "{{count}} more available",
+    "quickAddMoreLanguages_other": "{{count}} more available",
     "noneChosen": "None",
     "quickAddLang": {
       "de": "German (Deutsch)",

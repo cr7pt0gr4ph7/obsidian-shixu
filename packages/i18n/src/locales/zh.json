@@ -662,6 +662,7 @@
     },
     "quickAddLanguages": "快捷输入语言",
     "quickAddLanguagesDesc": "输入新事项时识别哪些语言的关键词，如「明天」。",
+    "quickAddMoreLanguages_other": "还有 {{count}} 种可用",
     "noneChosen": "无",
     "quickAddLang": {
       "de": "德语 (Deutsch)",

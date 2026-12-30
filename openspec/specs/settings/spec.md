@@ -392,7 +392,8 @@ task-file-format "Created date").
 ### Requirement: Quick add settings and help
 
 "Quick add languages", in "General" right after "Language", SHALL open a page with one toggle per language (Chinese,
-English, German) as described in quick-add-parsing. The link SHALL show the names of the languages turned on, or "None". At the end of the settings tab there SHALL be a "Help & quick syntax" section about quick syntax, tag filters,
+English, German) as described in quick-add-parsing. The link SHALL show the names of the languages turned on, or "None",
+and on a second line how many more are available, unless all are turned on. At the end of the settings tab there SHALL be a "Help & quick syntax" section about quick syntax, tag filters,
 search, mouse/touch actions and keyboard shortcuts.
 
 #### Scenario: Turn off Chinese
@@ -405,9 +406,11 @@ search, mouse/touch actions and keyboard shortcuts.
 
 #### Scenario: Languages on the link
 - **GIVEN** Chinese and English are turned on
-- **THEN** the link "Quick add languages" shows "Chinese (中文), English"
+- **THEN** the link "Quick add languages" shows "Chinese (中文), English" and below it "1 more available"
 - **WHEN** the user turns off both
-- **THEN** the link shows "None"
+- **THEN** the link shows "None" and "3 more available"
+- **WHEN** the user turns on all three
+- **THEN** the link shows only their names
 
 #### Scenario: Help section
 - **WHEN** the user scrolls to the end of the settings tab

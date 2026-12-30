@@ -1058,12 +1058,15 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Quick add settings and help#Languages on the link]]
     it("names the languages turned on on the link to Quick add languages", async () => {
       const h = await setup({ files: { Home: "" }, settings: { quickAddLanguages: ["zh", "en"] } });
-      const value = () => text(settingsTab(h).setting("Quick add languages").querySelector(".qx-settings-page-value"));
-      expect(value()).toBe("Chinese (中文), English");
+      const value = () => settingsTab(h).setting("Quick add languages").querySelector(".qx-settings-page-value")!.textContent;
+      expect(value()).toBe("Chinese (中文), English\n1 more available");
       const page = settingsTab(h, "Quick add languages");
       await h.toggle(page.toggle("Chinese (中文)"));
       await h.toggle(page.toggle("English"));
-      expect(value()).toBe("None");
+      expect(value()).toBe("None\n3 more available");
+      const all = settingsTab(h, "Quick add languages");
+      for (const name of ["Chinese (中文)", "English", "German (Deutsch)"]) await h.toggle(all.toggle(name));
+      expect(value()).toBe("Chinese (中文), English, German (Deutsch)");
     });
 
     // @tg: verifies:: [[openspec:settings#Quick add settings and help#Help section]]

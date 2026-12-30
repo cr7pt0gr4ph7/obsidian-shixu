@@ -2024,6 +2024,15 @@ export class QxSettingTab extends PluginSettingTab {
     ];
   }
 
+  /** The names of the quick add languages turned on, and on a second line how many more there are, for the link to their page */
+  // @tg: implements:: [[openspec:settings#Quick add settings and help]]
+  private quickAddLanguagesSummary(): string {
+    const on = QUICK_ADD_LANGS.filter((l) => this.plugin.settings.quickAddLanguages.includes(l));
+    const names = on.map((l) => tr(`settings.quickAddLang.${l}`)).join(tr("common.listSeparator")) || tr("settings.noneChosen");
+    const more = QUICK_ADD_LANGS.length - on.length;
+    return more ? `${names}\n${tr("settings.quickAddMoreLanguages", { count: more })}` : names;
+  }
+
   /**
    * The page "Quick add languages", linked from "General" with the names of the languages turned on: one toggle per
    * language; the description lists that language's recognized keywords and forms
@@ -2036,7 +2045,7 @@ export class QxSettingTab extends PluginSettingTab {
       id: "quick-add-languages",
       name: tr("settings.quickAddLanguages"),
       desc: tr("settings.quickAddLanguagesDesc"),
-      displayValue: () => this.plugin.settings.quickAddLanguages.map((l) => tr(`settings.quickAddLang.${l}`)).join(tr("common.listSeparator")) || tr("settings.noneChosen"),
+      displayValue: () => this.quickAddLanguagesSummary(),
       items: [
         {
           type: "group",

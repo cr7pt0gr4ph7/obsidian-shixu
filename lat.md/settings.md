@@ -18,7 +18,7 @@ The tab itself holds "General", "Status bar" and "Quirks & workarounds". "More s
 
 - defines:: [[openspec:settings#Settings pages]]
 
-"Quick add languages", in "General" right after "Language", opens a page with a toggle per language, each listing its keywords; the link shows the names of the languages turned on ([[packages/plugin/src/settings/view.ts#QxSettingTab#quickAddLanguagesPage]]).
+"Quick add languages", in "General" right after "Language", opens a page with a toggle per language, each listing its keywords; the link shows the names of the languages turned on and, on a second line, how many more there are ([[packages/plugin/src/settings/view.ts#QxSettingTab#quickAddLanguagesPage]]).
 
 "Accessibility" repeats the settings of "Adding & editing tasks" that can get in the way of screen readers or the keyboard; [[packages/plugin/src/settings/view.ts#QxSettingTab#interactionSetting]] builds them for both pages. The page starts with the description its link shows ([[decisions#Accessibility settings are shown twice]]).
 
