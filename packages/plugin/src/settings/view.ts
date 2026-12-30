@@ -2001,8 +2001,8 @@ export class QxSettingTab extends PluginSettingTab {
             render: (setting) =>
               void setting.addButton((button) =>
                 button
-                  .setButtonText(tr("calendar.refresh"))
                   .setIcon("refresh-cw")
+                  .setTooltip(tr("calendar.refresh"))
                   .onClick(() => void this.plugin.refreshCalendars(true))
               ),
           },

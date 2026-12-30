@@ -168,7 +168,7 @@ The match field suggests the tasks' tags and their parent tags while typing. Rul
 
 The settings page "External calendars", whose link shows how many there are: a row per [[data-model#Calendar feed]] with its status and controls, then "Refresh calendars", "Refresh interval" and the "Keep addresses out of the settings file" toggle.
 
-"Refresh interval" (`calendarRefreshInterval`, "30 min" by default) chooses when feeds refresh by themselves: never ("Manual"), "At startup", or also every 30 seconds to 24 hours ([[packages/plugin/src/calendar/refreshInterval.ts#CALENDAR_REFRESH_INTERVALS]]). The description of "Refresh calendars" names the choice, so a change draws the page again. See [[decisions#Refresh without background work]].
+"Refresh interval" (`calendarRefreshInterval`, "30 min" by default) chooses when feeds refresh by themselves: never ("Manual"), "At startup", or also every 30 seconds to 24 hours ([[packages/plugin/src/calendar/refreshInterval.ts#CALENDAR_REFRESH_INTERVALS]]). The description of "Refresh calendars" names the choice, so a change draws the page again. Its button shows only an icon, with "Refresh" as its tooltip and accessible name. See [[decisions#Refresh without background work]].
 
 A row shows the calendar's status, name, host or path, "Change", color and "Enabled". "Add calendar" opens a dialog that checks the source and suggests vault `.ics` files.
 

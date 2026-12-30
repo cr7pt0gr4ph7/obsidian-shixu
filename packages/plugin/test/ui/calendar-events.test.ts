@@ -297,7 +297,9 @@ describe("calendar events", () => {
     it("refreshes from the Refresh button in the settings", async () => {
       const h = await withFeed();
       requestUrlMock.calls.length = 0;
-      await h.click(settingsTab(h).setting("Refresh calendars").querySelector("button")!);
+      const button = settingsTab(h).setting("Refresh calendars").querySelector("button")!;
+      expect(button.getAttribute("aria-label")).toBe("Refresh");
+      await h.click(button);
       expect(requestUrlMock.calls).toEqual([URL]);
     });
 
