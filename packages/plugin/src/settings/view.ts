@@ -1084,7 +1084,7 @@ export class QxSettingTab extends PluginSettingTab {
 
   /**
    * A field for a whole number of days from 0 to `max`, saved on leaving it; other input is reset with a notice
-   * ("Warn before a deadline", "Mark goals as neglected after")
+   * ("Warn before a deadline", "Mark goals as neglected after N days")
    */
   // @tg: implements:: [[openspec:settings#Deadline warning setting]]
   // @tg: implements:: [[openspec:settings#Neglected goals setting]]
@@ -1265,8 +1265,9 @@ export class QxSettingTab extends PluginSettingTab {
   /** "Accessibility": the settings of other pages that can get in the way of screen readers or of the keyboard */
   // @tg: implements:: [[openspec:settings#Accessibility page]]
   // @tg: implements:: [[decisions#Accessibility settings are shown twice]]
-  private accessibilityDefinitions(): SettingDefinitionGroup[] {
+  private accessibilityDefinitions(): SettingDefinitionItem[] {
     return [
+      groupDescription(tr("settings.accessibilityPageDesc")),
       { type: "group", heading: tr("settings.keyboardHeading"), items: [this.interactionSetting("tabIndents")] },
       { type: "group", heading: tr("settings.motionHeading"), items: [this.interactionSetting("checkingAnimation")] },
       {
@@ -1493,7 +1494,12 @@ export class QxSettingTab extends PluginSettingTab {
               options: { tie: tr("settings.whatNowManualOrderTie"), first: tr("settings.whatNowManualOrderFirst") },
             },
           },
-          { id: "durationTags", name: tr("settings.durationTags"), desc: tr("settings.durationTagsDesc"), render: (setting) => this.addRowButton(setting, tr("settings.durationTagAdd"), addTag) },
+          {
+            id: "durationTags",
+            name: tr("settings.durationTags"),
+            desc: tr("settings.durationTagsDesc"),
+            render: (setting) => this.addRowButton(setting, tr("settings.durationTagAdd"), addTag),
+          },
         ],
       },
       {

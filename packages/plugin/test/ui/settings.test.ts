@@ -1156,6 +1156,16 @@ describe("settings", () => {
     const TAB = "Tab and Shift+Tab indent tasks";
     const OPEN = "Open details by double-click";
 
+    // @tg: verifies:: [[openspec:settings#Accessibility page#Description on the page]]
+    it("starts the page Accessibility with its description", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const rows = [...settingsTab(h, "Accessibility").el.querySelectorAll(".setting-item")];
+      expect(text(rows[1].querySelector(".setting-item-description"))).toBe(
+        "Settings that can get in the way of screen readers or of using the keyboard alone. Each is also on the page of its area."
+      );
+      expect(text(rows[2].querySelector(".setting-item-name"))).toBe("Keyboard");
+    });
+
     // @tg: verifies:: [[openspec:settings#Accessibility page#Same settings on both pages]]
     it("shows the settings that affect accessibility on a page of their own too, with a note each", async () => {
       const h = await setup({ files: { Home: "" } });
@@ -2296,7 +2306,7 @@ describe("settings", () => {
     it("is 14 in a new installation", async () => {
       const h = await setup({ files: {}, rawData: undefined, open: false });
       const t = settingsTab(h, "Planning, focus & motivation");
-      expect(t.input("Mark goals as neglected after").value).toBe("14");
+      expect(t.input("Mark goals as neglected after N days").value).toBe("14");
     });
 
     // @tg: verifies:: [[openspec:settings#Neglected goals setting#Change the number]]
@@ -2305,7 +2315,7 @@ describe("settings", () => {
       await h.click(h.railItem("Goals"));
       expect(neglected(h)).toBeNull();
       const t = settingsTab(h, "Planning, focus & motivation");
-      await h.change(t.input("Mark goals as neglected after"), "7");
+      await h.change(t.input("Mark goals as neglected after N days"), "7");
       expect(h.saved.goalNeglectDays).toBe(7);
       expect(text(neglected(h))).toBe("Nothing completed for 10 days");
     });
@@ -2316,7 +2326,7 @@ describe("settings", () => {
       await h.click(h.railItem("Goals"));
       expect(text(neglected(h))).toBe("No open task");
       const t = settingsTab(h, "Planning, focus & motivation");
-      await h.change(t.input("Mark goals as neglected after"), "0");
+      await h.change(t.input("Mark goals as neglected after N days"), "0");
       expect(neglected(h)).toBeNull();
     });
 
@@ -2324,9 +2334,9 @@ describe("settings", () => {
     it("rejects a value that is not a whole number of days", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Planning, focus & motivation");
-      await h.change(t.input("Mark goals as neglected after"), "-3");
+      await h.change(t.input("Mark goals as neglected after N days"), "-3");
       expect(h.notices.at(-1)).toBe("Enter a whole number of days from 0 to 365");
-      expect(t.input("Mark goals as neglected after").value).toBe("14");
+      expect(t.input("Mark goals as neglected after N days").value).toBe("14");
     });
   });
 
@@ -2393,12 +2403,12 @@ describe("settings", () => {
 });
 
 describe("settings: motivation", () => {
-  const SHOW = 'Show "Day complete"';
+  const SHOW = 'Show "Day complete" line';
   const REST = "Rest days";
   const MISSED = "Allow one missed day a week";
   const TAG = "Day-off tag";
   const REMIND = "Evening streak reminder";
-  const GOAL = "Daily goal";
+  const GOAL = "Show daily goal";
   const MON = "2026-12-21T10:00";
   const restToggles = (t: ReturnType<typeof settingsTab>) => [...t.setting(REST).querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
   const streakVal = (h: Harness) => text(h.$$(".qx-kpi-card")[2].querySelector(".qx-kpi-val"));
@@ -2409,7 +2419,7 @@ describe("settings: motivation", () => {
       const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS } });
       const t = settingsTab(h, "Planning, focus & motivation");
       expect(t.el.textContent).toContain("Optional encouragement, worked out from your task lists.");
-      expect(section(t.el, "Goals")).toEqual([GOAL, SHOW, "Mark goals as neglected after"]);
+      expect(section(t.el, "Goals")).toEqual([GOAL, SHOW, "Mark goals as neglected after N days"]);
       expect(section(t.el, "Streak")).toEqual([REST, TAG, MISSED, REMIND]);
       expect(text(t.setting(SHOW).querySelector(".setting-item-description"))).not.toBe("");
       expect(t.toggle(SHOW).checked).toBe(true);
@@ -2429,11 +2439,11 @@ describe("settings: motivation", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Motivation settings#Chinese interface]]
-    it("names the page 规划、专注与激励 and the toggle 显示「今日已完成」 in Chinese", async () => {
+    it("names the page 规划、专注与激励 and the toggle 显示「今日已完成」一行 in Chinese", async () => {
       await withChinese({ files: { Home: "" } }, (h) => {
         const t = settingsTab(h, "规划、专注与激励");
         expect(t.headings()).toContain("规划、专注与激励");
-        expect(t.toggle("显示「今日已完成」")).not.toBeNull();
+        expect(t.toggle("显示「今日已完成」一行")).not.toBeNull();
       });
     });
   });
@@ -2569,7 +2579,7 @@ describe("settings: motivation", () => {
     // @tg: verifies:: [[openspec:settings#Daily goal setting#Chinese interface]]
     it("names the setting and its choices in Chinese", async () => {
       await withChinese({ files: { Home: "" } }, (h) => {
-        const options = [...settingsTab(h, "规划、专注与激励").select("每日目标").options].map((o) => o.text);
+        const options = [...settingsTab(h, "规划、专注与激励").select("显示每日目标").options].map((o) => o.text);
         expect(options[0]).toBe("关闭");
         expect(options[1]).toBe("每天完成 1 项");
         expect(options.at(-1)).toBe("每天完成 10 项");

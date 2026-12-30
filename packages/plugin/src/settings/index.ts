@@ -49,7 +49,7 @@ export function isValidPropertyName(name: string): boolean {
   return !!name.trim() && !/[:\n\r]/.test(name) && !/^\s*[#-]/.test(name);
 }
 
-/** A saved "Mark goals as neglected after" value: a whole number of days from 0 to 365, else the default */
+/** A saved "Mark goals as neglected after N days" value: a whole number of days from 0 to 365, else the default */
 // @tg: implements:: [[openspec:settings#Neglected goals setting]]
 export function validNeglectDays(value: unknown): number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 365 ? value : 14;

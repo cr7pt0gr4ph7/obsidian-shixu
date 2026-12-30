@@ -805,7 +805,7 @@ neither SHALL shelved tasks. A card whose open tasks have no estimate SHALL show
 
 ### Requirement: Day complete
 
-With the setting 'Show "Day complete"' on (see settings, "Motivation settings"), the card of today
+With the setting 'Show "Day complete" line' on (see settings, "Motivation settings"), the card of today
 in "My day" SHALL show the line "Day complete · N done" as the first thing in its body, in place of
 the hint for a card without tasks, while today is complete. Today SHALL be complete when at least
 one top-level task on today (see "Tasks on a day") is completed and none that ends today is open;
@@ -917,7 +917,7 @@ no other board SHALL show it.
 - **THEN** the line reads "今日已完成 · 共 7 项"
 
 #### Scenario: Setting off
-- **GIVEN** 'Show "Day complete"' is off and today is complete
+- **GIVEN** 'Show "Day complete" line' is off and today is complete
 - **THEN** today's card does not show the line
 
 ### Requirement: Days off
@@ -1025,14 +1025,14 @@ the view is open and SHALL go when a task is completed. No notice SHALL be shown
 
 ### Requirement: Daily goal ring
 
-With "Daily goal" set to N tasks a day (see settings, "Daily goal setting"), the header of today's
+With "Show daily goal" set to N tasks a day (see settings, "Daily goal setting"), the header of today's
 card in "My day" SHALL show a ring next to the number of open tasks. The ring SHALL be filled by the
 share of N that the top-level tasks completed today make up, whatever their dates, and SHALL be
 closed with a check mark from N completions on, looking the same for any larger number. Its tooltip
 and accessible label SHALL read "Daily goal: D of N done" below the goal and "Daily goal reached"
 from it on. Subtasks and day-off tasks (see "Days off") SHALL NOT count. The ring SHALL NOT depend
 on the search, the tag and list filters or the chosen context. Other day cards SHALL NOT show a
-ring, and reaching the goal SHALL NOT show a notice. With "Daily goal" off, no ring SHALL be shown.
+ring, and reaching the goal SHALL NOT show a notice. With "Show daily goal" off, no ring SHALL be shown.
 
 #### Scenario: Below the goal
 - **GIVEN** today is 2026-12-21, the daily goal is 5 and 3 tasks were completed today
@@ -1083,17 +1083,17 @@ ring, and reaching the goal SHALL NOT show a notice. With "Daily goal" off, no r
 - **THEN** the tooltip reads "每日目标：已完成 3/5 项", and "已达成每日目标" once 5 are completed
 
 #### Scenario: Goal off
-- **GIVEN** "Daily goal" is "Off"
+- **GIVEN** "Show daily goal" is "Off"
 - **THEN** no day card shows a ring
 
 ### Requirement: Goal days in the heatmap
 
-With "Daily goal" set to N tasks a day, a day of the "My month" calendar whose number of completed
+With "Show daily goal" set to N tasks a day, a day of the "My month" calendar whose number of completed
 tasks, as the heatmap counts them, is at least N SHALL carry a marker in addition to its shading,
 the same for any such number; its tooltip SHALL end with "· goal reached"; and the legend SHALL
 explain the marker as "Goal reached". Completed day-off tasks SHALL NOT count toward N. The shading
 levels SHALL stay as in "My month heatmap". Days SHALL be judged by the goal as it is set now. With
-"Daily goal" off, the calendar, its tooltips and its legend SHALL be as without this requirement.
+"Show daily goal" off, the calendar, its tooltips and its legend SHALL be as without this requirement.
 
 #### Scenario: Goal day
 - **GIVEN** the daily goal is 3, and 3 tasks were completed on December 3 and 2 on December 4
@@ -1109,7 +1109,7 @@ levels SHALL stay as in "My month heatmap". Days SHALL be judged by the goal as 
 
 #### Scenario: Changing the goal
 - **GIVEN** the daily goal is 3 and 3 tasks were completed on December 3
-- **WHEN** the user sets "Daily goal" to 5
+- **WHEN** the user sets "Show daily goal" to 5
 - **THEN** December 3 no longer carries a marker
 
 #### Scenario: Chosen context
@@ -1122,7 +1122,7 @@ levels SHALL stay as in "My month heatmap". Days SHALL be judged by the goal as 
 - **THEN** the legend names the marker "达成目标"
 
 #### Scenario: Goal off
-- **GIVEN** "Daily goal" is "Off" and 3 tasks were completed on December 3
+- **GIVEN** "Show daily goal" is "Off" and 3 tasks were completed on December 3
 - **THEN** December 3 has no marker, its tooltip reads "2026-12-03: 3 done, 0 open" and the legend has no marker entry
 
 ### Requirement: Fit my day button

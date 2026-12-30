@@ -122,7 +122,7 @@ A card's bar shows completed work items against completed and open ones ("14 of 
 
 The card shows the time to the end of the period in days, weeks or months ([[packages/task-store/src/goals.ts#timeLeft]]), and marks an active goal as neglected without an open task or without a recent completion.
 
-The number of days before the neglected mark is the setting "Mark goals as neglected after" (14 by default, 0 turns it off); see [[decisions#Neglect is measured from the last completion]].
+The number of days before the neglected mark is the setting "Mark goals as neglected after N days" (14 by default, 0 turns it off); see [[decisions#Neglect is measured from the last completion]].
 
 - defines:: [[openspec:goals#Time left]]
 - defines:: [[openspec:goals#Neglected goals]]

@@ -18,7 +18,7 @@ The tab itself holds "General", "Status bar" and "Quirks & workarounds". "More s
 
 - defines:: [[openspec:settings#Settings pages]]
 
-"Accessibility" repeats the settings of "Adding & editing tasks" that can get in the way of screen readers or the keyboard; [[packages/plugin/src/settings/view.ts#QxSettingTab#interactionSetting]] builds them for both pages ([[decisions#Accessibility settings are shown twice]]).
+"Accessibility" repeats the settings of "Adding & editing tasks" that can get in the way of screen readers or the keyboard; [[packages/plugin/src/settings/view.ts#QxSettingTab#interactionSetting]] builds them for both pages. The page starts with the description its link shows ([[decisions#Accessibility settings are shown twice]]).
 
 - defines:: [[openspec:settings#Accessibility page]]
 
@@ -97,7 +97,7 @@ The batch click is a `PlatformChoice` ([[packages/ui-obsidian/src/platform.ts#Pl
 
 - defines:: [[openspec:settings#What now settings]]
 
-"Goals", after "Focus" on the page "Planning, focus & motivation", holds optional encouragement in the view: "Daily goal" (off, or 1 to 10 tasks a day), 'Show "Day complete"' (on) and "Mark goals as neglected after". "Streak" ends the page with "Rest days" (one toggle per weekday, Monday to Sunday), "Day-off tag" (empty), "Allow one missed day a week" (off) and "Evening streak reminder" (on). The figures they steer are always derived from the lists with the current settings, also for past days, so nothing else is stored. The day-off tag is saved without `#` and must be a tag by [[constraints#Obsidian tag syntax]]; a value that is not is refused with a notice. Changes redraw an open view and rewrite no list file. A saved daily goal that is not a whole number from 1 to 10 is read as off ([[packages/plugin/src/settings/index.ts#toDailyGoal]]).
+"Goals", after "Focus" on the page "Planning, focus & motivation", holds optional encouragement in the view: "Show daily goal" (off, or 1 to 10 tasks a day), 'Show "Day complete" line' (on) and "Mark goals as neglected after N days". "Streak" ends the page with "Rest days" (one toggle per weekday, Monday to Sunday), "Day-off tag" (empty), "Allow one missed day a week" (off) and "Evening streak reminder" (on). The figures they steer are always derived from the lists with the current settings, also for past days, so nothing else is stored. The day-off tag is saved without `#` and must be a tag by [[constraints#Obsidian tag syntax]]; a value that is not is refused with a notice. Changes redraw an open view and rewrite no list file. A saved daily goal that is not a whole number from 1 to 10 is read as off ([[packages/plugin/src/settings/index.ts#toDailyGoal]]).
 
 "Quirks & workarounds", before the help, holds toggles for the plugin's workarounds of Obsidian behavior, so a user can turn one off if it misbehaves with their Obsidian version or theme. Its one entry, "Keep suggestion popups in place", chooses the devices where [[view#Suggestion popups]] keep their place; elsewhere Obsidian places them. It is a `PlatformChoice` like the batch click setting, "On" by default. The plugin hands it to [[packages/ui-obsidian/src/suggest/placement.ts#setStableSuggestPopups]] when it loads and when the setting changes, and every placement checks it against `Platform.isMobile`.
 

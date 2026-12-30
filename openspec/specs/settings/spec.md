@@ -172,7 +172,7 @@ The page "Folders & files" SHALL start with the group "Folders", which SHALL off
 (see "Goal folder setting") and "Template folder" (see "Template folder setting"). The link to the page SHALL show these
 four folders in this order, one per line, so that they can be read without opening it, and SHALL follow a change. The folder inputs SHALL suggest existing vault folders while typing and SHALL save only when the
 input is left, Enter is pressed or a suggestion is picked, so that no half-typed folder is used. An
-empty input SHALL mean the default folder; `/` SHALL mean the vault root. A description at the start of "Folders" SHALL say what `/` means and that
+empty input SHALL mean the default folder; `/` SHALL mean the vault root. A description at the start of "Folders" SHALL say that tasks and other items are stored there, what `/` means and that
 changing a folder does not move its files. After a change, the lists
 SHALL be re-read from the new folder. Folders SHALL only be created when content is written there.
 
@@ -458,11 +458,15 @@ earlier versions, pinned lists and tags, the "Groups" toggle, whether task rows 
 The settings SHALL have the page "Accessibility", the first of the linked pages, with the settings that can get in
 the way of screen readers or of using the keyboard alone. Each of them SHALL also stay on the page of its area, with the same
 value and description on both pages, and its description SHALL end with a paragraph of its own on that effect. The
-page SHALL have these groups:
+page SHALL start with the description that its link also shows, followed by these groups:
 
 - "Keyboard": "Tab and Shift+Tab indent tasks"
 - "Motion": "Animate completing a task"
 - "Touch and mouse": "Swipe actions", "Open details by double-click", "Edit titles by double-click" and "Click selects a single task"
+
+#### Scenario: Description on the page
+- **WHEN** the user opens the page "Accessibility"
+- **THEN** it starts with the description "Settings that can get in the way of screen readers or of using the keyboard alone. Each is also on the page of its area."
 
 #### Scenario: Same settings on both pages
 - **WHEN** the user turns on "Tab and Shift+Tab indent tasks" on the page "Accessibility"
@@ -1125,22 +1129,22 @@ be the Chinese ones if the goal field name is `目标` after that, otherwise the
 
 ### Requirement: Neglected goals setting
 
-The group "Goals" (see "Motivation settings") SHALL offer, after 'Show "Day complete"', "Mark goals as neglected after", a whole number of days from 0 to 365, 14 by
+The group "Goals" (see "Motivation settings") SHALL offer, after 'Show "Day complete" line', "Mark goals as neglected after N days", a whole number of days from 0 to 365, 14 by
 default; 0 turns the mark off. A change SHALL be saved when the input is left and update an open
 view; a value that is not such a number SHALL be rejected with a notice and the previous value
 restored.
 
 #### Scenario: Default
 - **GIVEN** a new installation
-- **THEN** "Mark goals as neglected after" is 14
+- **THEN** "Mark goals as neglected after N days" is 14
 
 #### Scenario: Change the number
 - **GIVEN** "Goals" is open and a goal's last work item was completed 10 days ago
-- **WHEN** the user sets "Mark goals as neglected after" to 7 and leaves the input
+- **WHEN** the user sets "Mark goals as neglected after N days" to 7 and leaves the input
 - **THEN** the goal is marked as neglected without reopening the view
 
 #### Scenario: Turn off
-- **WHEN** the user sets "Mark goals as neglected after" to 0
+- **WHEN** the user sets "Mark goals as neglected after N days" to 0
 - **THEN** no goal is marked as neglected
 
 #### Scenario: Invalid value
@@ -1219,22 +1223,22 @@ it SHALL NOT move or rewrite the old file; statistics SHALL read only the file s
 ### Requirement: Motivation settings
 
 The page "Planning, focus & motivation" SHALL have the group "Goals", with a description, after "Focus", for optional encouragement in the view. It SHALL offer the toggle
-'Show "Day complete"' (on by default), with a description: when on, today's card in "My day" marks a
+'Show "Day complete" line' (on by default), with a description: when on, today's card in "My day" marks a
 finished day with one line (see planning-boards, "Day complete"). Changes SHALL be saved immediately
 and apply to an open view.
 
 #### Scenario: Goals group
 - **WHEN** the user opens "Planning, focus & motivation" in the settings of a new installation
-- **THEN** "Goals" has a description and offers 'Show "Day complete"', which has a description and is on
+- **THEN** "Goals" has a description and offers 'Show "Day complete" line', which has a description and is on
 
 #### Scenario: Turning the line off
 - **GIVEN** the Quiet Tasks view is open on "My day" and today's card shows "Day complete · 2 done"
-- **WHEN** the user turns 'Show "Day complete"' off
+- **WHEN** the user turns 'Show "Day complete" line' off
 - **THEN** the line is no longer shown, and the toggle is still off after a restart
 
 #### Scenario: Chinese interface
 - **GIVEN** the interface is Chinese
-- **THEN** the page is named "规划、专注与激励" and the toggle "显示「今日已完成」"
+- **THEN** the page is named "规划、专注与激励" and the toggle "显示「今日已完成」一行"
 
 ### Requirement: Date chip settings
 
@@ -1309,7 +1313,7 @@ to an open view and SHALL NOT rewrite any list file.
 
 ### Requirement: Daily goal setting
 
-The group "Goals" (see "Motivation settings") SHALL offer first "Daily goal", with a description, as a
+The group "Goals" (see "Motivation settings") SHALL offer first "Show daily goal", with a description, as a
 selector with the choices "Off" (the default) and "1 task a day", "2 tasks a day" … "10 tasks a
 day". The description SHALL say that top-level tasks count on the day they are completed and that
 past days follow the goal as it is set now. The choice SHALL be saved immediately and apply to an
@@ -1317,26 +1321,26 @@ open view; a saved value that is not a whole number from 1 to 10 SHALL be read a
 
 #### Scenario: Off by default
 - **WHEN** the user opens "Planning, focus & motivation" in the settings of a new installation
-- **THEN** "Daily goal" has a description and "Off" is chosen
+- **THEN** "Show daily goal" has a description and "Off" is chosen
 
 #### Scenario: Set a goal
 - **GIVEN** the Quiet Tasks view is open on "My day" and 1 task was completed today
-- **WHEN** the user sets "Daily goal" to "3 tasks a day"
+- **WHEN** the user sets "Show daily goal" to "3 tasks a day"
 - **THEN** today's card shows the ring with "Daily goal: 1 of 3 done" without reopening the view, and the goal is still 3 after a restart
 
 #### Scenario: Turn the goal off
 - **GIVEN** the daily goal is 3
-- **WHEN** the user sets "Daily goal" to "Off"
+- **WHEN** the user sets "Show daily goal" to "Off"
 - **THEN** the ring, the heatmap markers and the goal streak line are no longer shown
 
 #### Scenario: Unreadable saved value
 - **GIVEN** the settings file saves the daily goal as `50` or `"many"`
 - **WHEN** the plugin starts
-- **THEN** "Daily goal" is "Off"
+- **THEN** "Show daily goal" is "Off"
 
 #### Scenario: Chinese interface
 - **GIVEN** the interface is Chinese
-- **THEN** the setting is named "每日目标" with the choices "关闭" and "每天完成 1 项" … "每天完成 10 项"
+- **THEN** the setting is named "显示每日目标" with the choices "关闭" and "每天完成 1 项" … "每天完成 10 项"
 
 ### Requirement: Deadline warning setting
 
