@@ -19,6 +19,7 @@ import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 import { reportChange } from "#obsidian-plugin/view/hints/report";
 import { withUndoNotice } from "#obsidian-plugin/view/undoNotice";
 import type { ChangeVia } from "#obsidian-plugin/features/hints/events";
+import { makeLabel } from "@quiet-tasks/ui-obsidian/menu";
 
 /** The statuses a menu offers: all but those of the type Non-task, the type Other last (after a separator) */
 export function menuStatuses(): { main: TaskStatusDef[]; other: TaskStatusDef[] } {
@@ -65,10 +66,7 @@ export function openStatusMenu(ctx: TaskHost, at: MouseEvent | { x: number; y: n
   const menu = new Menu();
   const current = ids.length === 1 ? (ctx.store.find(ids[0])?.task.status ?? null) : null;
   // A small grayed out heading: Obsidian's own label item (not clickable), smaller through its undocumented element
-  menu.addItem((m) => {
-    m.setTitle(tr("statuses.menuHeading")).setIsLabel(true);
-    (m as unknown as { dom?: HTMLElement }).dom?.addClass("qx-menu-heading");
-  });
+  menu.addItem((m) => makeLabel(m, tr("statuses.menuHeading")));
   addStatusItems(menu, current, (box) => void setStatusOf(ctx, ids, box, via));
   if ("pageX" in at) menu.showAtMouseEvent(at);
   else menu.showAtPosition(at);

@@ -21,6 +21,7 @@ import { listPageRowIds } from "#obsidian-plugin/view/boards/listPage";
 import { addSelectAllItem } from "#obsidian-plugin/view/widgets";
 import { openWhatNow } from "#obsidian-plugin/view/whatnow/screen";
 import { hintLabel, TIME_HINTS } from "@quiet-tasks/task-views/whatNow";
+import { makeLabel } from "@quiet-tasks/ui-obsidian/menu";
 
 const SORT_MODES: SortMode[] = ["smart", "time", "manual"];
 
@@ -512,7 +513,7 @@ export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
   // @tg: implements:: [[openspec:mobile#Recently deleted on phones]]
   // @tg: implements:: [[openspec:activity-log#Clearing the log]]
   if (isHistorySection(ctx.section)) {
-    menu.addItem((m) => m.setTitle(tr("activity.viewMode")).setIsLabel(true));
+    menu.addItem((m) => makeLabel(m, tr("activity.viewMode")));
     for (const view of HISTORY_VIEWS) {
       menu.addItem((m) => m.setTitle(view.label).setIcon(view.icon).setChecked(ctx.section === view.key).onClick(() => ctx.setSection(view.key)));
     }

@@ -21,3 +21,10 @@ export function showMenu(menu: Menu, at: MouseEvent | { x: number; y: number }) 
   if ("pageX" in at) menu.showAtMouseEvent(at);
   else menu.showAtPosition(at);
 }
+
+/** Makes a menu item a label with muted and small styling */
+export function makeLabel(item: MenuItem, title: string) {
+  item.setTitle(title).setIsLabel(true);
+  (item as unknown as { dom?: HTMLElement }).dom?.addClass("qx-menu-heading");
+  // (item as unknown as { titleEl?: HTMLElement }).titleEl?.addClass("u-muted", "u-small");
+}

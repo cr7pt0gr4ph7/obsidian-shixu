@@ -2,7 +2,7 @@
 import { Menu } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
-import { showMenu } from "@quiet-tasks/ui-obsidian/menu";
+import { makeLabel, showMenu } from "@quiet-tasks/ui-obsidian/menu";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 import { addFilterItems } from "./filterItems";
 
@@ -11,7 +11,7 @@ import { addFilterItems } from "./filterItems";
 // @tg: implements:: [[decisions#A menu of its own for the list name]]
 export function openListNameMenu(ctx: TaskHost, at: MouseEvent | { x: number; y: number }, t: TaskNode, list: ListInfo, contextDate?: string) {
   const menu = new Menu();
-  menu.addItem((m) => m.setTitle(list.name).setIcon("folder").setIsLabel(true));
+  menu.addItem((m) => makeLabel(m, list.name));
   menu.addItem((m) =>
     m
       .setTitle(tr("view.addTask"))
@@ -21,7 +21,7 @@ export function openListNameMenu(ctx: TaskHost, at: MouseEvent | { x: number; y:
   addFilterItems(ctx, menu, "list", list.name);
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(tr("view.editList")).setIcon("pencil").onClick(() => ctx.editList(list.name)));
-  menu.addItem((m) => m.setTitle(tr("view.openList")).setIcon("list").onClick(() => ctx.showList(list.name)));
   menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => ctx.openFile(list.path)));
+  menu.addItem((m) => m.setTitle(tr("view.openList")).setIcon("list").onClick(() => ctx.showList(list.name)));
   showMenu(menu, at);
 }

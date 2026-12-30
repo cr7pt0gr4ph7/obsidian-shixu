@@ -14,7 +14,7 @@ import type { RailSort } from "@quiet-tasks/task-views/sidebarSort";
 import { anchorRailRow, isRailTree, RAIL_SORTS, railRowOf, railSort, railSortIcon, setRailSort, toggleRailTree, type SortedRailGroup } from "./rail";
 import { followListInFilters } from "#obsidian-plugin/view/filters";
 import { pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
-import { menuShortcut, showMenu } from "@quiet-tasks/ui-obsidian/menu";
+import { makeLabel, menuShortcut, showMenu } from "@quiet-tasks/ui-obsidian/menu";
 import { addSelectAllItem } from "#obsidian-plugin/view/widgets";
 import { promptNewListWithTemplates, promptSaveListTemplate } from "#obsidian-plugin/view/templates";
 
@@ -142,7 +142,7 @@ export function openRailGroupMenu(ctx: QxViewContext, at: MouseEvent | { x: numb
   // Without contexts there is nothing to sort, and the heading has no sort button either
   if (key !== "contexts" || ctx.store.getSettings().contexts?.length) {
     if (key !== "tags") menu.addSeparator();
-    menu.addItem((m) => m.setTitle(tr("view.sortMode")).setIsLabel(true));
+    menu.addItem((m) => makeLabel(m, tr("view.sortMode")));
     const current = railSort(ctx, key);
     for (const sort of RAIL_SORTS[key].sorts) {
       menu.addItem((m) => m.setTitle(railSortLabel(sort)).setIcon(railSortIcon(sort)).setChecked(sort === current).onClick(() => void setRailSort(ctx, key, sort)));

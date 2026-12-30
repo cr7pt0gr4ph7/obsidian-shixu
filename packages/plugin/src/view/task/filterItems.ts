@@ -3,6 +3,7 @@ import type { Menu } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import type { ViewFilter } from "#obsidian-plugin/view/filters";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
+import { makeLabel } from "@quiet-tasks/ui-obsidian/menu";
 
 /** A separator, the label and the entries that show or hide the tasks of a list or tag; nothing in the Today panel, which has no filters */
 // @tg: implements:: [[openspec:task-rows#List name menu]]
@@ -11,7 +12,7 @@ export function addFilterItems(ctx: TaskHost, menu: Menu, kind: "list" | "tag", 
   if (!ctx.tagsClickable()) return;
   const titles = kind === "list" ? (["view.showTasksFromList", "view.hideTasksFromList"] as const) : (["view.showTasksWithTag", "view.hideTasksWithTag"] as const);
   menu.addSeparator();
-  menu.addItem((m) => m.setTitle(tr("view.modifyFilter")).setIsLabel(true));
+  menu.addItem((m) => makeLabel(m, tr("view.modifyFilter")));
   for (const negated of [false, true]) {
     const f: ViewFilter = { kind, value, negated };
     menu.addItem((m) =>
