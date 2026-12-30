@@ -27,6 +27,7 @@ export const en = {
     ],
   },
   extensions: {
+    label: "Feature showcase · Integrations",
     title: "Add tasks where they come up",
     text: "Three extensions connect to Obsidian on the same computer. If Obsidian is closed, new tasks wait until you open it.",
     apps: [
@@ -36,19 +37,46 @@ export const en = {
     ],
   },
   files: {
+    label: "Feature showcase · Markdown storage",
     title: "Your tasks are just text.",
     text: "Every list is a Markdown file in your own vault, readable without the plugin. There is no database, no account and no cloud. Edit a list by hand and Quiet Tasks picks it up.",
     link: "Read about the file format",
     source: "Projects/Tasks/Work.md",
     result: "The same list in Quiet Tasks",
+    /** Each detail names the fields it is made from by their position, so that they can light up together */
     rows: [
-      { box: "- [ ]", line: "Reply to Jonas", fields: ["📅 2026-12-30", "⏰ 11:30", "#email"], details: ["Today 11:30", "#email"] },
-      { box: "- [ ]", line: "Water the plants", fields: ["🔁 every 3 days", "📅 2026-12-30"], details: ["Every 3 days", "Today"] },
-      { box: "- [ ]", line: "Budget review", fields: ["🛫 2026-12-31", "📅 2027-01-02"], details: ["Dec 31 – Jan 2, 3 days"] },
-      { box: "- [x]", line: "Publish release notes", fields: ["✅ 2026-12-30"], details: ["Done today"] },
+      {
+        done: false,
+        line: "Reply to Jonas",
+        fields: ["📅 2026-12-30", "⏰ 11:30", "#email"],
+        details: [
+          { text: "Today", from: [0] },
+          { text: "11:30", from: [1] },
+          { text: "#email", from: [2] },
+        ],
+      },
+      {
+        done: false,
+        line: "Water the plants",
+        fields: ["🔁 every 3 days", "📅 2026-12-30"],
+        details: [
+          { text: "Every 3 days", from: [0] },
+          { text: "Today", from: [1] },
+        ],
+      },
+      {
+        done: false,
+        line: "Budget review",
+        fields: ["🛫 2026-12-31", "📅 2027-01-02"],
+        details: [{ text: "Dec 31 – Jan 2, 3 days", from: [0, 1] }],
+      },
+      { done: true, line: "Publish release notes", fields: [], details: [] },
     ],
+    /** What a completed task has on top, in the file and in the list */
+    completed: { field: "✅ 2026-12-30", detail: "Done today" },
   },
   views: {
+    label: "Feature showcase · Views",
     title: "See the same tasks the way you need them",
     list: {
       title: "My day and my week",
@@ -90,9 +118,9 @@ export const en = {
     text: "Too many rows to choose from? What now? shows one task to do next and says why it was picked. Not now sets it aside until tomorrow, and nothing about the task changes.",
     picture: "What now shows one task, Draft the workshop outline, with the buttons Done, Not now, Later today and Open",
     points: [
-      { title: "Rest days count", text: "A streak can skip the weekdays you rest and the days you are off." },
-      { title: "No points, no badges", text: "When the day is done, one quiet line says so." },
-      { title: "Unfinished is fine", text: "What you did not get to today is on the list tomorrow." },
+      { title: "Only what fits", text: "Fifteen minutes, an hour or an afternoon: say how much time you have, and longer tasks stay out of the way." },
+      { title: "Right for where you are", text: "At home, or at your desk? Choose a context, and only tasks you can do there come up." },
+      { title: "Stay with it", text: "Start the focus timer on the task in front of you, and leave the rest for later." },
     ],
   },
   start: {

@@ -12,7 +12,10 @@ const { extensions } = Astro.props.t;
 <section class="pad section" id="extensions">
   <div class="wrap stack">
     <div class="cols head">
-      <h2 class="h2">{extensions.title}</h2>
+      <div>
+        <p class="showcase">{extensions.label}</p>
+        <h2 class="h2">{extensions.title}</h2>
+      </div>
       <p class="text text-large">{extensions.text}</p>
     </div>
     <div class="cols apps">
@@ -30,6 +33,9 @@ const { extensions } = Astro.props.t;
 </section>
 
 <style>
+  .showcase {
+    margin-bottom: 14px;
+  }
   section {
     background: var(--pale);
   }

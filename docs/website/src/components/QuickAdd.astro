@@ -40,7 +40,9 @@ const first = readQuickAdd(quickAdd.start, lang, quickAdd.chips);
       <div class="part">
         <span class="caption">{quickAdd.task}</span>
         <div class="task">
-          <Ring />
+          <button type="button" role="checkbox" aria-checked="false" aria-label={first.title}>
+            <Ring />
+          </button>
           <div class="result">
             <span class="name" data-title>{first.title}</span>
             <div class="chips" data-chips>{first.chips.map((chip) => <span>{chip}</span>)}</div>
@@ -62,12 +64,19 @@ const first = readQuickAdd(quickAdd.start, lang, quickAdd.chips);
   const demo = document.getElementById("quick-add")!;
   const lang = demo.dataset.lang as Lang;
   const input = demo.querySelector("input")!;
-  const title = demo.querySelector("[data-title]")!;
+  const title = demo.querySelector<HTMLElement>("[data-title]")!;
+  const checkbox = demo.querySelector('[role="checkbox"]')!;
   const chips = demo.querySelector("[data-chips]")!;
   const line = demo.querySelector("[data-line]")!;
 
+  let done = false;
+
   function show() {
-    const result = readQuickAdd(input.value, lang, TEXTS[lang].quickAdd.chips);
+    const result = readQuickAdd(input.value, lang, TEXTS[lang].quickAdd.chips, done);
+    checkbox.setAttribute("aria-checked", String(done));
+    checkbox.setAttribute("aria-label", result.title);
+    checkbox.querySelector("svg")!.classList.toggle("done", done);
+    title.classList.toggle("done", done);
     title.textContent = result.title;
     line.textContent = result.line;
     chips.replaceChildren(
@@ -79,11 +88,23 @@ const first = readQuickAdd(quickAdd.start, lang, quickAdd.chips);
     );
   }
 
-  input.addEventListener("input", show);
+  /** Another text is another task, so it starts open */
+  function showNew() {
+    done = false;
+    show();
+  }
+
+  input.addEventListener("input", showNew);
+  for (const el of [checkbox, title]) {
+    el.addEventListener("click", () => {
+      done = !done;
+      show();
+    });
+  }
   for (const button of document.querySelectorAll<HTMLButtonElement>("[data-example]")) {
     button.addEventListener("click", () => {
       input.value = button.textContent!.trim();
-      show();
+      showNew();
     });
   }
   show();
@@ -114,7 +135,7 @@ const first = readQuickAdd(quickAdd.start, lang, quickAdd.chips);
     color: var(--soft);
     font: 500 17px/1.4 var(--sans);
   }
-  button {
+  .examples button {
     min-height: 44px;
     padding: 8px 20px;
     border: 1.5px solid var(--ink);
@@ -125,11 +146,11 @@ const first = readQuickAdd(quickAdd.start, lang, quickAdd.chips);
     text-align: left;
     cursor: pointer;
   }
-  button:focus-visible {
+  .examples button:focus-visible {
     border-radius: 22px;
   }
   @media (hover: hover) {
-    button:hover {
+    .examples button:hover {
       background: #fff;
     }
   }
@@ -172,15 +193,37 @@ const first = readQuickAdd(quickAdd.start, lang, quickAdd.chips);
     align-items: flex-start;
     gap: 12px;
   }
+  [role="checkbox"] {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -10px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+  [role="checkbox"]:focus-visible {
+    outline-offset: -6px;
+  }
   .result {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 10px;
     min-width: 0;
   }
   .name {
     font: 500 20px/1.25 var(--sans);
     overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  .name.done {
+    color: #5f6c86;
+    text-decoration: line-through;
   }
   .chips {
     display: flex;

@@ -12,7 +12,10 @@ const { files } = Astro.props.t;
 <section>
   <div class="pad title">
     <div class="wrap cols head">
-      <h2>{files.title}</h2>
+      <div>
+        <p class="showcase">{files.label}</p>
+        <h2>{files.title}</h2>
+      </div>
       <div class="intro">
         <p class="text">{files.text}</p>
         <a class="link" href={LINKS.fileFormat}>{files.link}</a>
@@ -20,30 +23,43 @@ const { files } = Astro.props.t;
     </div>
   </div>
   <div class="pad band">
-    <div class="wrap compare">
+    <div class="wrap compare" id="file-and-list">
       <h3>{files.source}</h3>
       {
-        files.rows.map(({ box, line, fields }) => (
-          <div class="line">
-            {box} {line}{" "}
-            {fields.map((field) => (
-              <>
-                <span class="field">{field}</span>{" "}
-              </>
-            ))}
+        files.rows.map(({ done, line, fields }, row) => (
+          <div class="line" data-row={row}>
+            <div>
+              <span class="box" data-part="box">
+                {done ? "- [x]" : "- [ ]"}
+              </span>{" "}
+              {line}{" "}
+              {fields.map((field, i) => (
+                <>
+                  <span class="field" data-part={i}>{field}</span>{" "}
+                </>
+              ))}
+              <span class="field" data-part="done" hidden={!done}>
+                {files.completed.field}
+              </span>
+            </div>
           </div>
         ))
       }
       <h3 class="second">{files.result}</h3>
       {
-        files.rows.map(({ box, line, details }) => (
-          <div class:list={["task", { done: box === "- [x]" }]}>
-            <Ring done={box === "- [x]"} />
+        files.rows.map(({ done, line, details }, row) => (
+          <div class:list={["task", { done }]} data-row={row}>
+            <button type="button" role="checkbox" aria-checked={done ? "true" : "false"} aria-label={line} data-part="box">
+              <Ring done={done} />
+            </button>
             <span class="name">{line}</span>
             <span class="details">
-              {details.map((detail) => (
-                <span>{detail}</span>
+              {details.map(({ text, from }) => (
+                <span data-part={from.join(" ")}>{text}</span>
               ))}
+              <span data-part="done" hidden={!done}>
+                {files.completed.detail}
+              </span>
             </span>
           </div>
         ))
@@ -52,7 +68,42 @@ const { files } = Astro.props.t;
   </div>
 </section>
 
+<script>
+  const demo = document.getElementById("file-and-list")!;
+  const inRow = (row: string, selector: string) => demo.querySelectorAll<HTMLElement>(`[data-row="${row}"] ${selector}`);
+
+  // A click anywhere on a task completes or reopens it, and its line in the file follows
+  for (const task of demo.querySelectorAll<HTMLElement>(".task")) {
+    const row = task.dataset.row!;
+    task.addEventListener("click", () => {
+      const done = task.classList.toggle("done");
+      task.querySelector("button")!.setAttribute("aria-checked", String(done));
+      task.querySelector("svg")!.classList.toggle("done", done);
+      inRow(row, ".box")[0].textContent = done ? "- [x]" : "- [ ]";
+      for (const el of inRow(row, '[data-part="done"]')) el.hidden = !done;
+    });
+  }
+
+  // A part of the file and what the list makes of it light up together
+  function light(target: EventTarget | null) {
+    for (const el of demo.querySelectorAll(".lit")) el.classList.remove("lit");
+    const part = target instanceof Element ? target.closest<HTMLElement>("[data-part]") : null;
+    if (!part) return;
+    const keys = part.dataset.part!.split(" ");
+    for (const el of inRow(part.closest<HTMLElement>("[data-row]")!.dataset.row!, "[data-part]")) {
+      if (el.dataset.part!.split(" ").some((key) => keys.includes(key))) el.classList.add("lit");
+    }
+  }
+  demo.addEventListener("pointerover", (event) => light(event.target));
+  demo.addEventListener("pointerleave", () => light(null));
+  demo.addEventListener("focusin", (event) => light(event.target));
+  demo.addEventListener("focusout", () => light(null));
+</script>
+
 <style>
+  .showcase {
+    margin-bottom: 14px;
+  }
   .title {
     padding-top: var(--section);
     padding-bottom: clamp(44px, 5vw, 72px);
@@ -96,11 +147,48 @@ const { files } = Astro.props.t;
   .line + .line {
     border-top: 1px solid rgb(31 51 82 / 20%);
   }
-  .field {
+  .field,
+  .box,
+  .details span {
     padding: 2px 6px;
     border-radius: 5px;
-    background: #fff;
     white-space: nowrap;
+    transition: background-color 0.15s;
+  }
+  .field {
+    background: #fff;
+  }
+  .box {
+    margin-inline: -6px;
+  }
+  .lit:not(button) {
+    background: var(--accent);
+  }
+  [hidden] {
+    display: none;
+  }
+  button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -10px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+  }
+  button:focus-visible {
+    outline-offset: -6px;
+  }
+  button :global(svg) {
+    border-radius: 50%;
+    transition: box-shadow 0.15s;
+  }
+  .lit :global(svg) {
+    box-shadow: 0 0 0 4px var(--accent);
   }
   .task {
     display: flex;
@@ -110,6 +198,7 @@ const { files } = Astro.props.t;
     padding: 14px 18px;
     border-radius: 14px;
     background: #fff;
+    cursor: pointer;
   }
   .name {
     font: 500 18px/1.4 var(--sans);
@@ -121,7 +210,8 @@ const { files } = Astro.props.t;
   .details {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 14px;
+    gap: 4px 2px;
+    margin-right: -6px;
     margin-left: auto;
     color: var(--soft);
     font: 400 16px/1.4 var(--sans);
@@ -138,7 +228,11 @@ const { files } = Astro.props.t;
     .second {
       padding-top: 0;
     }
+    /* Room for two lines, so that the page stays in place when a completed task gets its date */
     .line {
+      display: grid;
+      align-items: center;
+      min-height: 94px;
       padding: 16px 0;
     }
   }
