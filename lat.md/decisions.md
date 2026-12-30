@@ -2625,6 +2625,8 @@ Ctrl/Cmd+] and Ctrl/Cmd+[, "Indent list item" in many editors: hard to type on k
 
 Tab and Shift+Tab act as Alt+→ and Alt+← only while "Tab and Shift+Tab indent tasks" is on; it is off by default. The user decided this on 2026-12-29.
 
+The setting is a `PlatformChoice` since 2026-12-30, so Tab can indent on computers and still move the focus on a phone or tablet with a keyboard, or the other way round.
+
 People who use the keyboard alone or a screen reader need Tab to move the focus, so nobody loses it unasked. A usage hint after the first inline subtask names the Alt keys and offers to turn Tab on. While the details are open, Tab leads into them and through them, also from the selected row: their fields can't be reached otherwise. A click usually opens the details, so a selected task is indented with Tab mostly where [[decisions#Selecting without opening the details]] applies. Escape leaves a field or the selected task, after which Tab moves the focus again.
 
 - motivated_by:: [[decisions#Alt with the arrow keys indents]] {weight: primary}

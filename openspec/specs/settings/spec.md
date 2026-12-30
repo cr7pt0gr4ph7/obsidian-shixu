@@ -482,8 +482,8 @@ page SHALL start with the description that its link also shows, followed by thes
 - **THEN** it starts with the description "Settings that can get in the way of screen readers or of using the keyboard alone. Each is also on the page of its area."
 
 #### Scenario: Same settings on both pages
-- **WHEN** the user turns on "Tab and Shift+Tab indent tasks" on the page "Accessibility"
-- **THEN** it is also on on the page "Adding & editing tasks", where its description has the same second paragraph
+- **WHEN** the user sets "Tab and Shift+Tab indent tasks" to "On" on the page "Accessibility"
+- **THEN** it is also "On" on the page "Adding & editing tasks", where its description has the same second paragraph
 
 ### Requirement: Working with tasks
 
@@ -497,14 +497,14 @@ SHALL have these groups, in this order, each setting with a description:
 "Swipe actions" SHALL be a toggle (on by default), described as "On touchscreens, swipe a task to the
 right to complete it or to the left to open its menu." (see mobile "Where swipes apply").
 
-"Tab and Shift+Tab indent tasks" SHALL be a toggle (off by default). Where it is on, Tab and Shift+Tab act as Alt+→ and
+Where "Tab and Shift+Tab indent tasks" is on, Tab and Shift+Tab act as Alt+→ and
 Alt+← on tasks (see task-operations, "Tab as an indent key").
 
-"Open task details by double-click", "Edit task titles by double-click", "Animate completing a task",
+"Open task details by double-click", "Edit task titles by double-click", "Tab and Shift+Tab indent tasks", "Animate completing a task",
 "Drop on the right half to make a subtask" and "Click selects a single task in batch mode" SHALL be
 selectors with the choices "On", "Desktop only", "Mobile only" and "Off" (saved as `on`, `desktop`, `mobile` and `off`):
 every device for "On", the desktop app for "Desktop only", Obsidian's mobile app for "Mobile only".
-"Click selects a single task in batch mode" SHALL be "Desktop only" by default, "Open task details by double-click" "Off", the others "On".
+"Click selects a single task in batch mode" SHALL be "Desktop only" by default, "Open task details by double-click" and "Tab and Shift+Tab indent tasks" "Off", the others "On".
 
 Where "Open task details by double-click" is on, a click on a task row only selects the task and a double-click opens its
 details (see task-rows, "Opening details by double-click"). Where "Edit task titles by double-click" is on, a double-click on a task's title edits it in place; elsewhere a click
@@ -522,7 +522,7 @@ future" turns it off.
 
 Where "Click selects a single task in batch mode" is on, a plain click on a task in batch mode selects only that task, as
 in file managers (see task-rows, "Batch range selection"); elsewhere a click adds or removes the task like Ctrl+Click. A
-saved value from when the setting was a toggle SHALL be read as "On" (`true`) or "Off" (`false`). "Batch selection" SHALL be
+saved value from when the setting was a toggle SHALL be read as "On" (`true`) or "Off" (`false`), as SHALL one of "Tab and Shift+Tab indent tasks". "Batch selection" SHALL be
 a selector with the choices "Per view" and "All views" (saved as `view` and `global`; "Per view" by default): whether each
 view keeps a batch selection of its own or all views share one (see task-rows, "Batch selection per view" and "Global batch
 selection").
@@ -531,8 +531,7 @@ Changes SHALL be saved immediately and apply to an open view.
 
 #### Scenario: Groups for working with tasks
 - **WHEN** the user opens "Adding & editing tasks" in the plugin's settings
-- **THEN** "Task rows" offers "Swipe actions", which is on, "Edit task titles by double-click" and "Animate completing a task" with the choices "On", "Desktop only", "Mobile only" and "Off" and "On" chosen, and "Open task details by double-click" with the same choices and "Off" chosen
-- **AND** "Task rows" offers "Tab and Shift+Tab indent tasks", which is off
+- **THEN** "Task rows" offers "Swipe actions", which is on, "Edit task titles by double-click" and "Animate completing a task" with the choices "On", "Desktop only", "Mobile only" and "Off" and "On" chosen, and "Open task details by double-click" and "Tab and Shift+Tab indent tasks" with the same choices and "Off" chosen
 - **AND** "Task rows: Drag and drop" offers "Drop on the right half to make a subtask" with the same choices and "On" chosen, and "Ask before subtasks become top-level tasks", which is on
 - **AND** "Task rows: Batch mode" offers "Click selects a single task in batch mode" with the same choices and "Desktop only" chosen, and "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen
 
@@ -577,7 +576,7 @@ Changes SHALL be saved immediately and apply to an open view.
 - **THEN** the title is edited in place
 
 #### Scenario: Saved value of the former toggle
-- **GIVEN** the settings file saves "Click selects a single task in batch mode" as `true` or `false`
+- **GIVEN** the settings file saves "Click selects a single task in batch mode" or "Tab and Shift+Tab indent tasks" as `true` or `false`
 - **WHEN** the plugin starts
 - **THEN** the setting is "On" or "Off"
 

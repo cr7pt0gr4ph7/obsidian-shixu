@@ -42,6 +42,7 @@ import { DAY_EMOJIS, setDayEmoji, setEmojiShorthands, setInsertSpaceAfterDateEmo
 import { readUseTab } from "./editorIndent";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import { QxSettingTab } from "./settings/view";
+import { tabIndentsHere } from "./view/inlineKeys";
 import { QxView, VIEW_TYPE_QX } from "./view/view";
 import { TodayPanelView, VIEW_TYPE_TODAY } from "./view/panel/view";
 import { statusBarText, todaySummary } from "@quiet-tasks/task-views/today";
@@ -121,7 +122,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     this.hints = new HintManager(HINTS, () => this.settings.hints, () => this.saveSettings(), (action) => this.runHintAction(action));
     setActiveHints(this.hints);
     this.hints.events.trigger("favorites.loaded", { count: this.settings.pinnedLists.length + this.settings.pinnedTags.length });
-    this.hints.events.trigger("keys.tabIndents", { on: this.settings.tabIndents });
+    this.hints.events.trigger("keys.tabIndents", { on: tabIndentsHere(this.settings) });
 
     this.store = new TaskStore(this.app, () => this.settings, pluginFolder(this.app, this.manifest));
     this.store.saveSettings = () => this.saveSettings();
@@ -585,7 +586,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
   private runHintAction(action: HintAction) {
     switch (action) {
       case "enable-tab-indents":
-        this.settings.tabIndents = true;
+        this.settings.tabIndents = "on";
         // Closes the card: its feature is known now
         this.hints.events.trigger("keys.tabIndents", { on: true });
         void this.saveSettings();
@@ -633,13 +634,13 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     settings.listLayouts = Object.assign({}, loaded.listLayouts || {});
     settings.pinnedLists = Array.isArray(loaded.pinnedLists) ? [...loaded.pinnedLists] : [];
     settings.pinnedTags = Array.isArray(loaded.pinnedTags) ? [...loaded.pinnedTags] : [];
-    // Was a toggle before it could be limited to desktop or mobile devices
+    // Some of these were toggles before they could be limited to desktop or mobile devices
     settings.batchClickSelectsOnly = toPlatformChoice(loaded.batchClickSelectsOnly, DEFAULT_SETTINGS.batchClickSelectsOnly);
     settings.batchSelectionScope = loaded.batchSelectionScope === "global" ? "global" : "view";
     settings.checkingAnimation = toPlatformChoice(loaded.checkingAnimation, DEFAULT_SETTINGS.checkingAnimation);
     settings.stableSuggestPopups = toPlatformChoice(loaded.stableSuggestPopups, DEFAULT_SETTINGS.stableSuggestPopups);
     settings.dropRightHalfNests = toPlatformChoice(loaded.dropRightHalfNests, DEFAULT_SETTINGS.dropRightHalfNests);
-    settings.tabIndents = loaded.tabIndents === true;
+    settings.tabIndents = toPlatformChoice(loaded.tabIndents, DEFAULT_SETTINGS.tabIndents);
     settings.doubleClickEditsTitle = toPlatformChoice(loaded.doubleClickEditsTitle, DEFAULT_SETTINGS.doubleClickEditsTitle);
     settings.doubleClickOpensDetails = toPlatformChoice(loaded.doubleClickOpensDetails, DEFAULT_SETTINGS.doubleClickOpensDetails);
     settings.newTaskDateChips = toDateChips(loaded.newTaskDateChips, DEFAULT_NEW_TASK_DATE_CHIPS);

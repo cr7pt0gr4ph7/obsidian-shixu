@@ -264,7 +264,7 @@ The same keys move the task whose title is edited in its row, and in an "Add tas
 
 [[packages/plugin/src/view/inlineKeys.ts#onInlineMoveKey]] decides which of the two a key is for; the Scopes of the Quiet Tasks view and the Today panel and the fields themselves call it. [[packages/plugin/src/view/host.svelte.ts#TaskHost#moveTitleEdit]] moves the edited task and puts the field back ([[decisions#The edited title belongs to the host]]), [[packages/plugin/src/view/host.svelte.ts#TaskHost#carryAddRow]] finds the next add field from the shown rows ([[decisions#Carrying the add field]]).
 
-While "Tab and Shift+Tab indent tasks" is on, Tab and Shift+Tab act as Alt+→ and Alt+← here and on selected tasks ([[packages/plugin/src/view/inlineKeys.ts#tabMoveOf]], [[packages/plugin/src/view/keyboard.ts#onTabKey]]; see [[decisions#Tab indents only when turned on]]).
+Where "Tab and Shift+Tab indent tasks" is on for the device, Tab and Shift+Tab act as Alt+→ and Alt+← here and on selected tasks ([[packages/plugin/src/view/inlineKeys.ts#tabMoveOf]], [[packages/plugin/src/view/keyboard.ts#onTabKey]]; see [[decisions#Tab indents only when turned on]]).
 
 - defines:: [[openspec:task-operations#Tab as an indent key]]
 - defines:: [[openspec:task-operations#Moving a task while its title is edited]]

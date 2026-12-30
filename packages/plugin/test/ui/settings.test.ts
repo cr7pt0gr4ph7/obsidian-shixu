@@ -1189,11 +1189,11 @@ describe("settings", () => {
       const note = (page: ReturnType<typeof settingsTab>, name: string) => text(page.setting(name).querySelector(".qx-setting-note"));
       expect(note(t, ANIMATION)).toBe("Motion; the row slides away after completing.");
       const notes = [TAB, ANIMATION, "Swipe actions", OPEN, EDIT, NAME].map((name) => [name, note(t, name)] as const);
-      await h.toggle(t.toggle(TAB));
-      expect(h.saved.tabIndents).toBe(true);
+      await h.change(t.select(TAB), "on");
+      expect(h.saved.tabIndents).toBe("on");
       await h.change(t.select(ANIMATION), "off");
       const tasks = settingsTab(h, "Adding & editing tasks");
-      expect(tasks.toggle(TAB).checked).toBe(true);
+      expect(tasks.select(TAB).value).toBe("on");
       expect(tasks.select(ANIMATION).value).toBe("off");
       for (const [name, value] of notes) {
         expect(value).not.toBe("");
@@ -1208,7 +1208,8 @@ describe("settings", () => {
       const t = settingsTab(h, "Adding & editing tasks");
       expect(section(t.el, "Task rows")).toEqual(["Swipe actions", OPEN, EDIT, TAB, ANIMATION]);
       expect(t.select(OPEN).value).toBe("off");
-      expect(t.toggle(TAB).checked).toBe(false);
+      expect(t.select(TAB).value).toBe("off");
+      expect([...t.select(TAB).options].map((o) => o.value)).toEqual(["on", "desktop", "mobile", "off"]);
       expect(section(t.el, "Task rows: Drag and drop")).toEqual([NEST, ASK]);
       expect(section(t.el, "Task rows: Batch mode")).toEqual([NAME, SCOPE]);
       expect(section(t.el, "Date chips")).toEqual(['Date chips in "New task"', "Date chips in the task details"]);
@@ -1348,8 +1349,9 @@ describe("settings", () => {
       [true, "on"],
       [false, "off"],
     ] as const)("reads the former toggle's saved %s as %s", async (saved, choice) => {
-      const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS, batchClickSelectsOnly: saved } });
+      const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS, batchClickSelectsOnly: saved, tabIndents: saved } });
       expect(h.settings.batchClickSelectsOnly).toBe(choice);
+      expect(h.settings.tabIndents).toBe(choice);
       expect(settingsTab(h, "Adding & editing tasks").select(NAME).value).toBe(choice);
     });
 

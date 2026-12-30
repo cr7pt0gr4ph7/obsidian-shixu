@@ -1585,13 +1585,13 @@ keep moving the focus unless the user turned it into an indent key (see "Tab as 
 
 ### Requirement: Tab as an indent key
 
-While the setting "Tab and Shift+Tab indent tasks" is on (off by default, see settings "Working with tasks"), Tab SHALL
+On devices where the setting "Tab and Shift+Tab indent tasks" is on (off by default, see settings "Working with tasks"), Tab SHALL
 act as Alt+→ and Shift+Tab as Alt+← wherever these keys act in the Quiet Tasks view and the Today panel: on the selected task or
 batch selection of a board that shows it as a row, on a task whose title is edited in its row, and in the "Add task" and "Add
 subtask" fields (see inline-add-row "Moving the field with the keyboard"). While the detail drawer is open, Tab SHALL
 move the focus into it and through it, also from the selected row (see task-detail "Tab stays in the details"): a selected task is
 indented only while its details are closed (see task-rows "Opening details by double-click"). In every other text field, in
-dialogs, on the "What now?" screen and without a selected task, Tab SHALL move the focus. While the setting is off, Tab SHALL move the focus everywhere.
+dialogs, on the "What now?" screen and without a selected task, Tab SHALL move the focus. Where the setting is off, Tab SHALL move the focus everywhere.
 
 #### Scenario: Selected task
 - **GIVEN** the setting is on, the list `Home` contains a, b, c and b is selected with its details closed
@@ -1611,6 +1611,13 @@ dialogs, on the "What now?" screen and without a selected task, Tab SHALL move t
 - **GIVEN** a new installation with a task selected
 - **WHEN** the user presses Tab, on the board or in an "Add task" field
 - **THEN** the focus moves on and no task and no field is moved
+
+#### Scenario: On some devices
+- **GIVEN** the setting is "Desktop only", and b below a is selected with its details closed
+- **WHEN** the user presses Tab in the desktop app
+- **THEN** b is a subtask of a
+- **WHEN** the user presses Shift+Tab on a keyboard connected to a phone
+- **THEN** the focus moves on and b stays a subtask of a
 
 #### Scenario: Where Tab keeps moving the focus
 - **GIVEN** the setting is on

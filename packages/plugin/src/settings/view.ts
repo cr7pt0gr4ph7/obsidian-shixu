@@ -35,6 +35,7 @@ import { groupDescription, renderSettingPages } from "./compat";
 import { dateChipPages } from "./chips";
 import { setStableSuggestPopups } from "@quiet-tasks/ui-obsidian/suggest/placement";
 import { html } from "#obsidian-plugin/utilities/html-fragments";
+import { tabIndentsHere } from "#obsidian-plugin/view/inlineKeys";
 import {
   BREAK_MINUTES_RANGE,
   DEFAULT_BREAK_MINUTES,
@@ -168,7 +169,7 @@ export class QxSettingTab extends PluginSettingTab {
     // Open views attach or drop their row swipes when they see the change (see `Body.svelte`)
     swipeActions: () => this.plugin.store.trigger("update"),
     // The usage hint about it is not needed any more
-    tabIndents: (on) => this.plugin.hints.events.trigger("keys.tabIndents", { on: on as boolean }),
+    tabIndents: () => this.plugin.hints.events.trigger("keys.tabIndents", { on: tabIndentsHere(this.plugin.settings) }),
   };
 
   getControlValue(key: string): unknown {
@@ -1259,7 +1260,7 @@ export class QxSettingTab extends PluginSettingTab {
       name: tr(`settings.${key}`),
       desc: tr(`settings.${key}Note`, { defaultValue: ""}) ? html`${html.fragment(trHtml(`settings.${key}Desc`))} <p class="qx-setting-note">${tr(`settings.${key}Note`)}</p>` : trHtml(`settings.${key}Desc`),
       control:
-        key === "tabIndents" || key === "swipeActions"
+        key === "swipeActions"
           ? { type: "toggle", key }
           : { type: "dropdown", key, defaultValue: DEFAULT_SETTINGS[key], options: platformChoiceOptions() },
     };
