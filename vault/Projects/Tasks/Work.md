@@ -1,0 +1,87 @@
+---
+icon: briefcase
+color: indigo
+---
+
+- [x] Interview with Lena 📅 2026-12-28 ⏰ 10:00 [estimate::1h] ✅ 2026-12-28 #meeting
+- [x] Write the case study 📅 2026-12-29 ⏰ 09:00 [estimate::2h] ✅ 2026-12-29 #writing
+- [x] Review the poster draft 📅 2026-12-28 ⏰ 14:00 [estimate::1h30m] ✅ 2026-12-28
+- [ ] Plan January with the team [important::yes] 📅 2026-12-31 ⏰ 10:00 [estimate::1h30m] #meeting
+- [ ] Clear the inbox 📅 2026-12-31 ⏰ 13:00 [estimate::45m] #email
+- [ ] Draft the workshop outline [important::yes] 📅 2026-12-30 ⏰ 09:30 [estimate::1h30m] #writing
+  > Three parts, twenty minutes each
+	- [x] Collect last year's feedback ✅ 2026-12-29
+	- [ ] Pick two exercises
+- [ ] Reply to Jonas about the contract [important::yes] [urgent::yes] 📅 2026-12-30 ⏰ 11:30 [estimate::30m] #email
+- [ ] Team sync 🔁 every week 📅 2026-12-30 ⏰ 14:00 [estimate::45m] #meeting
+- [ ] Send December invoice [urgent::yes] 📅 2026-12-30 🗓️ 2026-12-31 [estimate::15m]
+- [ ] Prepare the budget review [important::yes] 🛫 2026-12-31 📅 2027-01-02 #finance
+- [ ] Book the train to Leipzig 📅 2027-01-01 #travel
+- [ ] Update the onboarding guide [important::yes] 📅 2027-01-05 #writing
+- [ ] Rename the shared folders [shelved::yes]
+- [ ] Try the new time sheet template
+- [ ] Feedback on the poster [waiting::Mara] [since::2026-12-26]
+- [x] Publish the release notes 📅 2026-12-30 ✅ 2026-12-30 #writing
+- [x] Answer mail 📅 2026-12-28 ✅ 2026-12-28
+- [x] Call the printer 📅 2026-12-27 ✅ 2026-12-27
+- [x] Call the printer 📅 2026-12-27 ✅ 2026-12-27
+- [x] Review draft 📅 2026-12-27 ✅ 2026-12-27
+- [x] Write minutes 📅 2026-12-23 ✅ 2026-12-23
+- [x] Answer mail 📅 2026-12-22 ✅ 2026-12-22
+- [x] Write minutes 📅 2026-12-20 ✅ 2026-12-20
+- [x] Plan the week 📅 2026-12-20 ✅ 2026-12-20
+- [x] Review draft 📅 2026-12-19 ✅ 2026-12-19
+- [x] Review draft 📅 2026-12-17 ✅ 2026-12-17
+- [x] Plan the week 📅 2026-12-15 ✅ 2026-12-15
+- [x] Plan the week 📅 2026-12-15 ✅ 2026-12-15
+- [x] Review draft 📅 2026-12-15 ✅ 2026-12-15
+- [x] Plan the week 📅 2026-12-13 ✅ 2026-12-13
+- [x] Plan the week 📅 2026-12-12 ✅ 2026-12-12
+- [x] Answer mail 📅 2026-12-12 ✅ 2026-12-12
+- [x] Write minutes 📅 2026-12-12 ✅ 2026-12-12
+- [x] Call the printer 📅 2026-12-11 ✅ 2026-12-11
+- [x] Review draft 📅 2026-12-10 ✅ 2026-12-10
+- [x] Review draft 📅 2026-12-10 ✅ 2026-12-10
+- [x] Plan the week 📅 2026-12-08 ✅ 2026-12-08
+- [x] Plan the week 📅 2026-12-06 ✅ 2026-12-06
+- [x] Answer mail 📅 2026-12-06 ✅ 2026-12-06
+- [x] Write minutes 📅 2026-12-05 ✅ 2026-12-05
+- [x] Plan the week 📅 2026-12-04 ✅ 2026-12-04
+- [x] Write minutes 📅 2026-12-04 ✅ 2026-12-04
+- [x] Review draft 📅 2026-12-04 ✅ 2026-12-04
+- [x] Call the printer 📅 2026-12-03 ✅ 2026-12-03
+- [x] Plan the week 📅 2026-12-02 ✅ 2026-12-02
+- [x] Call the printer 📅 2026-12-02 ✅ 2026-12-02
+- [x] Review draft 📅 2026-12-01 ✅ 2026-12-01
+- [x] Plan the week 📅 2026-11-29 ✅ 2026-11-29
+- [x] Plan the week 📅 2026-11-25 ✅ 2026-11-25
+- [x] Write minutes 📅 2026-11-24 ✅ 2026-11-24
+- [x] Call the printer 📅 2026-11-24 ✅ 2026-11-24
+- [x] Plan the week 📅 2026-11-23 ✅ 2026-11-23
+- [x] Review draft 📅 2026-11-23 ✅ 2026-11-23
+- [x] Review draft 📅 2026-11-23 ✅ 2026-11-23
+- [x] Review draft 📅 2026-11-21 ✅ 2026-11-21
+- [x] Call the printer 📅 2026-11-20 ✅ 2026-11-20
+- [x] Plan the week 📅 2026-11-20 ✅ 2026-11-20
+- [x] Review draft 📅 2026-11-20 ✅ 2026-11-20
+- [x] Call the printer 📅 2026-11-19 ✅ 2026-11-19
+- [x] Write minutes 📅 2026-11-18 ✅ 2026-11-18
+- [x] Plan the week 📅 2026-11-18 ✅ 2026-11-18
+- [x] Write minutes 📅 2026-11-18 ✅ 2026-11-18
+- [x] Answer mail 📅 2026-11-16 ✅ 2026-11-16
+- [x] Review draft 📅 2026-11-14 ✅ 2026-11-14
+- [x] Plan the week 📅 2026-11-14 ✅ 2026-11-14
+- [x] Write minutes 📅 2026-11-14 ✅ 2026-11-14
+- [x] Review draft 📅 2026-11-13 ✅ 2026-11-13
+- [x] Answer mail 📅 2026-11-13 ✅ 2026-11-13
+- [x] Review draft 📅 2026-11-12 ✅ 2026-11-12
+- [x] Call the printer 📅 2026-11-11 ✅ 2026-11-11
+- [x] Answer mail 📅 2026-11-08 ✅ 2026-11-08
+- [x] Plan the week 📅 2026-11-07 ✅ 2026-11-07
+- [x] Plan the week 📅 2026-11-05 ✅ 2026-11-05
+- [x] Review draft 📅 2026-11-04 ✅ 2026-11-04
+- [x] Call the printer 📅 2026-11-03 ✅ 2026-11-03
+- [x] Write minutes 📅 2026-11-03 ✅ 2026-11-03
+- [x] Answer mail 📅 2026-11-03 ✅ 2026-11-03
+- [x] Write minutes 📅 2026-11-02 ✅ 2026-11-02
+- [x] Plan the week 📅 2026-10-31 ✅ 2026-10-31

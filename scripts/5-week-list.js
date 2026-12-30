@@ -1,0 +1,12 @@
+const cmd=async c=>{await w.evaluate(c=>app.commands.executeCommandById('quiet-tasks:'+c),c);await w.waitForTimeout(900)};
+const size=async(x,y)=>{await w.evaluate(([x,y])=>window.resizeTo(x,y),[x,y]);await w.waitForTimeout(600)};
+const scroll=()=>w.evaluate(()=>{const v=app.workspace.getLeavesOfType('quiet-tasks-view')[0].view.containerEl;const s=[...v.querySelectorAll('*')].filter(e=>e.scrollHeight>e.clientHeight+60&&e.clientHeight>300&&/auto|scroll/.test(getComputedStyle(e).overflowY)&&/09:00/.test(e.textContent)).pop();if(s){const h=[...s.querySelectorAll('*')].find(e=>e.children.length===0&&e.textContent.trim()==='08:00');s.scrollTop+=h.getBoundingClientRect().top-s.getBoundingClientRect().top-60}});
+await w.evaluate(()=>{ if(!window.__D){const O=window.__D=Date;const off=O.now()-new O(2026,11,30,15,10).getTime();window.Date=class extends O{constructor(...a){if(a.length)super(...a);else super(O.now()-off)}static now(){return O.now()-off}}} });
+await w.waitForFunction(()=>window.app?.plugins?.plugins['quiet-tasks'],null,{timeout:20000});
+await w.evaluate(()=>{app.changeTheme('moonstone');app.workspace.leftSplit.collapse();app.workspace.getLeavesOfType('quiet-tasks-view').forEach(l=>l.detach())});await w.waitForTimeout(500);
+await size(900,900);
+await cmd('open-week');
+console.log(await w.evaluate(()=>app.plugins.plugins['quiet-tasks'].settings.weekLayout));
+if(await w.evaluate(()=>app.plugins.plugins['quiet-tasks'].settings.weekLayout)!=='list') await cmd('view-switch-layout');
+console.log(await w.evaluate(()=>app.plugins.plugins['quiet-tasks'].settings.weekLayout));
+await w.mouse.move(450,898);await w.waitForTimeout(500);await w.screenshot({path:OUT+'/list-n.png'});

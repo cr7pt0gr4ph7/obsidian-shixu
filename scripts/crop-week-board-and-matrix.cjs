@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');const fs=require('fs');(async()=>{const S=__dirname;const b=await chromium.launch();
+const c={week:['week2',140,175,2690,1180],schedule3:['schedule-n',100,394,1386,1040],matrix3:['matrix-900',190,420,1530,1150]};
+await Promise.all(Object.entries(c).map(async([k,[f,x,y,w,h]])=>{const p=await b.newPage({viewport:{width:w,height:h}});
+await p.setContent(`<body style="margin:0;overflow:hidden"><img style="position:absolute;left:${-x}px;top:${-y}px" src="data:image/png;base64,${fs.readFileSync(`${S}/shots/${f}.png`).toString('base64')}">`);await p.waitForTimeout(300);await p.screenshot({path:`${S}/crops/${k}.png`})}));
+const p=await b.newPage({viewport:{width:1400,height:1150}});await p.setContent('<body style="margin:0;background:#aaa;display:flex;flex-wrap:wrap;gap:10px">'+['week','schedule3','matrix3'].map((n,i)=>`<img style="width:${i?680:1390}px" src="data:image/png;base64,${fs.readFileSync(S+'/crops/'+n+'.png').toString('base64')}">`).join(''));await p.waitForTimeout(300);await p.screenshot({path:S+'/sheet3.png'});await b.close()})()

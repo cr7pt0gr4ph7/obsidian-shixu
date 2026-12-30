@@ -1,0 +1,10 @@
+const cmd=async c=>{await w.evaluate(c=>app.commands.executeCommandById('quiet-tasks:'+c),c);await w.waitForTimeout(900)};
+await cmd('view-toggle-hide-completed');
+const size=async(x,y)=>{await w.evaluate(([x,y])=>window.resizeTo(x,y),[x,y]);await w.waitForTimeout(600)};
+await size(960,860);
+console.log(await w.evaluate(()=>{const v=app.workspace.getLeavesOfType('quiet-tasks-view')[0].view.containerEl;
+const h=[...v.querySelectorAll('*')].filter(e=>/^\s*Wed · Dec 30/.test(e.textContent)&&e.textContent.length<40).pop();
+let s=h;while(s&&!(s.scrollHeight>s.clientHeight+60&&/auto|scroll/.test(getComputedStyle(s).overflowY)))s=s.parentElement;
+s.scrollTop+=h.getBoundingClientRect().top-s.getBoundingClientRect().top-34;return [h.textContent,s.className,s.scrollTop].join('|')}));
+await w.mouse.move(480,858);await w.waitForTimeout(600);await w.screenshot({path:OUT+'/list-n.png'});
+await cmd('view-toggle-hide-completed');

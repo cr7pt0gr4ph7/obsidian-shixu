@@ -1,0 +1,76 @@
+---
+icon: home
+color: green
+---
+
+- [x] Swim 📅 2026-12-29 ⏰ 17:00 [estimate::1h] ✅ 2026-12-29
+- [ ] Cook for the party 📅 2026-12-31 ⏰ 16:00 [estimate::2h]
+- [ ] Walk at the lake 📅 2027-01-01 ⏰ 12:00 [estimate::2h]
+- [ ] Brunch with Mara 📅 2027-01-02 ⏰ 11:00 [estimate::1h30m]
+- [ ] Repot the ficus 📅 2027-01-03 ⏰ 15:00 [estimate::45m]
+- [ ] Water the plants 🔁 every 3 days 📅 2026-12-30 ⏰ 18:00
+- [ ] Call Anna 📅 2026-12-30 ⏰ 16:30 #phone
+- [ ] Fix the bicycle light [important::yes] 📅 2026-12-31 [estimate::30m]
+- [ ] Buy a new kettle 📅 2027-01-03 #errand
+- [ ] Sort the photos from summer
+- [x] Take out the glass 📅 2026-12-30 ✅ 2026-12-30
+- [x] Morning run 📅 2026-12-30 ✅ 2026-12-30
+- [x] Morning run 📅 2026-12-29 ✅ 2026-12-29
+- [x] Laundry 📅 2026-12-28 ✅ 2026-12-28
+- [x] Morning run 📅 2026-12-28 ✅ 2026-12-28
+- [x] Groceries 📅 2026-12-26 ✅ 2026-12-26
+- [x] Laundry 📅 2026-12-25 ✅ 2026-12-25
+- [x] Morning run 📅 2026-12-25 ✅ 2026-12-25
+- [x] Morning run 📅 2026-12-24 ✅ 2026-12-24
+- [x] Laundry 📅 2026-12-22 ✅ 2026-12-22
+- [x] Cook for tomorrow 📅 2026-12-22 ✅ 2026-12-22
+- [x] Groceries 📅 2026-12-21 ✅ 2026-12-21
+- [x] Laundry 📅 2026-12-17 ✅ 2026-12-17
+- [x] Laundry 📅 2026-12-15 ✅ 2026-12-15
+- [x] Morning run 📅 2026-12-15 ✅ 2026-12-15
+- [x] Cook for tomorrow 📅 2026-12-12 ✅ 2026-12-12
+- [x] Cook for tomorrow 📅 2026-12-11 ✅ 2026-12-11
+- [x] Laundry 📅 2026-12-10 ✅ 2026-12-10
+- [x] Cook for tomorrow 📅 2026-12-09 ✅ 2026-12-09
+- [x] Cook for tomorrow 📅 2026-12-09 ✅ 2026-12-09
+- [x] Cook for tomorrow 📅 2026-12-07 ✅ 2026-12-07
+- [x] Laundry 📅 2026-12-06 ✅ 2026-12-06
+- [x] Cook for tomorrow 📅 2026-12-06 ✅ 2026-12-06
+- [x] Cook for tomorrow 📅 2026-12-05 ✅ 2026-12-05
+- [x] Groceries 📅 2026-12-04 ✅ 2026-12-04
+- [x] Morning run 📅 2026-12-02 ✅ 2026-12-02
+- [x] Laundry 📅 2026-12-01 ✅ 2026-12-01
+- [x] Cook for tomorrow 📅 2026-11-30 ✅ 2026-11-30
+- [x] Laundry 📅 2026-11-29 ✅ 2026-11-29
+- [x] Groceries 📅 2026-11-28 ✅ 2026-11-28
+- [x] Groceries 📅 2026-11-27 ✅ 2026-11-27
+- [x] Groceries 📅 2026-11-26 ✅ 2026-11-26
+- [x] Cook for tomorrow 📅 2026-11-26 ✅ 2026-11-26
+- [x] Groceries 📅 2026-11-25 ✅ 2026-11-25
+- [x] Cook for tomorrow 📅 2026-11-25 ✅ 2026-11-25
+- [x] Laundry 📅 2026-11-24 ✅ 2026-11-24
+- [x] Morning run 📅 2026-11-23 ✅ 2026-11-23
+- [x] Morning run 📅 2026-11-22 ✅ 2026-11-22
+- [x] Cook for tomorrow 📅 2026-11-22 ✅ 2026-11-22
+- [x] Morning run 📅 2026-11-21 ✅ 2026-11-21
+- [x] Cook for tomorrow 📅 2026-11-20 ✅ 2026-11-20
+- [x] Groceries 📅 2026-11-19 ✅ 2026-11-19
+- [x] Morning run 📅 2026-11-19 ✅ 2026-11-19
+- [x] Groceries 📅 2026-11-18 ✅ 2026-11-18
+- [x] Laundry 📅 2026-11-17 ✅ 2026-11-17
+- [x] Morning run 📅 2026-11-17 ✅ 2026-11-17
+- [x] Cook for tomorrow 📅 2026-11-15 ✅ 2026-11-15
+- [x] Cook for tomorrow 📅 2026-11-14 ✅ 2026-11-14
+- [x] Cook for tomorrow 📅 2026-11-14 ✅ 2026-11-14
+- [x] Groceries 📅 2026-11-13 ✅ 2026-11-13
+- [x] Laundry 📅 2026-11-12 ✅ 2026-11-12
+- [x] Groceries 📅 2026-11-10 ✅ 2026-11-10
+- [x] Cook for tomorrow 📅 2026-11-09 ✅ 2026-11-09
+- [x] Laundry 📅 2026-11-09 ✅ 2026-11-09
+- [x] Laundry 📅 2026-11-07 ✅ 2026-11-07
+- [x] Cook for tomorrow 📅 2026-11-06 ✅ 2026-11-06
+- [x] Groceries 📅 2026-11-05 ✅ 2026-11-05
+- [x] Groceries 📅 2026-11-05 ✅ 2026-11-05
+- [x] Morning run 📅 2026-11-02 ✅ 2026-11-02
+- [x] Laundry 📅 2026-11-02 ✅ 2026-11-02
+- [x] Groceries 📅 2026-10-31 ✅ 2026-10-31
