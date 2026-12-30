@@ -648,6 +648,8 @@ Existing icons stay together on the first page. The chevrons hang over the headi
 
 The arrow keys choose while they move, like in the date pills of the same dialog, and turn the page at the left and right edge. The number of columns is read from the layout, since phones show 4 and wider windows 8 ([[packages/plugin/src/view/modals/palette.ts#paletteColumns]]).
 
+Swipes over the icons turn the page too. They follow the rules of the swipes on task rows, including the guard at the screen edges, but not the "Swipe actions" setting: turning a page changes no task. See [[packages/plugin/src/view/modals/palette.ts#pageSwipes]].
+
 The new icons are also defaults for keywords in list names, checked after the older keywords, so only lists that showed the folder change. Their English keywords count only as whole words: short ones like "car" and "art" are in many others.
 
 <option outcome="rejected">

@@ -36,6 +36,7 @@ A valid value in the file wins over one saved in the settings; color and icon ar
 - defines:: [[openspec:task-lists#Writing the list appearance]]
 - defines:: [[openspec:task-lists#List appearance dialog]]
 - defines:: [[openspec:task-lists#Pages of icons]]
+- defines:: [[openspec:task-lists#Swipes on the icons]]
 - defines:: [[openspec:task-lists#Keyboard in the color and icon palettes]]
 - defines:: [[openspec:task-lists#Layout and grouping in the frontmatter]]
 - defines:: [[openspec:settings#Layout property names]]

@@ -265,6 +265,8 @@
 
 .qx-appear-icons {
   display: grid;
+  // Sideways swipes turn the page (see `pageSwipes`); up and down scrolls the dialog
+  touch-action: pan-y;
   grid-template-columns: repeat(8, 1fr);
   gap: 8px;
   @include phone {

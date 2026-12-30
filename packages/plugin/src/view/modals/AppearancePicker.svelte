@@ -6,7 +6,7 @@
   import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import { colorName } from "./modals";
-  import { paletteColumns, paletteMove } from "./palette";
+  import { pageSwipes, paletteColumns, paletteMove } from "./palette";
 
   let {
     color = $bindable(),
@@ -163,7 +163,7 @@
   </span>
 </div>
 <!-- svelte-ignore a11y_interactive_supports_focus -->
-<div class="qx-appear-icons {listColorClass(color)}" style:--qx-c={listColorVar(color)} role="radiogroup" aria-label={tr("modal.icon")} onkeydown={onIconKey}>
+<div class="qx-appear-icons {listColorClass(color)}" style:--qx-c={listColorVar(color)} role="radiogroup" aria-label={tr("modal.icon")} onkeydown={onIconKey} {@attach pageSwipes(turnPage)}>
   {#each icons as ic, i (ic.id)}
     <IconButton class={["qx-appear-icon-btn", { "is-on": ic.id === iconId }]} role="radio" aria-checked={ic.id === iconId} tabindex={i === iconStop ? 0 : -1} icon={ic.id} tip={ic.label} onclick={() => (iconId = ic.id)} />
   {/each}

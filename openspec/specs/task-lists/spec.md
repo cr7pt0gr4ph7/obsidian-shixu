@@ -383,7 +383,8 @@ in the file.
 A list without a saved icon SHALL get an icon from its name: rocket for project names,
 briefcase for work, book-open for study and reading, home for home and family, trending-up for
 investing, flame for passions and hobbies, and heart for health and fitness (English and Chinese
-keywords, also inside a word). A name with none of these SHALL get the icon of the second and third
+keywords, also inside a word). A name with none of these SHALL get award for competitions, tournaments
+and awards, or else the icon of the second and third
 page of the icon palette (see "Pages of icons") that has a keyword in it, such as plane for trips,
 shopping-cart for shopping or eighth-notes for music. An English keyword of these SHALL count only as
 a whole word. Any other name SHALL get folder.
@@ -396,7 +397,7 @@ a whole word. Any other name SHALL get folder.
 - **THEN** `Side project` shows the rocket icon, `Work` the briefcase, `Reading` book-open, `Family` home, `Investing` trending-up, `Hobbies` flame and `Misc` folder
 
 #### Scenario: Icons of the later pages from names
-- **THEN** `Travel 2027` shows the plane, `Groceries` the shopping cart, `Car` the car, `音乐` the notes and `Work trip` the briefcase
+- **THEN** `Travel 2027` shows the plane, `Groceries` the shopping cart, `Car` the car, `Chess tournament` the award, `音乐` the notes and `Work trip` the briefcase
 
 #### Scenario: Keyword inside a word
 - **THEN** `Cards` and `Startup` show the folder icon, not those for `car` and `art`
@@ -461,6 +462,24 @@ the page that holds the chosen icon.
 - **GIVEN** a list with the ship icon
 - **WHEN** the user opens "Edit list"
 - **THEN** the third page is shown with the ship selected
+
+### Requirement: Swipes on the icons
+
+On touch screens a swipe to the left over the icons SHALL turn to the next page and one to the right to
+the previous page, when it is released at least 40 pixels from its start. On the last and the first page
+such a swipe SHALL do nothing. What counts as a swipe SHALL be decided as on task rows (see mobile
+"Swipe recognition"). A swipe SHALL NOT change the chosen icon.
+
+#### Scenario: Swipe to the next page and back
+- **GIVEN** the first page of icons on a touch screen
+- **WHEN** the user swipes 80 pixels to the left over the icons
+- **THEN** the second page is shown and the chosen icon stays the same
+- **AND** a swipe of 80 pixels to the right shows the first page again
+
+#### Scenario: Scroll, short swipe or no page
+- **GIVEN** the first page of icons on a touch screen
+- **WHEN** the user swipes 80 pixels to the right, 30 pixels to the left, or scrolls down over the icons
+- **THEN** the first page stays
 
 ### Requirement: Keyboard in the color and icon palettes
 

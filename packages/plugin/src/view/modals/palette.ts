@@ -1,4 +1,46 @@
-// Arrow keys in a palette: the grids of colors and icons in the list and context dialogs
+// Arrow keys and swipes in a palette: the grids of colors and icons in the list and context dialogs
+import type { Attachment } from "svelte/attachments";
+import { decideSwipe, nearScreenEdge } from "#obsidian-plugin/view/mobile";
+
+/** A swipe released past this distance turns the page */
+export const SWIPE_PAGE_PX = 40;
+
+/**
+ * Swipes on a palette with pages: `turn` gets 1 for a swipe to the left (the next page) and -1 for one to the right.
+ * What counts as a swipe is decided like on a task row, and Obsidian doesn't see one here either.
+ */
+// @tg: implements:: [[openspec:task-lists#Swipes on the icons]]
+export function pageSwipes(turn: (by: 1 | -1) => void): Attachment<HTMLElement> {
+  return (el) => {
+    const ac = new AbortController();
+    let touch: { x: number; y: number; state: ReturnType<typeof decideSwipe> } | null = null;
+    /** Keep a swipe from scrolling, from choosing the icon under the finger and from Obsidian's sidebars */
+    const keep = (ev: TouchEvent) => {
+      if (ev.cancelable) ev.preventDefault();
+      ev.stopPropagation();
+    };
+    el.addEventListener("touchstart", (ev) => {
+      const p = ev.touches[0];
+      touch = ev.touches.length === 1 && !nearScreenEdge(p.clientX, window.innerWidth) ? { x: p.clientX, y: p.clientY, state: "pending" } : null;
+    }, { passive: true, signal: ac.signal });
+    el.addEventListener("touchmove", (ev) => {
+      if (!touch) return;
+      const p = ev.touches[0];
+      if (touch.state === "pending") touch.state = decideSwipe(p.clientX - touch.x, p.clientY - touch.y);
+      if (touch.state === "swipe") keep(ev);
+    }, { passive: false, signal: ac.signal });
+    el.addEventListener("touchend", (ev) => {
+      const t = touch;
+      touch = null;
+      if (t?.state !== "swipe") return;
+      keep(ev);
+      const dx = ev.changedTouches[0].clientX - t.x;
+      if (Math.abs(dx) >= SWIPE_PAGE_PX) turn(dx < 0 ? 1 : -1);
+    }, { signal: ac.signal });
+    el.addEventListener("touchcancel", () => (touch = null), { signal: ac.signal });
+    return () => ac.abort();
+  };
+}
 
 /** Where an arrow key leads: a choice by its index, or the row in which the left or right edge was passed */
 export type PaletteMove = { to: number } | { past: "left" | "right"; row: number };
