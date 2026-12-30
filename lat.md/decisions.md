@@ -5092,7 +5092,9 @@ Quick add reads an estimate, people, blockers and links after a keyword (`est 2h
 
 The keyword counts only next to a value of the right kind, as with deadlines: a duration with its unit, a link, or a name. A plain name counts only at the end of the text, because `Waiting for Bob to reply` is a title. Links need the colon of `link:`, since "link" and `[[Note]]` often stand next to each other in a title.
 
-German takes plain names by the same rule as English, one or more words with a capital letter. Every German noun has one, so `Angebot warten auf Antwort` waits for "Antwort". German therefore took only wikilinks at first; the user decided on 2026-12-30 that it works like the other languages. The preview shows whom the task waits for, and a click on the chip keeps the words in the title.
+German takes plain names by the same rule as English, one or more words with a capital letter. Every German noun has one, which is why German took only wikilinks at first; the user decided on 2026-12-30 that it takes names too, except for a list of excluded words.
+
+The list in [[packages/task-parser/src/quickAdd/quickFields.ts]] has common things to wait for (`Antwort`, `Freigabe`, `Lieferung`). Most count as endings, so that compounds like `Baugenehmigung` are covered; words that end a name (`mail` in "Ismail") count only as whole words. One such word keeps the whole phrase in the title. A noun missing from the list becomes a person, which the preview shows, and a click on its chip keeps the words in the title. `[[Antwort]]` always counts.
 
 A blocker is typed by the title of the other task ([[packages/task-store/src/blockers/blockerByTitle.ts#findBlockerByTitle]]), since nobody knows block ids by heart. Part of a title counts only if one task has it, so a wrong task never blocks silently; the preview shows which task was found.
 

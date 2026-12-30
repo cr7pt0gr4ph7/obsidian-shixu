@@ -33,11 +33,29 @@ interface FieldWords {
   minutes: string;
   /** Plain names of people (one source without groups) */
   name: string;
+  /** Words that look like a name but name a thing; a plain value with one of them stays in the title */
+  notName?: RegExp;
   examples: { estimate: string[]; waiting: string[]; blockedBy: string[]; links: string[] };
 }
 
 /** One or more words with a capital first letter */
 const CAPITALIZED = "[\\p{Lu}\\p{Lo}][\\p{L}\\p{M}\\p{N}'’.-]*(?:\\s+[\\p{Lu}\\p{Lo}][\\p{L}\\p{M}\\p{N}'’.-]*)*";
+
+/**
+ * What one waits for in German besides people, in lower case. As endings they cover compounds too (`Kundenantwort`,
+ * `Baugenehmigung`), so a word that ends a name does not belong here: `mail` would take "Ismail".
+ */
+const GERMAN_THING_ENDINGS = [
+  "antwort", "meldung", "nachricht", "reaktion", "feedback", "bescheid", "rückruf", "anruf", "e-mail", "email",
+  "freigabe", "zusage", "absage", "bestätigung", "genehmigung", "zustimmung", "entscheidung", "unterschrift", "prüfung", "abnahme", "klärung",
+  "lieferung", "sendung", "bestellung", "paket", "ersatzteil", "material", "reparatur",
+  "rechnung", "zahlung", "überweisung", "erstattung", "gutschrift", "angebot", "vertrag", "verträge",
+  "ergebnis", "unterlage", "dokument", "daten", "information", "termin", "einladung", "zugang", "zugriff",
+  "update", "review", "release", "ticket",
+];
+/** The same, but only as whole words */
+const GERMAN_THINGS = ["mail", "info", "rückgabe", "übergabe", "abgabe", "start", "ende", "beginn"];
+const GERMAN_NOT_NAME = new RegExp(`^(?:.*(?:${GERMAN_THING_ENDINGS.join("|")})|${GERMAN_THINGS.join("|")})(?:e?n|s?e|s)?[.'’-]*$`, "iu");
 
 const WORDS: Record<QuickAddLang, FieldWords> = {
   zh: {
@@ -67,8 +85,9 @@ const WORDS: Record<QuickAddLang, FieldWords> = {
     link: ["link"],
     hours: "stunden?|std\\.?|h",
     minutes: "minuten?|min\\.?|m",
-    // Every German noun has a capital letter, so `warten auf Antwort` waits for "Antwort"; its chip can be switched off
+    // Every German noun has a capital letter, so the common ones that are no people are left out
     name: CAPITALIZED,
+    notName: GERMAN_NOT_NAME,
     examples: { estimate: ["dauert 2 std", "dauer 30 min"], waiting: ["warten auf Anna", "wartet auf [[Ben]]"], blockedBy: ["blockiert durch [[Aufgabe]]"], links: ["link: [[Notiz]]"] },
   },
 };
@@ -169,13 +188,14 @@ export function takeLinkedFields(text: string, links: string[], langs: readonly 
   }
   // Names: the keyword in any case, the names with the case they need, up to the end
   for (const l of langs) {
-    const { name, waiting } = WORDS[l];
+    const { name, notName, waiting } = WORDS[l];
     const kw = new RegExp(`(?:^|\\s)${keyword(waiting)}`, "giu");
     const people = new RegExp(`^((?:${name}|${LINK_MASK})(?:${SEP}(?:${name}|${LINK_MASK}))*)$`, "u");
     for (const m of rest.matchAll(kw)) {
       const value = rest.slice(m.index + m[0].length);
       // Chinese needs a space or a colon before a name: `等待中` is a word of its own
       if (!people.test(value) || (l === "zh" && !/[\s:：]$/.test(m[0]))) continue;
+      if (notName && value.normalize("NFC").split(/[\s,，、]+/).some((word) => notName.test(word))) continue;
       const count = value.split(LINK_MASK).length - 1;
       const own = count ? links.slice(-count) : [];
       if (!own.every(isWikilink)) continue;

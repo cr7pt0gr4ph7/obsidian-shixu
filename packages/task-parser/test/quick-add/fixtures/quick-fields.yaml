@@ -122,8 +122,11 @@ groups:
         expect: { title: Bericht, waiting: [Jörg Müller, "[[Ben]]"] }
       - input: "Bericht wartet auf [[Anna]] und Folien"
         expect: { title: Bericht und Folien, waiting: ["[[Anna]]"] }
-      - input: Angebot warten auf Antwort
-        expect: { title: Angebot, waiting: [Antwort] }
+      # Names that end like a word of the list, and a noun that is not in it
+      - input: Bericht warten auf Ismail
+        expect: { title: Bericht, waiting: [Ismail] }
+      - input: Bericht warten auf Handwerker
+        expect: { title: Bericht, waiting: [Handwerker] }
       - input: Warten auf Anna
         expect: { waiting: [Anna] }
 
@@ -133,6 +136,17 @@ groups:
     cases:
       - input: [Lesen beim Warten auf den Bus, Warten auf Antwort von Anna, Warten auf die Antwort, Bericht erwartet auf Papier]
         expect: {}
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links#German words that are no people]]
+  - name: German words that are no people
+    languages: [de]
+    cases:
+      - input: [Warten auf Antwort, Angebot warten auf Antwort, Angebot wartet auf Rückmeldung, Bau wartet auf Baugenehmigung, Umzug warten auf Antworten, Test warten auf Ergebnisse, Antrag warten auf Mail, Antrag warten auf Freigabe Budget, "Antrag warten auf Anna, Unterlagen"]
+        expect: {}
+      - input: "Angebot warten auf [[Antwort]]"
+        expect: { title: Angebot, waiting: ["[[Antwort]]"] }
+      - input: Angebot warten auf Antwort morgen
+        expect: { title: Angebot warten auf Antwort, due: 2026-12-06 }
 
   - name: Keywords of languages that are off
     languages: [de]

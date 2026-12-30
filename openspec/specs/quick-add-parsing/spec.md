@@ -618,8 +618,10 @@ MAY be followed by a colon:
   the title.
 - People SHALL be wikilinks anywhere in the text, or plain names at its end once dates, times, priority,
   tags and the other fields are taken out: in English and German one or more words with a capital first
-  letter, in Chinese one word after a space or colon. In German this includes any noun
-  (`warten auf Antwort`), since all of them have a capital letter. The task SHALL wait since today unless `[since::…]` says otherwise.
+  letter, in Chinese one word after a space or colon. In German, where every noun has a
+  capital letter, plain names SHALL NOT count if one of their words is a common thing to wait for, such as
+  `Antwort`, `Rückmeldung`, `Freigabe` or `Lieferung`, its plural or a compound ending in it
+  (`Baugenehmigung`); other nouns do count. The task SHALL wait since today unless `[since::…]` says otherwise.
 - Blockers SHALL be wikilinks; links SHALL be wikilinks, Markdown links to web pages and web addresses.
 - Several people, blockers or links SHALL be separated by commas (`,`, `，` or `、`).
 
@@ -682,8 +684,13 @@ language's keyword help in the settings SHALL list examples of all four.
 
 #### Scenario: People in German
 - **GIVEN** only German is enabled
-- **WHEN** the user enters `Bericht wartet auf Anna morgen`, `Bericht warten auf Jörg Müller, [[Ben]]` or `Angebot warten auf Antwort`
-- **THEN** the first task is titled `Bericht`, dated tomorrow and waits for Anna, the second waits for Jörg Müller and `[[Ben]]`, and the third is titled `Angebot` and waits for "Antwort"
+- **WHEN** the user enters `Bericht wartet auf Anna morgen` or `Bericht warten auf Jörg Müller, [[Ben]]`
+- **THEN** the first task is titled `Bericht`, dated tomorrow and waits for Anna, the second waits for Jörg Müller and `[[Ben]]`
+
+#### Scenario: German words that are no people
+- **GIVEN** only German is enabled
+- **WHEN** the user enters `Angebot warten auf Antwort`, `Bau wartet auf Baugenehmigung` or `Antrag warten auf Anna, Unterlagen`
+- **THEN** the title is the whole text and the task waits for nobody
 
 #### Scenario: Waiting for something else in German
 - **GIVEN** only German is enabled
