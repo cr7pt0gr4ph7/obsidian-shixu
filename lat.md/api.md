@@ -4,7 +4,7 @@ openspec: [plugin-api]
 ---
 # Plugin API
 
-The functions other plugins and scripts call through `app.plugins.plugins["quiet-tasks"].api`, and the terms they share. The README's "API for Scripts" section is the user-facing reference.
+The functions other plugins and scripts call through `app.plugins.plugins["quiet-tasks"].api`, and the terms they share. `docs/plugin-api.md` is the user-facing reference, `docs/plugin-api.zh.md` its Chinese version.
 
 ## API object
 

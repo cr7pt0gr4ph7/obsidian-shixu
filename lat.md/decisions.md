@@ -3673,7 +3673,7 @@ A CSS size container on the view's root with container queries: size containment
 
 The plugin API is a separate object with the documented functions, returning plain copies of tasks with readable field names; the task store stays internal.
 
-The store mutates tasks in place, re-assigns ids when files are re-read and uses internal names (`due`, `" "`, `"x"`); a script that used it would break on any refactoring. Only what the README documents is promised, and `version` rises when a documented call changes.
+The store mutates tasks in place, re-assigns ids when files are re-read and uses internal names (`due`, `" "`, `"x"`); a script that used it would break on any refactoring. Only what `docs/plugin-api.md` documents is promised, and `version` rises when a documented call changes.
 
 <option id="document-store" outcome="rejected">
 

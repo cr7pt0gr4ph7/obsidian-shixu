@@ -1,6 +1,6 @@
 // The API for other plugins and scripts: `app.plugins.plugins["quiet-tasks"].api`. A facade over the task store that holds
 // no state of its own: it returns plain copies of tasks with public field names and calls the store's operations,
-// so that changes made here behave like the same changes made in the view. What the README documents is promised.
+// so that changes made here behave like the same changes made in the view. What docs/plugin-api.md documents is promised.
 import { EXTRA_FIELDS, extraDefaults, extraPatch, linkedFields, type FieldContext } from "./fields";
 import { hasTag, isValidTag, mergeTags } from "@quiet-tasks/task-parser/text/tags";
 import { addDays, fmtDate, parseDate, today } from "@quiet-tasks/utilities/dates";
