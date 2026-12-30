@@ -106,7 +106,7 @@ describe("estimate, people, blockers and links in quick add", () => {
     const desc = (name: string) => text(settingRow(el, name).querySelector(".setting-item-description"));
     for (const x of ["est 2h", "waiting for Alice", "blocked by [[Task]]", "link: [[Note]]"]) expect(desc("English")).toContain(x);
     for (const x of ["预计2小时", "等待 张三", "受阻于[[事项]]", "链接：[[笔记]]"]) expect(desc("Chinese (中文)")).toContain(x);
-    for (const x of ["dauert 2 std", "warten auf [[Anna]]"]) expect(desc("German (Deutsch)")).toContain(x);
+    for (const x of ["dauert 2 std", "warten auf Anna", "wartet auf [[Ben]]"]) expect(desc("German (Deutsch)")).toContain(x);
   });
 
   it("keeps the title and an own field name of the API's literal titles", async () => {

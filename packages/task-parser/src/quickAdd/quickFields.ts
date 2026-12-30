@@ -31,10 +31,13 @@ interface FieldWords {
   link: string[];
   hours: string;
   minutes: string;
-  /** Plain names of people (one source without groups); null where every noun looks like one */
-  name: string | null;
+  /** Plain names of people (one source without groups) */
+  name: string;
   examples: { estimate: string[]; waiting: string[]; blockedBy: string[]; links: string[] };
 }
+
+/** One or more words with a capital first letter */
+const CAPITALIZED = "[\\p{Lu}\\p{Lo}][\\p{L}\\p{M}\\p{N}'’.-]*(?:\\s+[\\p{Lu}\\p{Lo}][\\p{L}\\p{M}\\p{N}'’.-]*)*";
 
 const WORDS: Record<QuickAddLang, FieldWords> = {
   zh: {
@@ -54,18 +57,19 @@ const WORDS: Record<QuickAddLang, FieldWords> = {
     link: ["link"],
     hours: "hours?|hrs?|h",
     minutes: "minutes?|mins?|m",
-    name: "[\\p{Lu}\\p{Lo}][\\p{L}\\p{M}\\p{N}'’.-]*(?:\\s+[\\p{Lu}\\p{Lo}][\\p{L}\\p{M}\\p{N}'’.-]*)*",
+    name: CAPITALIZED,
     examples: { estimate: ["est 2h", "takes 30 min", "estimate 1h30m"], waiting: ["waiting for Alice", "waiting on [[Bob]]"], blockedBy: ["blocked by [[Task]]"], links: ["link: [[Note]]"] },
   },
   de: {
     estimate: ["dauert", "dauer", "schätzung", "schaetzung"],
-    waiting: ["warten auf", "warte auf"],
+    waiting: ["warten auf", "warte auf", "wartet auf"],
     blockedBy: ["blockiert durch", "blockiert von"],
     link: ["link"],
     hours: "stunden?|std\\.?|h",
     minutes: "minuten?|min\\.?|m",
-    name: null,
-    examples: { estimate: ["dauert 2 std", "dauer 30 min"], waiting: ["warten auf [[Anna]]"], blockedBy: ["blockiert durch [[Aufgabe]]"], links: ["link: [[Notiz]]"] },
+    // Every German noun has a capital letter, so `warten auf Antwort` waits for "Antwort"; its chip can be switched off
+    name: CAPITALIZED,
+    examples: { estimate: ["dauert 2 std", "dauer 30 min"], waiting: ["warten auf Anna", "wartet auf [[Ben]]"], blockedBy: ["blockiert durch [[Aufgabe]]"], links: ["link: [[Notiz]]"] },
   },
 };
 
@@ -166,7 +170,6 @@ export function takeLinkedFields(text: string, links: string[], langs: readonly 
   // Names: the keyword in any case, the names with the case they need, up to the end
   for (const l of langs) {
     const { name, waiting } = WORDS[l];
-    if (!name) continue;
     const kw = new RegExp(`(?:^|\\s)${keyword(waiting)}`, "giu");
     const people = new RegExp(`^((?:${name}|${LINK_MASK})(?:${SEP}(?:${name}|${LINK_MASK}))*)$`, "u");
     for (const m of rest.matchAll(kw)) {
