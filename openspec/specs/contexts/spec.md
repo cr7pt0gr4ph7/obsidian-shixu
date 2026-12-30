@@ -46,6 +46,8 @@ be saved like the other sidebar groups.
 
 The "New context" and "Edit context" dialogs SHALL have a name field, the color and icon picker
 (see "Context color and icon"), the tags and the default list (see "Default list of a context").
+In front of the title "Edit context" SHALL be the context's icon in its color, which follows the color and
+icon chosen in the dialog; "New context" SHALL have none.
 The tags SHALL be shown as badges like in "Modify tags" (see task-detail), followed by an input with
 tag suggestions (parent paths of nested tags included, the context's own tags left out). Picking a
 suggestion, or Enter with a typed tag, SHALL add a badge and empty the input. Each badge SHALL have an
@@ -66,6 +68,11 @@ Escape SHALL cancel.
 - **GIVEN** the context `Work` with the tag `work`
 - **WHEN** the user chooses "Edit context" on `Work`, renames it to `Job` and saves
 - **THEN** "My contexts" lists `Job` in the place of `Work`, with the tag `work`
+
+#### Scenario: Icon in the title
+- **GIVEN** the context `Work` with the color blue and the icon briefcase
+- **WHEN** the user opens "Edit context" on `Work`
+- **THEN** a blue briefcase is shown in front of the title; picking rose and the rocket icon turns it into a rose rocket
 
 #### Scenario: Rename the chosen context
 - **GIVEN** the context `Work` is chosen

@@ -685,8 +685,28 @@ describe("task lists", () => {
       expect(m.querySelector(".qx-appear-swatch.c-green")!.getAttribute("aria-label")).toContain("Work");
       await h.click(m.querySelector(".qx-appear-swatch.c-rose")!);
       expect(m.querySelector(".qx-appear-badge")!.classList).toContain("c-rose");
+      expect(h.modal.titleEl.querySelector(".qx-title-ic")!.classList).toContain("c-rose");
       await h.click(h.button("Cancel", m));
       expect(h.saved.listColors.Home).toBe("blue");
+    });
+  });
+
+  describe("icon in the title of the list dialog", () => {
+    // @tg: verifies:: [[openspec:task-lists#List appearance dialog#Icon in the title]]
+    it("shows the list's icon in its color before the title and follows the picker", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: "---\nicon: rocket\ncolor: \"#2563eb\"\n---\n- [ ] a" }, settings: FM });
+      await listMenu(h, "Work", "Edit list");
+      const title = h.modal.titleEl;
+      const ic = title.firstElementChild as HTMLElement;
+      expect(ic.dataset.icon).toBe("rocket");
+      expect(ic.style.getPropertyValue("--qx-c")).toBe("#2563eb");
+      expect(title.textContent).toBe("Edit list");
+      await h.click(h.modal.contentEl.querySelector(".qx-appear-swatch.c-teal")!);
+      await h.click(h.modal.contentEl.querySelector(".qx-appear-icon-btn[data-icon='star']")!);
+      expect(title.querySelectorAll(".qx-title-ic")).toHaveLength(1);
+      expect(ic.classList).toContain("c-teal");
+      expect(ic.style.getPropertyValue("--qx-c")).toBe("");
+      expect(ic.dataset.icon).toBe("star");
     });
   });
 

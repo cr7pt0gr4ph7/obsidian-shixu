@@ -23,6 +23,7 @@ export class ContextModal extends SvelteModal {
       app: this.app,
       store: this.store,
       name: this.name,
+      titleEl: this.titleEl,
       onSaved: this.onSaved,
       close: () => this.close(),
     });

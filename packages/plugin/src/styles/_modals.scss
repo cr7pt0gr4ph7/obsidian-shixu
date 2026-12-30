@@ -427,6 +427,21 @@
   }
 }
 
+// "Edit list" and "Edit context": the icon of the list or context in front of the title
+.modal:has(.qx-modal) .modal-title:has(.qx-title-ic) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qx-list-ic.qx-title-ic {
+  cursor: inherit;
+  &:hover {
+    transform: none;
+    background: color-mix(in srgb, var(--qx-c, var(--qx-primary)) 14%, transparent);
+  }
+}
+
 .modal .qx-modal button:not(.clickable-icon) {
   box-shadow: none;
   border: none;

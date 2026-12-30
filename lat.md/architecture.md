@@ -222,6 +222,8 @@ The new task, list appearance and context dialogs are Obsidian modals that mount
 
 Code: [[packages/ui-obsidian/src/modals/svelteModal.ts#SvelteModal]], [[packages/plugin/src/view/modals/appearance.ts#ListAppearanceModal]], [[packages/plugin/src/view/modals/context.ts#ContextModal]] (it shares the color and icon picker with "Edit list"), [[packages/ui-obsidian/src/modals/confirm.ts#ConfirmModal]], [[packages/ui-obsidian/src/modals/prompt.ts#TextPromptModal]].
 
+"Edit list" and "Edit context" show the edited item's icon in front of the title, in the color and with the icon chosen in the dialog so far. Obsidian's title element lies outside the mounted component, so `packages/plugin/src/view/modals/TitleIcon.svelte` moves its icon there. "New context" has none, since there is no context yet.
+
 ### Statistics and reports
 
 The statistics board and the Markdown report builders read the store and compute counts over top-level tasks. The figures of the board are computed apart from its markup, so they can be tested without a DOM.

@@ -16,7 +16,7 @@ export class ListAppearanceModal extends SvelteModal {
   onOpen() {
     this.contentEl.classList.add("qx-modal", "qx-appear-modal");
     this.titleEl.setText(tr("view.editList"));
-    this.mountContent(ListAppearance, { store: this.store, listName: this.listName, rename: this.rename, close: () => this.close() });
+    this.mountContent(ListAppearance, { store: this.store, listName: this.listName, titleEl: this.titleEl, rename: this.rename, close: () => this.close() });
     // Obsidian focuses the first field or button itself once the dialog is open
     window.setTimeout(() => {
       const name = this.contentEl.querySelector<HTMLInputElement>(".qx-list-name");

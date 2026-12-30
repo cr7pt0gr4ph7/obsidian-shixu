@@ -14,7 +14,7 @@ describe("ListAppearance", () => {
     const applied: unknown[] = [];
     store.saveListProperties = (async (...args: unknown[]) => void applied.push(args)) as never;
     let closed = 0;
-    const { container } = render(ListAppearance, { props: { store, listName: "Work", close: () => closed++ } });
+    const { container } = render(ListAppearance, { props: { store, listName: "Work", titleEl: document.createElement("div"), close: () => closed++ } });
     const swatches = [...container.querySelectorAll<HTMLElement>(".qx-appear-swatch")];
     const icons = [...container.querySelectorAll<HTMLElement>(".qx-appear-icon-btn")];
     expect(swatches.filter((s) => s.textContent === "✓")).toHaveLength(1);

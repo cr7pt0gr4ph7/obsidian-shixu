@@ -409,7 +409,8 @@ a whole word. Any other name SHALL get folder.
 
 The user SHALL be able to change color and icon in the "Edit list" dialog, opened from a
 list's icon or from the list menu ("Edit list"); it shows a live preview and, for each color,
-which lists already use it. The color choices SHALL end with a "Custom color" swatch (see "Custom
+which lists already use it. In front of the dialog's title SHALL be the list's icon in its color, which
+follows the color and icon chosen in the dialog. The color choices SHALL end with a "Custom color" swatch (see "Custom
 color in the list appearance dialog"). The dialog SHALL also hold the list's name (see "Renaming
 lists"), its goals (see "Goals in the list dialog") and its defaults for new tasks (see "List defaults in the list dialog"). "Apply" SHALL save only what the user changed in the
 dialog: a changed color or icon is written into the list file (see "Writing the list appearance")
@@ -427,6 +428,11 @@ settings only; changed defaults are written into the list file (see "Writing the
 #### Scenario: Live preview
 - **WHEN** the user picks a color or an icon in the dialog
 - **THEN** the preview shows the new color and icon before "Apply" is clicked
+
+#### Scenario: Icon in the title
+- **GIVEN** the list `Work` has the rocket icon and the color blue
+- **WHEN** the user opens "Edit list" for `Work`
+- **THEN** a blue rocket is shown in front of the title "Edit list"; picking teal and the star icon turns it into a teal star
 
 #### Scenario: Colors in use
 - **GIVEN** the list `Work` is blue

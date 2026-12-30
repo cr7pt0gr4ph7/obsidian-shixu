@@ -9,6 +9,7 @@
   import { isCalendarDate, tagsOfInput, WEEKDAYS } from "@quiet-tasks/task-store/lists/defaults";
   import { today } from "@quiet-tasks/utilities/dates";
   import AppearancePicker from "./AppearancePicker.svelte";
+  import TitleIcon from "./TitleIcon.svelte";
   import PillGroup from "@quiet-tasks/ui-controls/PillGroup.svelte";
   import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
   import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
@@ -22,9 +23,10 @@
   let {
     store,
     listName,
+    titleEl,
     rename,
     close,
-  }: { store: TaskStore; listName: string; rename: (to: string) => Promise<string | null>; close: () => void } = $props();
+  }: { store: TaskStore; listName: string; titleEl: HTMLElement; rename: (to: string) => Promise<string | null>; close: () => void } = $props();
 
   // What the dialog opened with: "Apply" saves only the values that differ from these
   // svelte-ignore state_referenced_locally
@@ -106,6 +108,8 @@
     void apply();
   }
 </script>
+
+<TitleIcon {titleEl} {color} {iconId} />
 
 <input class="qx-modal-input qx-list-name" type="text" placeholder={tr("view.listName")} {@attach tooltip(tr("view.listName"))} bind:value={name} onkeydown={onNameKey} />
 

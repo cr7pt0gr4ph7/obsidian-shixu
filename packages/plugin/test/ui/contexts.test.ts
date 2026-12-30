@@ -721,6 +721,23 @@ describe("contexts", () => {
       expect(h.modal.contentEl.querySelector<HTMLElement>(".qx-appear-icon-btn.is-on")!.dataset.icon).toBe("layers");
     });
 
+    // @tg: verifies:: [[openspec:contexts#Context dialog#Icon in the title]]
+    it("shows the icon in the title of Edit context, but not of New context", async () => {
+      const h = await setup({ settings: { contexts: [WORK] } });
+      await contextMenu(h, "Work", "Edit context");
+      const ic = h.modal.titleEl.firstElementChild as HTMLElement;
+      expect(ic.classList).toContain("c-blue");
+      expect(ic.dataset.icon).toBe("briefcase");
+      await h.click(h.modal.contentEl.querySelector(".qx-appear-swatch.c-rose")!);
+      await h.click(h.modal.contentEl.querySelector('.qx-appear-icon-btn[data-icon="rocket"]')!);
+      expect(ic.classList).toContain("c-rose");
+      expect(ic.dataset.icon).toBe("rocket");
+      await h.click(h.button("Cancel", h.modal.contentEl));
+      await h.click(plusButton(h)!);
+      expect(h.modal.titleEl.textContent).toBe("New context");
+      expect(h.modal.titleEl.querySelector(".qx-title-ic")).toBeNull();
+    });
+
     // @tg: verifies:: [[openspec:contexts#Context color and icon#Change color and icon]]
     it("saves the color and icon picked in the dialog", async () => {
       const h = await setup({ settings: { contexts: [WORK] } });

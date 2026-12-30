@@ -13,6 +13,7 @@
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import AppearancePicker from "./AppearancePicker.svelte";
   import ContextTags from "./ContextTags.svelte";
+  import TitleIcon from "./TitleIcon.svelte";
   import { suggester } from "@quiet-tasks/ui-obsidian/suggest/picker";
 
   // @tg: implements:: [[openspec:contexts#Context dialog]] {reviewed: "fp:8d9ca1663658"}
@@ -20,9 +21,10 @@
     app,
     store,
     name: original,
+    titleEl,
     onSaved,
     close,
-  }: { app: App; store: TaskStore; name: string | null; onSaved: () => void | Promise<void>; close: () => void } = $props();
+  }: { app: App; store: TaskStore; name: string | null; titleEl: HTMLElement; onSaved: () => void | Promise<void>; close: () => void } = $props();
 
   // svelte-ignore state_referenced_locally
   const existing = findContext(store.getSettings().contexts, original);
@@ -81,6 +83,8 @@
     void save();
   }
 </script>
+
+{#if existing}<TitleIcon {titleEl} {color} {iconId} />{/if}
 
 <input class="qx-modal-input qx-context-name" type="text" placeholder={tr("view.contextName")} {@attach tooltip(tr("view.contextName"))} bind:value={name} bind:this={nameEl} {onkeydown} />
 
