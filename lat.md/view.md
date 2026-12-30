@@ -120,7 +120,7 @@ Which task shows on which day follows one rule for all of them, including multi-
 
 Each board keeps the day, week or month it was moved to and its own collapsed day cards; "My day" can collapse the cards after the first, "My week" all seven.
 
-In the heatmap of "My month", the day under the pointer gets a tint over its shade. It does not grow: its number would change size and place, and the selected day's ring would touch the next day.
+In the heatmap of "My month", the day under the pointer gets a tint over its shade and a bolder number (weight 700 instead of 600). It does not grow: its number would change size and place, and the selected day's ring would touch the next day.
 
 "Schedule" also lists the shelved tasks of its day, with the shelf icon ([[decisions#Shelved tasks stay in Schedule]]). Its line at the current minute and that of the timeline share one style: in front of the tasks and half transparent, so it is seen across a task without hiding its title.
 
