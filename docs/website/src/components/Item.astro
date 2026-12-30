@@ -1,0 +1,26 @@
+---
+// A title and a sentence under a thin line
+interface Props {
+  title: string;
+  text: string;
+}
+const { title, text } = Astro.props;
+---
+
+<div class="item">
+  <h3 class="h3-small">{title}</h3>
+  <p class="text">{text}</p>
+</div>
+
+<style>
+  .item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 18px;
+    border-top: 1.5px solid var(--line);
+  }
+  :global(.on-dusk) .item {
+    border-color: var(--line-dusk);
+  }
+</style>

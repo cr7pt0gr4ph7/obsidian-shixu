@@ -1,0 +1,28 @@
+---
+import Logo from "../components/Logo.astro";
+import { TEXTS } from "../i18n";
+import Page from "../layouts/Page.astro";
+
+const { notFound } = TEXTS.en;
+---
+
+<Page lang="en" title={notFound.title} description={notFound.text} hidden>
+  <main class="on-dusk pad">
+    <Logo size={72} />
+    <h1 class="h2">{notFound.title}</h1>
+    <p class="text text-large">{notFound.text}</p>
+    <a class="button button-accent" href="/">{notFound.link}</a>
+  </main>
+</Page>
+
+<style>
+  main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 22px;
+    min-height: 100vh;
+    padding-block: 48px;
+  }
+</style>

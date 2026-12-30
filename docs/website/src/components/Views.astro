@@ -1,0 +1,145 @@
+---
+import { Image } from "astro:assets";
+import matrix from "../assets/matrix.png";
+import month from "../assets/month.png";
+import board from "../assets/week-board.png";
+import list from "../assets/week-list.png";
+import type { Texts } from "../i18n";
+import Item from "./Item.astro";
+
+interface Props {
+  t: Texts;
+}
+const { views } = Astro.props.t;
+---
+
+<section class="pad section" id="views">
+  <div class="wrap views">
+    <h2 class="h2">{views.title}</h2>
+    <div class="list">
+      <div class="words">
+        <h3 class="h3-big">{views.list.title}</h3>
+        <p class="text">{views.list.text}</p>
+      </div>
+      <div class="frame">
+        <Image src={list} alt={views.list.picture} widths={[480, 800, 1200, 1734]} sizes="(min-width: 1290px) 780px, (min-width: 1000px) 62vw, 90vw" />
+      </div>
+    </div>
+    <div class="board">
+      <div class="cols">
+        <h3 class="h3-big">{views.board.title}</h3>
+        <p class="text">{views.board.text}</p>
+      </div>
+      <div class="frame wide">
+        <Image src={board} alt={views.board.picture} widths={[760, 1140, 1520, 2280]} sizes="(min-width: 1290px) 1136px, (min-width: 860px) 90vw, 760px" />
+      </div>
+    </div>
+    <div class="cols pair">
+      <div class="view">
+        <Image class="matrix" src={matrix} alt={views.matrix.picture} widths={[480, 800, 1140, 1530]} sizes="(min-width: 1290px) 560px, (min-width: 980px) 45vw, 90vw" />
+        <div class="words">
+          <h3 class="h3">{views.matrix.title}</h3>
+          <p class="text">{views.matrix.text}</p>
+        </div>
+      </div>
+      <div class="view">
+        <div class="month">
+          <Image src={month} alt={views.month.picture} widths={[320, 632]} sizes="350px" />
+        </div>
+        <div class="words">
+          <h3 class="h3">{views.month.title}</h3>
+          <p class="text">{views.month.text}</p>
+        </div>
+      </div>
+    </div>
+    <div class="cols more">
+      {views.more.map((item) => <Item {...item} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .views {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(40px, 5vw, 64px);
+  }
+  .text {
+    font-size: 18px;
+  }
+  .list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 28px 56px;
+  }
+  .words {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .list .words {
+    flex: 1 1 300px;
+  }
+  .frame {
+    overflow: hidden;
+    padding: 12px 12px 0;
+    border-radius: 20px;
+    background: var(--panel);
+  }
+  .list .frame {
+    flex: 2.4 1 min(560px, 100%);
+    min-width: 0;
+  }
+  .frame img {
+    width: 100%;
+    border-radius: 10px 10px 0 0;
+  }
+  /* Seven days need room: on narrow screens the picture runs out of its frame */
+  .wide img {
+    min-width: 760px;
+    max-width: none;
+  }
+  .board {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .board .cols {
+    --gap: 10px 64px;
+  }
+  .pair {
+    --gap: 40px;
+  }
+  .view {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .view .words {
+    gap: 8px;
+  }
+  .matrix {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 20px;
+    background: var(--panel);
+    object-fit: cover;
+    object-position: left top;
+  }
+  .month {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    border-radius: 20px;
+    background: var(--pale);
+  }
+  .month img {
+    width: auto;
+    height: 86%;
+    border-radius: 16px;
+  }
+  .more {
+    --gap: 32px 40px;
+  }
+</style>

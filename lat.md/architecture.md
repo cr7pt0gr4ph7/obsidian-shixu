@@ -313,7 +313,7 @@ Realizes: [[import]].
 
 ## Packages
 
-The repository is a pnpm workspace with its packages in `packages/` and `packages/integrations/`. The paths in these files start at the repository root.
+The repository is a pnpm workspace with its packages in `packages/` and `packages/integrations/`, and the [[architecture#Packages#Website]] in `docs/website/`. The paths in these files start at the repository root.
 
 The plugin is in `packages/plugin/`. These packages have no build of their own and are imported by their name, such as `@quiet-tasks/i18n`:
 
@@ -342,6 +342,18 @@ The address of the GitHub repository is the `repository` field of `packages/plug
 Within the plugin, `#obsidian-plugin/view/sections` stands for `src/view/sections.ts`, and other packages use their own name in the same way, through the `imports` field of each `package.json`.
 
 Realizes: [[decisions#One pnpm workspace for all packages]], [[decisions#Build steps at the same time, with TypeScript 7]], [[decisions#Unchanged build steps from a cache]], [[decisions#Apps outside Obsidian in packages/integrations]], [[decisions#Packages without Obsidian below the plugin]], [[decisions#Imports start at the package's source folder]].
+
+### Website
+
+The site at `https://quiet-tasks.md` is an Astro project in `docs/website/`: one page of plain HTML, with a script only for the box that shows quick add.
+
+[[docs/website/src/quickAdd.ts#readQuickAdd]] reads and writes the visitor's text with the plugin's own `packages/task-parser`, so the box can't promise something the plugin doesn't do. The texts are in `src/i18n/`, one file per language, the addresses in `src/links.ts`. [[docs/website/src/logo.ts#logoSvg]] draws the logo for the page, the favicon and the picture that apps show with a link. Fonts are served from the site itself: opening the page contacts no other server.
+
+`docs/website/example-vault/` is the vault with made-up tasks that the pictures in `src/assets/` show. `docs/website/README.md` says how to open it, and how to add a language.
+
+The root `build` and `check` leave the site out: its scripts have other names than the ones they run. `.github/workflows/website.yml` builds it on pull requests that touch it or the parser, and publishes it to GitHub Pages when they reach `v2`.
+
+Realizes: [[decisions#Website as a package of the workspace]].
 
 ### Interface packages
 

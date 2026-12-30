@@ -1,0 +1,55 @@
+---
+import type { Texts } from "../i18n";
+import { LINKS } from "../links";
+import Logo from "./Logo.astro";
+
+interface Props {
+  t: Texts;
+}
+const { footer } = Astro.props.t;
+---
+
+<footer class="on-dusk pad">
+  <div class="wrap">
+    <a class="home" href="#top"><Logo /><span>Quiet Tasks</span></a>
+    <nav aria-label={footer.label}>
+      <a href={LINKS.repository}>{footer.source}</a>
+      <a href={LINKS.fileFormat}>{footer.fileFormat}</a>
+      <a href={LINKS.searchSyntax}>{footer.searchSyntax}</a>
+      <a href={LINKS.issues}>{footer.issues}</a>
+      <a href={LINKS.license}>{footer.license}</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  footer {
+    padding-block: 44px 48px;
+  }
+  .wrap,
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .wrap {
+    justify-content: space-between;
+    gap: 16px 40px;
+  }
+  nav {
+    gap: 4px 28px;
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: 500 16px/1.2 var(--sans);
+  }
+  .home {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font: 600 19px/1.2 var(--sans);
+    text-decoration: none;
+  }
+</style>

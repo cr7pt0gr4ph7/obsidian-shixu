@@ -4,6 +4,10 @@ packages/*/test/*.png
 packages/integrations/*/test/*.png
 data.json
 data.json.backup*
+# The settings of the vault behind the website's pictures
+!docs/website/example-vault/.obsidian/plugins/quiet-tasks/data.json
+docs/website/example-vault/.obsidian/workspace*.json
+docs/website/example-vault/.obsidian/plugins/quiet-tasks/manifest.json
 .DS_Store
 Thumbs.db
 # Build output only goes into Release assets, not into the repository
@@ -14,6 +18,7 @@ packages/plugin/manifest.json
 .test-build/
 dist/
 *.tsbuildinfo
+.astro/
 
 # tg / lat.md cache
 lat.md/.cache/

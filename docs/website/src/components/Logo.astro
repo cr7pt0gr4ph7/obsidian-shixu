@@ -1,0 +1,10 @@
+---
+import { logoSvg } from "../logo";
+
+interface Props {
+  size?: number;
+}
+const { size = 40 } = Astro.props;
+---
+
+<Fragment set:html={logoSvg({ size, attributes: 'aria-hidden="true"' })} />

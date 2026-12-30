@@ -1,0 +1,128 @@
+---
+import { Image } from "astro:assets";
+import day from "../assets/my-day.png";
+import type { Texts } from "../i18n";
+import { LINKS } from "../links";
+import Logo from "./Logo.astro";
+
+interface Props {
+  t: Texts;
+}
+const { t } = Astro.props;
+---
+
+<header class="on-dusk pad" id="top">
+  <div class="wrap">
+    <nav aria-label={t.nav.label}>
+      <a class="home" href="#top"><Logo /><span>Quiet Tasks</span></a>
+      <div class="links">
+        <a href="#views">{t.nav.views}</a>
+        <a href="#extensions">{t.nav.extensions}</a>
+        <a href={LINKS.repository}>{t.nav.github}</a>
+      </div>
+    </nav>
+    <div class="words">
+      <h1>{t.hero.title}</h1>
+      <p class="lead">{t.hero.text}</p>
+      <div class="actions">
+        <a class="button button-accent" href={LINKS.obsidian}>{t.install.obsidian}</a>
+        <a class="link" href="#manual">{t.install.manually}</a>
+      </div>
+    </div>
+    <div class="picture">
+      <Image src={day} alt={t.hero.picture} widths={[480, 800, 1040, 1600, 2080]} sizes="(min-width: 1160px) 1040px, 90vw" loading="eager" fetchpriority="high" />
+    </div>
+  </div>
+</header>
+
+<style>
+  header {
+    position: relative;
+    overflow: hidden;
+  }
+  nav,
+  .links,
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  nav {
+    position: relative;
+    z-index: 2;
+    justify-content: space-between;
+    gap: 8px 32px;
+    padding: 20px 0;
+  }
+  .home {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font: 600 19px/1.2 var(--sans);
+    text-decoration: none;
+  }
+  .links {
+    gap: 4px 28px;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: 500 16px/1.2 var(--sans);
+    text-decoration: none;
+  }
+  .words {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding: clamp(36px, 5vw, 64px) 0 clamp(36px, 4vw, 56px);
+    text-align: center;
+  }
+  h1 {
+    max-width: 12em;
+    font: 600 clamp(42px, 6vw, 76px) / 1.04 var(--sans);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .lead {
+    max-width: 36em;
+    color: var(--on-dusk);
+    font-size: 20px;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .actions {
+    justify-content: center;
+    gap: 12px 24px;
+    padding-top: 6px;
+  }
+  .actions > * {
+    align-self: center;
+  }
+  .picture {
+    position: relative;
+  }
+  .picture::before {
+    content: "";
+    position: absolute;
+    top: -72px;
+    left: 50%;
+    width: min(1240px, 100vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--dusk-circle);
+    transform: translateX(-50%);
+  }
+  .picture img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1040px;
+    margin-inline: auto;
+    border-radius: 14px 14px 0 0;
+    background: #fff;
+  }
+</style>

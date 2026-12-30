@@ -1530,6 +1530,32 @@ The packages of apps for programs outside Obsidian, such as Chrome, Thunderbird 
 
 A new app gets a folder there, which the workspace `packages/integrations/*` includes. The folder is not part of the package's name: `@quiet-tasks/chrome-extension` is in `packages/integrations/chrome-extension/`. What the apps share stays in `packages/`: `packages/app-client/`, because the plugin uses it too, and `packages/webextension-client/`, because it is no app.
 
+## Website as a package of the workspace
+
+The website for `quiet-tasks.md` is an Astro project in `docs/website/`, a package of the workspace, and GitHub Pages serves it. Asked for by the user.
+
+- motivated_by:: [[decisions#One pnpm workspace for all packages]] {weight: primary, note: "the site imports the plugin's parser"}
+
+As a package it runs the parser of the plugin in the page, from the same source and lockfile. A workflow of its own publishes it, so a change to the plugin alone doesn't deploy anything, and a site that doesn't build doesn't fail the plugin's build.
+
+<option outcome="rejected">
+
+A project outside the workspace, with its own lockfile: the box that shows quick add would need a copy of the parser, which would fall behind.
+
+</option>
+
+<option outcome="rejected">
+
+Building the site in the Build workflow: every push would wait for it, though few touch it.
+
+</option>
+
+<consequence kind="bad">
+
+The packages of the site are in the shared lockfile, so updating one makes `pnpm test:affected` run every test.
+
+</consequence>
+
 ## Tooltips from aria-label
 
 Controls in the view get their tooltip text as an `aria-label` attribute instead of a `title` attribute.
