@@ -2453,7 +2453,15 @@ describe("settings: motivation", () => {
     it("has a described Goals group, with the toggle on", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { ...BASE_SETTINGS } });
       const t = settingsTab(h, "Planning, focus & motivation");
-      expect(t.el.textContent).toContain("Optional encouragement, worked out from your task lists.");
+      for (const [heading, desc] of [
+        ["What now?", "Suggests one task to do now"],
+        ["Focus", "Work on one task at a time with a timer"],
+        ["Goals", "Optional encouragement, worked out from your task lists."],
+        ["Streak", "How many days in a row you completed a task"],
+      ]) {
+        const row = [...t.el.querySelectorAll(".setting-item-heading")].find((el) => text(el.querySelector(".setting-item-name")) === heading);
+        expect(text(row!.querySelector(".setting-item-description"))).toContain(desc);
+      }
       expect(section(t.el, "Goals")).toEqual([GOAL, SHOW, "Mark goals as neglected after N days"]);
       expect(section(t.el, "Streak")).toEqual([REST, TAG, MISSED, REMIND]);
       expect(text(t.setting(SHOW).querySelector(".setting-item-description"))).not.toBe("");

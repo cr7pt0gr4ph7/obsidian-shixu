@@ -1369,6 +1369,7 @@ export class QxSettingTab extends PluginSettingTab {
         }),
     });
     const items: SettingDefinition[] = [
+      groupDescription(tr("settings.focusDesc")),
       {
         name: tr("settings.focusMode"),
         desc: tr("settings.focusModeDesc"),
@@ -1484,6 +1485,7 @@ export class QxSettingTab extends PluginSettingTab {
         type: "group",
         heading: tr("settings.whatNowHeading"),
         items: [
+          groupDescription(tr("settings.whatNowDesc")),
           {
             name: tr("settings.whatNowManualOrder"),
             desc: trHtml("settings.whatNowManualOrderDesc"),
@@ -1597,6 +1599,7 @@ export class QxSettingTab extends PluginSettingTab {
         type: "group",
         heading: tr("settings.streakHeading"),
         items: [
+          groupDescription(tr("settings.streakDesc")),
           {
             id: "restDays",
             name: tr("settings.restDays"),

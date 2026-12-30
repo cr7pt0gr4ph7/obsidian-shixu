@@ -1185,7 +1185,7 @@ color property name (ignoring case) is rejected with a notice. "Reset to default
 
 ### Requirement: Focus settings
 
-The page "Planning, focus & motivation" SHALL have a group "Focus", after "What now?", with: "Focus timer mode" ("Countdown" or "Stopwatch",
+The page "Planning, focus & motivation" SHALL have a group "Focus", after "What now?", with a description of the focus timer and: "Focus timer mode" ("Countdown" or "Stopwatch",
 initially "Countdown"); "Focus timer length" (minutes, 1 to 180, initially 25); "Short break" (1 to 60,
 initially 5); "Long break" (1 to 120, initially 15); "Long break after" (sessions, 2 to 12, initially
 4); "Start breaks automatically" (initially on); "Sound" (initially on); "System notification"
@@ -1290,7 +1290,7 @@ opened. Any number of chips, also none, MAY be chosen; unknown saved names SHALL
 
 ### Requirement: Streak settings
 
-The page "Planning, focus & motivation" SHALL end with the group "Streak", which offers, each with a description: "Rest days", one
+The page "Planning, focus & motivation" SHALL end with the group "Streak", with a description of what a streak is, which offers, each with a description: "Rest days", one
 toggle per weekday from Monday to Sunday (none chosen by default); "Day-off tag", a text field (empty by default)
 with tag suggestions as for a grouping rule's "Match"; "Allow one missed day a week" (off by default); and "Evening streak reminder" (on by default).
 The description of "Rest days" SHALL say that the streak, also of past days, follows the current
@@ -1301,7 +1301,7 @@ to an open view and SHALL NOT rewrite any list file.
 
 #### Scenario: Defaults
 - **WHEN** the user opens "Planning, focus & motivation" in the settings of a new installation
-- **THEN** "Streak" offers "Rest days" with seven toggles from Monday to Sunday, all off, an empty "Day-off tag", "Allow one missed day a week", off, and "Evening streak reminder", on
+- **THEN** "Streak" has a description and offers "Rest days" with seven toggles from Monday to Sunday, all off, an empty "Day-off tag", "Allow one missed day a week", off, and "Evening streak reminder", on
 
 #### Scenario: Choose the weekend
 - **GIVEN** "Statistics" is open, today is Monday 2026-12-21 and tasks were completed on December 17, 18 and 21 only
@@ -1396,7 +1396,7 @@ also use the Tasks plugin.
 
 ### Requirement: What now settings
 
-The page "Planning, focus & motivation" SHALL have a group "What now?", after "Day planning", with: "Manual order", a
+The page "Planning, focus & motivation" SHALL have a group "What now?", after "Day planning", with a description of the screen and: "Manual order", a
 choice between "Only as a tie-breaker" (the initial value) and "Always first", with a description
 of both (see what-now "Suggested task"); and "Duration tags", an ordered list of rows with a tag
 field with tag suggestions and a number of minutes (1 to 480), initially `5min` 5, `15min` 15,

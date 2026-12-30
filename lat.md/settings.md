@@ -95,6 +95,8 @@ The batch click is a `PlatformChoice` ([[packages/ui-obsidian/src/platform.ts#Pl
 
 "Focus", on the page "Planning, focus & motivation", holds the default mode, the focus length, the short and long break, how many countdowns come before a long break, starting breaks automatically, the sound, and on desktop the system notification and the status bar item, then the focus log file. Numbers are checked against their ranges when their input is left; changes apply to the next session.
 
+"What now?", "Focus", "Goals" and "Streak" each start with a description of what they are about.
+
 "What now?", on the same page before "Focus", holds "Manual order" ("Only as a tie-breaker" by default, or "Always first"; see [[decisions#Manual order as a setting]]) and the list "Duration tags": rows of a tag, with tag suggestions, and its minutes from 1 to 480, which can be added with the button beside "Duration tags" and moved and deleted like the grouping rules. A row whose tag is not a tag, is repeated or has minutes out of range is marked and not used ([[packages/task-views/src/whatNow.ts#durationTagProblem]]). The skips of [[data-model#Skip]] are also in `data.json` but not in the tab. Changes redraw an open view; a change of the manual order makes an open screen pick its task again.
 
 - defines:: [[openspec:settings#What now settings]]
