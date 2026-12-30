@@ -1870,7 +1870,7 @@ describe("settings", () => {
     it("links to each page from More settings, with what is on it", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "More settings")).toEqual(["Accessibility", "Folders & files", "Adding & editing tasks", "Planning, focus & motivation", "Task groups", "External calendars", "History & backups"]);
+      expect(section(t.el, "More settings")).toEqual(["Accessibility", "Folders & files", "History & backups", "Adding & editing tasks", "Planning, focus & motivation", "Task groups", "External calendars"]);
       for (const name of section(t.el, "More settings")) expect(text(t.setting(name).querySelector(".setting-item-description"))).not.toBe("");
     });
 

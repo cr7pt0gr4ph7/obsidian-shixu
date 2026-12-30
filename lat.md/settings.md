@@ -14,7 +14,7 @@ The plugin's options in Obsidian's settings tab: general behavior (language, def
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
 
-The tab itself holds "General", "Status bar" and "Quirks & workarounds". "More settings", after "General", links to the pages with everything else ([[decisions#One page per settings area]]): "Accessibility", "Folders & files", "Adding & editing tasks", "Planning, focus & motivation", "Task groups", "External calendars", "External apps" and "History & backups".
+The tab itself holds "General", "Status bar" and "Quirks & workarounds". "More settings", after "General", links to the pages with everything else ([[decisions#One page per settings area]]): "Accessibility", "Folders & files", "History & backups", "Adding & editing tasks", "Planning, focus & motivation", "Task groups", "External apps" and "External calendars".
 
 - defines:: [[openspec:settings#Settings pages]]
 

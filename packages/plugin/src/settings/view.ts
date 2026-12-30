@@ -443,6 +443,13 @@ export class QxSettingTab extends PluginSettingTab {
         },
         {
           type: "page",
+          id: "history",
+          name: tr("settings.historyPage"),
+          desc: tr("settings.historyPageDesc"),
+          items: [this.historyDefinitions(), this.backupDefinitions()],
+        },
+        {
+          type: "page",
           id: "tasks",
           name: tr("settings.tasksPage"),
           desc: tr("settings.tasksPageDesc"),
@@ -462,17 +469,6 @@ export class QxSettingTab extends PluginSettingTab {
           desc: tr("settings.groupsPageDesc"),
           items: this.groupingDefinitions(),
         },
-        {
-          type: "page",
-          id: "calendars",
-          name: tr("calendar.heading"),
-          desc: tr("settings.calendarsPageDesc"),
-          displayValue: () => {
-            const count = this.plugin.settings.calendarFeeds.length;
-            return count ? tr("calendar.feedCount", { count }) : "";
-          },
-          items: this.calendarDefinitions(),
-        },
         // On computers only
         ...(this.plugin.externalApps
           ? [
@@ -488,10 +484,14 @@ export class QxSettingTab extends PluginSettingTab {
           : []),
         {
           type: "page",
-          id: "history",
-          name: tr("settings.historyPage"),
-          desc: tr("settings.historyPageDesc"),
-          items: [this.historyDefinitions(), this.backupDefinitions()],
+          id: "calendars",
+          name: tr("calendar.heading"),
+          desc: tr("settings.calendarsPageDesc"),
+          displayValue: () => {
+            const count = this.plugin.settings.calendarFeeds.length;
+            return count ? tr("calendar.feedCount", { count }) : "";
+          },
+          items: this.calendarDefinitions(),
         },
       ],
     };

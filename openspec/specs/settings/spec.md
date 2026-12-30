@@ -43,12 +43,12 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 
 - "Accessibility" (see "Accessibility page")
 - "Folders & files" (see "Folder settings", "Goal folder setting", "Template folder setting", "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page"), whose link shows the folders
+- "History & backups" (see "History settings" and "Settings backups")
 - "Adding & editing tasks" (see "Quick add settings and help", "Capture settings", "Date chip settings" and "Working with tasks")
 - "Planning, focus & motivation" (see "Day planning settings", "What now settings", "Focus settings", "Focus log file setting", "Motivation settings", "Daily goal setting", "Neglected goals setting" and "Streak settings")
 - "Task groups" (see "Grouping rule settings")
-- "External calendars" (see calendar-events "Calendar feeds"), whose link shows how many calendars there are
 - "External apps" on computers (see "External apps settings"), whose link shows "On" or "Off"
-- "History & backups" (see "History settings" and "Settings backups")
+- "External calendars" (see calendar-events "Calendar feeds"), whose link shows how many calendars there are
 
 #### Scenario: Links to the pages
 - **WHEN** the user opens the plugin's settings tab
