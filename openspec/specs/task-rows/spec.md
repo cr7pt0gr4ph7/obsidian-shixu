@@ -498,7 +498,7 @@ touch device (cancelled if the finger moves more than 10 pixels; the device vibr
 open a menu with: "Mark
 complete" or "Reopen"; "Mark failed" (open tasks); "Status" with a submenu of the statuses (see task-statuses "Status menu"); "Start focus" (open tasks; "Stop focus" for the task of the running focus
 session, see focus-timer "Starting focus"); "Move to today", "Move to tomorrow" (completed and failed tasks: "Move to yesterday"; see "Completion date from the task menu"), in "My day" and "My week" for top-level
-tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week", for subtasks "Move to new task" (see "Moving a subtask to a new task") and "Convert to link" (see `task-links`); "Move to list…", which opens the list picker (see commands "List picker") with the other lists and is left out when there is no other list, "Duplicate" (see task-operations "Duplicating tasks") and "Save as template…" (see templates "Saving a task as a template"); for open waiting tasks "Follow up" and "Answer received" (see `waiting-for`); "Edit details"; "Open file"; "Delete". In batch mode the menu
+tasks "Move to shelf" or "Move out of shelf" (see "Shelving from My day and My week"), "Postpone one week", for subtasks "Move to new task" (see "Moving a subtask to a new task") and "Convert to link" (see `task-links`); "Modify tags…", which opens the task's tags in a dialog (see task-detail "Modify tags dialog"); "Move to list…", which opens the list picker (see commands "List picker") with the other lists and is left out when there is no other list, "Duplicate" (see task-operations "Duplicating tasks") and "Save as template…" (see templates "Saving a task as a template"); for open waiting tasks "Follow up" and "Answer received" (see `waiting-for`); "Edit details"; "Open file"; "Delete". In batch mode the menu
 of a selected row acts on the whole selection instead when other tasks are selected too (see "Task menu of a batch
 selection").
 
@@ -510,7 +510,7 @@ selection").
 #### Scenario: Menu items of an open task
 - **GIVEN** the desktop app on Windows and the list `Home` with open tasks
 - **WHEN** the user right-clicks an open task's row
-- **THEN** the menu offers "Mark complete", "Mark failed", "Status", "Start focus", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list…", "Duplicate", "Save as template…", "Edit details", "Open file" and "Delete", and nothing else
+- **THEN** the menu offers "Mark complete", "Mark failed", "Status", "Start focus", "Move to today", "Move to tomorrow", "Postpone one week", "Modify tags…", "Move to list…", "Duplicate", "Save as template…", "Edit details", "Open file" and "Delete", and nothing else
 
 #### Scenario: Menu of a completed task
 - **WHEN** the user right-clicks a completed task's row
@@ -579,7 +579,7 @@ selection").
 #### Scenario: Duplicate when there is only one list
 - **GIVEN** the only list is `Inbox`
 - **WHEN** the user right-clicks a task
-- **THEN** the menu offers "Duplicate" and no "Move to list…"
+- **THEN** the menu offers "Modify tags…" and "Duplicate" and no "Move to list…"
 
 #### Scenario: Save as template in the menu
 - **WHEN** the user right-clicks a task's row, or a subtask's row
@@ -1135,7 +1135,7 @@ In batch mode, when more than one of the tasks the batch actions apply to (see "
 its actions to every selected task, not just to that row: "Mark complete" and "Mark failed" (when an open task is selected; both change only the open
 tasks), "Reopen" (when a completed or failed task is selected; it changes only those), "Status" with a submenu of the statuses (every selected task gets the chosen status, see task-statuses "Status menu"), "Move to today", "Move to
 tomorrow", in "My day" and "My week" "Move to shelf" or, when every selected task is shelved, "Move out of shelf",
-"Postpone one week", "Move to list…", which opens the list picker with the lists that do not already hold every selected task, "Duplicate"
+"Postpone one week", "Modify tags…", which opens the tags of all selected tasks in one dialog (see task-detail "Modify tags dialog"), "Move to list…", which opens the list picker with the lists that do not already hold every selected task, "Duplicate"
 (every selected task gets a copy, see task-operations "Duplicating tasks"), "Edit details"
 (see task-operations "Editing several tasks at once"), "Cut" and "Copy" (see task-clipboard "Clipboard controls"), and "Delete". With no open task selected, "Move to
 yesterday" SHALL take the place of "Move to tomorrow" and "Postpone one week" SHALL be disabled (see "Completion date
@@ -1152,7 +1152,7 @@ mode SHALL stay on and the selection SHALL stay as it is, except that a deleted 
 #### Scenario: Menu items of a batch selection
 - **GIVEN** batch mode with an open and a completed task selected
 - **WHEN** the user right-clicks one of them
-- **THEN** the menu offers "Mark complete", "Mark failed", "Reopen", "Status", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list…", "Duplicate", "Edit details", "Cut", "Copy" and "Delete", and no "Open file"
+- **THEN** the menu offers "Mark complete", "Mark failed", "Reopen", "Status", "Move to today", "Move to tomorrow", "Postpone one week", "Modify tags…", "Move to list…", "Duplicate", "Edit details", "Cut", "Copy" and "Delete", and no "Open file"
 
 #### Scenario: Move the selection to a picked list
 - **GIVEN** batch mode with two tasks of `Home` selected, and the lists `Home` and `Work`

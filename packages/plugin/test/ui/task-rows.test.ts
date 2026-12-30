@@ -729,6 +729,7 @@ describe("task rows", () => {
         "Move to today",
         "Move to tomorrow",
         "Postpone one week",
+        "Modify tags…",
         "Move to list…",
         "Duplicate",
         "Save as template…",
@@ -776,6 +777,7 @@ describe("task rows", () => {
     it("offers Duplicate and no Move to list when there is only one list", async () => {
       const h = await setup({ files: { Inbox: "- [ ] a" }, settings: { defaultSection: "all" } });
       await h.contextmenu(line(h.row("a")));
+      expect(h.menu.titles()).toContain("Modify tags…");
       expect(h.menu.titles()).toContain("Duplicate");
       expect(h.menu.titles()).not.toContain("Move to list…");
     });
@@ -2025,7 +2027,7 @@ describe("task rows", () => {
       await h.click(h.$(".qx-done-head")!);
       await select(h, "a", "b");
       await h.contextmenu(line(h.row("b")));
-      expect(h.menu.titles()).toEqual(["Mark complete", "Mark failed", "Reopen", "Status", "Move to today", "Move to tomorrow", "Postpone one week", "Move to list…", "Duplicate", "Edit details", "Cut (Ctrl+X)", "Copy (Ctrl+C)", "Delete"]);
+      expect(h.menu.titles()).toEqual(["Mark complete", "Mark failed", "Reopen", "Status", "Move to today", "Move to tomorrow", "Postpone one week", "Modify tags…", "Move to list…", "Duplicate", "Edit details", "Cut (Ctrl+X)", "Copy (Ctrl+C)", "Delete"]);
     });
 
     // @tg: verifies:: [[openspec:task-rows#Task menu of a batch selection#Move the selection to a picked list]]

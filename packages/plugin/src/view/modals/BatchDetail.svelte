@@ -6,7 +6,7 @@
   import { untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
   import { SvelteMap } from "svelte/reactivity";
-  import { blockerKey, goalKey, peopleOfHit, shared, sharedBlockerCandidates, sharedEntries, type BatchEdit, type NamedPerson, type SetEdit, type Shared } from "@quiet-tasks/task-store/batchEdit";
+  import { blockerKey, goalKey, peopleOfHit, shared, sharedBlockerCandidates, sharedEntries, type BatchEdit, type NamedPerson, type Shared } from "@quiet-tasks/task-store/batchEdit";
   import { personOf } from "@quiet-tasks/task-store/blockers/dependencies";
   import { formatDuration, parseDurationInput } from "@quiet-tasks/utilities/duration";
   import type { Goal } from "@quiet-tasks/task-store/goals";
@@ -22,10 +22,11 @@
   import { BlockerSuggest, PersonSuggest } from "#obsidian-plugin/view/suggest/blocker";
   import { GoalSuggest } from "#obsidian-plugin/view/suggest/goal";
   import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
-  import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
   import BatchField from "#obsidian-plugin/view/task/BatchField.svelte";
   import BatchSet, { type SetChange } from "#obsidian-plugin/view/task/BatchSet.svelte";
-  import { priorityOptions, repeatOptions, quickDateOptions, typedTag } from "#obsidian-plugin/view/task/fields";
+  import BatchTags from "#obsidian-plugin/view/task/BatchTags.svelte";
+  import { addEntry, covered, keysOf, setEdit } from "#obsidian-plugin/view/task/setChanges";
+  import { priorityOptions, repeatOptions, quickDateOptions } from "#obsidian-plugin/view/task/fields";
   import { keepTab } from "#obsidian-plugin/view/task/keepTab";
   import { suggester } from "@quiet-tasks/ui-obsidian/suggest/picker";
 
@@ -169,7 +170,6 @@
   /** The people chosen in the input, by key */
   const chosen = new Map<string, NamedPerson>();
 
-  const tagEntries = $derived(sharedEntries(hits, (h) => (h.task.tags || []).map((x) => ({ key: x, label: `#${x}` }))));
   const goalEntries = $derived(sharedEntries(hits, (h) => store.goalLinks(h.task, h.list).map((g) => ({ key: goalKey(g), label: `◎ ${g.name}` }))).map((e) => ({ ...e, canAdd: !e.key.startsWith("?") })));
   const candidates = $derived(open.length ? sharedBlockerCandidates(store, open) : []);
   const blockerEntries = $derived(
@@ -177,22 +177,6 @@
   );
   const personPills = $derived(sharedEntries(open, (h) => peopleOfHit(store, h).map((p) => ({ key: p.key, label: p.display }))));
 
-  /** Whether every task has the entry once the changes are made: it is not suggested again */
-  function covered(entries: { key: string; count: number }[], changes: SvelteMap<string, SetChange>, key: string, total: number): boolean {
-    const op = changes.get(key)?.op;
-    return op ? op === "add" : entries.some((e) => e.key === key && e.count === total);
-  }
-  /** Add an entry to every task; one that all of them have is just kept */
-  function addEntry(entries: { key: string; count: number }[], changes: SvelteMap<string, SetChange>, key: string, label: string, total: number) {
-    if (entries.some((e) => e.key === key && e.count === total)) changes.delete(key);
-    else changes.set(key, { label, op: "add" });
-  }
-
-  function addTag(raw: string) {
-    const clean = typedTag(raw);
-    if (clean) addEntry(tagEntries, tags, clean, `#${clean}`, hits.length);
-    return clean !== null;
-  }
   const addGoal = (g: Goal) => addEntry(goalEntries, goals, g.path, `◎ ${g.name}`, hits.length);
   function addBlocker(id: string) {
     const hit = store.find(id);
@@ -221,9 +205,8 @@
         };
       });
   }
-  let tagEl: HTMLInputElement | undefined = $state();
+  let tagField: ReturnType<typeof BatchTags>;
   let personSuggest: PersonSuggest | null = null;
-  const tagInput = adds((el) => new TagSuggest(app, el, store, { multi: false, exclude: () => [...new Set([...tagEntries.map((e) => e.key), ...tags.keys()])].filter((k) => covered(tagEntries, tags, k, hits.length)), onPick: addTag }));
   const goalInput = adds((el) => new GoalSuggest(app, el, store, { chosen: () => store.activeGoals().filter((g) => covered(goalEntries, goals, g.path, hits.length)), onPick: addGoal }));
   const blockerInput = adds((el) => new BlockerSuggest(app, el, store, { candidates: () => candidates.filter((c) => !covered(blockerEntries, blockers, c.task.id, open.length)), onPick: addBlocker }));
   const personInput = adds((el) => {
@@ -233,9 +216,6 @@
   });
 
   // ---------- Applying ----------
-
-  const keysOf = (changes: SvelteMap<string, SetChange>, op: SetChange["op"]) => [...changes].filter(([, c]) => c.op === op).map(([k]) => k);
-  const setEdit = (changes: SvelteMap<string, SetChange>): SetEdit => ({ add: keysOf(changes, "add"), remove: keysOf(changes, "remove") });
 
   const changed = $derived(draft.size + tags.size + goals.size + blockers.size + people.size > 0);
 
@@ -261,10 +241,7 @@
   function apply() {
     invalid = false;
     // A tag or name typed but not entered yet counts
-    if (tagEl?.value.trim()) {
-      if (!addTag(tagEl.value)) return;
-      tagEl.value = "";
-    }
+    if (!tagField.commitText()) return;
     personSuggest?.commitText();
     const active = document.activeElement;
     if (active instanceof HTMLElement && root.contains(active) && active.matches("input")) active.blur();
@@ -292,10 +269,7 @@
     if (ev.key !== "Enter" || ev.defaultPrevented || isImeEvent(ev) || ev.altKey || ev.shiftKey) return;
     const el = ev.target;
     if (!(el instanceof HTMLInputElement)) return;
-    if (!(ev.ctrlKey || ev.metaKey) && (el === listEl || suggests.has(el))) {
-      if (el === tagEl && !suggests.get(el)!.consumes(ev) && addTag(el.value)) el.value = "";
-      return;
-    }
+    if (!(ev.ctrlKey || ev.metaKey) && (el === listEl || suggests.has(el))) return;
     ev.preventDefault();
     apply();
   }
@@ -393,9 +367,7 @@
         <PillGroup tip={withShortcut} class="qx-detail-pri-pills" pills={FLAGS} selected={draft.has("priority") || !now.priority.mixed ? (shown("priority") as number) : -1} onSelect={(i) => set("priority", i)} />
       </BatchField>
 
-      <BatchSet label={tr("common.tags")} entries={tagEntries} total={hits.length} changes={tags}>
-        <input class="qx-tag-input" type="text" placeholder={tr("view.addTag")} bind:this={tagEl} {@attach tagInput} />
-      </BatchSet>
+      <BatchTags bind:this={tagField} label={tr("common.tags")} {app} {store} {hits} changes={tags} attach={adds} />
       <BatchSet label={tr("goals.goals")} entries={goalEntries} total={hits.length} changes={goals}>
         <input class="qx-tag-input qx-goal-input" type="text" placeholder={tr("goals.addGoal")} {@attach goalInput} />
       </BatchSet>

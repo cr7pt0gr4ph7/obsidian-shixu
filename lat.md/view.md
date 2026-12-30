@@ -440,6 +440,14 @@ The menu starts with the heading "Task status": Obsidian's own label item (`Menu
 - defines:: [[openspec:task-statuses#Status menu]]
 - defines:: [[openspec:task-statuses#Status symbols]]
 
+### Modify tags
+
+"Modify tags…" in the task menu, above "Move to list…", opens a small dialog ([[packages/plugin/src/view/modals/modifyTags.ts#ModifyTagsModal]]) with the tags of the task, or of all tasks of a batch selection, and an input that adds one with suggestions.
+
+The dialog and the batch details share the tag field (`task/BatchTags.svelte`) and the store's `batchEdit`, so "Apply" is one undo step for one task and for many. See [[decisions#Tags dialog in the task menu]].
+
+- defines:: [[openspec:task-detail#Modify tags dialog]]
+
 ### Move to list
 
 "Move to list…" in the task menu opens the list picker ([[packages/plugin/src/view/modals/listPicker.ts#MoveToListModal]]) with the other lists, or for a batch selection with the lists that don't hold every selected task; without such a list the entry is missing.

@@ -716,7 +716,7 @@ button.qx-smart-chip {
   }
 }
 
-.qx-detail .qx-detail-tags.qx-field-tag-box {
+:is(.qx-detail, .qx-tags-modal) .qx-detail-tags.qx-field-tag-box {
   background: rgba(13, 148, 136, 0.045);
   border: 1px solid rgba(13, 148, 136, 0.11);
   border-radius: 11px;
@@ -731,7 +731,7 @@ button.qx-smart-chip {
   }
 }
 
-.qx-detail .qx-detail-tags.qx-field-tag-box:focus-within,
+:is(.qx-detail, .qx-tags-modal) .qx-detail-tags.qx-field-tag-box:focus-within,
 .qx-root .qx-detail textarea.qx-detail-title.qx-auto-ta:focus,
 .qx-detail textarea.qx-detail-note.qx-auto-ta:focus {
   @include focus-glow;

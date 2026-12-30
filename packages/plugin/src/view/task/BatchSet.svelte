@@ -8,7 +8,7 @@
 </script>
 
 <script lang="ts">
-  // A set field of the batch details (tags, goals, blockers, people): a pill per entry any task has, with the number of
+  // A set field of one or several tasks (tags, goals, blockers, people): a pill per entry any task has, with the number of
   // tasks that have it unless all do, and the entries to add; the input that adds entries follows them
   import type { Snippet } from "svelte";
   import type { SvelteMap } from "svelte/reactivity";
@@ -25,7 +25,8 @@
     class: cls = "",
     children,
   }: {
-    label: string;
+    /** The heading above the field; none where the dialog's title says it */
+    label?: string;
     entries: SetPill[];
     /** How many tasks the field is about */
     total: number;
@@ -41,7 +42,7 @@
   <IconButton class="qx-batch-pill-btn" icon="undo-2" tip={tr("view.batchKeep", { field: name })} placement="top" onclick={() => changes.delete(key)} />
 {/snippet}
 
-<div class="qx-detail-label">{label}</div>
+{#if label}<div class="qx-detail-label">{label}</div>{/if}
 <div class="qx-detail-tags qx-field-tag-box qx-batch-set {cls}">
   {#each entries as e (e.key)}
     {@const op = changes.get(e.key)?.op}
@@ -56,7 +57,7 @@
             <IconButton class="qx-batch-pill-btn" icon="plus" tip={tr("view.batchAddToAll", { name: e.label })} placement="top" onclick={() => changes.set(e.key, { label: e.label, op: "add" })} />
           {/if}
         {/if}
-        <IconButton class="qx-batch-pill-btn" icon="x" tip={tr("view.batchRemoveFromAll", { name: e.label })} placement="top" onclick={() => changes.set(e.key, { label: e.label, op: "remove" })} />
+        <IconButton class="qx-batch-pill-btn" icon="x" tip={tr("view.batchRemoveFromAll", { name: e.label, count: total })} placement="top" onclick={() => changes.set(e.key, { label: e.label, op: "remove" })} />
       {/if}
     </span>
   {/each}

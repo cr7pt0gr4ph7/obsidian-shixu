@@ -199,6 +199,7 @@ describe("Matches in other views", () => {
       tr("view.moveToToday"),
       tr("view.moveToTomorrow"),
       tr("view.postponeOneWeek"),
+      tr("view.modifyTags"),
       tr("view.moveToList"),
       tr("view.duplicate"),
       tr("templates.saveAsTemplate"),
