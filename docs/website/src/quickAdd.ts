@@ -4,13 +4,35 @@ import { setEmojiShorthands, setFieldNames } from "@quiet-tasks/task-parser/form
 import { applyQuickFields, serializeTask } from "@quiet-tasks/task-parser/format/taskLine";
 import { blankNode } from "@quiet-tasks/task-parser/model";
 import { completedBox } from "@quiet-tasks/task-parser/statuses";
-import { parseSmartInput, setQuickAddLanguages } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
+import { parseSmartInput, setQuickAddLanguages, type QuickAddLang } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
 import { formatDuration } from "@quiet-tasks/utilities/duration";
 import { parseDate, today } from "@quiet-tasks/utilities/dates";
 import type { Lang, Texts } from "./i18n";
 
-setQuickAddLanguages(["en"]);
 setFieldNames(ENGLISH_FIELD_NAMES);
+
+/** The languages quick add reads. They don't depend on the language of the page, so their texts are not in `i18n` */
+export const LANGUAGES: { id: QuickAddLang; name: string; start: string; examples: string[] }[] = [
+  {
+    id: "en",
+    name: "English",
+    start: "Call Anna tomorrow 3pm #phone",
+    examples: ["Submit tax form due friday est 2h", "Water plants every 3 days", "Review poster waiting for Mara important"],
+  },
+  {
+    id: "de",
+    name: "Deutsch",
+    start: "Anna anrufen morgen 15 Uhr #telefon",
+    // In German, only linked names count as people: every noun has a capital letter
+    examples: ["Steuererklärung abgeben bis Freitag dauert 2 Std", "Pflanzen gießen alle 3 Tage", "Plakat prüfen warten auf [[Mara]] wichtig"],
+  },
+  {
+    id: "zh",
+    name: "中文",
+    start: "明天下午3点给安娜打电话 #电话",
+    examples: ["提交报税表 周五前 预计2小时", "浇花 每3天", "审阅海报 等待 小美 重要"],
+  },
+];
 
 export interface QuickAddResult {
   title: string;
@@ -21,7 +43,8 @@ export interface QuickAddResult {
 }
 
 // @tg: implements:: [[decisions#Website as a package of the workspace]]
-export function readQuickAdd(text: string, lang: Lang, chips: Texts["quickAdd"]["chips"], { done = false, emoji = true } = {}): QuickAddResult {
+export function readQuickAdd(text: string, lang: Lang, chips: Texts["quickAdd"]["chips"], { input = "en" as QuickAddLang, done = false, emoji = true } = {}): QuickAddResult {
+  setQuickAddLanguages([input]);
   setEmojiShorthands(emoji);
   const p = parseSmartInput(text);
   const task = { ...blankNode(), title: p.title, due: p.due, deadline: p.deadline, time: p.time, repeat: p.repeat, important: p.important, urgent: p.urgent, tags: p.tags };
@@ -38,7 +61,7 @@ export function readQuickAdd(text: string, lang: Lang, chips: Texts["quickAdd"][
   if (p.important) out.push(chips.important);
   if (p.urgent) out.push(chips.urgent);
   if (p.estimate) add(chips.estimate, formatDuration(p.estimate));
-  for (const name of p.waiting) add(chips.waiting, name);
+  for (const name of p.waiting) add(chips.waiting, name.replace(/^\[\[|\]\]$/g, ""));
   for (const tag of p.tags) out.push(`#${tag}`);
   return { title: p.title || chips.untitled, chips: out, line: serializeTask(task).trimEnd() };
 }
