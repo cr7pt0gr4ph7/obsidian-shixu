@@ -13,6 +13,7 @@ import { today } from "@quiet-tasks/utilities/dates";
 import { canonicalRepeat } from "@quiet-tasks/task-parser/text/repeat";
 import { statusPreset } from "#obsidian-plugin/view/boards/columns";
 import { openListDialog } from "#obsidian-plugin/view/rail/menus";
+import { revealRailList } from "#obsidian-plugin/view/rail/rail";
 import { tr } from "@quiet-tasks/i18n";
 import { AddTaskModal } from "./modals/addTask";
 import type { MenuWatch } from "./menuWatch";
@@ -363,10 +364,11 @@ export class QxViewContext extends TaskHost {
     this.logDays = days;
   }
 
-  /** Show the section of a list */
+  /** Show the section of a list, and its entry in the sidebar */
   showList(name: string) {
     this.activeListName = name;
     this.setSection("single-list");
+    revealRailList(this, name);
   }
 
   /** Select a task and show it in the detail drawer, expanding its parent tasks (also if "Hide completed" hides it); batch mode stays on */

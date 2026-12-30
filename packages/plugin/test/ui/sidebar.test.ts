@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/sidebar/spec.md
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Harness, settle, setup, text } from "./harness";
 import { setViewWidth } from "./dom";
 import { activityButton } from "./history";
@@ -1232,6 +1232,87 @@ describe("sidebar", () => {
       if (ch) Object.defineProperty(HTMLElement.prototype, "clientHeight", ch);
     };
   }
+
+  // @tg: verifies:: [[openspec:sidebar#Opened list in sight]]
+  describe("opened list", () => {
+    /** 30 lists, with a task of today in `L25` */
+    const files = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`L${String(i).padStart(2, "0")}`, i === 25 ? "- [ ] a 📅 2026-12-05" : ""]));
+    const favorite = '[data-rail-key="favorites:list:L25"]';
+
+    /** jsdom has no layout: every entry with a key is 30 px high, stacked from the top, and the buttons at the bottom cover all below 270 px */
+    beforeEach(() => {
+      const orig = Element.prototype.getBoundingClientRect;
+      vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+        if (this.matches(".qx-rail-foot")) return new DOMRect(0, 270, 196, 30);
+        const rail = this.matches("[data-rail-key]") && this.closest(".qx-rail");
+        if (!rail) return orig.call(this);
+        return new DOMRect(0, [...rail.querySelectorAll("[data-rail-key]")].indexOf(this) * 30 - rail.scrollTop, 196, 30);
+      });
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    async function openFromRow(h: Harness, name = "L25") {
+      await h.contextmenu(h.$(".qx-task-list", h.row("a"))!);
+      await h.chooseMenu("Open list");
+      expect(h.ctx.activeListName).toBe(name);
+      return h.$(".qx-rail")!.scrollTop;
+    }
+
+    // @tg: verifies:: [[openspec:sidebar#Opened list in sight#Open a list further down]]
+    it("scrolls the entry into sight, clear of the buttons at the bottom", async () => {
+      const h = await setup({ files });
+      expect(await openFromRow(h)).toBeGreaterThan(0);
+      const { top, bottom } = listItem(h, "L25").getBoundingClientRect();
+      expect([top, bottom]).toEqual([120, 150]);
+      expect(listItem(h, "L25").classList.contains("is-active")).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Opened list in sight#Entry already in sight]]
+    it("does not scroll while the entry in My favorites is in sight", async () => {
+      const h = await setup({ files, settings: { pinnedLists: ["L25"] } });
+      expect(h.$(favorite)).not.toBeNull();
+      expect(await openFromRow(h)).toBe(0);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Opened list in sight#Collapsed lists]]
+    it("expands My lists if it is collapsed", async () => {
+      const h = await setup({ files, settings: { collapsedRailGroups: { lists: true } as never } });
+      expect(listItem(h, "L25")).toBeNull();
+      expect(await openFromRow(h)).toBeGreaterThan(0);
+      expect(listItem(h, "L25").getBoundingClientRect().top).toBe(120);
+      expect(h.saved.collapsedRailGroups?.lists).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Opened list in sight#Collapsed folders]]
+    it("expands only the folders around the list", async () => {
+      const name = "Area/Deep/Work";
+      const h = await setup({ files: { [name]: "- [ ] a 📅 2026-12-05", "Other/X": "" }, settings: { listTreeView: true } });
+      for (const f of ["Area", "Area/Deep", "Other"]) h.ctx.collapsedListFolders.add(f);
+      await settle();
+      expect(listItem(h, name)).toBeNull();
+      await openFromRow(h, name);
+      expect(listItem(h, name)).not.toBeNull();
+      expect([...h.ctx.collapsedListFolders]).toEqual(["Other"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Opened list in sight#List left out by the search]]
+    it("leaves the search alone", async () => {
+      const h = await setup({ files });
+      Object.assign(h.ctx.railSearch.lists, { open: true, query: "L01" });
+      await settle();
+      expect(await openFromRow(h)).toBe(0);
+      expect(h.ctx.railSearch.lists.query).toBe("L01");
+      expect(listItem(h, "L25")).toBeNull();
+    });
+
+    it("leaves a closed drawer alone", async () => {
+      const h = await setup({ files, settings: { collapsedRailGroups: { lists: true } as never } });
+      h.ctx.railDrawer = true;
+      expect(await openFromRow(h)).toBe(0);
+      expect(h.ctx.mobileNavOpen).toBe(false);
+      expect(listItem(h, "L25")).toBeNull();
+    });
+  });
 
   describe("resizable", () => {
     // @tg: verifies:: [[openspec:sidebar#Resizable sidebar#Reset the width]]

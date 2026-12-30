@@ -221,7 +221,8 @@ what the board's `+` presets there: importance and urgency in "Matrix", today an
 "All" grouped by status. "Show tasks from this list" SHALL add the list to the active filters, and "Hide tasks from this
 list" the negative filter, each replacing its opposite and leaving the other filters active, like a Shift+click on the
 name (see main-view "Filtering from a task row"). The entry of an active filter SHALL be checked, and choosing it SHALL
-remove the filter. "Edit list" SHALL open the "Edit list" dialog (see task-lists "List appearance dialog"), "Open list" its page, and "Open file" its file.
+remove the filter. "Edit list" SHALL open the "Edit list" dialog (see task-lists "List appearance dialog"), "Open list" its page
+(see also sidebar "Opened list in sight"), and "Open file" its file.
 
 #### Scenario: Entries of the list name menu
 - **WHEN** the user right-clicks the list name `Work` in a row of "My day"

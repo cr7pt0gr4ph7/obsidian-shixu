@@ -1,4 +1,5 @@
 // Left navigation sidebar: helpers shared by its components (counts, collapsed groups, width, keeping an entry in place)
+import { flushSync } from "svelte";
 import { today } from "@quiet-tasks/utilities/dates";
 import { DEFAULT_SETTINGS } from "#obsidian-plugin/settings/index";
 import { RailGroupKey } from "@quiet-tasks/task-store/settings";
@@ -109,6 +110,40 @@ export function applyRailAnchor(ctx: QxViewContext, rail: HTMLElement) {
   ctx.railAnchor = null;
   const row = Array.from(rail.querySelectorAll<HTMLElement>("[data-rail-key]")).find((r) => r.dataset.railKey === anchor.key);
   if (row) rail.scrollTop += row.getBoundingClientRect().top - anchor.top;
+}
+
+/**
+ * Scroll the sidebar so that the entry of a list is in sight, unless one of its entries ("My favorites", "My lists") already
+ * is. If no entry is shown, "My lists" and the folders around the list are expanded first. Only the sidebar's own scroll
+ * position changes: `scrollIntoView` would also scroll the elements around it. Does nothing while the sidebar is hidden or
+ * a closed drawer, or while the search of "My lists" leaves the list out
+ */
+// @tg: implements:: [[openspec:sidebar#Opened list in sight]]
+export function revealRailList(ctx: QxViewContext, name: string) {
+  const rail = ctx.contentEl.querySelector<HTMLElement>(".qx-rail");
+  if (!rail || (ctx.railDrawer && !ctx.mobileNavOpen)) return;
+  const keys = [`favorites:list:${name}`, `lists:list:${name}`];
+  const entries = () => Array.from(rail.querySelectorAll<HTMLElement>("[data-rail-key]")).filter((r) => keys.includes(r.dataset.railKey ?? ""));
+  if (!entries().length && ctx.store.list(name) && railSearchMatches(ctx, "lists", name)) expandToList(ctx, name);
+  const rows = entries().map((r) => r.getBoundingClientRect());
+  // The row of buttons at the bottom stays in place and covers the entries below it
+  const top = rail.getBoundingClientRect().top;
+  const bottom = rail.querySelector(".qx-rail-foot")?.getBoundingClientRect().top ?? top + rail.clientHeight;
+  if (!rows.length || rows.some((r) => r.top >= top && r.bottom <= bottom)) return;
+  // The entry in "My lists" if there is one, in the middle
+  const row = rows[rows.length - 1];
+  rail.scrollTop += (row.top + row.bottom) / 2 - (top + bottom) / 2;
+}
+
+/** Expand "My lists" and, in tree display, the folders around a list, and update the sidebar at once */
+function expandToList(ctx: QxViewContext, name: string) {
+  if (isRailGroupCollapsed(ctx, "lists")) void setRailGroupCollapsed(ctx, "lists", false);
+  if (isRailTree(ctx, "lists")) {
+    const parts = name.split("/");
+    for (let i = 1; i < parts.length; i++) ctx.collapsedListFolders.delete(parts.slice(0, i).join("/"));
+  }
+  ctx.render();
+  flushSync();
 }
 
 /** Returns the sidebar entry if the menu was triggered from one, otherwise (e.g. the menu of a board column header) null */
