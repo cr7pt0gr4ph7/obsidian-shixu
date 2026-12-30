@@ -210,7 +210,7 @@ Subtasks and failed tasks are not counted, and a missing date leaves the value e
 | `W` | Open **What now?**: one task to do now (on it: `Space` done, `→` not now, `L` later today, `Enter` open) |
 | `Shift + click` or `Ctrl/Cmd + click` | On a task: turn on batch mode and select it. On the header of a card, list section or column: turn on batch mode and select its tasks |
 | `Ctrl/Cmd + X` / `C` / `V` | Cut, copy and paste tasks; in batch mode, a paste goes after the row you clicked last |
-| `Ctrl/Cmd + Z` | Undo last task action; rest the mouse on the **Undo** button (or long-press it) for the last five actions |
+| `Ctrl/Cmd + Z` | Undo last task action; rest the mouse on the **Undo** button (or right-click, hold or long-press it) for the last five actions |
 | `Ctrl/Cmd + E` | Toggle Edit / Preview mode in Memos |
 | `Esc` | Close **What now?**, cancel a cut, close detail drawer, exit batch/zoom mode, or clear search & filters |
 

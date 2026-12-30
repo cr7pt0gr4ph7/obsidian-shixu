@@ -160,9 +160,9 @@ export function longPress(onPress: (pos: { x: number; y: number }) => void): Att
 }
 
 /**
- * A button that cycles modes on a click and offers them in a menu: holding the mouse button on it for half a
+ * A button with a menu besides what a click does, such as cycling modes: holding the mouse button on it for half a
  * second, a long press on a touch device and a right-click call `open`. The click that ends a hold or long press does
- * not cycle
+ * nothing else
  */
 // @tg: implements:: [[openspec:main-view#Header mode menus]]
 export function holdMenu(open: (button: HTMLElement) => void): Attachment<HTMLElement> {

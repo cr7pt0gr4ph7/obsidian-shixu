@@ -46,6 +46,10 @@
     groupingLabel,
     addGroupingItems,
     addSortItems,
+    addReportItems,
+    addBatchItems,
+    addWhatNowItems,
+    TOGGLE_MENUS,
     openModeMenu,
     hasBatchButton,
     togglePlanLayout,
@@ -254,7 +258,7 @@
   <button class="qx-btn" {@attach tooltip(title)} {onclick}>{label}</button>
 {/snippet}
 
-<!-- `modes`: the button cycles modes on a click and offers them in a menu on a long press (see `holdMenu`) -->
+<!-- `modes`: fills the menu that the button opens when held, long-pressed or right-clicked (see `holdMenu`), such as the modes a click cycles through -->
 {#snippet iconBtn(cls: string, ic: string, label: string, onclick: (ev: MouseEvent) => void, title?: string, hintTarget?: string, modes?: (menu: Menu) => void)}
   <LabelButton
     class={cls}
@@ -282,7 +286,7 @@
 
 <!-- "What now?": in every section, right before `+`; icon only from the first collapse step, in the `⋯` menu on phones -->
 {#snippet whatNowBtn()}
-  {@render iconBtn("qx-btn qx-whatnow-btn", "sparkles", tr("whatNow.title"), () => void openWhatNow(ctx), withShortcut(tr("whatNow.title"), "W", cmd("open-what-now")))}
+  {@render iconBtn("qx-btn qx-whatnow-btn", "sparkles", tr("whatNow.title"), () => void openWhatNow(ctx), withShortcut(tr("whatNow.title"), "W", cmd("open-what-now")), undefined, (menu) => addWhatNowItems(menu, ctx))}
 {/snippet}
 
 <div class="qx-header" bind:this={headerEl}>
@@ -334,7 +338,7 @@
       {@render navBtn("‹", () => moveMonth(ctx, -1), tr("view.previousMonth"))}
       {@render navBtn(tr("common.thisMonth"), () => moveMonth(ctx, null))}
       {@render navBtn("›", () => moveMonth(ctx, 1), tr("view.nextMonth"))}
-      {@render iconBtn("qx-btn qx-collapsible", "copy", tr("view.monthlyReportButton"), () => copyShownMonthReport(ctx), tr("view.copyMonthlyReportMarkdown"))}
+      {@render iconBtn("qx-btn qx-collapsible", "copy", tr("view.monthlyReportButton"), () => copyShownMonthReport(ctx), tr("view.copyMonthlyReportMarkdown"), undefined, (menu) => addReportItems(menu, ctx))}
     {:else if ctx.section === "day"}
       {@render navBtn("‹", () => movePlan(ctx, -1), tr("common.previousDay"))}
       {@render navBtn(tr("common.today"), () => movePlan(ctx, null))}
@@ -348,13 +352,13 @@
         onSelect={(sp) => setDaySpan(ctx, sp)}
       />
       {@render planLayoutBtn()}
-      {@render iconBtn("qx-btn qx-collapsible", "copy", tr("view.dailyReportButton"), () => copyDailyReport(ctx.store), withShortcut(tr("common.copyDailyReport"), null, cmd("copy-daily-report")))}
+      {@render iconBtn("qx-btn qx-collapsible", "copy", tr("view.dailyReportButton"), () => copyDailyReport(ctx.store), withShortcut(tr("common.copyDailyReport"), null, cmd("copy-daily-report")), undefined, (menu) => addReportItems(menu, ctx))}
     {:else if ctx.section === "week"}
       {@render navBtn("‹", () => movePlan(ctx, -7), tr("view.previousWeek"))}
       {@render navBtn(tr("common.thisWeek"), () => movePlan(ctx, null))}
       {@render navBtn("›", () => movePlan(ctx, 7), tr("view.nextWeek"))}
       {@render planLayoutBtn()}
-      {@render iconBtn("qx-btn qx-collapsible", "copy", tr("view.weeklyReportButton"), () => copyShownWeekReport(ctx), tr("view.copyWeeklyReportMarkdown"))}
+      {@render iconBtn("qx-btn qx-collapsible", "copy", tr("view.weeklyReportButton"), () => copyShownWeekReport(ctx), tr("view.copyWeeklyReportMarkdown"), undefined, (menu) => addReportItems(menu, ctx))}
     {:else if ctx.section === "schedule"}
       {@render navBtn("‹", () => moveSchedule(ctx, -1), tr("common.previousDay"))}
       {@render navBtn(tr("common.today"), () => moveSchedule(ctx, null))}
@@ -400,7 +404,9 @@
           "group",
           tr("view.groups"),
           () => void toggleGroupTasks(ctx),
-          tr("view.groupsTitle")
+          tr("view.groupsTitle"),
+          undefined,
+          (menu) => TOGGLE_MENUS.groups(menu, ctx)
         )}
       {/if}
       {#if info.canUndo}
@@ -413,7 +419,8 @@
           ctx.batchMode ? tr("view.exitBatch") : tr("view.batch"),
           () => toggleBatchMode(ctx),
           batchTooltip(ctx.batchMode, compact),
-          "batch"
+          "batch",
+          (menu) => addBatchItems(menu, ctx)
         )}
       {/if}
       <!-- Global batch selection: how many tasks are selected in all views; it stays when the button collapses -->
@@ -441,6 +448,7 @@
           tip={withShortcut(info.hideDone ? tr("view.showCompleted") : tr("common.hideCompleted"), null, cmd("view-toggle-hide-completed"))}
           aria-pressed={!info.hideDone}
           onclick={() => setHideDone(ctx, !info.hideDone)}
+          {@attach holdMenu((button) => openModeMenu(button, (menu) => TOGGLE_MENUS.completed(menu, ctx)))}
         />
       {/if}
       <IconButton
@@ -449,6 +457,7 @@
         tip={info.showTags ? tr("view.hideTags") : tr("view.showTags")}
         aria-pressed={info.showTags}
         onclick={() => void toggleRowTags(ctx)}
+        {@attach holdMenu((button) => openModeMenu(button, (menu) => TOGGLE_MENUS.tags(menu, ctx)))}
       />
       {#if ctx.section === "unscheduled"}
         <IconButton
@@ -457,6 +466,7 @@
           tip={info.showDeadlineOnly ? tr("view.hideDeadlineOnly") : tr("view.showDeadlineOnly")}
           aria-pressed={info.showDeadlineOnly}
           onclick={() => void toggleDeadlineOnly(ctx)}
+          {@attach holdMenu((button) => openModeMenu(button, (menu) => TOGGLE_MENUS.deadlineOnly(menu, ctx)))}
         />
       {/if}
       {#if ctx.rowsNameLists()}
@@ -466,6 +476,7 @@
           tip={info.showLists ? tr("view.hideLists") : tr("view.showLists")}
           aria-pressed={info.showLists}
           onclick={() => void toggleRowLists(ctx)}
+          {@attach holdMenu((button) => openModeMenu(button, (menu) => TOGGLE_MENUS.lists(menu, ctx)))}
         />
       {/if}
       <IconButton
@@ -474,6 +485,7 @@
         tip={info.showDates ? tr("view.hideDates") : tr("view.showDates")}
         aria-pressed={info.showDates}
         onclick={() => void toggleRowDates(ctx)}
+        {@attach holdMenu((button) => openModeMenu(button, (menu) => TOGGLE_MENUS.dates(menu, ctx)))}
       />
       <!-- Calendar events on the planning boards, while a feed exists; a dot while a feed's last refresh failed -->
       {#if info.eventsButton}
@@ -483,6 +495,7 @@
           tip={info.eventsTooltip}
           aria-pressed={info.showEvents}
           onclick={() => void toggleEvents(ctx)}
+          {@attach holdMenu((button) => openModeMenu(button, (menu) => TOGGLE_MENUS.events(menu, ctx)))}
         />
       {/if}
       </div>

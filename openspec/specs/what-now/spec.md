@@ -340,7 +340,8 @@ every second. Starting focus SHALL keep the screen open.
 
 The screen SHALL offer the chips "15 min", "1 hour" and "An afternoon" (240 minutes); clicking one
 SHALL choose it and clicking the chosen one SHALL clear it. No chip SHALL be chosen when the screen
-opens. A task's length SHALL be its estimate as shown on its row (see task-rows "Time on rows") less
+opens, unless it was opened with a hint from the menu of the "What now?" button (see main-view
+"Header button menus"). A task's length SHALL be its estimate as shown on its row (see task-rows "Time on rows") less
 the time spent, but at least 5 minutes; without an estimate, the minutes of the shortest of its
 duration tags (see settings "What now settings"); otherwise unknown. While a hint is chosen, tasks
 longer than it SHALL NOT be candidates and tasks of unknown length SHALL come after those known to

@@ -1,5 +1,5 @@
-// When the list of recent actions at the header's "Undo" button opens and closes: on hover with a mouse or pen, on a
-// long press with a finger. The list itself is UndoButton.svelte
+// When the list of recent actions at the header's "Undo" button opens and closes: on hover with a mouse or pen. The
+// button itself also opens it when held, long-pressed or right-clicked. The list itself is UndoButton.svelte
 import { untrack } from "svelte";
 import type { Attachment } from "svelte/attachments";
 import { onPressOutside, placeAt } from "@quiet-tasks/ui-controls/popover";

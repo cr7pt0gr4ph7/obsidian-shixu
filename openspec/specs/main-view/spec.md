@@ -1212,6 +1212,57 @@ SHALL name the current mode and say so.
 - **WHEN** the user holds the grouping button of "All", the sort button and the layout button of "My week"
 - **THEN** they offer "By status" and "By list", "Priority first", "Date first" and "Manual", and "List" and "Board"
 
+### Requirement: Header button menus
+
+The header's other icon buttons SHALL keep their click and SHALL open a menu below them on the same gestures as the mode
+buttons (see "Header mode menus"): holding the mouse button for half a second, a long press on a touch device and a
+right-click. The click that ends a hold or long press SHALL do nothing else.
+
+- "Hide completed", tags, lists, dates, "Show deadline-only tasks", events and "Groups": the button's two states ("Show …"
+  and "Hide …"), with the current one ticked. Choosing the ticked one SHALL change nothing.
+- "Report": "Copy daily report", "Copy weekly report" and "Copy monthly report". The report of the shown board SHALL cover
+  the period the board shows, the others today, the current week or the current month.
+- "Batch": "Batch edit" or "Exit batch mode", and "Select all" (or "Deselect all") for all tasks the board shows.
+- "What now?": "What now?", which opens the screen as a click does, and the time hints of the screen, which open it with
+  that hint chosen (see what-now "Time hint").
+- "Undo": the list of recent actions (see task-operations "List of recent actions at the Undo button").
+
+The buttons that move through dates, `+`, "New goal", the buttons that open a menu, a drawer or the search box on a click,
+and "Empty" and "Clear log", which have only one action, SHALL have no such menu.
+
+#### Scenario: Menu of a show/hide button
+- **GIVEN** tags are shown in the rows
+- **WHEN** the user right-clicks the tags button
+- **THEN** a menu offers "Show tags" and "Hide tags" with "Show tags" ticked, and tags are still shown
+- **WHEN** the user chooses "Hide tags"
+- **THEN** tags are hidden
+
+#### Scenario: Choosing the current state
+- **GIVEN** tags are shown in the rows
+- **WHEN** the user chooses "Show tags" in the menu of the tags button
+- **THEN** tags are still shown
+
+#### Scenario: Another report
+- **GIVEN** "My week" shows next week
+- **WHEN** the user right-clicks "Report" and chooses "Copy weekly report"
+- **THEN** the report of next week is copied
+- **WHEN** the user chooses "Copy monthly report" there
+- **THEN** the report of the current month is copied
+
+#### Scenario: Select all from the Batch button
+- **GIVEN** "All" shows three tasks and batch mode is off
+- **WHEN** the user right-clicks "Batch" and chooses "Select all"
+- **THEN** batch mode is on and the three tasks are selected
+
+#### Scenario: What now with a time hint
+- **WHEN** the user right-clicks "What now?" and chooses "15 min"
+- **THEN** the "What now?" screen is shown with "15 min" chosen
+
+#### Scenario: Right-click on Undo
+- **GIVEN** the user completed a task
+- **WHEN** the user right-clicks "Undo"
+- **THEN** the list of recent actions opens at once, and nothing is undone
+
 ### Requirement: Menu buttons for context menus
 
 Everything in the view that opens a menu on right-click (or long-press) SHALL also show a `⋯` button
@@ -1220,6 +1271,7 @@ mouse button. The button MAY be shown only on hover or focus where the item is o
 entries, task rows, timed tasks, memos). A header MAY go without one when every entry of its menu is also a visible
 button next to it, as on the headings of the sidebar groups (see sidebar "Group heading menus"). The list name and the tags in a task
 row MAY go without one too (see task-rows "List name menu" and "Tag menu"): the row's `⋯` opens the task menu.
+The buttons of the header SHALL go without one (see "Header mode menus" and "Header button menus").
 The headers of all cards with a menu (see "Card menus") SHALL show a `⋯` button; the narrow day headings of the
 timeline show theirs on hover or focus. On phones, where long-press is the gesture, row buttons MAY be hidden.
 
