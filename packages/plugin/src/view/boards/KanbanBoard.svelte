@@ -13,6 +13,7 @@
   import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
   import TaskGroup from "#obsidian-plugin/view/task/TaskGroup.svelte";
   import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
+  import { batchHead } from "#obsidian-plugin/view/task/batchSelect";
   import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
   import { groupRowIds } from "#obsidian-plugin/view/task/group";
   import { columnDrag, listBodyDrop, listDropTarget, orderedBody, taskDropEnd } from "#obsidian-plugin/view/task/dragDrop";
@@ -48,6 +49,7 @@
     };
   });
 
+
   reportBoardTasks(() => ctx, () => data.allRows);
 </script>
 
@@ -59,7 +61,7 @@
   {@const onAllMenu = (ev: MouseEvent) => openCardMenu(ctx, ev, { rowIds: allIds })}
   <div class="qx-col qx-col-all">
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="qx-col-head" oncontextmenu={onAllMenu}>
+    <div class="qx-col-head" oncontextmenu={onAllMenu} {@attach batchHead(ctx, () => allIds)}>
       <SelectAll {ctx} ids={allIds} />
       <span class="qx-col-head-ic" {@attach icon("layers")}></span>
       <span class="qx-col-name">{tr("common.all")}</span>
@@ -85,6 +87,7 @@
         class="qx-col-head"
         oncontextmenu={onMenu}
         {@attach list ? undefined : columnDrag(ctx, l.name)}
+        {@attach batchHead(ctx, () => rowIds)}
       >
         <SelectAll {ctx} ids={rowIds} />
         <!-- svelte-ignore a11y_click_events_have_key_events -->

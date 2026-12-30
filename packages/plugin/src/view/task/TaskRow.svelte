@@ -33,6 +33,7 @@
   import { rowSwipeable } from "./swipe";
   import { onInlineFieldKey } from "#obsidian-plugin/view/inlineKeys";
   import { openUnlessDoubleClick } from "./titleClick";
+  import { entersBatch } from "./batchSelect";
   import { hintEvents } from "#obsidian-plugin/features/hints/index";
   import { toggleIn } from "@quiet-tasks/utilities/collections";
 
@@ -176,7 +177,7 @@
   // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:60624bb9ea8c"}
   // @tg: implements:: [[openspec:task-rows#Batch range selection]] {reviewed: "fp:60624bb9ea8c"}
   // @tg: implements:: [[openspec:task-rows#Batch selection of subtasks]] {reviewed: "fp:60624bb9ea8c"}
-  // A click selects the task (the detail drawer) or, in batch mode or with Shift in the Quiet Tasks view, toggles it in the
+  // A click selects the task (the detail drawer) or, in batch mode or with Shift or Ctrl in the Quiet Tasks view, toggles it in the
   // batch selection; the Today panel opens the details dialog (see the row host)
   function onLineClick(ev: MouseEvent) {
     ctx.rowClick(t.id, rowEl, ev);
@@ -280,7 +281,7 @@
   // @tg: implements:: [[openspec:task-rows#Editing a title by double-click]]
   // @tg: implements:: [[openspec:settings#Working with tasks]] {confidence: partial}
   function onTitleClick(ev: MouseEvent) {
-    if (ev.detail === 0 || ev.shiftKey || !doubleClickEdits()) return;
+    if (ev.detail === 0 || entersBatch(ev) || !doubleClickEdits()) return;
     ev.stopPropagation();
     // Selecting the task covers nothing: no need to wait
     if (ctx.clickSelectsOnly()) {

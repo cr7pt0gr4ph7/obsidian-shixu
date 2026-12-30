@@ -14,6 +14,7 @@
   import { openCardMenu } from "#obsidian-plugin/view/widgets";
   import TaskGroup from "#obsidian-plugin/view/task/TaskGroup.svelte";
   import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
+  import { batchHead } from "#obsidian-plugin/view/task/batchSelect";
   import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
   import { groupRowIds } from "#obsidian-plugin/view/task/group";
   import { repeatDrop } from "#obsidian-plugin/view/task/dragDrop";
@@ -56,7 +57,7 @@
   {@const onMenu = (ev: MouseEvent) => openCardMenu(ctx, ev, { onAdd, rowIds })}
   <div class="qx-col" {@attach repeatDrop(ctx, b.key === "custom" ? null : b.key, b.label)}>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="qx-col-head" oncontextmenu={onMenu}>
+    <div class="qx-col-head" oncontextmenu={onMenu} {@attach batchHead(ctx, () => rowIds)}>
       <SelectAll {ctx} ids={rowIds} />
       <span class="qx-col-head-ic" {@attach icon(b.icon)}></span>
       <span class="qx-col-name">{b.label}</span>

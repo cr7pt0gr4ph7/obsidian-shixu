@@ -31,6 +31,11 @@ export interface HintEventMap {
   "undo.done": Record<string, never>;
   /** Batch mode was turned on */
   "batch.entered": Record<string, never>;
+  /**
+   * All tasks of a card were selected at once: with the checkbox in its header, "Select all" in its menu, or a click with
+   * Shift or Ctrl on its header (`header`), which turns batch mode on too
+   */
+  "card.allSelected": { via: "checkbox" | "menu" | "header" };
   /** A batch action ran on `count` selected tasks */
   "batch.action": { action: TaskChange; value?: string; count: number };
   /** The "New task" dialog opened */

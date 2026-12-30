@@ -372,6 +372,7 @@
     "close": "Close",
     "dontShowAgain": "Don't show again",
     "gotIt": "Got it",
+    "cardHeaderSelect": "to select all tasks of a card at once, click its header while holding {{key}} or Shift. This turns on batch mode too.",
     "keepOpen": "turn on “Keep open” (∞) to create several tasks in a row without opening this dialog again.",
     "moveTo": "Move to {{list}}",
     "pinFavorites": "you often switch between {{names}}. Pin them to “My favorites” (right-click → Pin to favorites) to keep them at the top of the sidebar.",

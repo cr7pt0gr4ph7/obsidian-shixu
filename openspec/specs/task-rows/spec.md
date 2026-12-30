@@ -216,7 +216,7 @@ opening the task's details, in the detail drawer of the Quiet Tasks view and in 
 single click on the title SHALL therefore open the details only after a short wait (300 ms) without a second click, or
 as soon as the pointer is pressed elsewhere. Clicks on the rest of the row SHALL open them at once, and so SHALL a tap
 on a touchscreen, also on the title: touch never edits a title in place, while a mouse connected to a phone does.
-Shift+click and clicks in batch mode SHALL act at once and never edit. On devices where the setting
+Shift+click, Ctrl+click and clicks in batch mode SHALL act at once and never edit. On devices where the setting
 "Edit task titles by double-click" is off (see settings, "Working with tasks"), a click on the title SHALL open the details at once
 and a double-click SHALL NOT edit the title.
 
@@ -1135,12 +1135,13 @@ mode SHALL stay on and the selection SHALL stay as it is, except that a deleted 
 - **WHEN** the user right-clicks `a` and chooses "Duplicate"
 - **THEN** `a` and `c` each get a copy right after them, `b` does not, a notice reads "Duplicated 2 tasks" and batch mode stays on
 
-### Requirement: Enter batch mode with Shift+click
+### Requirement: Enter batch mode with Shift+click or Ctrl+click
 
-Outside batch mode, Shift+clicking a row (or its frame), a top-level task or a subtask, SHALL turn batch mode on and then act
-as a click on that row without Shift would in batch mode: by default the row is selected and becomes the
+Outside batch mode, Shift+clicking or Ctrl+clicking (Cmd on macOS) a row (or its frame), a top-level task or a subtask, SHALL turn
+batch mode on and then act as a click on that row without the key would in batch mode: by default the row is selected and becomes the
 anchor, so a later Shift+click selects a range from it. The detail drawer SHALL close as when batch mode
-is turned on from the header. The click SHALL NOT select the row's text.
+is turned on from the header. The click SHALL NOT select the row's text. Ctrl+clicking a tag, list or goal name in the row SHALL
+still filter by it (see main-view, "Filtering from a task row").
 
 #### Scenario: Shift+click starts batch mode
 - **GIVEN** batch mode is off with rows a to e and a open in the detail drawer
@@ -1156,6 +1157,45 @@ is turned on from the header. The click SHALL NOT select the row's text.
 - **GIVEN** batch mode is off and an expanded task has a subtask
 - **WHEN** the user Shift+clicks the subtask
 - **THEN** batch mode is on, only the subtask is selected and it is the anchor of later ranges
+
+#### Scenario: Ctrl+click starts batch mode
+- **GIVEN** batch mode is off with rows a to e and a open in the detail drawer
+- **WHEN** the user Ctrl+clicks the title of b, then Ctrl+clicks d
+- **THEN** batch mode is on at once, the drawer is closed and b and d are checked
+
+### Requirement: Enter batch mode from a card header
+
+Outside batch mode, Shift+clicking or Ctrl+clicking (Cmd on macOS) the header of a card that has a checkbox in batch mode (see
+"Select all tasks of a card") SHALL turn batch mode on and select exactly the rows this checkbox selects, without collapsing
+or expanding the card and without selecting text. The detail drawer SHALL close as when batch mode is turned on from the
+header of the view. No row SHALL become the anchor of later ranges. Clicks on the header's buttons, links and list icon SHALL keep
+their own meaning, and on a card without rows the click SHALL act as one without the key. In batch mode a click on the
+header SHALL act the same with and without these keys, and so SHALL a click on the shelf's header in the timeline, which has no batch mode.
+
+#### Scenario: Ctrl+click on a list section's header
+- **GIVEN** batch mode is off, the list section `Home` has the open tasks `a` and `b`, `Work` has `w`, and `w` is open in the detail drawer
+- **WHEN** the user Ctrl+clicks the header of `Home`
+- **THEN** batch mode is on, the drawer is closed, `a` and `b` are checked, `w` is not, and the section stays expanded
+
+#### Scenario: Shift+click on a collapsed card
+- **GIVEN** batch mode is off and the day card of tomorrow with one task is collapsed
+- **WHEN** the user Shift+clicks its header
+- **THEN** the bar shows "1 selected" and the card stays collapsed
+
+#### Scenario: Controls in the header
+- **GIVEN** batch mode is off
+- **WHEN** the user Ctrl+clicks the `+` button in a card's header
+- **THEN** the dialog for a new task opens and batch mode stays off
+
+#### Scenario: Card without tasks
+- **GIVEN** batch mode is off and the day card of tomorrow has no tasks
+- **WHEN** the user Shift+clicks its header
+- **THEN** the card collapses and batch mode stays off
+
+#### Scenario: Shelf in the timeline
+- **GIVEN** the timeline of "My day" shows the shelf with one task
+- **WHEN** the user Ctrl+clicks the shelf's header
+- **THEN** the shelf collapses and batch mode stays off
 
 ### Requirement: Dragging a batch selection
 

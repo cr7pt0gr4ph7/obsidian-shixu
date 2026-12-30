@@ -15,6 +15,7 @@
   import { pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
   import DayRows from "#obsidian-plugin/view/task/DayRows.svelte";
   import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
+  import { batchHead } from "#obsidian-plugin/view/task/batchSelect";
   import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
   import { dateDropTarget } from "#obsidian-plugin/view/task/dragDrop";
   import { matchesQuery } from "#obsidian-plugin/view/filters";
@@ -217,7 +218,8 @@
   <div class="qx-month-stream" data-scroll-key="month-stream:{y}-{m}">
     {#each data.feed as day (day.ds)}
       {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.ds })}
-      {@const onMenu = (ev: MouseEvent) => openCardMenu(ctx, ev, { onAdd, onPaste: () => void pasteFromClipboard(ctx, { card: { date: day.ds } }), rowIds: day.rows.map((r) => r.task.id) })}
+      {@const rowIds = day.rows.map((r) => r.task.id)}
+      {@const onMenu = (ev: MouseEvent) => openCardMenu(ctx, ev, { onAdd, onPaste: () => void pasteFromClipboard(ctx, { card: { date: day.ds } }), rowIds })}
       <div
         class="qx-month-day-card"
         class:is-active-day={day.ds === selected}
@@ -226,8 +228,8 @@
         {@attach dateDropTarget(ctx, day.ds, undefined, { byCompletion: true })}
       >
         <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <div class="qx-day-card-head" oncontextmenu={onMenu}>
-          <SelectAll {ctx} ids={day.rows.map((r) => r.task.id)} />
+        <div class="qx-day-card-head" oncontextmenu={onMenu} {@attach batchHead(ctx, () => rowIds)}>
+          <SelectAll {ctx} ids={rowIds} />
           <span class="qx-day-card-title">{day.title}</span>
           <ColCount n={day.rows.length} text={day.badge} />
           <BatchChip {ctx} tasks={day.rows.map((r) => r.task)} />

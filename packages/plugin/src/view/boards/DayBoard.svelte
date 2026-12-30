@@ -17,6 +17,7 @@
   import DoneList from "#obsidian-plugin/view/DoneList.svelte";
   import DayRows from "#obsidian-plugin/view/task/DayRows.svelte";
   import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
+  import { batchHead } from "#obsidian-plugin/view/task/batchSelect";
   import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
   import { dateDropTarget, dayBodyDrop, orderedBody } from "#obsidian-plugin/view/task/dragDrop";
   import { matchesQuery } from "#obsidian-plugin/view/filters";
@@ -160,7 +161,8 @@
   {#each days as day (day.d)}
     {@const collapsed = day.i > 0 && ctx.collapsedGroups.has(`day:${day.d}`)}
     {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.d })}
-    {@const onMenu = (ev: MouseEvent) => openCardMenu(ctx, ev, { onAdd, onPaste: () => void pasteFromClipboard(ctx, { card: { date: day.d } }), resetOrder: day.resetOrder, rowIds: day.rows.map((r) => r.task.id) })}
+    {@const rowIds = day.rows.map((r) => r.task.id)}
+    {@const onMenu = (ev: MouseEvent) => openCardMenu(ctx, ev, { onAdd, onPaste: () => void pasteFromClipboard(ctx, { card: { date: day.d } }), resetOrder: day.resetOrder, rowIds })}
     {@const risk = day.isToday ? todayInfo.streakAtRisk : 0}
     {@const complete = day.isToday ? todayInfo.complete : 0}
     <div class="qx-day-card" class:is-today={day.isToday} class:is-primary-day={day.i === 0} data-date={day.d} {@attach dateDropTarget(ctx, day.d, day.dayIds)}>
@@ -170,8 +172,9 @@
         class:is-clickable={day.i > 0}
         onclick={day.i > 0 ? () => toggleCollapsed(day.d) : undefined}
         oncontextmenu={onMenu}
+        {@attach batchHead(ctx, () => rowIds)}
       >
-        <SelectAll {ctx} ids={day.rows.map((r) => r.task.id)} />
+        <SelectAll {ctx} ids={rowIds} />
         {#if day.i > 0}<span class="qx-agenda-chev" {@attach chevron(!collapsed)}></span>{/if}
         <span class="qx-day-card-title">{day.title}</span>
         <ColCount n={day.open} />

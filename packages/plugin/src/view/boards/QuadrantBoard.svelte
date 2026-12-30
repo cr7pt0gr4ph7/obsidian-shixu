@@ -16,6 +16,7 @@
   import { pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
   import TaskRow from "#obsidian-plugin/view/task/TaskRow.svelte";
   import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
+  import { batchHead } from "#obsidian-plugin/view/task/batchSelect";
   import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
   import { emptyState, matchesQuery } from "#obsidian-plugin/view/filters";
   import { quadDateMatches } from "./quadrant";
@@ -62,12 +63,13 @@
 <div class="qx-quad-grid" class:is-zoomed={!!ctx.expandedQuad}>
   {#each quads as { q, rows, open } (q.cls)}
     {@const quadIdx = QUADS.indexOf(q)}
-    {@const onMenu = (ev: MouseEvent) => openCardMenu(ctx, ev, { onAdd: () => add(q), onPaste: () => void pasteFromClipboard(ctx, { card: { quad: quadIdx } }), rowIds: rows.map((r) => r.task.id) })}
+    {@const rowIds = rows.map((r) => r.task.id)}
+    {@const onMenu = (ev: MouseEvent) => openCardMenu(ctx, ev, { onAdd: () => add(q), onPaste: () => void pasteFromClipboard(ctx, { card: { quad: quadIdx } }), rowIds })}
     <div class="qx-quad-card {q.cls}" data-quad={quadIdx} {@attach quadrantDrop(ctx, q)}>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div class="qx-quad-head" oncontextmenu={onMenu}>
+      <div class="qx-quad-head" oncontextmenu={onMenu} {@attach batchHead(ctx, () => rowIds)}>
         {#if ctx.batchMode}
-          <SelectAll {ctx} ids={rows.map((r) => r.task.id)} showEmpty />
+          <SelectAll {ctx} ids={rowIds} showEmpty />
         {:else}
           <span class="qx-quad-idx">{q.idx}</span>
         {/if}

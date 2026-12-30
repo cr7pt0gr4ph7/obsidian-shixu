@@ -580,7 +580,7 @@ export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
   const list = ctx.section === "single-list" && ctx.activeListName ? ctx.store.list(ctx.activeListName) : undefined;
   if (list) {
     menu.addSeparator();
-    addSelectAllItem(ctx, menu, listPageRowIds(ctx, list));
+    addSelectAllItem(ctx, menu, listPageRowIds(ctx, list), true);
     menu.addSeparator();
     addListEntries(ctx, menu, list);
   }

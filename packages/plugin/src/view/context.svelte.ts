@@ -22,7 +22,7 @@ import { isHistorySection, type Section } from "./sections";
 import type { DeletedEntry } from "@quiet-tasks/task-store/history/deleted";
 import type { LogDay } from "@quiet-tasks/task-store/history/log";
 import type { QuadDateFilter, QuickFilter, ViewFilter } from "./filters";
-import { batchClick, batchMods, enterBatchWith, inCheckboxArea, menuActsOnBatch, type BatchRange } from "#obsidian-plugin/view/task/batchSelect";
+import { batchClick, batchMods, enterBatchWith, entersBatch, inCheckboxArea, menuActsOnBatch, type BatchRange } from "#obsidian-plugin/view/task/batchSelect";
 import { clearAllFilters, clickFilter, negateKey } from "./filters";
 import { dayReorderTarget, subtaskArea, subtaskDropTarget, taskDrag } from "#obsidian-plugin/view/task/dragDrop";
 import { dropHints } from "#obsidian-plugin/view/task/splitRow";
@@ -800,7 +800,7 @@ export class QxViewContext extends TaskHost {
       batchClick(this, id, rowEl, batchMods(ev, !!lineEl && !!box && inCheckboxArea(lineEl, box, ev.clientX, ev.clientY)));
       return;
     }
-    if (ev.shiftKey) {
+    if (entersBatch(ev)) {
       enterBatchWith(this, id, rowEl, batchMods(ev));
       return;
     }

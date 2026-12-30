@@ -2,8 +2,9 @@
 // already knows its feature; the manager (manager.ts) decides when a triggered hint is shown.
 
 import { lang, tr } from "@quiet-tasks/i18n";
-import { anyOf, countWithin, frequentSet, once, sequence, streak, type Detector, type HintParams } from "./detectors";
+import { anyOf, countWithin, frequentSet, once, sequence, streak, times, type Detector, type HintParams } from "./detectors";
 import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
+import { shortcutKeys } from "@quiet-tasks/ui-obsidian/shortcuts";
 import { eventOf, type HintEvent, type TaskChange } from "./events";
 
 /** Where a hint is shown: in the Quiet Tasks view, or in the "New task" dialog */
@@ -123,6 +124,30 @@ const batchActions: HintDefinition = {
     }),
   // No "known" detector: the hint shows also to users who used batch mode before, since they may not think of it
   // for the change at hand (a "known" saved by earlier versions is ignored)
+};
+
+const allSelected = (ev: HintEvent, via: string) => eventOf(ev, "card.allSelected")?.data.via === via;
+
+// @tg: implements:: [[openspec:usage-hints#Card header hint]]
+const cardHeader: HintDefinition = {
+  id: "card-header-select",
+  placement: "view",
+  text: () => tr("hints.cardHeaderSelect", { key: shortcutKeys("Mod") }),
+  available: () => !isCoarsePointer(),
+  trigger: () =>
+    times(
+      3,
+      anyOf(
+        once((ev) => allSelected(ev, "menu")),
+        // Once per time batch mode was turned on: a click on a header selects a card only outside batch mode. "Select all"
+        // in a menu can turn it on itself and counts on its own, so it starts the sequence over
+        sequence([(ev) => ev.name === "batch.entered", (ev) => allSelected(ev, "checkbox")], {
+          within: Infinity,
+          resetOn: (ev) => allSelected(ev, "menu"),
+        })
+      )
+    ),
+  known: () => once((ev) => allSelected(ev, "header")),
 };
 
 /** The "New task" dialog creating a task with "Keep open" off */
@@ -246,4 +271,4 @@ const autoPostpone: HintDefinition = {
 };
 
 /** Every hint, in the order they are considered when several are due at once */
-export const HINTS: HintDefinition[] = [autoPostpone, batchActions, keepOpen, pinFavorites, swipeRows, typingKeys];
+export const HINTS: HintDefinition[] = [autoPostpone, batchActions, cardHeader, keepOpen, pinFavorites, swipeRows, typingKeys];

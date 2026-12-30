@@ -14,6 +14,7 @@
   import TaskGroup from "#obsidian-plugin/view/task/TaskGroup.svelte";
   import TaskRow from "#obsidian-plugin/view/task/TaskRow.svelte";
   import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
+  import { batchHead } from "#obsidian-plugin/view/task/batchSelect";
   import { openCardMenu } from "#obsidian-plugin/view/widgets";
   import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
   import { DONE_PAGE } from "#obsidian-plugin/view/task/group";
@@ -53,8 +54,11 @@
   const colKey = (c: ValueColumn) => statusColKey(stacked, data.list, c.key);
   const isCollapsed = (c: ValueColumn) => stacked && ctx.collapsedGroups.has(colKey(c));
 
+  /** The rows the group of `c` shows, for its header */
+  const rowIds = (c: ValueColumn) => statusColumnRowIds(ctx, c, colKey(c));
+
   function openMenu(ev: MouseEvent, c: ValueColumn) {
-    openCardMenu(ctx, ev, { onAdd: () => add(c), rowIds: statusColumnRowIds(ctx, c, colKey(c)) });
+    openCardMenu(ctx, ev, { onAdd: () => add(c), rowIds: rowIds(c) });
   }
 
   function add(c: ValueColumn) {
@@ -68,7 +72,7 @@
   <div class="qx-stream-wrap"><Empty text={tr("view.noPinnedLists")} icon="pin" /></div>
 {:else}
   {#snippet head(c: ValueColumn, done: boolean)}
-    <SelectAll {ctx} ids={statusColumnRowIds(ctx, c, colKey(c))} />
+    <SelectAll {ctx} ids={rowIds(c)} />
     {#if stacked}<span class="qx-agenda-chev" {@attach chevron(!isCollapsed(c))}></span>{/if}
     <span class="qx-col-head-ic" {@attach icon(c.icon)}></span>
     <span class="qx-col-name">{c.label}</span>
@@ -104,7 +108,7 @@
         {@const done = c.key === "done"}
         <div class="qx-list-section qx-value-col" data-column={c.key} {@attach c.drop}>
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <div class="qx-list-sec-head" onclick={() => toggleIn(ctx.collapsedGroups, colKey(c))} oncontextmenu={(ev) => openMenu(ev, c)}>{@render head(c, done)}</div>
+          <div class="qx-list-sec-head" onclick={() => toggleIn(ctx.collapsedGroups, colKey(c))} oncontextmenu={(ev) => openMenu(ev, c)} {@attach batchHead(ctx, () => rowIds(c))}>{@render head(c, done)}</div>
           {#if !isCollapsed(c)}{@render body(c, done, "qx-list-sec-body")}{/if}
         </div>
       {/each}
@@ -114,7 +118,7 @@
       {@const done = c.key === "done"}
       <div class="qx-col qx-value-col" data-column={c.key} {@attach c.drop}>
         <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <div class="qx-col-head" oncontextmenu={(ev) => openMenu(ev, c)}>{@render head(c, done)}</div>
+        <div class="qx-col-head" oncontextmenu={(ev) => openMenu(ev, c)} {@attach batchHead(ctx, () => rowIds(c))}>{@render head(c, done)}</div>
         {@render body(c, done, "qx-col-body")}
       </div>
     {/each}

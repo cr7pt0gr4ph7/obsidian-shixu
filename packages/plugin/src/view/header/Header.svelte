@@ -178,7 +178,7 @@
     const list = info.list && ctx.store.list(info.list.name);
     if (!list) return;
     ev.preventDefault();
-    openListMenu(ctx, ev, list, listPageRowIds(ctx, list));
+    openListMenu(ctx, ev, list, listPageRowIds(ctx, list), true);
   }
 
   // @tg: implements:: [[openspec:list-boards#Layout switch]] {reviewed: "fp:13423c485998"}

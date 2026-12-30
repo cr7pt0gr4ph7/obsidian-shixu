@@ -415,3 +415,48 @@ it is taken back with "Revert"; the setting being on by default SHALL NOT.
 - **GIVEN** "Move overdue tasks to today" is off
 - **WHEN** the user moves an overdue task to today and undoes it, three times
 - **THEN** the hint is not shown
+
+### Requirement: Card header hint
+
+On devices with a fine pointer, the plugin SHALL show a hint in the Quiet Tasks view about selecting all tasks of a card with
+Shift+click or Ctrl+click on its header (see "Enter batch mode from a card header" in task-rows) when the user has selected all tasks of
+a card the longer way three times in a session, however far apart. Two ways count, together: "Select all" in a card's menu,
+each time; and the checkbox in a card's header after batch mode was turned on, once each time batch mode is turned on.
+Deselecting a card, and "Select all" in the menu of a list page's title, which has no such click, SHALL NOT count. The hint
+SHALL name Ctrl, or Cmd on macOS, and have no "Show me" button. Selecting a card with a click on its header SHALL count as
+knowing the feature. On touch devices the hint SHALL never be shown.
+
+#### Scenario: Batch mode and the header checkbox
+- **WHEN** the user turns batch mode on, clicks the checkbox in a card's header and turns batch mode off, three times
+- **THEN** a hint says to click the card's header while holding Ctrl or Shift
+
+#### Scenario: Select all from the menu
+- **WHEN** the user chooses "Select all" in the menus of three cards
+- **THEN** the hint is shown
+
+#### Scenario: Both ways count together
+- **GIVEN** the user chose "Select all" in the menus of two cards and turned batch mode off
+- **WHEN** the user turns batch mode on and clicks the checkbox in a card's header
+- **THEN** the hint is shown
+
+#### Scenario: Several cards in one go
+- **WHEN** the user turns batch mode on once and clicks the checkboxes in the headers of three cards
+- **THEN** the hint is not shown
+
+#### Scenario: Deselecting doesn't count
+- **WHEN** the user chooses "Select all", "Deselect all" and "Select all" in a card's menu
+- **THEN** the hint is not shown
+
+#### Scenario: Title of a list's page
+- **WHEN** the user chooses "Select all" in the menu of a list page's title three times, deselecting the tasks in between
+- **THEN** the hint is not shown
+
+#### Scenario: Clicking a header retires the hint
+- **GIVEN** the user once Ctrl+clicked a card's header outside batch mode
+- **WHEN** the user chooses "Select all" in the menus of three cards
+- **THEN** the hint is not shown
+
+#### Scenario: Touch devices
+- **GIVEN** a touch device
+- **WHEN** the user chooses "Select all" in the menus of three cards
+- **THEN** the hint is not shown

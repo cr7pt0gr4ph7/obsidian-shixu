@@ -719,6 +719,101 @@ describe("usage hints", () => {
     });
   });
 
+  describe("card header hint", () => {
+    const FILES = { Home: "- [ ] a\n- [ ] b", Work: "- [ ] c", Errands: "- [ ] d" };
+    const LISTS = ["Home", "Work", "Errands"];
+    const head = (h: Harness, name: string) => h.$$(".qx-list-sec-head").find((el) => text(el.querySelector(".qx-col-name")) === name)!;
+    async function selectAll(h: Harness, name: string, entry = "Select all") {
+      await h.contextmenu(head(h, name));
+      await h.chooseMenu(entry);
+    }
+    const check = (h: Harness, name: string) => h.click(h.$(".qx-batch-all", head(h, name))!);
+    const toggleBatch = (h: Harness) => h.click(h.button(h.ctx.batchMode ? "Exit batch" : "Batch"));
+
+    // @tg: verifies:: [[openspec:usage-hints#Card header hint#Batch mode and the header checkbox]]
+    it("shows after batch mode was turned on and a card checked three times", async () => {
+      const h = await setup({ files: FILES, settings: ALL });
+      for (const name of LISTS) {
+        expect(card(h)).toBeNull();
+        await toggleBatch(h);
+        await check(h, name);
+        if (name !== "Errands") await toggleBatch(h);
+      }
+      expect(card(h)?.dataset.hintId).toBe("card-header-select");
+      expect(text(card(h)!.querySelector(".qx-hint-text"))).toBe(
+        "Tip: to select all tasks of a card at once, click its header while holding Ctrl or Shift. This turns on batch mode too."
+      );
+      expect([...card(h)!.querySelectorAll("button")].map(text)).toEqual(["Don't show again", "Got it", ""]);
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Card header hint#Select all from the menu]]
+    it("shows after Select all was chosen in the menus of three cards", async () => {
+      const h = await setup({ files: FILES, settings: ALL });
+      await selectAll(h, "Home");
+      await selectAll(h, "Work");
+      expect(card(h)).toBeNull();
+      await selectAll(h, "Errands");
+      expect(card(h)?.dataset.hintId).toBe("card-header-select");
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Card header hint#Both ways count together]]
+    it("counts the menu and the checkbox together", async () => {
+      const h = await setup({ files: FILES, settings: ALL });
+      await selectAll(h, "Home");
+      await selectAll(h, "Work");
+      await toggleBatch(h);
+      await toggleBatch(h);
+      await check(h, "Home");
+      expect(card(h)?.dataset.hintId).toBe("card-header-select");
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Card header hint#Several cards in one go]]
+    it("counts the checkboxes of several cards once while batch mode stays on", async () => {
+      const h = await setup({ files: FILES, settings: ALL });
+      await toggleBatch(h);
+      for (const name of LISTS) await check(h, name);
+      expect(card(h)).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Card header hint#Deselecting doesn't count]]
+    it("doesn't count deselecting a card", async () => {
+      const h = await setup({ files: FILES, settings: ALL });
+      await selectAll(h, "Home");
+      await selectAll(h, "Home", "Deselect all");
+      await selectAll(h, "Home");
+      expect(card(h)).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Card header hint#Title of a list's page]]
+    it("doesn't count Select all of a list page's title", async () => {
+      const h = await setup({ files: FILES, settings: ALL });
+      await h.click(h.railItem("Home"));
+      for (const entry of ["Select all", "Deselect all", "Select all", "Deselect all", "Select all"]) {
+        await h.contextmenu(h.$(".qx-title-wrap")!);
+        await h.chooseMenu(entry);
+      }
+      expect(card(h)).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Card header hint#Clicking a header retires the hint]]
+    it("is retired by a Ctrl+click on a card's header", async () => {
+      const h = await setup({ files: FILES, settings: ALL });
+      await h.click(head(h, "Home"), { ctrlKey: true });
+      for (const name of ["Work", "Errands"]) await selectAll(h, name);
+      await selectAll(h, "Work", "Deselect all");
+      await selectAll(h, "Work");
+      expect(card(h)).toBeNull();
+      expect(h.saved.hints.state["card-header-select"]).toEqual({ disabled: "known" });
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Card header hint#Touch devices]]
+    it("is not shown on touch devices", async () => {
+      const h = await setup({ files: FILES, settings: ALL, coarse: true });
+      for (const name of LISTS) await selectAll(h, name);
+      expect(card(h)).toBeNull();
+    });
+  });
+
   describe("auto-postpone hint", () => {
     const OFF = { ...ALL, autoPostpone: false };
     const FILES = { Home: "- [ ] a 📅 2026-12-02\n- [ ] b 📅 2026-12-03\n- [ ] c 📅 2026-12-04\n- [ ] d 📅 2026-12-06" };

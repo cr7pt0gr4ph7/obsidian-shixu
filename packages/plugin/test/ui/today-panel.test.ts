@@ -366,10 +366,10 @@ describe("today panel", () => {
     });
 
     // @tg: verifies:: [[openspec:today-panel#Task rows in the Today panel#No batch mode]]
-    it("starts no batch mode on a Shift+click", async () => {
+    it.each([{ shiftKey: true }, { ctrlKey: true }])("starts no batch mode on a click with %o", async (mods) => {
       const h = await panel({ files: { Home: "- [ ] a 📅 2026-12-21" } });
       await h.openView();
-      await h.click(h.row("a", h.panelRoot).querySelector(".qx-task-line")!, { shiftKey: true });
+      await h.click(h.row("a", h.panelRoot).querySelector(".qx-task-line")!, mods);
       expect(h.ctx.batchMode).toBe(false);
       expect(h.$(".qx-batch-chk", h.panelRoot)).toBeNull();
     });
