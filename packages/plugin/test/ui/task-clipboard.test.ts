@@ -405,7 +405,7 @@ describe("task clipboard", () => {
       await select(h, "w");
       await copy(h);
       await h.contextmenu(h.railItem("Home"));
-      await h.chooseMenu("Paste (Ctrl+V)");
+      await h.chooseMenu("Paste tasks from clipboard (Ctrl+V)");
       expect(h.lines("Home")).toEqual(["- [ ] w"]);
     });
 
@@ -442,7 +442,7 @@ describe("task clipboard", () => {
       await select(h, "a");
       await cut(h);
       await h.click(h.$(".qx-sec-more-btn", dayCard(h, "Sat"))!);
-      await h.chooseMenu("Paste (Ctrl+V)");
+      await h.chooseMenu("Paste tasks from clipboard (Ctrl+V)");
       expect(h.lines("Home")[0]).toMatch(/^- \[ \] a 📅 2026-12-26/);
     });
 
@@ -452,7 +452,7 @@ describe("task clipboard", () => {
       await select(h, "a");
       await copy(h);
       await h.click(h.$(".qx-sec-more-btn", quad(h, "q3"))!);
-      await h.chooseMenu("Paste (Ctrl+V)");
+      await h.chooseMenu("Paste tasks from clipboard (Ctrl+V)");
       expect(h.lines("Work")).toEqual(["- [ ] a", "- [ ] a [urgent::yes]"]);
     });
 
@@ -465,11 +465,11 @@ describe("task clipboard", () => {
       const head = h.$(".qx-tlb-head[data-date='2026-12-26']")!;
       await h.contextmenu(head);
       const titles = h.menu.titles();
-      expect(titles).toEqual(["New task", "Paste (Ctrl+V)"]);
+      expect(titles).toEqual(["New task", "Paste tasks from clipboard (Ctrl+V)"]);
       h.menu.hide();
       await h.click(h.$(".qx-sec-more-btn", head)!);
       expect(h.menu.titles()).toEqual(titles);
-      await h.chooseMenu("Paste (Ctrl+V)");
+      await h.chooseMenu("Paste tasks from clipboard (Ctrl+V)");
       expect(h.lines("Work")[0]).toContain("📅 2026-12-26");
     });
 
@@ -682,7 +682,7 @@ describe("task clipboard", () => {
     it("names the keys in the desktop app", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: ALL });
       await h.contextmenu(h.railItem("Home"));
-      expect(h.menu.titles()).toContain("Paste (Ctrl+V)");
+      expect(h.menu.titles()).toContain("Paste tasks from clipboard (Ctrl+V)");
       await batch(h, "a", "b");
       await h.contextmenu(line(h.row("a")));
       expect(h.menu.titles()).toEqual(expect.arrayContaining(["Cut (Ctrl+X)", "Copy (Ctrl+C)"]));
@@ -753,7 +753,7 @@ describe("task clipboard", () => {
       await h.click(h.railItem("Home"));
       h.clipboard.text = "- [ ] w";
       await h.click(h.$(".qx-mobile-more-btn")!);
-      await h.chooseMenu("Paste");
+      await h.chooseMenu("Paste tasks from clipboard");
       expect(h.lines("Home")).toEqual(["- [ ] w"]);
     });
   });
@@ -781,7 +781,7 @@ describe("task clipboard", () => {
       h.clipboard.text = "- [ ] x";
       h.clipboard.unreadable = true;
       await h.contextmenu(h.railItem("Home"));
-      await h.chooseMenu("Paste (Ctrl+V)");
+      await h.chooseMenu("Paste tasks from clipboard (Ctrl+V)");
       expect(h.notices).toContain("Could not read the clipboard");
       expect(h.file("Home")).toBe(before);
     });

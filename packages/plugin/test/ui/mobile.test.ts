@@ -271,7 +271,7 @@ describe("mobile", () => {
         "Hide lists",
         "Hide dates",
         "Show groups",
-        "Paste",
+        "Paste tasks from clipboard",
       ]);
       await h.chooseMenu("Show completed");
       await open();
@@ -346,7 +346,7 @@ describe("mobile", () => {
       await h.click(h.$(".qx-mobile-more-btn")!);
       const titles = h.menu.titles().filter(Boolean);
       expect(titles.slice(0, 4)).toEqual(["What now?", "Previous month", "Back to this month", "Next month"]);
-      expect(titles).toEqual(expect.arrayContaining(["Completed only", "Copy monthly report"]));
+      expect(titles).toEqual(expect.arrayContaining(["Completed only", "Copy monthly report", "Batch edit"]));
       await h.chooseMenu("Copy monthly report");
       expect(h.clipboard.text).toContain("2026-12");
     });
@@ -360,10 +360,12 @@ describe("mobile", () => {
       await settle();
       expect(getComputedStyle(h.$(".qx-title-more")!).display).toBe("none");
       await h.click(h.$(".qx-mobile-more-btn")!);
-      const titles = h.menu.titles();
+      const titles = h.menu.layout();
       const at = titles.indexOf("Icon & color");
-      expect(titles.slice(at, at + 9)).toEqual(["Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Save as template…", "Open file", "Delete list"]);
+      expect(titles.slice(at, at + 10)).toEqual(["Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Save as template…", "Open file", "---", "Delete list"]);
       expect(titles.filter((x) => /^Paste/.test(x))).toHaveLength(1);
+      expect(titles[at - 1]).toBe("---");
+      expect(titles[at - 2]).toBe("Select all");
       await h.chooseMenu("Pin to favorites");
       expect(h.saved.pinnedLists).toEqual(["Work"]);
     });
@@ -384,6 +386,17 @@ describe("mobile", () => {
       await h.chooseMenu("Exit batch mode");
       expect(h.ctx.batchMode).toBe(false);
       expect(h.$(".qx-batchbar")).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Batch mode in My month and Schedule]]
+    it.each(["month", "schedule"] as const)("offers Batch edit in %s", async (section) => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, settings: { defaultSection: section }, ...PHONE });
+      await h.click(h.$(".qx-mobile-more-btn")!);
+      await h.chooseMenu("Batch edit");
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.$(".qx-batch-chk")).not.toBeNull();
+      await h.click(h.$(".qx-mobile-more-btn")!);
+      expect(h.menu.titles()).toContain("Exit batch mode");
     });
 
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Board layout of All from the menu]]
@@ -464,7 +477,7 @@ describe("mobile", () => {
         "Hide lists",
         "Hide dates",
         "Show groups",
-        "Paste",
+        "Paste tasks from clipboard",
       ]);
       await h.chooseMenu("Next day");
       expect(text(h.$(".qx-day-card-title"))).toContain("Tomorrow");

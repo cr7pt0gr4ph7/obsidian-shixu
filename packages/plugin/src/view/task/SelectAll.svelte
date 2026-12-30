@@ -3,6 +3,7 @@
   // Batch mode: card header checkbox that selects or deselects every task row the card shows
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+  import { allSelected, toggleAll } from "./batchSelect";
 
   // @tg: implements:: [[openspec:task-rows#Select all tasks of a card]]
   let {
@@ -17,13 +18,7 @@
   } = $props();
 
   const selected = $derived(ids.filter((id) => ctx.batchIds.has(id)).length);
-  const all = $derived(ids.length > 0 && selected === ids.length);
-
-  function toggle() {
-    const sel = ctx.batchSelectionForEdit();
-    if (all) for (const id of ids) sel.delete(id);
-    else for (const id of ids) sel.add(id);
-  }
+  const all = $derived(allSelected(ctx, ids));
 </script>
 
 {#if ctx.batchMode && (ids.length || showEmpty)}
@@ -35,6 +30,6 @@
     disabled={!ids.length}
     {@attach tooltip(tr("view.selectAllInSection"))}
     onclick={(ev) => ev.stopPropagation()}
-    onchange={toggle}
+    onchange={() => toggleAll(ctx, ids)}
   />
 {/if}

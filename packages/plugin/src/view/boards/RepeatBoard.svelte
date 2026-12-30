@@ -11,7 +11,7 @@
   import { icon } from "@quiet-tasks/ui-controls/attach";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
   import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
-  import { openSectionMenu } from "#obsidian-plugin/view/widgets";
+  import { openCardMenu } from "#obsidian-plugin/view/widgets";
   import TaskGroup from "#obsidian-plugin/view/task/TaskGroup.svelte";
   import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
   import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
@@ -51,16 +51,18 @@
 </script>
 
 {#each buckets as b (b.key)}
-  {@const onAdd = b.key !== "custom" ? () => ctx.openContextAddModal({ dateStr: today(), repeat: b.key }) : null}
+  {@const onAdd = b.key !== "custom" ? () => ctx.openContextAddModal({ dateStr: today(), repeat: b.key }) : undefined}
+  {@const rowIds = groupRowIds(ctx, b.items, `repeat:${b.key}`)}
+  {@const onMenu = (ev: MouseEvent) => openCardMenu(ctx, ev, { onAdd, rowIds })}
   <div class="qx-col" {@attach repeatDrop(ctx, b.key === "custom" ? null : b.key, b.label)}>
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="qx-col-head" oncontextmenu={onAdd ? (ev) => openSectionMenu(ev, onAdd) : undefined}>
-      <SelectAll {ctx} ids={groupRowIds(ctx, b.items, `repeat:${b.key}`)} />
+    <div class="qx-col-head" oncontextmenu={onMenu}>
+      <SelectAll {ctx} ids={rowIds} />
       <span class="qx-col-head-ic" {@attach icon(b.icon)}></span>
       <span class="qx-col-name">{b.label}</span>
       <ColCount n={b.open} />
       <BatchChip {ctx} tasks={b.items.map((r) => r.task)} />
-      {#if onAdd}<SectionAdd title={tr("view.newRecurringTask", { label: b.label })} {onAdd} />{/if}
+      <SectionAdd title={tr("view.newRecurringTask", { label: b.label })} {onAdd} onMore={onMenu} />
     </div>
     <div class="qx-col-body" data-scroll-key="repeat:{b.key}"><TaskGroup {ctx} rows={b.items} colKey="repeat:{b.key}" /></div>
   </div>

@@ -119,7 +119,7 @@ date navigation (see the boards) whose ‹ and › buttons are named by the peri
 day", "Next week"), the list/board layout switch ("All", "My day" and "My week"), report buttons ("My day",
 "My week", "My month"), the sort button (not in "Schedule"), the "Groups" toggle ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month"; see list-boards "Groups toggle"), the "Undo" button (while undo is possible), with its icon
-(`undo-2`) and label, and last the "Batch" button (not in "My month" and "Schedule"). In every section
+(`undo-2`) and label, and last the "Batch" button (in every section with task rows). In every section
 the header SHALL also show the "What now?" button (see what-now "Opening What now"): right before `+`
 in the sections with tasks, right before "New goal" in "Goals", and last in the other sections. In the board layout of
 "My day" and "My week" (see planning-boards "Planning board layouts") the header SHALL show neither
@@ -146,7 +146,7 @@ in the sections with tasks, right before "New goal" in "Goals", and last in the 
 #### Scenario: Header of My month
 - **GIVEN** the interface is English
 - **WHEN** "My month" is shown for December 2026
-- **THEN** the header title is "Dec 2026", followed by the date navigation, the report buttons, the sort button, "Groups", the search box, "Completed only", the tags, lists and dates buttons and `+`, but no "Batch" button
+- **THEN** the header title is "Dec 2026", followed by the date navigation, the report buttons, the sort button, "Groups", "Batch", the search box, "Completed only", the tags, lists and dates buttons and `+`
 
 #### Scenario: Header of All
 - **WHEN** "All" is shown
@@ -154,7 +154,7 @@ in the sections with tasks, right before "New goal" in "Goals", and last in the 
 
 #### Scenario: Header of Schedule
 - **WHEN** "Schedule" is shown
-- **THEN** the header shows neither the sort button nor "Batch"
+- **THEN** the header shows "Batch" but no sort button
 
 #### Scenario: No Undo button without undo
 - **GIVEN** nothing can be undone
@@ -1213,28 +1213,49 @@ Everything in the view that opens a menu on right-click (or long-press) SHALL al
 that opens the same menu, so the menu can be found without guessing and reached without a right
 mouse button. The button MAY be shown only on hover or focus where the item is one of many (sidebar
 entries, task rows, timed tasks, memos). A header MAY go without one when every entry of its menu is also a visible
-button next to it, as on the column headers of "Recurring", whose menu holds only "New task" (`+`),
-and on the headings of the sidebar groups (see sidebar "Group heading menus").
-The headers of day cards, of the days of "My month" and of matrix quadrants SHALL show a `⋯` button,
-since their menu also holds "Paste" (see task-clipboard "Clipboard controls"); the narrow day headings of the
+button next to it, as on the headings of the sidebar groups (see sidebar "Group heading menus").
+The headers of all cards with a menu (see "Card menus") SHALL show a `⋯` button; the narrow day headings of the
 timeline show theirs on hover or focus. On phones, where long-press is the gesture, row buttons MAY be hidden.
 
 #### Scenario: Items with a menu button
-- **THEN** the title of a list's page, sidebar lists and tags, task rows (those of goal cards included), the rows of subtasks and links in the drawer, the rows of "Recently deleted", memos, the chips, bars and events of the timeline and of "Schedule", list sections of "All" and "Unscheduled", Kanban column headers, day cards, the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu
-
-#### Scenario: Section header whose menu repeats its buttons
-- **GIVEN** the "Daily" column of "Recurring"
-- **THEN** its header shows a `+` button and no `⋯` button, and right-clicking it offers "New task"
+- **THEN** the title of a list's page, sidebar lists and tags, task rows (those of goal cards included), the rows of subtasks and links in the drawer, the rows of "Recently deleted", memos, the chips, bars and events of the timeline and of "Schedule", list sections of "All" and "Unscheduled", Kanban column headers, the columns of "Recurring", day cards, "Shelved tasks", the cards of "Waiting for", "All day / no time" in "Schedule", the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu
 
 #### Scenario: Menu button of a day card
 - **GIVEN** a day card in "My week" with manually ordered tasks
 - **THEN** its header shows the `+`, "Reset manual order" and `⋯` buttons
 - **WHEN** the user clicks `⋯`, or right-clicks the header
-- **THEN** the menu offers "New task", "Reset manual order" and "Paste"
+- **THEN** the menu offers "New task", "Paste tasks from clipboard", "Reset manual order" and "Select all"
 
 #### Scenario: Menu button of a quadrant
 - **WHEN** the user clicks the `⋯` button of quadrant Ⅱ
-- **THEN** the menu offers "New task" and "Paste"
+- **THEN** the menu offers "New task", "Paste tasks from clipboard" and "Select all"
+
+### Requirement: Card menus
+
+The menu of a card's header SHALL hold its entries in groups with a separator between them, in this order: "New task";
+"Paste tasks from clipboard" (see task-clipboard "Clipboard controls"); "Reset manual order" and "Select all" (see
+task-rows "Select all from a card's menu"). A group without entries SHALL leave no separator behind. An entry SHALL be there
+only where it applies: "New task" where the card has a `+`, "Paste tasks from clipboard" in the cards that take a paste,
+"Reset manual order" in the day cards of "My day" and "My week", "Select all" in every card with batch
+checkboxes. The timeline has no batch mode, so its day headings offer no "Select all" and "Shelved tasks" shows no `⋯` there.
+The cards of lists have the list menu instead (see task-lists "List menu").
+
+#### Scenario: Columns of Recurring
+- **WHEN** the user clicks `⋯` in the header of the "Daily" column of "Recurring", or right-clicks the header
+- **THEN** the menu offers "New task", a separator and "Select all"
+
+#### Scenario: Days of My month
+- **WHEN** the user clicks `⋯` in the heading of a day of "My month"
+- **THEN** the menu offers "New task", "Paste tasks from clipboard" and "Select all", with a separator between each
+
+#### Scenario: Card without other entries
+- **WHEN** the user clicks `⋯` in the header of "Shelved tasks", of a card of "Waiting for" or of "All day / no time" in "Schedule"
+- **THEN** the menu offers only "Select all"
+
+#### Scenario: Timeline without Select all
+- **GIVEN** "My day" is shown in the board layout with a shelved task
+- **WHEN** the user opens the menu of a day heading
+- **THEN** it offers "New task", a separator and "Paste tasks from clipboard", and "Shelved tasks" has no `⋯` button
 
 ### Requirement: Focusing the search with Ctrl+F
 

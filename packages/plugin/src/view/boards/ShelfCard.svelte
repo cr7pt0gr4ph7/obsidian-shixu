@@ -7,6 +7,8 @@
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
   import DayRows from "#obsidian-plugin/view/task/DayRows.svelte";
   import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
+  import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
+  import { openCardMenu } from "#obsidian-plugin/view/widgets";
   import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
   import { shelfDrop } from "#obsidian-plugin/view/task/dragDrop";
   import { matchesQuery } from "#obsidian-plugin/view/filters";
@@ -29,6 +31,10 @@
   // One collapsed state for both boards
   const collapsed = $derived(ctx.collapsedGroups.has("day:shelf"));
 
+  const rowIds = $derived(shelf?.rows.map((r) => r.task.id) ?? []);
+  // The timeline has no batch mode, so its shelf has no "Select all" and with it no menu
+  const onMenu = $derived(ctx.planBoard() ? undefined : (ev: MouseEvent) => openCardMenu(ctx, ev, { rowIds }));
+
   function toggle() {
     toggleIn(ctx.collapsedGroups, "day:shelf");
   }
@@ -37,12 +43,13 @@
 {#if shelf}
   <div class="qx-day-card qx-shelf-card" {@attach shelfDrop(ctx)}>
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div class="qx-day-card-head is-clickable" onclick={toggle}>
-      <SelectAll {ctx} ids={shelf.rows.map((r) => r.task.id)} />
+    <div class="qx-day-card-head is-clickable" onclick={toggle} oncontextmenu={onMenu}>
+      <SelectAll {ctx} ids={rowIds} />
       <span class="qx-agenda-chev" {@attach chevron(!collapsed)}></span>
       <span class="qx-day-card-title">{tr("view.shelvedTasks")}</span>
       <ColCount n={shelf.open} />
       <BatchChip {ctx} tasks={shelf.rows.map((r) => r.task)} />
+      <SectionAdd onMore={onMenu} />
     </div>
     {#if !collapsed}
       <div class="qx-day-card-body">

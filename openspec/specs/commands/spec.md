@@ -215,7 +215,7 @@ completed" toggle; "Toggle batch mode" like the "Batch" button; "Switch to the n
 layout" like a click on the layout switch of "All", lists, "My day" and "My week"; "Undo last change" like the "Undo" button; "Toggle
 sidebar" as sidebar "Hiding the sidebar" describes. A command whose control the shown section does
 not have SHALL NOT be available: "Toggle hide completed" in "My month", "Memos", "Goals", "Statistics",
-"Recently deleted" and "Activity", "Toggle batch mode" in these sections, in "Schedule" and in the board layout of "My day"
+"Recently deleted" and "Activity", "Toggle batch mode" in these sections except "My month" and in the board layout of "My day"
 and "My week", "Switch between list and
 board layout" outside "All", "My day" and "My week", and "Undo last change" while there is nothing to undo.
 

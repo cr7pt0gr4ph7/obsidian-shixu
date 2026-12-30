@@ -18,6 +18,7 @@
   import { groupRowIds } from "#obsidian-plugin/view/task/group";
   import { columnDrag, listBodyDrop, listDropTarget, orderedBody, taskDropEnd } from "#obsidian-plugin/view/task/dragDrop";
   import { openListMenu, promptNewList } from "#obsidian-plugin/view/rail/menus";
+  import { openCardMenu } from "#obsidian-plugin/view/widgets";
   import { isTaskVisible, noPinnedLists, visibleLists } from "./lists";
 
   // @tg: implements:: [[openspec:list-boards#Kanban layout]] {reviewed: "fp:546a39645ec5"}
@@ -54,23 +55,29 @@
 {#if data.empty}
   <div class="qx-stream-wrap"><Empty text={tr("view.noPinnedLists")} icon="pin" /></div>
 {:else}
-  {#if !list}<div class="qx-col qx-col-all">
-    <div class="qx-col-head">
-      <SelectAll {ctx} ids={groupRowIds(ctx, data.allRows, "col:__all__")} />
+  {#if !list}
+  {@const allIds = groupRowIds(ctx, data.allRows, "col:__all__")}
+  {@const onAllMenu = (ev: MouseEvent) => openCardMenu(ctx, ev, { rowIds: allIds })}
+  <div class="qx-col qx-col-all">
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="qx-col-head" oncontextmenu={onAllMenu}>
+      <SelectAll {ctx} ids={allIds} />
       <span class="qx-col-head-ic" {@attach icon("layers")}></span>
       <span class="qx-col-name">{tr("common.all")}</span>
       <ColCount n={data.allOpen} />
       <BatchChip {ctx} tasks={data.allRows.map((r) => r.task)} />
+      <SectionAdd onMore={onAllMenu} />
     </div>
     <div class="qx-col-body" data-scroll-key="col:__all__"><TaskGroup {ctx} rows={data.allRows} colKey="col:__all__" inlineDropList={true} /></div>
   </div>{/if}
 
   {#each data.cols as c (c.list.name)}
     {@const l = c.list}
+    {@const rowIds = groupRowIds(ctx, c.rows, `col:${l.name}`)}
     {@const onMenu = (ev: MouseEvent) => {
       ev.preventDefault();
       ev.stopPropagation();
-      openListMenu(ctx, ev, l);
+      openListMenu(ctx, ev, l, rowIds);
     }}
     {@const onAdd = () => ctx.openContextAddModal({ defaultList: l.name })}
     <div class="qx-col" data-list={l.name} {@attach listDropTarget(ctx, l.name)}>
@@ -80,7 +87,7 @@
         oncontextmenu={onMenu}
         {@attach list ? undefined : columnDrag(ctx, l.name)}
       >
-        <SelectAll {ctx} ids={groupRowIds(ctx, c.rows, `col:${l.name}`)} />
+        <SelectAll {ctx} ids={rowIds} />
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <span
           class="qx-list-ic {listColorClass(c.color)}" style:--qx-c={listColorVar(c.color)}

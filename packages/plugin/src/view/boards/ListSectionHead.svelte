@@ -36,6 +36,8 @@
   });
   const collapsed = $derived(ctx.collapsedGroups.has(groupKey));
 
+  const rowIds = $derived(groupRowIds(ctx, rows, groupKey));
+
   function toggle() {
     toggleIn(ctx.collapsedGroups, groupKey);
   }
@@ -43,7 +45,7 @@
   function onMenu(ev: MouseEvent) {
     ev.preventDefault();
     ev.stopPropagation();
-    openListMenu(ctx, ev, l);
+    openListMenu(ctx, ev, l, rowIds);
   }
 
   function openAppearance(ev: MouseEvent) {
@@ -54,7 +56,7 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="qx-list-sec-head" onclick={toggle} oncontextmenu={onMenu}>
-  <SelectAll {ctx} ids={groupRowIds(ctx, rows, groupKey)} />
+  <SelectAll {ctx} ids={rowIds} />
   <span class="qx-agenda-chev" {@attach chevron(!collapsed)}></span>
   <span class="qx-list-ic {listColorClass(look.color)}" style:--qx-c={listColorVar(look.color)} onclick={openAppearance} {@attach icon(look.icon)}></span>
   <span class="qx-col-name">{l.name}</span>

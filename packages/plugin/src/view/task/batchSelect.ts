@@ -126,6 +126,22 @@ export function batchClick(ctx: QxViewContext, id: string, rowEl: HTMLElement, m
   toggleIn(sel, id);
 }
 
+/** Whether all of a card's rows `ids` are in the current view's batch selection; false without rows */
+export function allSelected(ctx: QxViewContext, ids: readonly string[]): boolean {
+  return ids.length > 0 && ids.every((id) => ctx.batchIds.has(id));
+}
+
+/** Select all of a card's rows `ids`, or deselect them if all are selected; other rows keep their state */
+// @tg: implements:: [[openspec:task-rows#Select all tasks of a card]]
+export function toggleAll(ctx: QxViewContext, ids: readonly string[]) {
+  const all = allSelected(ctx, ids);
+  const sel = ctx.batchSelectionForEdit();
+  for (const id of ids) {
+    if (all) sel.delete(id);
+    else sel.add(id);
+  }
+}
+
 /**
  * Turn batch mode on or off; either way nothing is selected afterwards, in any view. Turning it on closes the detail
  * drawer as its close button would, so that it stays closed when batch mode ends

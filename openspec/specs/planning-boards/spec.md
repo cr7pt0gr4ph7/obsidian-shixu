@@ -1439,7 +1439,7 @@ day's label (in "My day" the date with "Today", "Tomorrow" or "In 2 days" where 
 week" weekday and date; a heading too wide for its column SHALL break between label or weekday and
 date, never within them), the number of the day's open tasks and a `+` button for a new task on that
 day. A `⋯` button, shown on hover or focus, and a right-click on the heading SHALL open a menu with "New task"
-and "Paste" (see task-clipboard "Clipboard controls"). Today's column SHALL be marked. All columns SHALL share one "All day" strip row (see "All-day
+and "Paste tasks from clipboard" (see task-clipboard "Clipboard controls"). Today's column SHALL be marked. All columns SHALL share one "All day" strip row (see "All-day
 strip") and one row per hour from 07:00 to 23:00 with the hour's label on the left (see "Timeline
 hours"). Which task is shown on which day SHALL follow "Tasks on a day", without shelved tasks. The
 search, the tag and list filters and "Hide completed" SHALL apply to every column; a column without

@@ -1316,8 +1316,7 @@ and be lined up with them, with as much space after it as a row leaves between i
 shows when expanded. Completed tasks in a collapsed or not yet loaded completed group SHALL NOT be
 selected. Cards outside
 batch mode SHALL show no such checkbox, and neither SHALL cards without rows, except matrix quadrants (see
-matrix-board). "My month" and the schedule offer no
-"Batch" button but keep batch mode when the user switches to them, so their cards show it too.
+matrix-board).
 
 #### Scenario: Select a whole day
 - **GIVEN** batch mode is on in "My week" with three tasks on Sunday and one on Saturday
@@ -1369,6 +1368,45 @@ matrix-board). "My month" and the schedule offer no
 - **GIVEN** batch mode is on, on a desktop or a phone
 - **THEN** each card's header checkbox is as large as the row checkboxes below it and starts at the same horizontal position
 - **AND** the space between the header checkbox and what follows it equals the space between a row's checkbox and its title
+
+### Requirement: Select all from a card's menu
+
+The menu of every card that shows the checkbox of "Select all tasks of a card" in batch mode SHALL offer "Select all", in and
+outside batch mode, and so SHALL the menu of the title of a list's page, for all rows of the page. The list menu of the
+sidebar SHALL NOT offer it. It SHALL select the rows the checkbox selects and keep the other selected rows; outside batch
+mode it SHALL turn batch mode on first. Once all of these rows are selected the entry SHALL read "Deselect all" and
+deselect them, and batch mode SHALL stay on. Without rows the entry SHALL be disabled.
+
+#### Scenario: Start batch mode with a card's rows
+- **GIVEN** batch mode is off and Sunday's card in "My week" shows two tasks, one with a subtask
+- **WHEN** the user chooses "Select all" in the card's menu
+- **THEN** batch mode is on, the two tasks are selected, and the bar shows "2 selected"
+- **WHEN** the user opens the menu again and chooses "Deselect all"
+- **THEN** nothing is selected and batch mode stays on
+
+#### Scenario: Add a card to the selection
+- **GIVEN** batch mode is on in "All" with one task of `Work` and one of the two tasks of `Home` selected
+- **WHEN** the user chooses "Select all" in the menu of the section `Home`
+- **THEN** the bar shows "3 selected"
+
+#### Scenario: Card without rows
+- **WHEN** the user opens the menu of the section of an empty list
+- **THEN** "Select all" is disabled
+
+#### Scenario: Completed tasks out of sight
+- **GIVEN** a list section shows an open task and a collapsed completed group
+- **WHEN** the user chooses "Select all" in its menu
+- **THEN** only the open task is selected
+
+#### Scenario: Title of a list's page
+- **GIVEN** the page of the list `Home` shows two tasks in the List, Board or Matrix layout
+- **WHEN** the user chooses "Select all" in the menu of the title
+- **THEN** both tasks are selected
+
+#### Scenario: Columns by status
+- **GIVEN** the Board layout of "All"
+- **WHEN** the user chooses "Select all" in the menu of the "All" column, or of "In progress" when grouped by status
+- **THEN** the rows of that column are selected
 
 ### Requirement: Time on rows
 

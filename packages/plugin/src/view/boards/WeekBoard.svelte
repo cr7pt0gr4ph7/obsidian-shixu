@@ -11,7 +11,7 @@
   import AddRow from "#obsidian-plugin/view/AddRow.svelte";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
   import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
-  import { openSectionMenu } from "#obsidian-plugin/view/widgets";
+  import { openCardMenu } from "#obsidian-plugin/view/widgets";
   import { pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
   import DayRows from "#obsidian-plugin/view/task/DayRows.svelte";
   import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
@@ -81,7 +81,7 @@
   {#each days as day (day.d)}
     {@const collapsed = ctx.collapsedGroups.has(`week:${day.d}`)}
     {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.d })}
-    {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, onAdd, day.resetOrder, () => void pasteFromClipboard(ctx, { card: { date: day.d } }))}
+    {@const onMenu = (ev: MouseEvent) => openCardMenu(ctx, ev, { onAdd, onPaste: () => void pasteFromClipboard(ctx, { card: { date: day.d } }), resetOrder: day.resetOrder, rowIds: day.rows.map((r) => r.task.id) })}
     <div class="qx-day-card" class:is-today={day.isToday} data-date={day.d} {@attach dateDropTarget(ctx, day.d, day.dayIds)}>
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <div class="qx-day-card-head is-clickable" onclick={() => toggleCollapsed(day.d)} oncontextmenu={onMenu}>

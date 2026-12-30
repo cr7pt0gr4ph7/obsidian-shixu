@@ -17,6 +17,8 @@ import { fitButtonState, openTimetable } from "#obsidian-plugin/view/boards/time
 import { HISTORY_VIEWS, isHistorySection } from "#obsidian-plugin/view/sections";
 import { clearLog, logHasEntries, purgeDeleted } from "#obsidian-plugin/view/history";
 import { addListEntries } from "#obsidian-plugin/view/rail/menus";
+import { listPageRowIds } from "#obsidian-plugin/view/boards/listPage";
+import { addSelectAllItem } from "#obsidian-plugin/view/widgets";
 import { openWhatNow } from "#obsidian-plugin/view/whatnow/screen";
 
 const SORT_MODES: SortMode[] = ["smart", "time", "manual"];
@@ -74,7 +76,7 @@ export function hasHideCompletedToggle(ctx: QxViewContext): boolean {
 export function hasBatchButton(ctx: QxViewContext): boolean {
   // The timeline has no batch mode (see "Planning board layouts")
   if (ctx.planBoard()) return false;
-  return ctx.section !== "month" && ctx.section !== "schedule" && ctx.section !== "memos" && ctx.section !== "goals" && ctx.section !== "stats" && !isHistorySection(ctx.section);
+  return ctx.section !== "memos" && ctx.section !== "goals" && ctx.section !== "stats" && !isHistorySection(ctx.section);
 }
 
 // @tg: implements:: [[openspec:task-rows#Batch mode]] {reviewed: "fp:56f4b8a814c3"}
@@ -396,6 +398,13 @@ function addSortItem(menu: Menu, ctx: QxViewContext) {
   menu.addItem((m) => m.setTitle(tr("view.changeSortCurrent", { sort: sortLabel(ctx) })).setIcon("arrow-up-down").onClick(() => cycleSortMode(ctx)));
 }
 
+/** "Batch edit" or "Exit batch mode", in the sections with batch mode */
+// @tg: implements:: [[openspec:task-rows#Batch mode]]
+function addBatchItem(menu: Menu, ctx: QxViewContext) {
+  if (!hasBatchButton(ctx)) return;
+  menu.addItem((m) => m.setTitle(ctx.batchMode ? tr("view.exitBatchMode") : tr("view.batchEdit")).setIcon("check-square").onClick(() => toggleBatchMode(ctx)));
+}
+
 /** Mobile "···" overflow menu: tuck rarely used secondary actions into a native menu, so the mobile top bar is always a single clean row */
 // @tg: implements:: [[openspec:mobile#Mobile overflow menu]] {reviewed: "fp:488f6ebbf8f6"}
 // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
@@ -504,17 +513,14 @@ export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
     menu.addItem((m) =>
       m.setTitle(ctx.hideDone() ? tr("view.showCompleted") : tr("common.hideCompleted")).setIcon("eye").onClick(() => setHideDone(ctx, !ctx.hideDone()))
     );
-    if (ctx.section !== "schedule") {
-      addSortItem(menu, ctx);
-      if (hasBatchButton(ctx)) {
-        menu.addItem((m) => m.setTitle(ctx.batchMode ? tr("view.exitBatchMode") : tr("view.batchEdit")).setIcon("check-square").onClick(() => toggleBatchMode(ctx)));
-      }
-    }
+    if (ctx.section !== "schedule") addSortItem(menu, ctx);
+    addBatchItem(menu, ctx);
   }
   if (ctx.section !== "memos" && ctx.section !== "stats") {
     if (ctx.section === "month") {
       menu.addSeparator();
       addSortItem(menu, ctx);
+      addBatchItem(menu, ctx);
     }
     menu.addItem((m) =>
       m
@@ -573,6 +579,8 @@ export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
   // The page of a list: its menu, which the title's own `⋯` holds in wider headers ("New task" and "Paste" are here already)
   const list = ctx.section === "single-list" && ctx.activeListName ? ctx.store.list(ctx.activeListName) : undefined;
   if (list) {
+    menu.addSeparator();
+    addSelectAllItem(ctx, menu, listPageRowIds(ctx, list));
     menu.addSeparator();
     addListEntries(ctx, menu, list);
   }

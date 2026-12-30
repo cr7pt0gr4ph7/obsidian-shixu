@@ -14,14 +14,21 @@ import { anchorRailRow, isRailTree, RAIL_SORTS, railRowOf, railSort, railSortIco
 import { followListInFilters } from "#obsidian-plugin/view/filters";
 import { pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
 import { menuShortcut, showMenu } from "@quiet-tasks/ui-obsidian/menu";
+import { addSelectAllItem } from "#obsidian-plugin/view/widgets";
 import { promptNewListWithTemplates, promptSaveListTemplate } from "#obsidian-plugin/view/templates";
 
+/** `rowIds`: the list's rows shown below the header the menu belongs to, for "Select all"; none in the sidebar */
 // @tg: implements:: [[openspec:task-lists#List menu]]
 // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
-export function openListMenu(ctx: QxViewContext, ev: MouseEvent, l: ListInfo) {
+export function openListMenu(ctx: QxViewContext, ev: MouseEvent, l: ListInfo, rowIds?: string[]) {
   const menu = new Menu();
   menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(() => ctx.openContextAddModal({ defaultList: l.name })));
+  menu.addSeparator();
   menu.addItem((m) => m.setTitle(menuShortcut(tr("view.paste"), "Mod+V")).setIcon("clipboard-paste").onClick(() => void pasteFromClipboard(ctx, { card: { list: l.name } })));
+  if (rowIds) {
+    menu.addSeparator();
+    addSelectAllItem(ctx, menu, rowIds);
+  }
   menu.addSeparator();
   addListEntries(ctx, menu, l, railRowOf(ev));
   menu.showAtMouseEvent(ev);

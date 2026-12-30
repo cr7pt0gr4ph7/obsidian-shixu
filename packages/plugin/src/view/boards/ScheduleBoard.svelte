@@ -13,6 +13,8 @@
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
   import TaskRow from "#obsidian-plugin/view/task/TaskRow.svelte";
   import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
+  import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
+  import { openCardMenu } from "#obsidian-plugin/view/widgets";
   import { openTaskMenu } from "#obsidian-plugin/view/task/row";
   import TaskCircle from "#obsidian-plugin/view/task/TaskCircle.svelte";
   import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
@@ -142,6 +144,12 @@
     }
   }
 
+  const allDayIds = $derived(data.allDay.map((r) => r.task.id));
+
+  function onAllDayMenu(ev: MouseEvent) {
+    openCardMenu(ctx, ev, { rowIds: allDayIds });
+  }
+
   function fitMyDay(ev: MouseEvent) {
     ev.stopPropagation();
     openTimetable(ctx);
@@ -200,8 +208,9 @@
 
   <!-- All-day / no specific time (dragged to an hour slot below a task gets the time, dropped here it loses it) -->
   <div class="qx-timeline-allday" {@attach timelineDropTarget(ctx, data.dStr, null, { schedule: true })}>
-    <div class="qx-timeline-allday-head">
-      <SelectAll {ctx} ids={data.allDay.map((r) => r.task.id)} />
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="qx-timeline-allday-head" oncontextmenu={onAllDayMenu}>
+      <SelectAll {ctx} ids={allDayIds} />
       <span>{tr("view.allDayNoTime")}</span><ColCount n={dayOpenCount(data.allDay, ctx.store.dayOffTag())} /><BatchChip {ctx} tasks={data.allDay.map((r) => r.task)} />
       <button
         class="qx-btn qx-btn-xs qx-fit-btn"
@@ -210,6 +219,7 @@
         onclick={(ev) => (data.fit.disabled ? ev.stopPropagation() : fitMyDay(ev))}
         {@attach tooltip(data.fit.disabled ?? tr("view.fitMyDayDesc"))}
       >{data.fit.label}</button>
+      <SectionAdd onMore={onAllDayMenu} />
     </div>
     {#if data.allDay.length || data.allDayEvents.length}
       <div class="qx-timeline-allday-body">

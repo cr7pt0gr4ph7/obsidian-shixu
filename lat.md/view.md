@@ -180,7 +180,7 @@ The Eisenhower board: top-level tasks of all lists in four quadrants by their im
 - defines:: [[openspec:matrix-board#Zooming a quadrant]]
 - defines:: [[openspec:matrix-board#Dated and undated filter]]
 
-Alt+↑ and Alt+↓ move the selected task to the next or previous quadrant here, one quadrant per key press ([[decisions#Alt+↑/↓ change the quadrant in the matrix]]). Each quadrant header has a `⋯` button whose menu offers "New task" and "Paste".
+Alt+↑ and Alt+↓ move the selected task to the next or previous quadrant here, one quadrant per key press ([[decisions#Alt+↑/↓ change the quadrant in the matrix]]). Each quadrant header has a `⋯` button whose menu offers "New task", "Paste tasks from clipboard" and "Select all".
 
 Quadrant titles stay on one line and end in "…" when the header is too narrow, so the count and buttons stay visible. In batch mode the "select all" checkbox takes the place of the number Ⅰ–Ⅳ, grayed out and disabled in an empty quadrant.
 
@@ -358,7 +358,7 @@ The search box is `packages/plugin/src/view/header/SearchBox.svelte`; its proble
 
 "Recently deleted" and "Activity" show only the switch between them, "Empty" or "Clear log" (while there is something to remove), "Undo" and their own search box; on phones the `⋯` menu holds the same, the two views as entries with a check mark under the heading "View mode".
 
-The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch". The "What now?" button (`sparkles`, see [[view#What now]]) is in every section: right before `+` in the sections with tasks, right before "New goal" in "Goals", and last elsewhere, also in "Statistics". "All", single lists, "My day" and "My week" have the layout switch, and the List and Board layouts of "All" and of a list add the grouping button ([[decisions#One layout control for every section]]). The layout, grouping and sort buttons show their current mode, cycle on a click and offer their modes in a menu when held, long-pressed or right-clicked ([[packages/ui-controls/src/attach.ts#holdMenu]]; [[decisions#Hold a mode button for its menu]], [[openspec:main-view#Header mode menus]]); in the board layout of "My day" and "My week" the header shows neither "Batch" nor "Groups", and switching to it ends batch mode. "Undo" shows its icon (`undo-2`) and label like the buttons around it and collapses to its icon with them; its tooltip "Undo (Ctrl+Z)", above the button because the list of recent actions opens below it ([[task-lifecycle#Undo#List of recent actions]]), is also its accessible name (see [[view#Tooltips]]); the step it undoes is named in the notice after undoing and, where the header shows `⋯`, in that menu's "Undo: …" item.
+The section's own buttons come first, then sort, "Groups", "Undo" and last "Batch" ([[decisions#Batch button wherever rows have checkboxes]]). The "What now?" button (`sparkles`, see [[view#What now]]) is in every section: right before `+` in the sections with tasks, right before "New goal" in "Goals", and last elsewhere, also in "Statistics". "All", single lists, "My day" and "My week" have the layout switch, and the List and Board layouts of "All" and of a list add the grouping button ([[decisions#One layout control for every section]]). The layout, grouping and sort buttons show their current mode, cycle on a click and offer their modes in a menu when held, long-pressed or right-clicked ([[packages/ui-controls/src/attach.ts#holdMenu]]; [[decisions#Hold a mode button for its menu]], [[openspec:main-view#Header mode menus]]); in the board layout of "My day" and "My week" the header shows neither "Batch" nor "Groups", and switching to it ends batch mode. "Undo" shows its icon (`undo-2`) and label like the buttons around it and collapses to its icon with them; its tooltip "Undo (Ctrl+Z)", above the button because the list of recent actions opens below it ([[task-lifecycle#Undo#List of recent actions]]), is also its accessible name (see [[view#Tooltips]]); the step it undoes is named in the notice after undoing and, where the header shows `⋯`, in that menu's "Undo: …" item.
 
 ### View toggles
 
@@ -509,6 +509,9 @@ On touch devices, where hover doesn't exist, a task row's `⋯` sits in the tray
 Anything with a right-click menu gets one unless every entry of that menu is already a visible button next to it; see [[decisions#Menu button for every context menu]].
 
 - defines:: [[openspec:main-view#Menu buttons for context menus]]
+- defines:: [[openspec:main-view#Card menus]]
+
+Card headers share [[packages/plugin/src/view/widgets.ts#openCardMenu]], which groups the entries it is given; lists use [[packages/plugin/src/view/rail/menus.ts#openListMenu]]. See [[decisions#Select all in the menus of cards]] for the order.
 
 ## Detail drawer
 
@@ -726,7 +729,7 @@ These fixed keys stay next to the [[view#Commands]], to which users bind their o
 
 A control with a keyboard shortcut names it in its tooltip, as "Label (Shortcut)": "New task (N)", "Create task (Ctrl+Enter)", "Close (Esc)", "Add task (Shift+N)", "Cut (Ctrl+X)".
 
-The batch bar's "Cut" and "Copy" buttons name their keys, and so do the menu entries "Cut", "Copy" and "Paste" in the desktop app ([[packages/ui-obsidian/src/menu.ts#menuShortcut]]); on phones and tablets the entries have no key names.
+The batch bar's "Cut" and "Copy" buttons name their keys, and so do the menu entries "Cut", "Copy" and "Paste tasks from clipboard" in the desktop app ([[packages/ui-obsidian/src/menu.ts#menuShortcut]]); on phones and tablets the entries have no key names.
 
 The key names come from `withShortcut()` in [[packages/ui-obsidian/src/shortcuts.ts#withShortcut]], which writes Cmd instead of Ctrl on macOS. Pill groups name their number keys on every pill, and dialogs name Esc on "Cancel" and Enter on the button that has the focus; see [[decisions#Shortcuts named in tooltips]].
 

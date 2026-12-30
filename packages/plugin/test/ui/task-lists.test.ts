@@ -872,13 +872,14 @@ describe("task lists", () => {
       expect(h.$(".qx-title-more")).toBeNull();
       await h.click(railEntry(h, "Work"));
       await h.contextmenu(railEntry(h, "Work"));
-      const expected = h.menu.titles();
+      const sidebar = h.menu.layout();
+      const expected = [...sidebar.slice(0, 4), "Select all", "---", ...sidebar.slice(4)];
       const more = h.$(".qx-title-wrap .qx-title-more")!;
       expect(more.getAttribute("aria-label")).toBe("More options");
       await h.click(more);
-      expect(h.menu.titles()).toEqual(expected);
+      expect(h.menu.layout()).toEqual(expected);
       await h.contextmenu(h.$(".qx-title")!);
-      expect(h.menu.titles()).toEqual(expected);
+      expect(h.menu.layout()).toEqual(expected);
       await h.chooseMenu("Delete list");
       await h.click(h.button("Delete", h.modal.contentEl));
       expect(text(h.$(".qx-title"))).toBe("All");
@@ -906,13 +907,16 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#List menu#Menu items]]
     it("offers the list actions from the sidebar, the ⋯ button and section headers", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
-      const expected = ["New task", "Paste (Ctrl+V)", "Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Save as template…", "Open file", "Delete list"];
+      const entries = ["Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Save as template…", "Open file", "---", "Delete list"];
+      const add = ["New task", "---", "Paste tasks from clipboard (Ctrl+V)", "---"];
+      const expected = [...add, ...entries];
       await h.contextmenu(railEntry(h, "Home"));
-      expect(h.menu.titles()).toEqual(expected);
+      expect(h.menu.layout()).toEqual(expected);
       await h.click(h.$(".qx-rail-more", railEntry(h, "Home")) ?? h.$(".qx-list-section[data-list='Home'] .qx-sec-more-btn")!);
-      expect(h.menu.titles()).toEqual(expected);
+      expect(h.menu.layout()).toEqual(expected);
+      // a header above the list's rows also selects them
       await h.contextmenu(h.$(".qx-list-section[data-list='Home'] .qx-list-sec-head")!);
-      expect(h.menu.titles()).toEqual(expected);
+      expect(h.menu.layout()).toEqual([...add, "Select all", "---", ...entries]);
       await h.chooseMenu("New task");
       expect((h.modal.contentEl.querySelector(".qx-field-list") as HTMLInputElement).value).toBe("Home");
     });
@@ -932,11 +936,12 @@ describe("task lists", () => {
     it("opens the list's menu from ⋯ in the header of its kanban column", async () => {
       const h = await setup({ files: { Home: "", Work: "" }, settings: { ...ALL, boardLayout: "kanban" } });
       await h.contextmenu(railEntry(h, "Work"));
-      const expected = h.menu.titles();
+      const sidebar = h.menu.layout();
+      const expected = [...sidebar.slice(0, 4), "Select all", "---", ...sidebar.slice(4)];
       const column = h.$$(".qx-col").find((c) => text(c.querySelector(".qx-col-head")).startsWith("Work"))!;
       h.menu.hide();
       await h.click(h.$(".qx-col-head .qx-sec-more-btn", column)!);
-      expect(h.menu.titles()).toEqual(expected);
+      expect(h.menu.layout()).toEqual(expected);
       await h.chooseMenu("New task");
       expect((h.modal.contentEl.querySelector(".qx-field-list") as HTMLInputElement).value).toBe("Work");
     });

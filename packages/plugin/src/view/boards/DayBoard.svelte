@@ -11,7 +11,7 @@
   import AddRow from "#obsidian-plugin/view/AddRow.svelte";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
   import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
-  import { openSectionMenu } from "#obsidian-plugin/view/widgets";
+  import { openCardMenu } from "#obsidian-plugin/view/widgets";
   import { pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
   import DayProgress from "#obsidian-plugin/view/DayProgress.svelte";
   import DoneList from "#obsidian-plugin/view/DoneList.svelte";
@@ -160,7 +160,7 @@
   {#each days as day (day.d)}
     {@const collapsed = day.i > 0 && ctx.collapsedGroups.has(`day:${day.d}`)}
     {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.d })}
-    {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, onAdd, day.resetOrder, () => void pasteFromClipboard(ctx, { card: { date: day.d } }))}
+    {@const onMenu = (ev: MouseEvent) => openCardMenu(ctx, ev, { onAdd, onPaste: () => void pasteFromClipboard(ctx, { card: { date: day.d } }), resetOrder: day.resetOrder, rowIds: day.rows.map((r) => r.task.id) })}
     {@const risk = day.isToday ? todayInfo.streakAtRisk : 0}
     {@const complete = day.isToday ? todayInfo.complete : 0}
     <div class="qx-day-card" class:is-today={day.isToday} class:is-primary-day={day.i === 0} data-date={day.d} {@attach dateDropTarget(ctx, day.d, day.dayIds)}>

@@ -23,6 +23,7 @@
   import { untrack } from "svelte";
   import { clampRailWidth, RAIL_HANDLE_WIDTH } from "#obsidian-plugin/view/rail/rail";
   import { openListMenu } from "#obsidian-plugin/view/rail/menus";
+  import { listPageRowIds } from "#obsidian-plugin/view/boards/listPage";
   import { currentRailWidth, fitLayout, isPhoneWindow, measureHeader } from "./fit";
   import {
     copyDailyReport,
@@ -178,7 +179,7 @@
     const list = info.list && ctx.store.list(info.list.name);
     if (!list) return;
     ev.preventDefault();
-    openListMenu(ctx, ev, list);
+    openListMenu(ctx, ev, list, listPageRowIds(ctx, list));
   }
 
   // @tg: implements:: [[openspec:list-boards#Layout switch]] {reviewed: "fp:13423c485998"}

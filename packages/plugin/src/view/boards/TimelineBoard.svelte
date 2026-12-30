@@ -13,7 +13,7 @@
   import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
   import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
-  import { openSectionMenu } from "#obsidian-plugin/view/widgets";
+  import { openCardMenu } from "#obsidian-plugin/view/widgets";
   import { longPress, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { openTaskMenu } from "#obsidian-plugin/view/task/row";
   import TaskCircle from "#obsidian-plugin/view/task/TaskCircle.svelte";
@@ -153,7 +153,7 @@
     <div class="qx-tlb-corner"></div>
     {#each days as day (day.d)}
       {@const onAdd = () => ctx.openContextAddModal({ dateStr: day.d })}
-      {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, onAdd, undefined, () => void pasteFromClipboard(ctx, { card: { date: day.d } }))}
+      {@const onMenu = (ev: MouseEvent) => openCardMenu(ctx, ev, { onAdd, onPaste: () => void pasteFromClipboard(ctx, { card: { date: day.d } }) })}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="qx-tlb-head" class:is-today={day.isToday} data-date={day.d} oncontextmenu={onMenu} {@attach timelineDropTarget(ctx, day.d, "keep")}>
         <span class="qx-tlb-head-title">{headTitle(day.title)}</span>
