@@ -12,7 +12,7 @@
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
   import Empty from "@quiet-tasks/ui-controls/Empty.svelte";
   import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
-  import { openSectionMenu } from "#obsidian-plugin/view/widgets";
+  import { openCardMenu } from "#obsidian-plugin/view/widgets";
   import { pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
   import TaskRow from "#obsidian-plugin/view/task/TaskRow.svelte";
   import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
@@ -62,7 +62,7 @@
 <div class="qx-quad-grid" class:is-zoomed={!!ctx.expandedQuad}>
   {#each quads as { q, rows, open } (q.cls)}
     {@const quadIdx = QUADS.indexOf(q)}
-    {@const onMenu = (ev: MouseEvent) => openSectionMenu(ev, () => add(q), undefined, () => void pasteFromClipboard(ctx, { card: { quad: quadIdx } }))}
+    {@const onMenu = (ev: MouseEvent) => openCardMenu(ctx, ev, { onAdd: () => add(q), onPaste: () => void pasteFromClipboard(ctx, { card: { quad: quadIdx } }), rowIds: rows.map((r) => r.task.id) })}
     <div class="qx-quad-card {q.cls}" data-quad={quadIdx} {@attach quadrantDrop(ctx, q)}>
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="qx-quad-head" oncontextmenu={onMenu}>

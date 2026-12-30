@@ -307,10 +307,10 @@ describe("main view", () => {
 
       await h.click(h.railItem("My month"));
       expect(h.$(".qx-title")?.textContent).toBe("Dec 2026");
-      expect(navTexts()).toEqual(["‹", "This month", "›", "Report", "Priority first", "Groups"]);
+      expect(navTexts()).toEqual(["‹", "This month", "›", "Report", "Priority first", "Groups", "Batch"]);
 
       await h.click(h.railItem("Schedule"));
-      expect(navTexts()).toEqual(["‹", "Today", "›"]);
+      expect(navTexts()).toEqual(["‹", "Today", "›", "Batch"]);
 
       await h.click(h.railItem("Home"));
       expect(h.$(".qx-title")?.textContent).toBe("Home");
@@ -332,14 +332,13 @@ describe("main view", () => {
     });
 
     // @tg: verifies:: [[openspec:main-view#Header#Header of My month]]
-    it("shows the month, date navigation, report, sort, search, Completed only and + but no Batch in My month", async () => {
+    it("shows the month, date navigation, report, sort, Batch, search, Completed only and + in My month", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, now: "2026-12-18T10:00", settings: { defaultSection: "month" } });
       expect(h.$(".qx-title")?.textContent).toBe("Dec 2026");
-      expect(h.$$(".qx-header .qx-nav > button").map((b) => text(b))).toEqual(["‹", "This month", "›", "Report", "Priority first", "Groups"]);
+      expect(h.$$(".qx-header .qx-nav > button").map((b) => text(b))).toEqual(["‹", "This month", "›", "Report", "Priority first", "Groups", "Batch"]);
       expect(h.$(".qx-header-right .qx-search")).not.toBeNull();
       expect(text(h.$(".qx-header-right .qx-toggle"))).toBe("Completed only");
       expect(h.$(".qx-header-right .qx-header-add")).not.toBeNull();
-      expect(h.queryByText(".qx-header button", "Batch")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:main-view#Header#Header of My day in the board layout]]
@@ -385,10 +384,10 @@ describe("main view", () => {
     });
 
     // @tg: verifies:: [[openspec:main-view#Header#Header of Schedule]]
-    it("shows neither the sort button nor Batch in Schedule", async () => {
+    it("shows Batch but no sort button in Schedule", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "schedule" } });
       expect(h.$(".qx-header .qx-sort")).toBeNull();
-      expect(h.queryByText(".qx-header button", "Batch")).toBeNull();
+      expect(h.queryByText(".qx-header button", "Batch")).not.toBeNull();
     });
 
     // @tg: verifies:: [[openspec:main-view#Header#No Undo button without undo]]
@@ -2236,33 +2235,67 @@ describe("main view", () => {
       expect(h.$$(".qx-quad-head .qx-sec-more-btn")).toHaveLength(4);
     });
 
-    // @tg: verifies:: [[openspec:main-view#Menu buttons for context menus#Section header whose menu repeats its buttons]]
-    it("shows + and no ⋯ on the Daily column of Recurring, whose menu holds only New task", async () => {
+    // @tg: verifies:: [[openspec:main-view#Card menus#Columns of Recurring]]
+    it("offers New task and Select all from the ⋯ button of the Daily column of Recurring", async () => {
       const h = await setup({ files: { Home: "- [ ] a 🔁 every day" }, settings: { defaultSection: "repeat" } });
       const head = h.$$(".qx-col-head").find((el) => text(el).includes("Daily"))!;
       expect(h.$(".qx-sec-add-btn", head)).not.toBeNull();
-      expect(h.$(".qx-sec-more-btn", head)).toBeNull();
-      await h.contextmenu(head);
-      expect(h.menu.titles()).toEqual(["New task"]);
+      await h.click(h.$(".qx-sec-more-btn", head)!);
+      expect(h.menu.layout()).toEqual(["New task", "---", "Select all"]);
+      const custom = h.$$(".qx-col-head").find((el) => text(el).includes("Custom"));
+      if (custom) {
+        await h.contextmenu(custom);
+        expect(h.menu.layout()).toEqual(["Select all"]);
+      }
     });
 
     // @tg: verifies:: [[openspec:main-view#Menu buttons for context menus#Menu button of a day card]]
-    it("shows +, Reset manual order and ⋯ on a day card, whose menu adds Paste", async () => {
+    it("shows +, Reset manual order and ⋯ on a day card, whose menu adds Paste and Select all", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-09 [order::1]" }, settings: { defaultSection: "week" }, now: "2026-12-07T10:00" });
       const card = h.$$(".qx-day-card").find((c) => text(c.querySelector(".qx-day-card-title")).includes("Dec 9"))!;
       const head = h.$(".qx-day-card-head", card)!;
       expect(h.$$("button", head).map((b) => b.getAttribute("aria-label"))).toEqual(["Reset manual order", expect.stringContaining("New task"), "More options"]);
       await h.click(h.$(".qx-sec-more-btn", head)!);
-      expect(h.menu.titles()).toEqual(["New task", "Reset manual order", "Paste (Ctrl+V)"]);
+      expect(h.menu.layout()).toEqual(["New task", "---", "Paste tasks from clipboard (Ctrl+V)", "---", "Reset manual order", "Select all"]);
       await h.contextmenu(head);
-      expect(h.menu.titles()).toEqual(["New task", "Reset manual order", "Paste (Ctrl+V)"]);
+      expect(h.menu.layout()).toEqual(["New task", "---", "Paste tasks from clipboard (Ctrl+V)", "---", "Reset manual order", "Select all"]);
     });
 
     // @tg: verifies:: [[openspec:main-view#Menu buttons for context menus#Menu button of a quadrant]]
-    it("offers New task and Paste from the ⋯ button of a quadrant", async () => {
+    it("offers New task, Paste and Select all from the ⋯ button of a quadrant", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "quadrant" } });
       await h.click(h.$(".qx-quad-card.q2 .qx-sec-more-btn")!);
-      expect(h.menu.titles()).toEqual(["New task", "Paste (Ctrl+V)"]);
+      expect(h.menu.layout()).toEqual(["New task", "---", "Paste tasks from clipboard (Ctrl+V)", "---", "Select all"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Card menus#Days of My month]]
+    it("offers New task, Paste and Select all from the ⋯ button of a day of My month", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, settings: { defaultSection: "month" } });
+      await h.click(h.$(".qx-month-day-card .qx-sec-more-btn")!);
+      expect(h.menu.layout()).toEqual(["New task", "---", "Paste tasks from clipboard (Ctrl+V)", "---", "Select all"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Card menus#Card without other entries]]
+    it.each([
+      ["day", "- [ ] a 📑", ".qx-day-card .qx-sec-more-btn", (el: HTMLElement) => text(el.closest(".qx-day-card-head")).includes("Shelved")],
+      ["waiting", "- [ ] a [waiting::Bob]", ".qx-waiting-card-head .qx-sec-more-btn", () => true],
+      ["schedule", "- [ ] a 📅 2026-12-05", ".qx-timeline-allday-head .qx-sec-more-btn", () => true],
+    ] as const)("offers only Select all from the ⋯ button of a card without + in %s", async (section, line, button, match) => {
+      const h = await setup({ files: { Home: line }, settings: { defaultSection: section } });
+      const btn = h.$$(button).find((el) => match(el))!;
+      await h.click(btn);
+      expect(h.menu.layout()).toEqual(["Select all"]);
+      h.menu.hide();
+      await h.contextmenu(btn.parentElement!);
+      expect(h.menu.layout()).toEqual(["Select all"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Card menus#Timeline without Select all]]
+    it("offers no Select all in the timeline, whose shelved tasks have no ⋯", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05\n- [ ] s 📑" }, settings: { defaultSection: "day", dayLayout: "board" } });
+      await h.click(h.$(".qx-tlb-head .qx-sec-more-btn")!);
+      expect(h.menu.layout()).toEqual(["New task", "---", "Paste tasks from clipboard (Ctrl+V)"]);
+      expect(h.$(".qx-day-card .qx-sec-more-btn")).toBeNull();
     });
   });
 

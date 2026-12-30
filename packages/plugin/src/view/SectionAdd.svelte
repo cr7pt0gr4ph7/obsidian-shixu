@@ -2,7 +2,7 @@
   /**
    * The "+" button of a section header (without `onAdd`, only the `⋯` button). With `resetOrder` (day cards), an icon button for
    * "Reset manual order" is shown left of "+" while there are manually ordered tasks.
-   * The header's right-click menu comes from openSectionMenu(); with `onMore`, a `⋯` button after "+" opens it.
+   * The header's right-click menu comes from openCardMenu(); with `onMore`, a `⋯` button after "+" opens it.
    */
   import { tr } from "@quiet-tasks/i18n";
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";

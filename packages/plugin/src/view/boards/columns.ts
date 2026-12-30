@@ -9,6 +9,7 @@ import type { RowDrop } from "#obsidian-plugin/view/host.svelte.js";
 import { dropTasks } from "#obsidian-plugin/view/task/cardDrops";
 import { ensureManualSort } from "#obsidian-plugin/view/task/dragBase";
 import { taskDropZone } from "#obsidian-plugin/view/task/dropZone";
+import { DONE_PAGE, groupRowIds } from "#obsidian-plugin/view/task/group";
 
 /** A group of tasks by status type: a column of the Board layout or a section of the List layout */
 export interface ValueColumn {
@@ -66,6 +67,21 @@ function rowDropOf(ctx: QxViewContext, apply: (id: string, group: string[] | nul
       await apply(draggedId, group);
       await placeBefore(ctx, draggedId, beforeId, group);
     })();
+}
+
+/** Identifies a status group among the collapsed groups and page limits; `list`: the shown list, null in "All" */
+export const statusColKey = (stacked: boolean, list: string | null, key: string) => `${stacked ? "status-list" : "cols"}:${list ?? "__all__"}:${key}`;
+
+/** The rows of the "Done" group: newest completion first, 20 at a time */
+export function doneColumnRows(ctx: QxViewContext, c: ValueColumn, colKey: string) {
+  const sorted = [...c.rows].sort((a, b) => (b.task.completedAt || "").localeCompare(a.task.completedAt || ""));
+  const limit = ctx.donePageLimits.get(colKey) || DONE_PAGE;
+  return { shown: sorted.slice(0, limit), more: sorted.length - limit };
+}
+
+/** Ids of the rows a status group shows, for "select all" */
+export function statusColumnRowIds(ctx: QxViewContext, c: ValueColumn, colKey: string): string[] {
+  return c.key === "done" ? doneColumnRows(ctx, c, colKey).shown.map((r) => r.task.id) : groupRowIds(ctx, c.rows, colKey);
 }
 
 /** The status columns of `rows`: "Other" only while it holds tasks */

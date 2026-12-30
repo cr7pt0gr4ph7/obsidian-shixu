@@ -406,17 +406,17 @@ settings only; changed defaults are written into the list file (see "Writing the
 
 A list's menu (right-click or `⋯` on a sidebar entry, a list section/column header or the title of the
 list's own page) SHALL offer:
-"New task" in that list, "Paste" into that list (see task-clipboard "Clipboard controls"), "Icon & color", "Edit defaults" (opens the same dialog with the focus on
+"New task" in that list, "Paste tasks from clipboard" into that list (see task-clipboard "Clipboard controls"), except in the sidebar "Select all" (see task-rows "Select all from a card's menu"), "Icon & color", "Edit defaults" (opens the same dialog with the focus on
 the list's default date, see "List defaults in the list dialog"), "Rename list", "Move up / left", "Move down / right",
 "Pin to favorites" or "Unpin from favorites", "Save as template…" (see templates "Saving a list as a template"), "Open file" (opens the list file in the editor) and
-"Delete list". Once the page's header shows its own `⋯` button (on phones and in narrow views), that
+"Delete list". Separators SHALL set apart "New task", the paste, "Select all", the entries from "Icon & color" to "Open file", and "Delete list". Once the page's header shows its own `⋯` button (on phones and in narrow views), that
 menu SHALL hold these entries instead of a second `⋯` beside the title (see mobile "Mobile overflow
 menu").
 
 #### Scenario: Menu on the list's page
 - **GIVEN** the list `Work` is shown
 - **WHEN** the user clicks `⋯` beside the title, or right-clicks the title
-- **THEN** the same list menu opens
+- **THEN** the list menu opens, with "Select all"
 
 #### Scenario: Open the list file
 - **WHEN** the user chooses "Open file" in a list's menu
@@ -424,7 +424,7 @@ menu").
 
 #### Scenario: Menu items
 - **WHEN** the user right-clicks the list `Work` in the sidebar
-- **THEN** the menu offers "New task", "Paste (Ctrl+V)", "Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Save as template…", "Open file" and "Delete list"
+- **THEN** the menu offers "New task", "Paste tasks from clipboard (Ctrl+V)", "Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Save as template…", "Open file" and "Delete list"
 
 #### Scenario: Pinned list menu
 - **GIVEN** the list `Work` is pinned
@@ -433,7 +433,7 @@ menu").
 
 #### Scenario: Menu of a section header
 - **WHEN** the user clicks `⋯` in the header of the `Work` column of the kanban board
-- **THEN** the same list menu opens
+- **THEN** the list menu opens, with "Select all"
 
 #### Scenario: Save as template in the list menu
 - **WHEN** the user opens the menu of the list `Work`

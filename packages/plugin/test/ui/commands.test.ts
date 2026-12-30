@@ -325,8 +325,8 @@ describe("commands", () => {
     it.each([
       ["day", true, true, true],
       ["week", true, true, true],
-      ["month", false, false, false],
-      ["schedule", true, false, false],
+      ["month", false, true, false],
+      ["schedule", true, true, false],
       ["memos", false, false, false],
       ["all", true, true, true],
       ["matrix", true, true, false],

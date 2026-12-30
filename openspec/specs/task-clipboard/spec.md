@@ -191,7 +191,7 @@ selection as they are.
 
 A paste SHALL go to the card of the selected task, or, with no task selected or shown, to the place
 "New task" would add to (see main-view "Context defaults for new tasks"). In batch mode, unless a task is open in the
-detail drawer, the row clicked last SHALL take the place of the selected task. "Paste" in the menu of a list, a day card, a day of
+detail drawer, the row clicked last SHALL take the place of the selected task. "Paste tasks from clipboard" in the menu of a list, a day card, a day of
 "My month" or a quadrant SHALL paste into that list, day or quadrant, after its last open task. The target SHALL
 set on the pasted tasks what a drop there sets:
 
@@ -240,7 +240,7 @@ preset. In "Recurring", "Statistics", "Memos", "Goals", "Recently deleted" and "
 
 #### Scenario: Paste from a list menu
 - **GIVEN** the user copied a task
-- **WHEN** the user chooses "Paste" in the menu of the list `Home` in the sidebar
+- **WHEN** the user chooses "Paste tasks from clipboard" in the menu of the list `Home` in the sidebar
 - **THEN** the copy is added to `Home.md`
 
 #### Scenario: Paste into an hour slot
@@ -255,17 +255,17 @@ preset. In "Recurring", "Statistics", "Memos", "Goals", "Recently deleted" and "
 
 #### Scenario: Paste from a day card's menu
 - **GIVEN** "My week" shows an empty Saturday, 2026-12-26, and the user cut a task dated 2026-12-21
-- **WHEN** the user chooses "Paste" in the `⋯` menu of Saturday's card
+- **WHEN** the user chooses "Paste tasks from clipboard" in the `⋯` menu of Saturday's card
 - **THEN** the task is dated 2026-12-26
 
 #### Scenario: Paste from a day heading of the timeline
 - **GIVEN** "My week" is shown in the board layout and the user cut a task dated 2026-12-21
-- **WHEN** the user chooses "Paste" in the `⋯` menu of the heading of 2026-12-26
+- **WHEN** the user chooses "Paste tasks from clipboard" in the `⋯` menu of the heading of 2026-12-26
 - **THEN** the task is dated 2026-12-26
 
 #### Scenario: Paste from a quadrant's menu
 - **GIVEN** the user copied the task `- [ ] a` of `Work`
-- **WHEN** the user chooses "Paste" in the `⋯` menu of quadrant Ⅲ
+- **WHEN** the user chooses "Paste tasks from clipboard" in the `⋯` menu of quadrant Ⅲ
 - **THEN** `Work.md` gets the line `- [ ] a [urgent::yes]`
 
 #### Scenario: Goals and the history sections
@@ -421,14 +421,14 @@ task-rows "Task menu of a batch selection"); the menu of a single task offers no
 the batch bar SHALL show "Cut" and "Copy" buttons, enabled while tasks are selected, whose tooltips
 name the keys: "Cut (Ctrl+X)" and "Copy (Ctrl+C)". The menus of lists (sidebar, list sections of
 "All" and "Unscheduled", kanban column headers), of day cards, of the day headings of the timeline, of the days of "My month" and of
-matrix quadrants SHALL offer "Paste" (for their `⋯` buttons see main-view "Menu buttons for context
+matrix quadrants SHALL offer "Paste tasks from clipboard" (for their `⋯` buttons see main-view "Menu buttons for context
 menus"), and so SHALL the phone layout's `⋯` menu on boards where tasks can be pasted. In the desktop app the menu entries SHALL name their
 keys after the text, e.g. "Copy (Ctrl+C)", with Cmd for Ctrl on macOS; on phones and tablets they
 SHALL NOT.
 
 #### Scenario: Keys in the menu
 - **GIVEN** the desktop app on Windows
-- **THEN** the task menu of a batch selection shows "Cut (Ctrl+X)" and "Copy (Ctrl+C)", and the menu of a list "Paste (Ctrl+V)"
+- **THEN** the task menu of a batch selection shows "Cut (Ctrl+X)" and "Copy (Ctrl+C)", and the menu of a list "Paste tasks from clipboard (Ctrl+V)"
 
 #### Scenario: Cmd on macOS
 - **GIVEN** Obsidian runs on macOS
@@ -451,7 +451,7 @@ SHALL NOT.
 
 #### Scenario: Paste from the phone menu
 - **GIVEN** a phone showing the list `Home`, and the user copied a task
-- **WHEN** the user chooses "Paste" in the `⋯` menu
+- **WHEN** the user chooses "Paste tasks from clipboard" in the `⋯` menu
 - **THEN** the copy is added to `Home.md`
 
 ### Requirement: Clipboard failures
@@ -468,5 +468,5 @@ the clipboard" and change nothing.
 
 #### Scenario: Read refused
 - **GIVEN** the clipboard cannot be read
-- **WHEN** the user chooses "Paste" in a list's menu
+- **WHEN** the user chooses "Paste tasks from clipboard" in a list's menu
 - **THEN** the notice "Could not read the clipboard" is shown and no file changes

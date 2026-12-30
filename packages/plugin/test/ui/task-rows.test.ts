@@ -2398,6 +2398,80 @@ describe("task rows", () => {
     const dayCard = (h: Harness, title: RegExp) => h.$$(".qx-day-card").find((c) => title.test(text(h.$(".qx-day-card-title", c))))!;
     const listHead = (h: Harness, list: string) => h.$(`.qx-list-section[data-list='${list}'] > .qx-list-sec-head`)!;
 
+    // @tg: verifies:: [[openspec:task-rows#Select all from a card's menu#Start batch mode with a card's rows]]
+    it("turns batch mode on and selects a day card's rows from its menu, then deselects them", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] a 📅 2026-12-06\n\t- [ ] sub\n- [ ] b 📅 2026-12-06\n- [ ] d 📅 2026-12-05" },
+        settings: { defaultSection: "week", autoPostpone: false },
+      });
+      const more = () => h.click(h.$(".qx-sec-more-btn", dayCard(h, /^Sun/))!);
+      await more();
+      await h.chooseMenu("Select all");
+      expect(h.ctx.batchMode).toBe(true);
+      expect(checked(h, h.root)).toEqual(["a", "b"]);
+      expect(text(h.$(".qx-batch-count"))).toBe("2 selected");
+      await more();
+      await h.chooseMenu("Deselect all");
+      expect(h.ctx.batchMode).toBe(true);
+      expect(checked(h, h.root)).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Select all from a card's menu#Add a card to the selection]]
+    it("adds a list's rows to the selection from its menu", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b", Work: "- [ ] w" }, settings: { defaultSection: "all" } });
+      await h.click(h.button("Batch"));
+      await h.click(line(h.row("w")));
+      await h.click(line(h.row("a")));
+      await h.click(h.$(".qx-sec-more-btn", listHead(h, "Home"))!);
+      await h.chooseMenu("Select all");
+      expect(text(h.$(".qx-batch-count"))).toBe("3 selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Select all from a card's menu#Card without rows]]
+    it("disables Select all for a card without rows", async () => {
+      const h = await setup({ files: { Home: "", Work: "- [ ] w" }, settings: { defaultSection: "all", hideEmptyLists: false } });
+      const item = () => h.menu.items.find((i) => i.title === "Select all")!;
+      await h.click(h.$(".qx-sec-more-btn", listHead(h, "Home"))!);
+      expect(item().disabled).toBe(true);
+      await h.click(h.$(".qx-sec-more-btn", listHead(h, "Work"))!);
+      expect(item().disabled).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Select all from a card's menu#Completed tasks out of sight]]
+    it("leaves the rows of a collapsed completed group out", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [x] done ✅ 2026-12-04" }, settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: true, month: false } } });
+      await h.click(h.$(".qx-sec-more-btn", listHead(h, "Home"))!);
+      await h.chooseMenu("Select all");
+      expect(text(h.$(".qx-batch-count"))).toBe("1 selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Select all from a card's menu#Title of a list's page]]
+    it.each(["list", "board", "matrix"] as const)("selects the rows of a list's page from the title's menu in the %s layout", async (layout) => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b [important::yes]", Work: "- [ ] w" }, settings: { defaultSection: "all", listLayouts: { Home: { layout } } } });
+      await h.click(h.railItem("Home"));
+      expect(h.ctx.boardLayout()).toBe(layout === "board" ? "kanban" : layout);
+      await h.click(h.$(".qx-title-more")!);
+      await h.chooseMenu("Select all");
+      expect(checked(h, h.root).sort()).toEqual(["a", "b"]);
+      expect(text(h.$(".qx-batch-count"))).toBe("2 selected");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#Select all from a card's menu#Columns by status]]
+    it("selects the rows of a status column and of the All column of the board", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [/] b", Work: "- [ ] w" }, settings: { defaultSection: "all", boardLayout: "kanban" } });
+      const col = (name: string) => h.$$(".qx-col").find((c) => text(c.querySelector(".qx-col-name")) === name)!;
+      await h.click(h.$(".qx-col-head .qx-sec-more-btn", col("All"))!);
+      expect(h.menu.layout()).toEqual(["Select all"]);
+      await h.chooseMenu("Select all");
+      expect(text(h.$(".qx-batch-count"))).toBe("3 selected");
+      await h.click(h.button("Exit batch"));
+      await h.click(h.button("By list"));
+      await h.click(h.$(".qx-col-head .qx-sec-more-btn", col("In progress"))!);
+      expect(h.menu.layout()).toEqual(["New task", "---", "Select all"]);
+      await h.chooseMenu("Select all");
+      expect(checked(h, h.root)).toEqual(["b"]);
+    });
+
     // @tg: verifies:: [[openspec:task-rows#Select all tasks of a card#Select a whole day]]
     it("selects every row of a day card and only those", async () => {
       const h = await setup({
@@ -2468,9 +2542,8 @@ describe("task rows", () => {
         files: { Home: "- [ ] trip 🛫 2026-12-08 📅 2026-12-09\n- [ ] solo 📅 2026-12-08" },
         settings: { defaultSection: "week" },
       });
-      // "My month" has no Batch button: batch mode stays on when switching from another board
-      await h.click(h.button("Batch"));
       await h.click(h.railItem("My month"));
+      await h.click(h.button("Batch"));
       const card = (d: string) => h.$(`.qx-month-day-card[data-date='${d}']`)!;
       await h.toggle(all(h.$(".qx-day-card-head", card("2026-12-08"))!)!);
       expect(checked(h, card("2026-12-08")).sort()).toEqual(["solo", "trip"]);

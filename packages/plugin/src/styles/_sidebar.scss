@@ -627,6 +627,10 @@
   margin-left: 2px;
 }
 
+.qx-root button.qx-fit-btn + button.qx-sec-more-btn:not(.clickable-icon) {
+  margin-left: 6px;
+}
+
 .qx-mobile-backdrop {
   // Fully hide mobile-only elements on desktop
   display: none !important;

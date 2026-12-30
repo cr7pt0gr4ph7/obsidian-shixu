@@ -326,8 +326,11 @@ Actions, drops, cut, copy and paste keep batch mode and the selection, so severa
 - defines:: [[openspec:task-rows#Batch mode]]
 - defines:: [[openspec:task-rows#Leaving batch mode]]
 - defines:: [[openspec:task-rows#Select all tasks of a card]]
+- defines:: [[openspec:task-rows#Select all from a card's menu]]
 
 A checkbox in each card header (day card, "Shelved tasks" card, list section, column, quadrant) selects or deselects every row the card shows at once, or would show when expanded if the card is collapsed. Completed tasks in a collapsed completed group are left out; [[packages/plugin/src/view/task/group.ts#groupRowIds]] computes them with the same rules the card uses to render its rows.
+
+"Select all" in the card's menu does the same and turns batch mode on first if needed ([[decisions#Select all in the menus of cards]]); in the menu of a list's title it takes all rows of the page ([[packages/plugin/src/view/boards/listPage.ts#listPageRowIds]]).
 
 ### Task menu of a selection
 

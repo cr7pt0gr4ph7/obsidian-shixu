@@ -327,6 +327,10 @@ export class Menu {
   titles(): string[] {
     return this.items.filter((i) => !i.isSeparator).map((i) => i.title);
   }
+  /** Titles of the items, with "---" for each separator */
+  layout(): string[] {
+    return this.items.map((i) => (i.isSeparator ? "---" : i.title));
+  }
 }
 
 // ---------- Modals ----------

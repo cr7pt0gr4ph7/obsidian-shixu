@@ -8,6 +8,8 @@
   import Empty from "@quiet-tasks/ui-controls/Empty.svelte";
   import TaskGroup from "#obsidian-plugin/view/task/TaskGroup.svelte";
   import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
+  import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
+  import { openCardMenu } from "#obsidian-plugin/view/widgets";
   import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
   import { groupRowIds } from "#obsidian-plugin/view/task/group";
   import { emptyState, listRef, matchesFilters } from "#obsidian-plugin/view/filters";
@@ -43,9 +45,12 @@
 
 <div class="qx-stream-wrap qx-waiting-board" data-scroll-key="waiting:main">
   {#each cards as c (c.person.key)}
+    {@const rowIds = groupRowIds(ctx, c.rows, `waiting:${c.person.key}`)}
+    {@const onMenu = (ev: MouseEvent) => openCardMenu(ctx, ev, { rowIds })}
     <div class="qx-list-section qx-waiting-card" data-person={c.person.key} {@attach personDrop(ctx, c)}>
-      <div class="qx-list-sec-head qx-waiting-card-head">
-        <SelectAll {ctx} ids={groupRowIds(ctx, c.rows, `waiting:${c.person.key}`)} />
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <div class="qx-list-sec-head qx-waiting-card-head" oncontextmenu={onMenu}>
+        <SelectAll {ctx} ids={rowIds} />
         <span class="qx-col-head-ic" {@attach icon("hourglass")}></span>
         <span class="qx-col-name"
           >{#if c.person.path}<a class="qx-waiting-person internal-link" href={c.person.path} onclick={(ev) => {
@@ -55,6 +60,7 @@
             >{:else}<span class="qx-waiting-person">{c.person.display}</span>{/if}</span
         ><span class="qx-waiting-card-info">{info(c)}</span>
         <BatchChip {ctx} tasks={c.rows.map((r) => r.task)} />
+        <SectionAdd onMore={onMenu} />
       </div>
       <div class="qx-list-sec-body">
         <TaskGroup {ctx} rows={c.rows} colKey="waiting:{c.person.key}" headers={false} />

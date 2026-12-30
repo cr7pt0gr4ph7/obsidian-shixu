@@ -14,12 +14,13 @@
   import TaskGroup from "#obsidian-plugin/view/task/TaskGroup.svelte";
   import TaskRow from "#obsidian-plugin/view/task/TaskRow.svelte";
   import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
+  import { openCardMenu } from "#obsidian-plugin/view/widgets";
   import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
-  import { DONE_PAGE, groupRowIds } from "#obsidian-plugin/view/task/group";
+  import { DONE_PAGE } from "#obsidian-plugin/view/task/group";
   import { orderedBody } from "#obsidian-plugin/view/task/dragDrop";
   import { emptyState } from "#obsidian-plugin/view/filters";
   import { isTaskVisible, noPinnedLists, visibleLists } from "./lists";
-  import { statusColumns, type ValueColumn } from "./columns";
+  import { doneColumnRows, statusColKey, statusColumnRowIds, statusColumns, type ValueColumn } from "./columns";
   import { toggleIn } from "@quiet-tasks/utilities/collections";
 
   // @tg: implements:: [[openspec:list-boards#Grouping choice]]
@@ -49,15 +50,12 @@
     };
   });
 
-  /** The "Done" column: newest completion first, 20 at a time */
-  function doneRows(c: ValueColumn) {
-    const sorted = [...c.rows].sort((a, b) => (b.task.completedAt || "").localeCompare(a.task.completedAt || ""));
-    const limit = ctx.donePageLimits.get(colKey(c)) || DONE_PAGE;
-    return { shown: sorted.slice(0, limit), more: sorted.length - limit };
-  }
-
-  const colKey = (c: ValueColumn) => `${stacked ? "status-list" : "cols"}:${data.list ?? "__all__"}:${c.key}`;
+  const colKey = (c: ValueColumn) => statusColKey(stacked, data.list, c.key);
   const isCollapsed = (c: ValueColumn) => stacked && ctx.collapsedGroups.has(colKey(c));
+
+  function openMenu(ev: MouseEvent, c: ValueColumn) {
+    openCardMenu(ctx, ev, { onAdd: () => add(c), rowIds: statusColumnRowIds(ctx, c, colKey(c)) });
+  }
 
   function add(c: ValueColumn) {
     ctx.openContextAddModal({ defaultList: data.list, ...c.preset });
@@ -70,18 +68,18 @@
   <div class="qx-stream-wrap"><Empty text={tr("view.noPinnedLists")} icon="pin" /></div>
 {:else}
   {#snippet head(c: ValueColumn, done: boolean)}
-    <SelectAll {ctx} ids={done ? doneRows(c).shown.map((r) => r.task.id) : groupRowIds(ctx, c.rows, colKey(c))} />
+    <SelectAll {ctx} ids={statusColumnRowIds(ctx, c, colKey(c))} />
     {#if stacked}<span class="qx-agenda-chev" {@attach chevron(!isCollapsed(c))}></span>{/if}
     <span class="qx-col-head-ic" {@attach icon(c.icon)}></span>
     <span class="qx-col-name">{c.label}</span>
     <!-- "Done" counts what it holds, the other groups their open tasks -->
     <ColCount n={done ? c.rows.length : c.rows.filter((r) => isOpenStatus(r.task.status)).length} />
     <BatchChip {ctx} tasks={c.rows.map((r) => r.task)} />
-    <SectionAdd title={tr("view.newTaskInColumn", { name: c.label })} onAdd={() => add(c)} />
+    <SectionAdd title={tr("view.newTaskInColumn", { name: c.label })} onAdd={() => add(c)} onMore={(ev) => openMenu(ev, c)} />
   {/snippet}
   {#snippet body(c: ValueColumn, done: boolean, cls: string)}
     {#if done}
-      {@const page = doneRows(c)}
+      {@const page = doneColumnRows(ctx, c, colKey(c))}
       <div class={cls} data-scroll-key={colKey(c)}>
         {#each page.shown as r (r.task.id)}
           <TaskRow {ctx} list={r.list} task={r.task} />
@@ -106,7 +104,7 @@
         {@const done = c.key === "done"}
         <div class="qx-list-section qx-value-col" data-column={c.key} {@attach c.drop}>
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <div class="qx-list-sec-head" onclick={() => toggleIn(ctx.collapsedGroups, colKey(c))}>{@render head(c, done)}</div>
+          <div class="qx-list-sec-head" onclick={() => toggleIn(ctx.collapsedGroups, colKey(c))} oncontextmenu={(ev) => openMenu(ev, c)}>{@render head(c, done)}</div>
           {#if !isCollapsed(c)}{@render body(c, done, "qx-list-sec-body")}{/if}
         </div>
       {/each}
@@ -115,7 +113,8 @@
     {#each data.cols as c (c.key)}
       {@const done = c.key === "done"}
       <div class="qx-col qx-value-col" data-column={c.key} {@attach c.drop}>
-        <div class="qx-col-head">{@render head(c, done)}</div>
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
+        <div class="qx-col-head" oncontextmenu={(ev) => openMenu(ev, c)}>{@render head(c, done)}</div>
         {@render body(c, done, "qx-col-body")}
       </div>
     {/each}

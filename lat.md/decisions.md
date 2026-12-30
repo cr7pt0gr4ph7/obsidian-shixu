@@ -802,13 +802,13 @@ Where it applies:
 - Memos in the memo list: the same overlay as on task rows; touch devices long-press the memo.
 - Rows of "Recently deleted": always shown next to "Restore" and "Delete forever", as "Restore to list" is only in the menu.
 - The title of a list's page: always shown beside it. Where the header has its own `⋯` (phones, narrow views), that menu holds the list's entries and the one beside the title is hidden: two `⋯` in one row with different menus could not be told apart ([[packages/plugin/src/view/rail/menus.ts#addListEntries]]).
-- Section headers of "All" and "Unscheduled" and Kanban column headers: always shown, opening the list menu. A Kanban column header's right-click used to open only "New task"; it now opens the same list menu as its `⋯`, which starts with "New task".
+- Section headers of "All" and "Unscheduled" and Kanban column headers: always shown, opening the list menu with "Select all". A Kanban column header's right-click used to open only "New task"; it now opens the same list menu as its `⋯`, which starts with "New task".
 
 - Day cards, the days of "My month" and matrix quadrants: always shown after the `+`, since their menu also holds "Paste" ([[decisions#Paste entries get menu buttons on day cards and quadrants]]).
 
 - Day headings of the timeline: over the count on hover or focus, since a 120 pixel column has no room for a third button.
 
-The column headers of "Recurring" have no `⋯`: their menu holds only "New task", which is the `+` button in the header itself.
+- The columns of "Recurring", status columns, the "All" column, "Shelved tasks", the cards of "Waiting for" and "All day / no time" in "Schedule": always shown, since their menu holds "Select all" ([[decisions#Select all in the menus of cards]]).
 
 <option outcome="rejected">
 
@@ -2868,8 +2868,7 @@ task is in. The user decided both on 2026-12-21.
 
 Without the entry an empty day or quadrant could only be pasted into from the keyboard, and not at
 all on a phone. With "Paste" the menu holds an entry that is no visible button, so the rule of
-[[decisions#Menu button for every context menu]] asks for the `⋯` button; the column headers of
-"Recurring" keep going without one.
+[[decisions#Menu button for every context menu]] asks for the `⋯` button.
 
 <option outcome="rejected">
 
@@ -2893,6 +2892,38 @@ Every day card and quadrant header gets one more button.
 
 - motivated_by:: [[decisions#Menu button for every context menu]] {weight: primary}
 - motivated_by:: [[constraints#Touch devices and small screens]]
+
+## Select all in the menus of cards
+
+The menu of every card with batch checkboxes offers "Select all", which turns batch mode on if needed. Cards without a menu got a `⋯` for it. The user decided this on 2026-12-30.
+
+The checkbox in the header does the same but only exists in batch mode, so selecting a card took two steps in two places. Once all rows are selected the entry reads "Deselect all", like a second click on the checkbox. The sidebar's list menu has no such entry, because the list's rows may not be on screen. The timeline has no batch mode and so no entry.
+
+All these menus use one order, with a separator between groups: add, paste, manage the card's rows, manage the list, delete. "Paste" is named "Paste tasks from clipboard", so that the menu says what it pastes.
+
+- motivated_by:: [[decisions#Menu button for every context menu]] {weight: primary}
+- motivated_by:: [[task-lifecycle#Batch actions]] {weight: secondary}
+
+<option outcome="rejected">
+
+"Select all" only while batch mode is on: it would repeat the checkbox beside it.
+
+</option>
+
+<option outcome="rejected">
+
+"Reset manual order" only in the menu, without its own button: the button also shows that a day has a manual order.
+
+</option>
+
+## Batch button wherever rows have checkboxes
+
+"My month" and "Schedule" have the "Batch" button too, in the header, in the phone's `⋯` menu and as the command "Toggle batch mode". The user asked for it on 2026-12-30.
+
+Both sections already kept batch mode when the user came from another section, but offered no way to start or end it. The timeline, "Memos", "Goals", "Statistics" and the history have no rows to select and stay without. In "Schedule" the rows under "All day / no time" have checkboxes, the events in the hour grid don't.
+
+- motivated_by:: [[task-lifecycle#Batch actions]] {weight: primary}
+- motivated_by:: [[decisions#Select all in the menus of cards]] {weight: secondary}
 
 ## Checkbox lines are pasted without a preview
 
