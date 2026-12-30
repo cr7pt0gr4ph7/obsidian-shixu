@@ -409,9 +409,9 @@ a whole word. Any other name SHALL get folder.
 
 The user SHALL be able to change color and icon in the "Edit list" dialog, opened from a
 list's icon or from the list menu ("Edit list"); it shows a live preview and, for each color,
-which lists already use it. After the theme colors come a "Custom color" swatch
-(see "Custom color in the list appearance dialog") and, last, a "Randomize colors" button (see
-"Random color in the list appearance dialog"). The dialog SHALL also hold the list's name (see "Renaming
+which lists already use it. The color choices SHALL end with a "Custom color" swatch
+(see "Custom color in the list appearance dialog"), and their heading SHALL have a "Randomize colors"
+button (see "Random color in the list appearance dialog"). The dialog SHALL also hold the list's name (see "Renaming
 lists"), its goals (see "Goals in the list dialog") and its defaults for new tasks (see "List defaults in the list dialog"). "Apply" SHALL save only what the user changed in the
 dialog: a changed color or icon is written into the list file (see "Writing the list appearance")
 and removed from the settings, or, while settings "Storing the list appearance" is off, saved in the
@@ -790,7 +790,7 @@ when there is a custom color, by that color as `#rrggbb` and the other lists wit
 
 ### Requirement: Random color in the list appearance dialog
 
-After the "Custom color" swatch, at the end of the colors, the "Edit list" dialog SHALL show a
+In the row of the "Color" heading, at the right edge, the "Edit list" dialog SHALL show a
 `refresh-cw` icon button without a circle around it and with the tooltip "Randomize colors". Clicking it SHALL select one of
 the other theme colors at random, never the one already selected, as if the user had clicked that
 color: the preview and the icon grid follow at once, and only "Apply" saves it. A custom color SHALL

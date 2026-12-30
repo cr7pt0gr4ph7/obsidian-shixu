@@ -55,7 +55,7 @@ The swatch shows "+" until the custom color is selected, then a check mark, and 
 
 #### Random list color
 
-The "Randomize colors" button at the end of the colors, an icon without a circle, selects one of the other 11 theme colors at random, so every click changes the color ([[packages/task-store/src/lists/appearance.ts#randomColor]]).
+The "Randomize colors" button, an icon at the right edge of the "Color" heading, selects one of the other 11 theme colors at random, so every click changes the color ([[packages/task-store/src/lists/appearance.ts#randomColor]]).
 
 It is part of the picker shared by "Edit list" and the context dialog (`packages/plugin/src/view/modals/AppearancePicker.svelte`). Colors used by other lists or contexts are not left out, and a custom color stays on its swatch.
 

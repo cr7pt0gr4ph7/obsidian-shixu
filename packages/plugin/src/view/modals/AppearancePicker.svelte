@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Color and icon picker of the list appearance and context dialogs: theme colors, a custom color (system picker), a random color and icons
+  // Color and icon picker of the list appearance and context dialogs: theme colors, a random one, a custom color (system picker) and icons
   import { tick } from "svelte";
   import { tr } from "@quiet-tasks/i18n";
   import { ICONS_PER_PAGE, isHexColor, LIST_ICONS, listColorClass, listColorVar, normalizeHexColor, PALETTE, randomColor } from "@quiet-tasks/task-store/lists/appearance";
@@ -30,7 +30,7 @@
   }
 
   /** Tooltip of the custom swatch: "Choose a custom color", then the custom color and the items with the same hex color on a second line */
-  // @tg: implements:: [[openspec:task-lists#Custom color in the list appearance dialog]] {reviewed: "fp:7bb22ffa3396"}
+  // @tg: implements:: [[openspec:task-lists#Custom color in the list appearance dialog]] {reviewed: "fp:0e8e0134e4ba"}
   function customTitle(): string {
     if (!custom) return tr("modal.customColor");
     const hex = normalizeHexColor(custom);
@@ -69,7 +69,7 @@
 
   const lastPage = Math.ceil(LIST_ICONS.length / ICONS_PER_PAGE) - 1;
   /** The page shown; the dialog opens with that of the chosen icon */
-  // @tg: implements:: [[openspec:task-lists#Pages of icons]]
+  // @tg: implements:: [[openspec:task-lists#Pages of icons]] {reviewed: "fp:0e8e0134e4ba"}
   // svelte-ignore state_referenced_locally
   let page = $state(Math.max(0, Math.floor(LIST_ICONS.findIndex((ic) => ic.id === iconId) / ICONS_PER_PAGE)));
   const icons = $derived(LIST_ICONS.slice(page * ICONS_PER_PAGE, (page + 1) * ICONS_PER_PAGE));
@@ -87,7 +87,7 @@
   const isCustom = $derived(custom !== null && color === custom);
   const colorStop = $derived(isCustom ? PALETTE.length : Math.max(0, PALETTE.indexOf(color)));
 
-  const radios = (palette: HTMLElement) => [...palette.querySelectorAll<HTMLButtonElement>("button[role=radio]")];
+  const radios = (palette: HTMLElement) => [...palette.querySelectorAll<HTMLButtonElement>("button")];
 
   /** The move of an arrow key in a palette, whose key press is then used up; null if there is none */
   function moveOf(ev: KeyboardEvent & { currentTarget: HTMLElement }) {
@@ -101,7 +101,7 @@
     return move && { move, buttons, columns };
   }
 
-  // @tg: implements:: [[openspec:task-lists#Keyboard in the color and icon palettes]]
+  // @tg: implements:: [[openspec:task-lists#Keyboard in the color and icon palettes]] {reviewed: "fp:0e8e0134e4ba"}
   function onColorKey(ev: KeyboardEvent & { currentTarget: HTMLElement }) {
     const m = moveOf(ev);
     if (!m || !("to" in m.move)) return;
@@ -131,7 +131,12 @@
   }
 </script>
 
-<div class="qx-appear-sec-title">{tr("modal.color")}</div>
+<div class="qx-appear-sec-title qx-appear-head">
+  {tr("modal.color")}
+  <span class="qx-appear-head-btns">
+    <IconButton class="qx-appear-random clickable-icon" icon="refresh-cw" tip={tr("modal.randomColor")} placement="top" onclick={() => (color = randomColor(color))} />
+  </span>
+</div>
 <!-- The key presses come from the swatches and icons inside -->
 <!-- svelte-ignore a11y_interactive_supports_focus -->
 <div class="qx-appear-colors" role="radiogroup" aria-label={tr("modal.color")} onkeydown={onColorKey}>
@@ -153,12 +158,11 @@
     >
     <input class="qx-appear-picker" type="color" tabindex="-1" aria-hidden="true" bind:this={picker} oninput={onPicked} onchange={onPicked} />
   </span>
-  <IconButton class="qx-appear-random" icon="refresh-cw" tip={tr("modal.randomColor")} onclick={() => (color = randomColor(color))} />
 </div>
-<div class="qx-appear-sec-title qx-appear-icon-head">
+<div class="qx-appear-sec-title qx-appear-head">
   {tr("modal.icon")}
   <!-- aria-disabled, not disabled: the button would lose the keyboard focus on the first or last page -->
-  <span class="qx-appear-pages">
+  <span class="qx-appear-head-btns">
     <IconButton class="qx-appear-page clickable-icon" icon="chevron-left" tip={tr("modal.iconsPrevious")} placement="top" aria-disabled={page === 0} onclick={() => turnPage(-1)} />
     <IconButton class="qx-appear-page clickable-icon" icon="chevron-right" tip={tr("modal.iconsNext")} placement="top" aria-disabled={page === lastPage} onclick={() => turnPage(1)} />
   </span>

@@ -181,34 +181,6 @@
   box-shadow: 0 0 0 2.5px #1c1e24, 0 0 0 4.5px var(--qx-c, #2997ff) !important;
 }
 
-// "Randomize colors" button: only an icon, without a circle, in the space of a swatch; a faint gray, as it matters less than the colors
-.modal .qx-appear-colors button.qx-appear-random,
-.qx-modal .qx-appear-colors button.qx-appear-random {
-  width: 30px;
-  height: 30px;
-  min-height: 30px;
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--text-faint);
-  padding: 0;
-  margin: 0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.12s ease, color 0.12s ease;
-  svg {
-    width: 18px;
-    height: 18px;
-    stroke-width: 2px;
-  }
-  &:hover {
-    transform: scale(1.14);
-    color: var(--text-muted);
-  }
-}
-
 // "Custom color" swatch: neutral until a custom color exists; the native color input sits hidden under it so the
 // system picker opens at the swatch
 .qx-appear-custom-wrap {
@@ -252,16 +224,16 @@
   pointer-events: none;
 }
 
-// The chevrons that turn the pages of icons, over the last column. They hang over the line of the title, so that it
+// The buttons in the row of a title, over the last column: "Randomize colors" and the chevrons that turn the pages of icons. They hang over the line of the title, so that it
 // stays as low as the other titles
-.qx-appear-icon-head {
+.qx-appear-head {
   position: relative;
 }
 
-.qx-appear-pages {
+.qx-appear-head-btns {
   position: absolute;
   top: 50%;
-  // The last icon's right edge, less the space around a chevron
+  // The last icon's right edge, less the space around the button's icon
   right: calc((100% - 56px) / 8 - 36px - 8px);
   display: flex;
   transform: translateY(-50%);
@@ -270,7 +242,7 @@
   }
 }
 
-.qx-modal .qx-appear-pages button.qx-appear-page {
+.qx-modal .qx-appear-head-btns button {
   width: 30px;
   height: 26px;
   min-height: 0;
@@ -288,6 +260,13 @@
   svg {
     width: 14px;
     height: 14px;
+  }
+  // Fainter than the chevrons, as it matters less
+  &.qx-appear-random {
+    color: var(--text-faint);
+    &:hover {
+      color: var(--text-muted);
+    }
   }
 }
 

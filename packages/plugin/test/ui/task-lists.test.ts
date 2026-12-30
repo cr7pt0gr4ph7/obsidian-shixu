@@ -834,13 +834,14 @@ describe("task lists", () => {
     afterEach(() => void vi.restoreAllMocks());
 
     // @tg: verifies:: [[openspec:task-lists#Random color in the list appearance dialog#Pick a random color]]
-    it("selects another theme color from the button after the custom swatch, previews it and saves it on Apply", async () => {
+    it("selects another theme color from the button in the Color heading, previews it and saves it on Apply", async () => {
       const h = await setup({ files: { Home: "" }, settings: { ...ALL, listColors: { Home: "blue" } } });
       await listMenu(h, "Home", "Edit list");
       expect(button(h).getAttribute("aria-label")).toBe("Randomize colors");
       expect(button(h).dataset.icon).toBe("refresh-cw");
-      expect(button(h).previousElementSibling!.querySelector(".qx-appear-custom")).not.toBeNull();
-      expect(button(h).nextElementSibling).toBeNull();
+      const heading = button(h).closest(".qx-appear-sec-title")!;
+      expect(text(heading)).toBe("Color");
+      expect(heading.nextElementSibling!.classList).toContain("qx-appear-colors");
 
       const random = vi.spyOn(Math, "random");
       // The lowest and the highest value reach both ends of the other colors, and the selected one is skipped
