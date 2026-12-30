@@ -53,7 +53,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 
 - defines:: [[openspec:settings#Usage hint settings]]
 
-Right before "Usage hints", "One-time questions" opens a page of the one-time dialogs, showing "None yet" or how many were answered ([[decisions#One-time dialogs on their own page]]). "From links and notes", first on the page "Adding & editing tasks", holds "List for tasks from outside" ([[task-lifecycle#Task lifecycle#Creating a task#List for tasks from outside]]), "Add tasks from links without asking" and "Replace selection with link", the toggles both off; the dialog's toggle changes the latter.
+Right before "Usage hints", "One-time questions" opens a page of the one-time dialogs, showing "None yet" or how many were answered ([[decisions#One-time dialogs on their own page]]). "From links and notes", first on the page "Adding & editing tasks", holds "Default list for incoming tasks" ([[task-lifecycle#Task lifecycle#Creating a task#Default list for incoming tasks]]), "Add tasks from links without asking" and "Replace selection with link", the toggles both off; the dialog's toggle changes the latter.
 
 - defines:: [[openspec:settings#Capture settings]]
 - defines:: [[openspec:settings#One-time questions page]]
@@ -77,16 +77,16 @@ The symbol before a status's name looks like the circle of a task row in the acc
 
 "Subtask indentation" ("Like Obsidian", "2 spaces", "4 spaces" or "1 tab") defaults to "Like Obsidian": a tab or four spaces, whichever Obsidian's editor uses (see [[decisions#Subtask indentation follows the editor]]). Installs without a saved value get it as well, but no file changes until the plugin saves its list (see [[decisions#Settings never rewrite list files]]).
 
-Descriptions show literal syntax as code, such as `[name::yes]`, `📅 2026-12-09`, `icon: star` or a field's default name. The locale strings mark it with `<code>`; only settings descriptions may contain it, and `<b>` and `<br>` for descriptions with several parts. The tab renders them through [[architecture#Utilities#HTML fragments]] with interpolated values escaped.
+Descriptions show literal syntax as code, such as `[name::yes]`, `📅 2026-12-09`, `icon: star` or a field's default name. The locale strings mark it with `<code>`; only settings descriptions may contain it, and `<b>`, `<p>` and `<br>` for descriptions with several parts. The tab renders them through [[architecture#Utilities#HTML fragments]] with interpolated values escaped.
 
-The page "Adding & editing tasks" ends with how the view reacts to input, in the groups "Task rows", "Keyboard", "Drag and drop" and "Batch mode":
+The page "Adding & editing tasks" ends with how the view reacts to input, in the groups "Task rows", "Task rows: Drag and drop" and "Task rows: Batch mode":
 
-- "Open details by double-click" ("Off" by default) chooses where a click on a task row only selects the task (see [[decisions#Selecting without opening the details]]).
-- "Edit titles by double-click" ("On" by default) chooses where a double-click edits a title in its row, for which a single click on the title waits a moment; elsewhere every click opens the details at once (see [[decisions#Title clicks wait for a double-click]]).
+- "Open task details by double-click" ("Off" by default) chooses where a click on a task row only selects the task (see [[decisions#Selecting without opening the details]]).
+- "Edit task titles by double-click" ("On" by default) chooses where a double-click edits a title in its row, for which a single click on the title waits a moment; elsewhere every click opens the details at once (see [[decisions#Title clicks wait for a double-click]]).
 - "Animate completing a task" ("On" by default) turns off the checking animation of [[decisions#Completing at the start of the checking animation]] for users who want a checked task to leave its row at once.
 - "Tab and Shift+Tab indent tasks" (`tabIndents`, off by default) makes them act as Alt+→ and Alt+← (see [[decisions#Tab indents only when turned on]]).
 - "Drop on the right half to make a subtask" ("On" by default) chooses where top-level task rows are split while a task is dragged over them, with drop hints over the line: the right half nests the dragged task, the left half of the line places it as a top-level task (see [[decisions#Nest a task on the right half of a row's line]]). It is read during the drag. "Ask before subtasks become top-level tasks" is a toggle next to it.
-- "Click selects a single task" turns a plain click in batch mode into Nautilus's "select only this" (see [[task-lifecycle#Task lifecycle#Batch actions#Range selection]]).
+- "Click selects a single task in batch mode" turns a plain click in batch mode into Nautilus's "select only this" (see [[task-lifecycle#Task lifecycle#Batch actions#Range selection]]).
 - "Batch selection" ("Per view" by default, or "All views") chooses whether each view keeps its own batch selection or all views share one (see [[task-lifecycle#Task lifecycle#Batch actions#Global selection]]); changing it clears the selection of an open view.
 
 Except for the toggles and "Batch selection" they are `PlatformChoice` selectors ("On", "Desktop only", "Mobile only", "Off"), so each can apply to one kind of device only. The batch click, the checking animation and the title click are read at click time, so they apply without reopening the view.

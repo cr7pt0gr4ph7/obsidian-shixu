@@ -1491,7 +1491,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
    * The name of the list for new tasks from outside that name no list, as chosen in the settings: an existing list,
    * also if only its case differs, otherwise the name of one that `ensureList` creates
    */
-  // @tg: implements:: [[openspec:task-lists#List for tasks from outside]]
+  // @tg: implements:: [[openspec:task-lists#Default list for incoming tasks]]
   get incomingList(): string {
     const name = cleanListName(this.getSettings().incomingTaskList || "") ?? DEFAULT_STORE_SETTINGS.incomingTaskList;
     const same = (l: ListInfo) => l.name.toLowerCase() === name.toLowerCase();
@@ -1502,7 +1502,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
   private creatingLists = new Map<string, Promise<string | null>>();
 
   /** The name of the list `name`, created if there is none; null if that failed. Calls at the same time create it once */
-  // @tg: implements:: [[openspec:task-lists#List for tasks from outside]]
+  // @tg: implements:: [[openspec:task-lists#Default list for incoming tasks]]
   async ensureList(name: string): Promise<string | null> {
     if (this.list(name)) return name;
     let creating = this.creatingLists.get(name);

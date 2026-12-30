@@ -1160,14 +1160,14 @@ describe("settings", () => {
   });
 
   describe("working with tasks", () => {
-    const NAME = "Click selects a single task";
+    const NAME = "Click selects a single task in batch mode";
     const SCOPE = "Batch selection";
     const ANIMATION = "Animate completing a task";
     const ASK = "Ask before subtasks become top-level tasks";
     const NEST = "Drop on the right half to make a subtask";
-    const EDIT = "Edit titles by double-click";
+    const EDIT = "Edit task titles by double-click";
     const TAB = "Tab and Shift+Tab indent tasks";
-    const OPEN = "Open details by double-click";
+    const OPEN = "Open task details by double-click";
 
     // @tg: verifies:: [[openspec:settings#Accessibility page#Description on the page]]
     it("starts the page Accessibility with its description", async () => {
@@ -1206,12 +1206,11 @@ describe("settings", () => {
       const { batchClickSelectsOnly: _, ...settings } = BASE_SETTINGS;
       const h = await setup({ files: { Home: "" }, rawData: settings });
       const t = settingsTab(h, "Adding & editing tasks");
-      expect(section(t.el, "Task rows")).toEqual(["Swipe actions", OPEN, EDIT, ANIMATION]);
+      expect(section(t.el, "Task rows")).toEqual(["Swipe actions", OPEN, EDIT, TAB, ANIMATION]);
       expect(t.select(OPEN).value).toBe("off");
-      expect(section(t.el, "Keyboard")).toEqual([TAB]);
       expect(t.toggle(TAB).checked).toBe(false);
-      expect(section(t.el, "Drag and drop")).toEqual([NEST, ASK]);
-      expect(section(t.el, "Batch mode")).toEqual([NAME, SCOPE]);
+      expect(section(t.el, "Task rows: Drag and drop")).toEqual([NEST, ASK]);
+      expect(section(t.el, "Task rows: Batch mode")).toEqual([NAME, SCOPE]);
       expect(section(t.el, "Date chips")).toEqual(['Date chips in "New task"', "Date chips in the task details"]);
       expect([...t.select(SCOPE).options].map((o) => [o.value, o.text])).toEqual([
         ["view", "Per view"],
@@ -1965,7 +1964,7 @@ describe("settings", () => {
       check(defs);
       expect(list(h).items).toHaveLength(2);
       const adding = page(h, "tasks");
-      expect(adding.items!.map((d) => d.heading)).toEqual(["From links and notes", "Date chips", "Task rows", "Keyboard", "Drag and drop", "Batch mode"]);
+      expect(adding.items!.map((d) => d.heading)).toEqual(["From links and notes", "Date chips", "Task rows", "Task rows: Drag and drop", "Task rows: Batch mode"]);
       const languages = defs[0].items!.find((d) => d.id === "quick-add-languages")!;
       expect(languages.items![0].items!.map((d) => d.control?.key)).toEqual([undefined, "quickAddLang.zh", "quickAddLang.en", "quickAddLang.de"]);
     });
@@ -2775,8 +2774,8 @@ describe("capture settings", () => {
   it("offers both capture settings under From links and notes, off in a new installation", async () => {
     const h = await setup({ files: {}, rawData: undefined });
     const t = settingsTab(h, "Adding & editing tasks");
-    expect(section(t.el, "From links and notes")).toEqual(["List for tasks from outside", "Add tasks from links without asking", "Replace selection with link"]);
-    expect(t.input("List for tasks from outside").value).toBe("Inbox");
+    expect(section(t.el, "From links and notes")).toEqual(["Default list for incoming tasks", "Add tasks from links without asking", "Replace selection with link"]);
+    expect(t.input("Default list for incoming tasks").value).toBe("Inbox");
     expect(t.toggle("Add tasks from links without asking").checked).toBe(false);
     expect(t.toggle("Replace selection with link").checked).toBe(false);
   });
@@ -2785,7 +2784,7 @@ describe("capture settings", () => {
   // @tg: verifies:: [[openspec:settings#Capture settings#Clear the list for tasks from outside]]
   it("saves the list for tasks from outside, and Inbox when it is cleared", async () => {
     const h = await setup({ open: false, files: { Work: "" } });
-    const input = settingsTab(h, "Adding & editing tasks").input("List for tasks from outside");
+    const input = settingsTab(h, "Adding & editing tasks").input("Default list for incoming tasks");
     await h.advance(30);
     await h.change(input, "work");
     expect([input.value, h.saved.incomingTaskList]).toEqual(["Work", "Work"]);
@@ -2796,7 +2795,7 @@ describe("capture settings", () => {
     expect(h.file("Inbox")).toBeUndefined();
   });
 
-  // @tg: verifies:: [[openspec:task-lists#List for tasks from outside#List renamed]]
+  // @tg: verifies:: [[openspec:task-lists#Default list for incoming tasks#List renamed]]
   it("keeps the list for tasks from outside when it is renamed", async () => {
     const h = await setup({ files: { Inbox: "", Work: "" } });
     await h.store.renameList("Work", "Job");

@@ -617,8 +617,8 @@ describe("focus settings", () => {
     const h = await boot({ Home: "- [ ] a" });
     const t = settingsTab(h, "Planning, focus & motivation");
     expect(t.names("Focus")).toEqual([
-      "Timer mode",
-      "Focus length",
+      "Focus timer mode",
+      "Focus timer length",
       "Short break",
       "Long break",
       "Long break after",
@@ -628,7 +628,7 @@ describe("focus settings", () => {
       "Show timer in status bar",
       "Focus log file",
     ]);
-    expect(t.input("Focus length").value).toBe("25");
+    expect(t.input("Focus timer length").value).toBe("25");
     expect(t.input("Short break").value).toBe("5");
     expect(t.input("Long break").value).toBe("15");
     expect(t.input("Long break after").value).toBe("4");
@@ -639,7 +639,7 @@ describe("focus settings", () => {
     const h = await boot({ Home: "- [ ] a" });
     await startFocus(h, "a");
     const t = settingsTab(h, "Planning, focus & motivation");
-    await h.change(t.input("Focus length"), "50");
+    await h.change(t.input("Focus timer length"), "50");
     expect(h.saved.focusLength).toBe(50);
     expect(chip(h)).toContain("25:00 · a");
     await h.runCommand("Stop focus");
@@ -651,9 +651,9 @@ describe("focus settings", () => {
   it("rejects a value out of range with a notice naming the range", async () => {
     const h = await boot({ Home: "- [ ] a" });
     const t = settingsTab(h, "Planning, focus & motivation");
-    await h.change(t.input("Focus length"), "0");
+    await h.change(t.input("Focus timer length"), "0");
     expect(h.notices.at(-1)).toBe("Enter a whole number from 1 to 180");
-    expect(t.input("Focus length").value).toBe("25");
+    expect(t.input("Focus timer length").value).toBe("25");
     expect(h.settings.focusLength).toBe(25);
   });
 
@@ -662,7 +662,7 @@ describe("focus settings", () => {
     const h = await boot({ Home: "- [ ] a [estimate::1h15m]" });
     const before = h.file("Home");
     const t = settingsTab(h, "Planning, focus & motivation");
-    await h.change(t.input("Focus length"), "50");
+    await h.change(t.input("Focus timer length"), "50");
     expect(h.file("Home")).toBe(before);
     expect(task(h, "a").estimate).toBe(75);
   });

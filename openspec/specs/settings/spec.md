@@ -419,7 +419,7 @@ Before "Help & quick syntax", the settings tab SHALL have a "Quirks & workaround
 section with a description, holding settings for workarounds of Obsidian behavior. Its setting "Keep
 suggestion popups in place" SHALL choose on which devices suggestion popups keep their place (main-view
 "Stable suggestion popups"): "On" (the default), "Desktop only", "Mobile only" or "Off", as for
-"Click selects a single task", taking effect for the next popup without reopening the view.
+"Click selects a single task in batch mode", taking effect for the next popup without reopening the view.
 
 #### Scenario: Quirks section
 - **WHEN** the user opens the settings tab
@@ -475,7 +475,7 @@ page SHALL start with the description that its link also shows, followed by thes
 
 - "Keyboard": "Tab and Shift+Tab indent tasks"
 - "Motion": "Animate completing a task"
-- "Touch and mouse": "Swipe actions", "Open details by double-click", "Edit titles by double-click" and "Click selects a single task"
+- "Touch and mouse": "Swipe actions", "Open task details by double-click", "Edit task titles by double-click" and "Click selects a single task in batch mode"
 
 #### Scenario: Description on the page
 - **WHEN** the user opens the page "Accessibility"
@@ -490,10 +490,9 @@ page SHALL start with the description that its link also shows, followed by thes
 The page "Adding & editing tasks" SHALL end with the settings for how the view responds to touch, mouse and keyboard input. They
 SHALL have these groups, in this order, each setting with a description:
 
-- "Task rows": "Swipe actions", "Open details by double-click", "Edit titles by double-click" and "Animate completing a task"
-- "Keyboard": "Tab and Shift+Tab indent tasks"
-- "Drag and drop": "Drop on the right half to make a subtask" and "Ask before subtasks become top-level tasks"
-- "Batch mode": "Click selects a single task" and "Batch selection"
+- "Task rows": "Swipe actions", "Open task details by double-click", "Edit task titles by double-click", "Tab and Shift+Tab indent tasks" and "Animate completing a task"
+- "Task rows: Drag and drop": "Drop on the right half to make a subtask" and "Ask before subtasks become top-level tasks"
+- "Task rows: Batch mode": "Click selects a single task in batch mode" and "Batch selection"
 
 "Swipe actions" SHALL be a toggle (on by default), described as "On touchscreens, swipe a task to the
 right to complete it or to the left to open its menu." (see mobile "Where swipes apply").
@@ -501,14 +500,14 @@ right to complete it or to the left to open its menu." (see mobile "Where swipes
 "Tab and Shift+Tab indent tasks" SHALL be a toggle (off by default). Where it is on, Tab and Shift+Tab act as Alt+→ and
 Alt+← on tasks (see task-operations, "Tab as an indent key").
 
-"Open details by double-click", "Edit titles by double-click", "Animate completing a task",
-"Drop on the right half to make a subtask" and "Click selects a single task" SHALL be
+"Open task details by double-click", "Edit task titles by double-click", "Animate completing a task",
+"Drop on the right half to make a subtask" and "Click selects a single task in batch mode" SHALL be
 selectors with the choices "On", "Desktop only", "Mobile only" and "Off" (saved as `on`, `desktop`, `mobile` and `off`):
 every device for "On", the desktop app for "Desktop only", Obsidian's mobile app for "Mobile only".
-"Click selects a single task" SHALL be "Desktop only" by default, "Open details by double-click" "Off", the others "On".
+"Click selects a single task in batch mode" SHALL be "Desktop only" by default, "Open task details by double-click" "Off", the others "On".
 
-Where "Open details by double-click" is on, a click on a task row only selects the task and a double-click opens its
-details (see task-rows, "Opening details by double-click"). Where "Edit titles by double-click" is on, a double-click on a task's title edits it in place; elsewhere a click
+Where "Open task details by double-click" is on, a click on a task row only selects the task and a double-click opens its
+details (see task-rows, "Opening details by double-click"). Where "Edit task titles by double-click" is on, a double-click on a task's title edits it in place; elsewhere a click
 on the title opens the task's details at once (see task-rows, "Editing a title by double-click"). Where
 "Animate completing a task" is off, a task checked with its circle is completed at once, without the checking animation (see task-rows, "Checking
 animation").
@@ -521,7 +520,7 @@ hints"); elsewhere the whole line reorders or moves a top-level task and nests a
 would become top-level tasks asks first (see task-rows, "Dragging a batch selection"); the dialog's "Do not ask in the
 future" turns it off.
 
-Where "Click selects a single task" is on, a plain click on a task in batch mode selects only that task, as
+Where "Click selects a single task in batch mode" is on, a plain click on a task in batch mode selects only that task, as
 in file managers (see task-rows, "Batch range selection"); elsewhere a click adds or removes the task like Ctrl+Click. A
 saved value from when the setting was a toggle SHALL be read as "On" (`true`) or "Off" (`false`). "Batch selection" SHALL be
 a selector with the choices "Per view" and "All views" (saved as `view` and `global`; "Per view" by default): whether each
@@ -532,18 +531,18 @@ Changes SHALL be saved immediately and apply to an open view.
 
 #### Scenario: Groups for working with tasks
 - **WHEN** the user opens "Adding & editing tasks" in the plugin's settings
-- **THEN** "Task rows" offers "Swipe actions", which is on, "Edit titles by double-click" and "Animate completing a task" with the choices "On", "Desktop only", "Mobile only" and "Off" and "On" chosen, and "Open details by double-click" with the same choices and "Off" chosen
-- **AND** "Keyboard" offers "Tab and Shift+Tab indent tasks", which is off
-- **AND** "Drag and drop" offers "Drop on the right half to make a subtask" with the same choices and "On" chosen, and "Ask before subtasks become top-level tasks", which is on
-- **AND** "Batch mode" offers "Click selects a single task" with the same choices and "Desktop only" chosen, and "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen
+- **THEN** "Task rows" offers "Swipe actions", which is on, "Edit task titles by double-click" and "Animate completing a task" with the choices "On", "Desktop only", "Mobile only" and "Off" and "On" chosen, and "Open task details by double-click" with the same choices and "Off" chosen
+- **AND** "Task rows" offers "Tab and Shift+Tab indent tasks", which is off
+- **AND** "Task rows: Drag and drop" offers "Drop on the right half to make a subtask" with the same choices and "On" chosen, and "Ask before subtasks become top-level tasks", which is on
+- **AND** "Task rows: Batch mode" offers "Click selects a single task in batch mode" with the same choices and "Desktop only" chosen, and "Batch selection" with the choices "Per view" and "All views" and "Per view" chosen
 
 #### Scenario: Turning on single selection by click
 - **GIVEN** the Quiet Tasks view is open in batch mode with two tasks selected
-- **WHEN** the user sets "Click selects a single task" to "On" and clicks a third task
+- **WHEN** the user sets "Click selects a single task in batch mode" to "On" and clicks a third task
 - **THEN** only the third task is selected, and the setting is still "On" after a restart
 
 #### Scenario: Single selection by click on some devices
-- **GIVEN** "Click selects a single task" is "Desktop only"
+- **GIVEN** "Click selects a single task in batch mode" is "Desktop only"
 - **WHEN** the user clicks two tasks in batch mode in the desktop app
 - **THEN** only the second task is selected
 - **WHEN** the user does the same in Obsidian's mobile app
@@ -571,14 +570,14 @@ Changes SHALL be saved immediately and apply to an open view.
 - **THEN** it is placed before that task and stays a top-level task, and the setting is still "Mobile only" after a restart
 
 #### Scenario: Title editing on some devices
-- **GIVEN** "Edit titles by double-click" is "Mobile only"
+- **GIVEN** "Edit task titles by double-click" is "Mobile only"
 - **WHEN** the user double-clicks a task's title in the desktop app
 - **THEN** the task's details open at the first click and the title is not edited, and the setting is still "Mobile only" after a restart
 - **WHEN** the user does the same with a mouse in Obsidian's mobile app
 - **THEN** the title is edited in place
 
 #### Scenario: Saved value of the former toggle
-- **GIVEN** the settings file saves "Click selects a single task" as `true` or `false`
+- **GIVEN** the settings file saves "Click selects a single task in batch mode" as `true` or `false`
 - **WHEN** the plugin starts
 - **THEN** the setting is "On" or "Off"
 
@@ -595,7 +594,7 @@ Changes SHALL be saved immediately and apply to an open view.
 ### Requirement: Initial values of unsaved settings
 
 A setting has no saved value when the settings file does not exist, cannot be read, or does not
-contain that setting. When the plugin starts and "Task folder", "Memo folder", "List for tasks from outside"
+contain that setting. When the plugin starts and "Task folder", "Memo folder", "Default list for incoming tasks"
 (`Inbox`, in Chinese `收件箱`), a Markdown field name or the quick-add languages have no saved value, the plugin SHALL choose an initial value as the
 following requirements describe and save it right away. Saved values SHALL NOT be changed, and later changes of Obsidian's language SHALL
 NOT change them.
@@ -1184,8 +1183,8 @@ color property name (ignoring case) is rejected with a notice. "Reset to default
 
 ### Requirement: Focus settings
 
-The page "Planning, focus & motivation" SHALL have a group "Focus", after "What now?", with: "Timer mode" ("Countdown" or "Stopwatch",
-initially "Countdown"); "Focus length" (minutes, 1 to 180, initially 25); "Short break" (1 to 60,
+The page "Planning, focus & motivation" SHALL have a group "Focus", after "What now?", with: "Focus timer mode" ("Countdown" or "Stopwatch",
+initially "Countdown"); "Focus timer length" (minutes, 1 to 180, initially 25); "Short break" (1 to 60,
 initially 5); "Long break" (1 to 120, initially 15); "Long break after" (sessions, 2 to 12, initially
 4); "Start breaks automatically" (initially on); "Sound" (initially on); "System notification"
 (initially on; shown on desktop only); "Show timer in status bar" (initially on; shown on desktop
@@ -1195,16 +1194,16 @@ SHALL rewrite no file.
 
 #### Scenario: Change the focus length
 - **GIVEN** a countdown of 25 minutes is running
-- **WHEN** the user sets "Focus length" to 50
+- **WHEN** the user sets "Focus timer length" to 50
 - **THEN** the running countdown is unchanged and the next one starts at 50:00
 
 #### Scenario: Value out of range
-- **WHEN** the user sets "Focus length" to 0 and leaves the input
+- **WHEN** the user sets "Focus timer length" to 0 and leaves the input
 - **THEN** a notice names the range and the value is 25 again
 
 #### Scenario: Estimates keep their meaning
 - **GIVEN** a list file contains `- [ ] a [estimate::1h15m]`, entered as `3 pomodoros`
-- **WHEN** the user sets "Focus length" to 50
+- **WHEN** the user sets "Focus timer length" to 50
 - **THEN** the file is unchanged and the estimate is still 1h15m
 
 #### Scenario: Desktop-only settings
@@ -1430,9 +1429,9 @@ the settings file but SHALL NOT be shown in the settings tab.
 ### Requirement: Capture settings
 
 The page "Adding & editing tasks" SHALL start with the group "From links and notes". Its first
-setting, "List for tasks from outside", SHALL be a list input with suggestions that shows the chosen list, `Inbox` by default,
-also while that list does not exist; clearing it SHALL choose the default again (see task-lists "List for tasks from
-outside"). It SHALL be offered on phones too. Two toggles SHALL follow: "Add tasks
+setting, "Default list for incoming tasks", SHALL be a list input with suggestions that shows the chosen list, `Inbox` by default,
+also while that list does not exist; clearing it SHALL choose the default again (see task-lists "Default list for incoming tasks").
+It SHALL be offered on phones too. Two toggles SHALL follow: "Add tasks
 from links without asking" (off by default; see obsidian-links "Adding without asking"), whose
 description says that any app or web page can open such links, and "Replace selection with link" (off
 by default; see task-capture "Replace selection with link"), which the dialog's toggle of the same
@@ -1441,15 +1440,15 @@ name changes too. Changes SHALL be saved immediately.
 #### Scenario: Capture group
 - **GIVEN** a new installation
 - **WHEN** the user opens "Adding & editing tasks" in the plugin's settings
-- **THEN** "From links and notes" offers "List for tasks from outside" with `Inbox`, and "Add tasks from links without asking" and "Replace selection with link", both off
+- **THEN** "From links and notes" offers "Default list for incoming tasks" with `Inbox`, and "Add tasks from links without asking" and "Replace selection with link", both off
 
 #### Scenario: Choose the list for tasks from outside
 - **GIVEN** the lists `Inbox` and `Work`
-- **WHEN** the user enters `Work` in "List for tasks from outside"
+- **WHEN** the user enters `Work` in "Default list for incoming tasks"
 - **THEN** `Work` is saved, and new tasks from apps, links and scripts that name no list go to `Work`
 
 #### Scenario: Clear the list for tasks from outside
-- **GIVEN** "List for tasks from outside" is `Work`
+- **GIVEN** "Default list for incoming tasks" is `Work`
 - **WHEN** the user empties the input
 - **THEN** it shows `Inbox`, and `Inbox` is saved
 

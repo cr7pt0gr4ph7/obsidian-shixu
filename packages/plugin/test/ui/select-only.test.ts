@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// UI tests for "Open details by double-click" (openspec/specs/task-rows/spec.md "Opening details by double-click")
+// UI tests for "Open task details by double-click" (openspec/specs/task-rows/spec.md "Opening details by double-click")
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { settle, setup, text } from "./harness";

@@ -399,7 +399,7 @@ Rows at most 480 pixels wide, such as in Kanban columns, and all rows on phones 
 
 A click on a row opens the task's details, a double-click on its title edits the title in the row. With a mouse or pen a click on the title therefore waits 300 ms before it opens the details; see [[decisions#Title clicks wait for a double-click]].
 
-With "Open details by double-click" a click only selects the task, and a double-click beside the title or Enter opens the details; see [[decisions#Selecting without opening the details]].
+With "Open task details by double-click" a click only selects the task, and a double-click beside the title or Enter opens the details; see [[decisions#Selecting without opening the details]].
 
 A task with subtasks shows its `done/total` count and a chevron right after its title, as one button (`0/2 ›`) highlighted as a whole on hover; it toggles the subtasks without opening the drawer (see [[decisions#Subtask chevron next to the title]]).
 

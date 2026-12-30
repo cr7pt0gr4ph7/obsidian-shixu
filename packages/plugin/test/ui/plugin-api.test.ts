@@ -242,7 +242,7 @@ describe("plugin API", () => {
       expect(h.store.lastAddList).toBe("Work");
     });
 
-    // @tg: verifies:: [[openspec:task-lists#List for tasks from outside#Two tasks at once]]
+    // @tg: verifies:: [[openspec:task-lists#Default list for incoming tasks#Two tasks at once]]
     it("creates the list for tasks from outside once for two tasks at the same time", async () => {
       const { h, api } = await start({ files: { Work: "" } });
       const added = await Promise.all([api.addTask("a"), api.addTask("b")]);

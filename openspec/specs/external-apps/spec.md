@@ -175,7 +175,7 @@ name of the vault, the plugin's current day, and an `obsidian://` link that open
 and the number of their open top-level tasks, and the list a new task would go to.
 
 #### Scenario: Lists
-- **GIVEN** the user dragged `Work` above `Inbox` in the sidebar, and "List for tasks from outside" is `Inbox`
+- **GIVEN** the user dragged `Work` above `Inbox` in the sidebar, and "Default list for incoming tasks" is `Inbox`
 - **WHEN** an app requests the lists
 - **THEN** they are `Work` and `Inbox`, and `defaultList` is `Inbox`
 
@@ -270,7 +270,7 @@ list for tasks from outside and show the notice "No list "<name>"".
 A capture SHALL have either `text` or `title`; one with both, or with neither, SHALL be refused with
 `invalid`. `text` SHALL be parsed with quick add as if the user had typed it. `title` SHALL be used as it is, without
 quick add, until the user changes the title in the dialog, and MAY be empty if the capture has a link. A capture
-without `list` SHALL select the list for tasks from outside (see task-lists "List for tasks from outside").
+without `list` SHALL select the list for tasks from outside (see task-lists "Default list for incoming tasks").
 
 Captures that arrive while the dialog of another is open SHALL wait. Their dialogs SHALL open one after
 another in the order of arrival, whether the previous one created its task or was closed. While captures wait, the dialog's
@@ -310,7 +310,7 @@ shown again after Obsidian was restarted. More than 50 captures SHALL be refused
 ### Requirement: Adding a task from an app
 
 `POST /v1/tasks` SHALL add a task to the end of `list`, or else of the list for tasks from outside (see task-lists
-"List for tasks from outside"), without a dialog and without bringing Obsidian to the front. From `text` it SHALL read the title and attributes as
+"Default list for incoming tasks"), without a dialog and without bringing Obsidian to the front. From `text` it SHALL read the title and attributes as
 quick add does, with words like "tomorrow" counted from `typedOn` if it is given; other fields SHALL
 count where the text says nothing, and tags SHALL be combined. A `title` SHALL be taken literally. The task SHALL be
 one undo step. A `list` that does not exist SHALL be refused with `unknown-list`.
@@ -330,7 +330,7 @@ one undo step. A `list` that does not exist SHALL be refused with `unknown-list`
 - **THEN** the task's title is `Watch "Tomorrow"` and its date 2026-12-31
 
 #### Scenario: No list named
-- **GIVEN** "List for tasks from outside" is `Errands`, which does not exist yet, and the user's previous new task went to `Work`
+- **GIVEN** "Default list for incoming tasks" is `Errands`, which does not exist yet, and the user's previous new task went to `Work`
 - **WHEN** an app adds the title `Buy milk` without a list
 - **THEN** `Errands.md` is created with the task, and the next new task in the view still goes to `Work`
 

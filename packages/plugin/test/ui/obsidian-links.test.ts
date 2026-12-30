@@ -119,7 +119,7 @@ describe("obsidian://quiet-tasks links", () => {
       expect(h.notices).toContain('No list "Wrok"');
     });
 
-    // @tg: verifies:: [[openspec:task-lists#List for tasks from outside#Dialog cancelled]]
+    // @tg: verifies:: [[openspec:task-lists#Default list for incoming tasks#Dialog cancelled]]
     it("selects a list that does not exist yet and creates it only with the task", async () => {
       const h = await boot({ settings: { ...ASKS, incomingTaskList: "Errands" } });
       await h.openLink("obsidian://quiet-tasks?add=x");
@@ -152,7 +152,7 @@ describe("obsidian://quiet-tasks links", () => {
       expect(h.store.lastAddList).toBe("Work");
     });
 
-    // @tg: verifies:: [[openspec:task-lists#List for tasks from outside#Created with the first task]]
+    // @tg: verifies:: [[openspec:task-lists#Default list for incoming tasks#Created with the first task]]
     it("creates the list for tasks from outside with its first task, also when the link names it", async () => {
       const h = await boot({ files: { Work: "" }, settings: SILENT });
       await h.openLink("obsidian://quiet-tasks?add=Call%20Anna");

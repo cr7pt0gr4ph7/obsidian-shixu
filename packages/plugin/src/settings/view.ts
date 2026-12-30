@@ -121,7 +121,7 @@ export class QxSettingTab extends PluginSettingTab {
     search.inputEl.addEventListener("change", save);
   }
 
-  /** The list input of "List for tasks from outside": empty means the default, a list that does not exist yet stays shown */
+  /** The list input of "Default list for incoming tasks": empty means the default, a list that does not exist yet stays shown */
   // @tg: implements:: [[openspec:settings#Capture settings]]
   private bindIncomingTaskList(text: TextComponent) {
     const { store } = this.plugin;
@@ -475,15 +475,15 @@ export class QxSettingTab extends PluginSettingTab {
         // On computers only
         ...(this.plugin.externalApps
           ? [
-              {
-                type: "page" as const,
-                id: "external-apps",
-                name: tr("externalApps.heading"),
-                desc: tr("settings.externalAppsPageDesc"),
-                displayValue: () => tr(this.plugin.externalApps?.apps.enabled ? "settings.platformOn" : "settings.platformOff"),
-                items: this.externalAppsDefinitions(),
-              },
-            ]
+            {
+              type: "page" as const,
+              id: "external-apps",
+              name: tr("externalApps.heading"),
+              desc: tr("settings.externalAppsPageDesc"),
+              displayValue: () => tr(this.plugin.externalApps?.apps.enabled ? "settings.platformOn" : "settings.platformOff"),
+              items: this.externalAppsDefinitions(),
+            },
+          ]
           : []),
         {
           type: "page",
@@ -1257,7 +1257,7 @@ export class QxSettingTab extends PluginSettingTab {
   private interactionSetting(key: "tabIndents" | "swipeActions" | "doubleClickOpensDetails" | "doubleClickEditsTitle" | "checkingAnimation" | "batchClickSelectsOnly"): SettingDefinition {
     return {
       name: tr(`settings.${key}`),
-      desc: html`${tr(`settings.${key}Desc`)} <p class="qx-setting-note">${tr(`settings.${key}Note`)}</p>`,
+      desc: tr(`settings.${key}Note`, { defaultValue: ""}) ? html`${html.fragment(trHtml(`settings.${key}Desc`))} <p class="qx-setting-note">${tr(`settings.${key}Note`)}</p>` : trHtml(`settings.${key}Desc`),
       control:
         key === "tabIndents" || key === "swipeActions"
           ? { type: "toggle", key }
@@ -1292,7 +1292,7 @@ export class QxSettingTab extends PluginSettingTab {
     return { type: "group", heading: tr("settings.dateChipsHeading"), cls: "qx-wrapped-values", items: dateChipPages(this.plugin) };
   }
 
-  /** "Task rows", "Keyboard", "Drag and drop" and "Batch mode": how the view reacts to swipes, clicks, keys, drags and batch mode */
+  /** "Task rows", "Task rows: Drag and drop" and "Task rows: Batch mode": how the view reacts to swipes, clicks, keys, drags and batch mode */
   // @tg: implements:: [[openspec:settings#Working with tasks]] {reviewed: "fp:be5d80d24e70"}
   private interactionDefinitions(): SettingDefinitionGroup[] {
     return [
@@ -1303,13 +1303,9 @@ export class QxSettingTab extends PluginSettingTab {
           this.interactionSetting("swipeActions"),
           this.interactionSetting("doubleClickOpensDetails"),
           this.interactionSetting("doubleClickEditsTitle"),
+          this.interactionSetting("tabIndents"),
           this.interactionSetting("checkingAnimation"),
         ],
-      },
-      {
-        type: "group",
-        heading: tr("settings.keyboardHeading"),
-        items: [this.interactionSetting("tabIndents")],
       },
       {
         type: "group",
@@ -1996,7 +1992,12 @@ export class QxSettingTab extends PluginSettingTab {
             name: tr("calendar.refreshName"),
             desc: tr("calendar.refreshDesc"),
             render: (setting) =>
-              void setting.addButton((button) => button.setButtonText(tr("calendar.refresh")).onClick(() => void this.plugin.refreshCalendars(true))),
+              void setting.addButton((button) =>
+                button
+                  .setButtonText(tr("calendar.refresh"))
+                  .setIcon("refresh-cw")
+                  .onClick(() => void this.plugin.refreshCalendars(true))
+              ),
           },
           {
             id: "storeFeedUrlsAsSecrets",

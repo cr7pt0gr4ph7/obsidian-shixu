@@ -90,7 +90,7 @@ export interface OutsideList {
  * The list for a new task from an app, a link or the plugin API. Naming the list of the settings counts as naming none:
  * apps are told its name as the default, also before its file exists
  */
-// @tg: implements:: [[openspec:task-lists#List for tasks from outside]]
+// @tg: implements:: [[openspec:task-lists#Default list for incoming tasks]]
 export function outsideList(store: TaskStore, named?: string | null): OutsideList {
   const incoming = store.incomingList;
   if (named === undefined || named === null || named === incoming) return { name: incoming, incoming: true };
@@ -98,7 +98,7 @@ export function outsideList(store: TaskStore, named?: string | null): OutsideLis
 }
 
 /** The list of the settings, created if it does not exist; if that fails, the list a new task in the view goes to */
-// @tg: implements:: [[openspec:task-lists#List for tasks from outside]]
+// @tg: implements:: [[openspec:task-lists#Default list for incoming tasks]]
 export async function ensureIncomingList(store: TaskStore): Promise<string | null> {
   return (await store.ensureList(store.incomingList)) ?? defaultListName(store);
 }
@@ -107,7 +107,7 @@ export async function ensureIncomingList(store: TaskStore): Promise<string | nul
  * Remember the list of a task added from outside as the previous one. The list of the settings is left out: nobody chose
  * it for this task, so new tasks in the view keep going to the list the user added to last
  */
-// @tg: implements:: [[openspec:task-lists#List for tasks from outside]]
+// @tg: implements:: [[openspec:task-lists#Default list for incoming tasks]]
 export function rememberOutsideList(store: TaskStore, name: string) {
   if (name !== store.incomingList) store.lastAddList = name;
 }
