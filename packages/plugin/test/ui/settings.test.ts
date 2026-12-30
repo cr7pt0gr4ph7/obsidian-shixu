@@ -1889,6 +1889,68 @@ describe("settings", () => {
     });
   });
 
+  describe("hidden tags", () => {
+    const hiddenRows = (el: HTMLElement) =>
+      [...el.querySelectorAll<HTMLElement>(".qx-hidden-tag")].map((row) => ({
+        row,
+        tag: row.querySelector(".qx-hidden-tag-input") as HTMLInputElement,
+        subtags: row.querySelector("input[type=checkbox]") as HTMLInputElement,
+        hint: row.querySelector(".qx-group-hint") as HTMLElement,
+        button: (label: string) => [...row.querySelectorAll("button")].find((b) => b.getAttribute("aria-label") === label || text(b) === label) as HTMLButtonElement,
+      }));
+    const railTags = (h: Harness) => h.$$(".qx-rail-tags .qx-rail-label").map(text).sort();
+
+    // @tg: verifies:: [[openspec:settings#Hidden tag settings#Hide a tag]]
+    it("adds a tag that an open view hides right away, and deletes it again", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #work #work/calls #home" }, settings: { defaultSection: "all" } });
+      const t = settingsTab(h, "Hidden tags");
+      expect(t.el.textContent).toContain("Add a tag to hide it.");
+      await h.click(settingButton(t.el, "Add tag"));
+      const [r] = hiddenRows(t.el);
+      expect(r.row.getAttribute("aria-label")).toBe("Hidden tag 1");
+      expect(document.activeElement).toBe(r.tag);
+      expect(r.subtags.checked).toBe(true);
+      await h.type(r.tag, "#work");
+      expect(h.saved.hiddenTags).toEqual([{ tag: "work", includeSubtags: true }]);
+      expect(railTags(h)).toEqual(["home"]);
+      expect(h.$$(".qx-task-tag", h.row("a")).map(text)).toEqual(["#home"]);
+      await h.toggle(r.subtags);
+      expect(h.saved.hiddenTags).toEqual([{ tag: "work", includeSubtags: false }]);
+      expect(railTags(h)).toEqual(["home", "work/calls"]);
+      await h.click(r.button("Delete"));
+      expect(h.saved.hiddenTags).toEqual([]);
+      expect(railTags(h)).toEqual(["home", "work", "work/calls"]);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Hidden tag settings#Number on the link]]
+    it.each([
+      [[], "0 hidden tags"],
+      [["a"], "1 hidden tag"],
+      [["a", "b"], "2 hidden tags"],
+      [["a", "A", "", "1"], "1 hidden tag"],
+    ])("shows for %j on the link: %s", async (tags, value) => {
+      const h = await setup({ files: { Home: "" }, settings: { hiddenTags: tags.map((tag) => ({ tag, includeSubtags: true })) } });
+      expect(text(settingsTab(h).setting("Hidden tags").querySelector(".qx-settings-page-value"))).toBe(value);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Hidden tag settings#Invalid or repeated tag]]
+    it("marks invalid and repeated tags, but not an empty row", async () => {
+      const row = (tag: string) => ({ tag, includeSubtags: true });
+      const h = await setup({ files: { Home: "" }, settings: { hiddenTags: [row("work"), row("Work"), row("")] } });
+      const t = settingsTab(h, "Hidden tags");
+      const marks = () => hiddenRows(t.el).map((r) => [r.tag.classList.contains("is-invalid"), text(r.hint)]);
+      await vi.waitFor(() => expect(marks()[1][0]).toBe(true));
+      expect(marks()).toEqual([[false, ""], [true, "This tag is already in an earlier row: this row is ignored"], [false, ""]]);
+      await h.type(hiddenRows(t.el)[0].tag, "#123");
+      expect(marks()).toEqual([[true, "Not a valid tag: this row is ignored"], [false, ""], [false, ""]]);
+    });
+
+    it("keeps only well-formed saved rows", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { hiddenTags: [{ tag: "#a" }, { tag: 1 }, null, "x"] as never } });
+      expect(h.settings.hiddenTags).toEqual([{ tag: "a", includeSubtags: true }]);
+    });
+  });
+
   // Obsidian 1.13 and later render getSettingDefinitions() themselves; the tests above go through the compatibility
   // display(), which renders the same definitions with `new Setting(...)`.
   // @tg: verifies:: [[openspec:settings#Settings pages#Links to the pages]]
@@ -1896,7 +1958,7 @@ describe("settings", () => {
     it("links to each page from More settings, with what is on it", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h);
-      expect(section(t.el, "More settings")).toEqual(["Accessibility", "Folders & files", "History & backups", "Adding & editing tasks", "Planning, focus & motivation", "Task groups", "External calendars"]);
+      expect(section(t.el, "More settings")).toEqual(["Accessibility", "Folders & files", "History & backups", "Adding & editing tasks", "Planning, focus & motivation", "Task groups", "Hidden tags", "External calendars"]);
       for (const name of section(t.el, "More settings")) expect(text(t.setting(name).querySelector(".setting-item-description"))).not.toBe("");
     });
 

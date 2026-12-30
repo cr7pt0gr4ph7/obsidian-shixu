@@ -11,6 +11,8 @@ import { DayEmoji, SubtaskIndent, DAY_EMOJIS, getFieldNames, setInsertSpaceAfter
 import { FieldNames, NAMED_FIELDS, isValidFieldName } from "@quiet-tasks/task-parser/fieldNames";
 import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { GroupingRule, parseGroupMatch } from "@quiet-tasks/task-views/grouping";
+import { hiddenTagProblem, validHiddenTags, type HiddenTag } from "@quiet-tasks/task-views/hiddenTags";
+import { cleanContextTag } from "@quiet-tasks/task-views/contexts";
 import { DURATION_TAG_MINUTES, durationTagProblem, type DurationTag } from "@quiet-tasks/task-views/whatNow";
 import { FolderSuggest } from "@quiet-tasks/ui-obsidian/suggest/folder";
 import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
@@ -476,6 +478,14 @@ export class QxSettingTab extends PluginSettingTab {
           name: tr("settings.groupsHeading"),
           desc: tr("settings.groupsPageDesc"),
           items: this.groupingDefinitions(),
+        },
+        {
+          type: "page",
+          id: "hidden-tags",
+          name: tr("settings.hiddenTagsPage"),
+          desc: tr("settings.hiddenTagsPageDesc"),
+          displayValue: () => tr("settings.hiddenTagsCount", { count: validHiddenTags(this.plugin.settings.hiddenTags).length }),
+          items: this.hiddenTagDefinitions(),
         },
         // On computers only
         ...(this.plugin.externalApps
@@ -1904,6 +1914,82 @@ export class QxSettingTab extends PluginSettingTab {
         items: rules.map(ruleDefinition),
         ...this.listEdits(rules, changed),
         emptyState: tr("settings.groupAddDesc"),
+      },
+    ];
+  }
+
+  /**
+   * The page "Hidden tags": a description with "Add tag", then a list with one row per tag (a tag field with tag
+   * suggestions, and whether its sub-tags are hidden too). Their order means nothing, so rows can only be added and deleted.
+   * A row whose tag is not a valid tag or repeats an earlier one is marked and hides nothing.
+   */
+  // @tg: implements:: [[openspec:settings#Hidden tag settings]]
+  private hiddenTagDefinitions(): SettingDefinitionItem[] {
+    const rows = this.plugin.settings.hiddenTags;
+    const changed = () => {
+      this.saveAndUpdate();
+      this.refresh();
+    };
+    const addTag = (button: HTMLElement) => {
+      rows.push({ tag: "", includeSubtags: true });
+      changed();
+      this.focusLast(button, ".qx-hidden-tag-input");
+    };
+    const problemText = { empty: "", invalid: tr("settings.durationTagInvalid"), repeated: tr("settings.durationTagRepeated") };
+
+    const rowDefinition = (row: HiddenTag, i: number): SettingDefinition => ({
+      id: `hidden-tag-${i}`,
+      name: "",
+      searchable: false,
+      render: (setting) => {
+        setting.setClass("qx-hidden-tag");
+        setting.settingEl.setAttr("role", "group");
+        setting.settingEl.setAttr("aria-label", tr("settings.hiddenTagRow", { n: i + 1 }));
+        const hint = setting.settingEl.createDiv({ cls: "qx-group-hint is-invalid" });
+        // Every row is checked again: a change can make a later row a repeat, or stop it being one
+        const showValidity = () => {
+          setting.settingEl.parentElement?.querySelectorAll<HTMLElement>(".qx-hidden-tag").forEach((el, k) => {
+            const problem = k < rows.length ? hiddenTagProblem(rows, k) : null;
+            const message = problem ? problemText[problem] : "";
+            el.querySelector(".qx-hidden-tag-input")?.classList.toggle("is-invalid", !!message);
+            const h = el.querySelector(".qx-group-hint");
+            if (h) h.textContent = message;
+          });
+        };
+        setting.addText((text) => {
+          text.setPlaceholder(tr("settings.groupMatchPlaceholder")).setValue(row.tag && `#${row.tag}`);
+          text.inputEl.setAttr("aria-label", tr("settings.durationTag"));
+          text.inputEl.addClass("qx-hidden-tag-input");
+          const setTag = (v: string) => {
+            row.tag = cleanContextTag(v);
+            showValidity();
+            this.saveAndUpdate();
+          };
+          text.onChange(setTag);
+          this.suggestTag(text, setTag);
+        });
+        setting.controlEl.createSpan({ cls: "qx-hidden-tag-subtags", text: tr("view.includeSubtags"), attr: { "aria-hidden": "true" } });
+        setting.addToggle((toggle) => {
+          toggle.setValue(row.includeSubtags).onChange((on) => {
+            row.includeSubtags = on;
+            this.saveAndUpdate();
+          });
+          (toggle.toggleEl.querySelector("input") ?? toggle.toggleEl).setAttribute("aria-label", tr("view.includeSubtags"));
+        });
+        window.setTimeout(showValidity);
+        return () => hint.remove();
+      },
+    });
+
+    return [
+      { type: "group", items: [groupDescription(tr("settings.hiddenTagsDesc"), (setting) => this.addRowButton(setting, tr("view.addContextTag"), addTag))] },
+      {
+        type: "list",
+        id: "hidden-tags",
+        cls: "qx-attached-list",
+        items: rows.map(rowDefinition),
+        onDelete: this.listEdits(rows, changed).onDelete,
+        emptyState: tr("settings.hiddenTagsEmpty"),
       },
     ];
   }

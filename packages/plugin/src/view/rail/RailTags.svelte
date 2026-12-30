@@ -20,10 +20,12 @@
     children: Map<string, TagNode>;
   }
 
-  const allTags = $derived.by(() => {
+  const usedTags = $derived.by(() => {
     void ctx.rev;
     return ctx.allTags();
   });
+  // @tg: implements:: [[openspec:sidebar#Hidden tags]]
+  const allTags = $derived(ctx.withoutHiddenTags(usedTags, (t) => t.tag));
   const treeOn = $derived.by(() => {
     void ctx.rev;
     return ctx.store.getSettings().tagTreeView === true;
@@ -45,8 +47,8 @@
 
   /**
    * Tree display: the open tasks at or below each tag path, a task with several tags of one group counted once. The
-   * number of the groups that aren't tags themselves, and the order by task count. Taken over all tags, so a search
-   * changes neither.
+   * number of the groups that aren't tags themselves, and the order by task count. Taken over all tags that aren't hidden, so a
+   * search changes neither.
    */
   // @tg: implements:: [[openspec:sidebar#Tag tree display]] {confidence: partial}
   // @tg: implements:: [[openspec:sidebar#List and tag sort order]]
@@ -54,7 +56,7 @@
     if (!treeOn) return null;
     void ctx.rev;
     const below = new Map<string, Set<TaskNode>>();
-    for (const [tag, tasks] of ctx.openTasksByTag()) {
+    for (const [tag, tasks] of ctx.withoutHiddenTags([...ctx.openTasksByTag()], ([tag]) => tag)) {
       let path = "";
       for (const seg of tag.split("/")) {
         if (!seg) continue;
@@ -134,8 +136,10 @@
   {/each}
 {/snippet}
 
-{#if !allTags.length}
+{#if !usedTags.length}
   <div class="qx-rail-empty-tag">{tr("view.noTagsYetTypeTagIn")}</div>
+{:else if !allTags.length}
+  <div class="qx-rail-empty-tag">{tr("view.allTagsHidden")}</div>
 {:else if !matched.length}
   <RailNoMatch text={tr("view.noMatchingTags")} />
 {:else if treeOn}

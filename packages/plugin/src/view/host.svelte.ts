@@ -12,6 +12,7 @@ import { TaskStore } from "#obsidian-plugin/store";
 import { TaskNode, type TaskHit } from "@quiet-tasks/task-parser/model";
 import { tr } from "@quiet-tasks/i18n";
 import { smartSort } from "@quiet-tasks/task-views/order";
+import { isTagHidden, validHiddenTags } from "@quiet-tasks/task-views/hiddenTags";
 import { activeGroupingRules, GROUP_BY_LIST, groupByContext, groupByRules, type RowGrouper, type TaskGrouping } from "@quiet-tasks/task-views/grouping";
 import { matchesChoice, validChoice, type ContextChoice, type TaskContext } from "@quiet-tasks/task-views/contexts";
 import { findContext } from "@quiet-tasks/task-store/contexts";
@@ -690,6 +691,12 @@ export class TaskHost {
   /** What the "Groups" button in the header groups the task rows by */
   taskGrouping(): TaskGrouping {
     return this.store.getSettings().groupTasks;
+  }
+
+  /** The items whose tag is not one of the hidden tags of the settings; for the sidebar group "Tags" and the task rows */
+  withoutHiddenTags<T>(items: T[], tagOf: (item: T) => string): T[] {
+    const hidden = validHiddenTags(this.store.getSettings().hiddenTags ?? []);
+    return hidden.length ? items.filter((item) => !isTagHidden(tagOf(item), hidden)) : items;
   }
 
   showRowTags(): boolean {

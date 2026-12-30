@@ -2,6 +2,7 @@
 import { tr, type LanguageChoice } from "@quiet-tasks/i18n";
 import { DEFAULT_QUICK_ADD_LANGS, QUICK_ADD_LANGS, type QuickAddLang } from "@quiet-tasks/task-parser/quickAdd/quickAddLangs";
 import type { GroupingRule, TaskGrouping } from "@quiet-tasks/task-views/grouping";
+import type { HiddenTag } from "@quiet-tasks/task-views/hiddenTags";
 import type { ContextSort, TaskContext } from "@quiet-tasks/task-views/contexts";
 import type { TaskViewSettings } from "@quiet-tasks/task-views/settings";
 import { DEFAULT_HINT_SETTINGS, type HintSettings } from "#obsidian-plugin/features/hints/state";
@@ -151,6 +152,8 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   showRowDates: boolean;
   /** Headers and the tasks they group, in priority order: a task belongs to the first enabled rule it matches */
   groupingRules: GroupingRule[];
+  /** Tags left out of the sidebar group "Tags" and of the task rows, as edited on the page "Hidden tags" */
+  hiddenTags: HiddenTag[];
   /** Contexts of the sidebar group "My contexts", in their manual order (as created or dragged) */
   contexts: TaskContext[];
   /** How "My contexts" and the context pills of "All" are ordered: manually, by name or by open task count */
@@ -362,6 +365,7 @@ export const DEFAULT_SETTINGS: QxSettings = {
   showRowLists: true,
   showRowDates: true,
   groupingRules: [],
+  hiddenTags: [],
   contexts: [],
   contextSort: "manual",
   listSort: "manual",

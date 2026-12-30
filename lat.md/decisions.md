@@ -6575,3 +6575,13 @@ It comes before the batch hint, whose pattern three moves to today match as well
 An Obsidian notice after the click, as the typing hint shows: it goes away by itself and appears elsewhere on the screen.
 
 </option>
+
+## Hidden tags stay usable
+
+Hiding a tag only takes it out of the sidebar's "Tags" and off the task rows. It stays in "My favorites", the filter bar, the task details, tag suggestions, filters and the search.
+
+The user asked for these two places, where tags meant for other tools or for grouping only add noise, and left tag suggestions for later. A pinned tag was put into the favorites on purpose, and the details must show what the task's line holds, or a hidden tag could not be removed there.
+
+A tag is hidden alone or with the tags nested below it, chosen per tag as in a context ("Include sub-tags").
+
+- motivated_by:: [[view#Sidebar]]

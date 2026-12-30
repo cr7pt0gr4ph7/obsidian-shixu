@@ -285,6 +285,8 @@ The last row stays visible while the sidebar scrolls. It holds two icon buttons:
 
 In tree display a parent path that no task uses as a tag is a group row with the number of open tasks below it, each counted once: a click anywhere on it collapses or expands the group, as on a folder row in "My lists". A click on a tag entry filters by that tag.
 
+"Tags" and the tag chips of task rows leave out the tags hidden in the settings; both go through [[packages/plugin/src/view/host.svelte.ts#TaskHost#withoutHiddenTags]]. See [[settings#Settings#Hidden tags]].
+
 Lists in the sidebar are drop targets for tasks and, in the manual order, can be dragged to reorder. Tags and "My day" take tasks too, and the entries of "My favorites" have an order of their own, changed by dragging them (`packages/plugin/src/view/rail/railDrag.ts`). A dropped list takes the place of the one under the pointer, so it lands after it when moved down; [[packages/plugin/src/view/task/dragDrop.ts#listDropSide]] tells which side the line goes on, for the entries here and for the sections and columns of "All". On phones the sidebar becomes a drawer.
 
 "My lists" and "Tags" each have a sort button after the tree display button (`packages/plugin/src/view/rail/RailSortButton.svelte`, shared with "My contexts"). "My lists" cycles manual, by name and by open task count, like the contexts; "Tags" has no manual order and switches between by name and by count. All three go through [[packages/task-views/src/sidebarSort.ts#sortItems]]: ties keep the manual order, or go by name for tags. In tree display lists stay before folders and tags before groups, and each part is sorted: folders and groups by their own name, or by the open tasks below them. A folder simply adds up its lists, since a task is in one list only; a tag group counts the distinct tasks with any tag below it ([[packages/task-store/src/store.ts#TaskStore#openTasksByTag]]), so a task tagged `#area/x #area/y` counts once for `area`.
@@ -306,6 +308,7 @@ Every row puts its icon in a slot of the list icons' width (17px), whether a sec
 - defines:: [[openspec:sidebar#Reordering favorites]]
 - defines:: [[openspec:sidebar#Dropping tasks on tags and My day]]
 - defines:: [[openspec:sidebar#List tree display]]
+- defines:: [[openspec:sidebar#Hidden tags]]
 - defines:: [[openspec:sidebar#Tag tree display]]
 - defines:: [[openspec:sidebar#List and tag sort order]]
 - defines:: [[openspec:sidebar#Group heading menus]]

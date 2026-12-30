@@ -3,6 +3,7 @@ import { normalizeTaskStatuses, setTaskStatuses } from "./statuses";
 import type { Command } from "obsidian";
 import { normalizeContexts, validChoice, validContextSort } from "@quiet-tasks/task-views/contexts";
 import { toTaskGrouping } from "@quiet-tasks/task-views/grouping";
+import { toHiddenTags } from "@quiet-tasks/task-views/hiddenTags";
 import { MANUAL_SORTS, TAG_SORTS, validSort } from "@quiet-tasks/task-views/sidebarSort";
 import { setQuickAddLanguages } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
 import { setStableSuggestPopups } from "@quiet-tasks/ui-obsidian/suggest/placement";
@@ -677,6 +678,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     settings.groupingRules = Array.isArray(loaded.groupingRules)
       ? loaded.groupingRules.filter((r) => r && typeof r === "object").map((r) => ({ enabled: r.enabled !== false, header: String(r.header ?? ""), match: String(r.match ?? "") }))
       : [];
+    settings.hiddenTags = toHiddenTags(loaded.hiddenTags);
     settings.contexts = normalizeContexts(loaded.contexts);
     settings.activeContext = validChoice(loaded.activeContext, settings.contexts);
     settings.contextSort = validContextSort(loaded.contextSort);
