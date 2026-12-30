@@ -708,7 +708,7 @@ offer it.
 ### Requirement: Dragging tasks
 
 On devices with a fine pointer, task rows SHALL be draggable; drop targets are lists in the sidebar,
-tags and "My day" in the sidebar, list sections and columns, rows and end zones of list boards, day cards and
+tags, contexts and "My day" in the sidebar, list sections and columns, rows and end zones of list boards, day cards and
 calendar days, the headings, hours and "All day" strips of the timeline, the hours and the "All day / no time" area of
 "Schedule", matrix quadrants, the columns of "Recurring" (except "Custom"), the cards of "Waiting for", the
 "Shelved tasks" card and the cards of goals that are not past, and for subtasks every task row. A subtask dropped on
@@ -735,7 +735,7 @@ selection").
 
 #### Scenario: Drop targets
 - **GIVEN** a device with a fine pointer
-- **THEN** a dragged task can be dropped on a list, a tag or "My day" in the sidebar, a list section or column, a row or end zone of a list board, the right half of a top-level task's row, a day card, a calendar day, a heading, an hour or "All day" strip of the timeline, an hour or the "All day / no time" area of "Schedule", a matrix quadrant, a column of "Recurring", a card of "Waiting for", the "Shelved tasks" card or a goal card
+- **THEN** a dragged task can be dropped on a list, a tag, a context with tags or "My day" in the sidebar, a list section or column, a row or end zone of a list board, the right half of a top-level task's row, a day card, a calendar day, a heading, an hour or "All day" strip of the timeline, an hour or the "All day / no time" area of "Schedule", a matrix quadrant, a column of "Recurring", a card of "Waiting for", the "Shelved tasks" card or a goal card
 
 ### Requirement: Drop indicators
 
@@ -745,7 +745,7 @@ rows, sidebar lists, contexts, list sections or kanban columns, an outline aroun
 subtask (or a dragged top-level task, on the right half of a top-level task's line, see task-operations
 "Making a task a subtask by drag and drop"), and a highlight on a day card, calendar day, list section, kanban column, matrix quadrant,
 hour slot, "All day / no time" area of "Schedule", heading, hour or "All day" strip of the timeline, column of "Recurring",
-card of "Waiting for", shelf, goal card, sidebar list, tag or "My day", or memo category that takes the drop as a whole. Only the innermost place
+card of "Waiting for", shelf, goal card, sidebar list, tag, context or "My day", or memo category that takes the drop as a whole. Only the innermost place
 under the pointer SHALL be marked, so at most one place is marked at a time. Places that refuse the
 drop, and a dragged list's own sidebar entry or column, SHALL NOT be marked. Over its own row, a dragged
 task SHALL show the line above that row, and dropping it there SHALL change nothing. The mark SHALL go

@@ -341,7 +341,9 @@ Each context has a color and an icon chosen like a list's (`packages/plugin/src/
 
 Contexts are created and edited in a dialog (`packages/plugin/src/view/modals/ContextEditor.svelte`) with a name, the color and icon picker and tag rows, each with "Include sub-tags" and tag suggestions that include parent paths (a pick refills the field, since the suggester empties it first); the entry's menu has "New task", then "Edit context", in the manual order "Move up" and "Move down", and "Delete context". Below the tags the dialog has the context's default list, a [[packages/plugin/src/view/suggest/list.ts#ListSuggest]] that may stay empty.
 
-"New task" in the menu opens the dialog with that list, or the usual one when the context has none or its file is gone, and with the context's first tag, unless the active tag or a default tag of that list already puts the task in the context ([[packages/task-views/src/contexts.ts#contextTagToAdd]]). Assigning an existing task to a context is a later step: it will add the context's first tag unless the task is already in the context, and only "Undo" will take a task out again.
+"New task" in the menu opens the dialog with that list, or the usual one when the context has none or its file is gone, and with the context's first tag, unless the active tag or a default tag of that list already puts the task in the context ([[packages/task-views/src/contexts.ts#contextTagToAdd]]).
+
+Tasks dropped on a context get its first tag, unless they have one of its tags themselves ([[packages/plugin/src/view/rail/railDrag.ts#contextDrop]]), and so does every subtask that is dragged or selected itself; only "Undo" takes a task out again. It is a second drop zone on the entry, next to the one for reordering: the drags have different data types, and tasks are taken in every sort order. See [[decisions#A task dropped on a context gets its first tag]].
 
 - defines:: [[openspec:contexts#My contexts group]]
 - defines:: [[openspec:contexts#Context dialog]]
@@ -357,6 +359,7 @@ Contexts are created and edited in a dialog (`packages/plugin/src/view/modals/Co
 - defines:: [[openspec:contexts#Context pills in All]]
 - defines:: [[openspec:contexts#Pill of the chosen context]]
 - defines:: [[openspec:contexts#Reorder contexts]]
+- defines:: [[openspec:contexts#Dropping tasks on a context]]
 - defines:: [[openspec:contexts#Context sort order]]
 
 See [[decisions#Chosen context as a saved filter]], [[decisions#Counts follow the chosen context]] and [[decisions#Contexts stored in the settings]].

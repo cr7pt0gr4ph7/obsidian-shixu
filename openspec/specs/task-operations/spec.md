@@ -1191,7 +1191,9 @@ under it. The drop SHALL:
   day they are only rescheduled, as on a calendar day;
 - on a matrix quadrant, a column of "Recurring", a card of "Waiting for" or the "Shelved tasks" card: do with every
   selected task what "Drops that set what a card stands for" describes;
-- on a goal card or a tag in the sidebar: link or tag every selected task, subtasks included, where it is;
+- on a goal card: link every selected task, subtasks included, where it is;
+- on a tag or a context in the sidebar: add the tag, or the context's first tag, to every selected task that has no such tag
+  itself, where it is, also to a selected subtask of a selected task;
 - on "My day" in the sidebar: reschedule every selected task to today;
 - on a heading, hour or "All day" strip of the timeline, or an hour or the "All day / no time" area of "Schedule": move
   every selected task there as a single one is moved (see planning-boards "Timeline drops" and "Schedule interactions");

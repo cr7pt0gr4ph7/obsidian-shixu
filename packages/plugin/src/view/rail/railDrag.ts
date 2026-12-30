@@ -1,11 +1,14 @@
-// Drag and drop on sidebar entries besides "My lists" (RailListItem): tasks dropped on a tag or on "My day", and the order of
-// "My favorites"
+// Drag and drop on sidebar entries besides "My lists" (RailListItem): tasks dropped on a tag, a context or "My day", and the
+// order of "My favorites"
 import type { Attachment } from "svelte/attachments";
 import { today } from "@quiet-tasks/utilities/dates";
 import { tr } from "@quiet-tasks/i18n";
+import { findContext } from "@quiet-tasks/task-store/contexts";
+import { hasContextTag } from "@quiet-tasks/task-views/contexts";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
 import { dropOnDay, dropTasks } from "#obsidian-plugin/view/task/cardDrops";
+import { batchSelection } from "#obsidian-plugin/view/task/batchSelect";
 import { listeners, TASK } from "#obsidian-plugin/view/task/dragBase";
 
 /** Drag data: the name of a dragged context */
@@ -13,11 +16,11 @@ export const CONTEXT = "text/qx-context";
 /** Drag data: the name of a dragged entry of "My favorites" */
 export const FAVORITE = { list: "text/qx-fav-list", tag: "text/qx-fav-tag" } as const;
 
-/** A sidebar entry that takes dropped tasks: tinted as a list is while a task is dragged over it. The marks of the board's targets are not its own, so it removes its mark itself */
-function railDropZone(ctx: QxViewContext, drop: (taskId: string, group: string[] | null) => void): Attachment<HTMLElement> {
+/** A sidebar entry that takes dropped tasks: tinted as a list is while a task is dragged over it. The marks of the board's targets are not its own, so it removes its mark itself. While `refuses` returns true it takes no tasks and shows no mark */
+function railDropZone(ctx: QxViewContext, drop: (taskId: string, group: string[] | null) => void, refuses?: () => boolean): Attachment<HTMLElement> {
   return listeners((el, on) => {
     on("dragover", (ev) => {
-      if (!ev.dataTransfer?.types.includes(TASK)) return;
+      if (!ev.dataTransfer?.types.includes(TASK) || refuses?.()) return;
       ev.preventDefault();
       el.classList.add("is-drag-over");
     });
@@ -27,23 +30,48 @@ function railDropZone(ctx: QxViewContext, drop: (taskId: string, group: string[]
     on("drop", (ev) => {
       el.classList.remove("is-drag-over");
       const taskId = ev.dataTransfer?.getData(TASK);
-      if (!taskId) return;
+      if (!taskId || refuses?.()) return;
       ev.preventDefault();
       drop(taskId, ctx.draggingGroup);
     });
   });
 }
 
-/** A tag: the dropped tasks get it, and stay where they are */
+/** A tag: the dropped tasks get it, unless they have exactly this tag, and stay where they are (see `addTag`) */
 // @tg: implements:: [[openspec:sidebar#Dropping tasks on tags and My day]]
 export function tagDrop(ctx: QxViewContext, tag: string): Attachment<HTMLElement> {
+  return railDropZone(ctx, (id, group) => addTag(ctx, id, group, tag, (t) => t.tags.includes(tag)));
+}
+
+/**
+ * A context: the dropped tasks get its first tag, unless they have one of its tags themselves, and stay where they are
+ * (see `addTag`). A context without tags takes nothing
+ */
+// @tg: implements:: [[openspec:contexts#Dropping tasks on a context]]
+export function contextDrop(ctx: QxViewContext, name: string): Attachment<HTMLElement> {
+  const context = () => findContext(ctx.store.getSettings().contexts, name);
+  return railDropZone(
+    ctx,
+    (id, group) => {
+      const c = context();
+      if (c) addTag(ctx, id, group, c.tags[0].tag, (t) => hasContextTag(t, c));
+    },
+    () => !context()?.tags.length
+  );
+}
+
+/**
+ * Add `tag` to the dropped tasks for which `has` is false. Of a batch selection every selected task counts, also a
+ * subtask selected together with its task; subtasks that only come along with their task get no tag
+ */
+function addTag(ctx: QxViewContext, taskId: string, group: string[] | null, tag: string, has: (t: { tags: string[] }) => boolean) {
   const text = (n: number) => tr("view.taggedTasks", { count: n, tag });
-  return railDropZone(ctx, (id, group) => {
-    const change = (t: { tags: string[] }) => {
-      if (!t.tags.includes(tag)) t.tags = [...t.tags, tag];
-    };
-    void dropTasks(ctx, id, group, (ids) => ctx.store.applyDrop(ids, "edit", change), { one: () => text(1), many: text, keepsSubtasks: true });
-  });
+  const change = (t: { tags: string[] }) => {
+    if (!has(t)) t.tags = [...t.tags, tag];
+  };
+  // The dragged group leaves out subtasks of selected tasks, so take the selection itself
+  const selected = group && batchSelection(ctx);
+  void dropTasks(ctx, taskId, selected, (ids) => ctx.store.applyDrop(ids, "edit", change, { nested: true }), { one: () => text(1), many: text, keepsSubtasks: true });
 }
 
 /** "My day": the dropped tasks move to today */

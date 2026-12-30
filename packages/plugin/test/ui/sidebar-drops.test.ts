@@ -53,6 +53,24 @@ describe("dropping tasks on the sidebar", () => {
     expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b #work", "- [ ] c"]);
   });
 
+  // @tg: verifies:: [[openspec:sidebar#Dropping tasks on tags and My day#Selected task with a selected subtask on a tag]]
+  it("adds the tag to a selected subtask of a selected task, but not to its other subtasks", async () => {
+    const h = await setup({ files: { Home: "- [ ] a #work\n  - [ ] s\n  - [ ] t" }, settings: { defaultSection: "all" } });
+    await h.click(h.$(".qx-chevron", h.row("a"))!);
+    await h.click(h.button("Batch", h.header));
+    for (const t of ["a", "s"]) await h.click(line(h.row(t)));
+    await h.drag(h.row("a"), h.railItem("work"));
+    expect(h.lines("Home")).toEqual(["- [ ] a #work", "  - [ ] s #work", "  - [ ] t"]);
+    expect(h.notices.at(-1)).toBe("Added #work to 1 task");
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Dropping tasks on tags and My day#Nested tag on its parent tag]]
+  it("adds a tag to a task that only has one nested below it", async () => {
+    const h = await setup({ files: { Home: "- [ ] a #work/meetings\n- [ ] b #work" }, settings: { defaultSection: "all" } });
+    await h.drag(h.row("a"), h.railItem("work"));
+    expect(h.lines("Home")).toEqual(["- [ ] a #work/meetings #work", "- [ ] b #work"]);
+  });
+
   // @tg: verifies:: [[openspec:sidebar#Dropping tasks on tags and My day#Drop on My day]]
   it("moves a task to today, a subtask as a top-level task", async () => {
     const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-09\n  - [ ] s" }, settings: { defaultSection: "all" } });
