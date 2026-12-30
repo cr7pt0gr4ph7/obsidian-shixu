@@ -19,6 +19,7 @@
     "check:svelte": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --output human",
     "build": "pnpm run \"/^(check:svelte|bundle)$/\"",
     "bundle": "node esbuild.config.mjs production",
+    "website:screens": "vitest run -c vitest.website.config.mts",
     "dev": "node esbuild.config.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
@@ -33,6 +34,8 @@
     "jsdom": "^31.3.0",
     "moment": "^2.31.0",
     "obsidian": "latest",
+    "postcss": "^8.5.35",
+    "postcss-selector-parser": "^7.2.1",
     "sass": "^1.109.0",
     "svelte": "^5.61.1",
     "svelte-check": "^4.8.1",

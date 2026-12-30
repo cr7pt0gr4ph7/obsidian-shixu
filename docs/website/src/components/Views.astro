@@ -1,11 +1,7 @@
 ---
-import { Image } from "astro:assets";
-import matrix from "../assets/matrix.png";
-import month from "../assets/month.png";
-import board from "../assets/week-board.png";
-import list from "../assets/week-list.png";
 import type { Texts } from "../i18n";
 import Item from "./Item.astro";
+import Screen from "./Screen.astro";
 
 interface Props {
   t: Texts;
@@ -25,7 +21,7 @@ const { views } = Astro.props.t;
         <p class="text">{views.list.text}</p>
       </div>
       <div class="frame">
-        <Image src={list} alt={views.list.picture} widths={[480, 800, 1200, 1734]} sizes="(min-width: 1290px) 780px, (min-width: 1000px) 62vw, 90vw" />
+        <Screen name="week-list" alt={views.list.picture} />
       </div>
     </div>
     <div class="board">
@@ -33,13 +29,13 @@ const { views } = Astro.props.t;
         <h3 class="h3-big">{views.board.title}</h3>
         <p class="text">{views.board.text}</p>
       </div>
-      <div class="frame wide">
-        <Image src={board} alt={views.board.picture} widths={[760, 1140, 1520, 2280]} sizes="(min-width: 1290px) 1136px, (min-width: 860px) 90vw, 760px" />
+      <div class="frame">
+        <div class="wide"><Screen name="week-board" alt={views.board.picture} /></div>
       </div>
     </div>
     <div class="cols pair">
       <div class="view">
-        <Image class="matrix" src={matrix} alt={views.matrix.picture} widths={[480, 800, 1140, 1530]} sizes="(min-width: 1290px) 560px, (min-width: 980px) 45vw, 90vw" />
+        <div class="matrix"><Screen name="matrix" alt={views.matrix.picture} /></div>
         <div class="words">
           <h3 class="h3">{views.matrix.title}</h3>
           <p class="text">{views.matrix.text}</p>
@@ -47,7 +43,7 @@ const { views } = Astro.props.t;
       </div>
       <div class="view">
         <div class="month">
-          <Image src={month} alt={views.month.picture} widths={[320, 632]} sizes="350px" />
+          <div class="calendar"><Screen name="month" alt={views.month.picture} /></div>
         </div>
         <div class="words">
           <h3 class="h3">{views.month.title}</h3>
@@ -97,14 +93,12 @@ const { views } = Astro.props.t;
     flex: 2.4 1 min(560px, 100%);
     min-width: 0;
   }
-  .frame img {
-    width: 100%;
+  .frame :global(.screen) {
     border-radius: 10px 10px 0 0;
   }
   /* Seven days need room: on narrow screens the picture runs out of its frame */
-  .wide img {
+  .wide {
     min-width: 760px;
-    max-width: none;
   }
   .board {
     display: flex;
@@ -126,12 +120,8 @@ const { views } = Astro.props.t;
     gap: 8px;
   }
   .matrix {
-    width: 100%;
-    aspect-ratio: 4 / 3;
+    overflow: hidden;
     border-radius: 20px;
-    background: var(--panel);
-    object-fit: cover;
-    object-position: left top;
   }
   .month {
     display: grid;
@@ -140,9 +130,10 @@ const { views } = Astro.props.t;
     border-radius: 20px;
     background: var(--pale);
   }
-  .month img {
-    width: auto;
-    height: 86%;
+  .calendar {
+    overflow: hidden;
+    /* 86% of the height of the field around it */
+    width: 60.7%;
     border-radius: 16px;
   }
   .more {

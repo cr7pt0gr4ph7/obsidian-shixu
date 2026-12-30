@@ -1,0 +1,55 @@
+---
+// A view of the plugin as real HTML, drawn at its own size and scaled to the width it gets, like a picture
+import "../screens/base.css";
+import "../screens/plugin.css";
+import { SCREENS, type ScreenName } from "../screens";
+
+interface Props {
+  name: ScreenName;
+  /** Says what the picture shows: it is one picture for screen readers */
+  alt: string;
+}
+const { name, alt } = Astro.props;
+const { html, width, height, view } = SCREENS[name];
+---
+
+<div class="screen" role="img" aria-label={alt} style={`--width: ${width}px; aspect-ratio: ${width} / ${height}`}>
+  <div class="paper" aria-hidden="true" style={`height: ${height}px`}>
+    <div class="view" style={`left: ${view.left}px; top: ${view.top}px; width: ${view.width}px; height: ${view.height}px`} set:html={html} />
+  </div>
+</div>
+
+<style is:global>
+  /* A length, so that it is computed before the division below */
+  @property --shown-width {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+  .screen {
+    position: relative;
+    container-type: inline-size;
+    overflow: hidden;
+    width: 100%;
+    background: #f4f4f6;
+    user-select: none;
+  }
+  .screen > .paper {
+    --shown-width: 100cqw;
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: clip;
+    width: var(--width);
+    /* The shown width divided by the drawn one, without a unit */
+    transform: scale(tan(atan2(var(--shown-width), var(--width))));
+    transform-origin: 0 0;
+  }
+  .screen > .paper > .view {
+    position: absolute;
+  }
+  /* It reacts to the pointer but can't be operated, so nothing in it looks like it could */
+  .screen .paper * {
+    cursor: default !important;
+  }
+</style>

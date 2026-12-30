@@ -9,7 +9,8 @@
     "dev": "pnpm --filter ./packages/plugin dev",
     "test": "vitest run",
     "test:affected": "node tools/affected-tests.mjs",
-    "test:watch": "pnpm --filter ./packages/plugin test:watch"
+    "test:watch": "pnpm --filter ./packages/plugin test:watch",
+    "website:screens": "pnpm --filter ./packages/plugin website:screens"
   },
   "devDependencies": {
     "typescript": "^7.1.2",
