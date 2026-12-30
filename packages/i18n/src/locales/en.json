@@ -872,7 +872,7 @@
     "retention90": "90 days",
     "retentionForever": "∞",
     "retentionOff": "Off",
-    "captureHeading": "From links and notes",
+    "captureHeading": "Adding tasks from the outside",
     "incomingTaskList": "Default list for incoming tasks",
     "incomingTaskListDesc": "New tasks from external apps, <code>obsidian://quiet-tasks</code> links and other plugins go to this list, unless they name another one. It is created when the first task arrives.",
     "addFromLinksWithoutAsking": "Add tasks from links without asking",

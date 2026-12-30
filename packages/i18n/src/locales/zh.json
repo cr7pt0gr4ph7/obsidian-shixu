@@ -852,7 +852,7 @@
     "retention90": "90 天",
     "retentionForever": "永久",
     "retentionOff": "关闭",
-    "captureHeading": "来自链接和笔记",
+    "captureHeading": "从外部添加事项",
     "incomingTaskList": "新收事项的默认清单",
     "incomingTaskListDesc": "来自外部应用、<code>obsidian://quiet-tasks</code> 链接和其他插件的新事项放入此清单，除非它们指定了其他清单。首个事项到达时自动创建清单。",
     "addFromLinksWithoutAsking": "通过链接添加事项时不询问",

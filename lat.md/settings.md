@@ -24,7 +24,7 @@ The tab itself holds "General", "Status bar" and "Quirks & workarounds". "More s
 
 - defines:: [[openspec:settings#Accessibility page]]
 
-"Date chips", on the page "Adding & editing tasks" after "From links and notes", links to a page each for the chips of "New task" and of the task details, whose links name the chips turned on ([[packages/plugin/src/settings/chips.ts#dateChipPages]]). They are chosen separately from one set ([[packages/plugin/src/dateChips.ts#DATE_CHIPS]]). `newTaskDateChips` and `detailDateChips` hold the names of the chosen ones; without a saved value each dialog shows its default chips.
+"Date chips", on the page "Adding & editing tasks" after "Adding tasks from the outside", links to a page each for the chips of "New task" and of the task details, whose links name the chips turned on ([[packages/plugin/src/settings/chips.ts#dateChipPages]]). They are chosen separately from one set ([[packages/plugin/src/dateChips.ts#DATE_CHIPS]]). `newTaskDateChips` and `detailDateChips` hold the names of the chosen ones; without a saved value each dialog shows its default chips.
 
 "Week starts on", after "Default view" (`weekStartsOn`, the English name of a weekday, Monday by default) is the first day of the week in template expressions only ([[packages/task-templates/src/expressions.ts#evaluateTemplateExpression]]). Boards and statistics count weeks from Monday.
 
@@ -56,7 +56,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 
 - defines:: [[openspec:settings#Usage hint settings]]
 
-Right before "Usage hints", "One-time questions" opens a page of the one-time dialogs, showing "None yet" or how many were answered ([[decisions#One-time dialogs on their own page]]). "From links and notes", first on the page "Adding & editing tasks", holds "Default list for incoming tasks" ([[task-lifecycle#Task lifecycle#Creating a task#Default list for incoming tasks]]), "Add tasks from links without asking" and "Replace selection with link", the toggles both off; the dialog's toggle changes the latter.
+Right before "Usage hints", "One-time questions" opens a page of the one-time dialogs, showing "None yet" or how many were answered ([[decisions#One-time dialogs on their own page]]). "Adding tasks from the outside", first on the page "Adding & editing tasks", holds "Default list for incoming tasks" ([[task-lifecycle#Task lifecycle#Creating a task#Default list for incoming tasks]]), "Add tasks from links without asking" and "Replace selection with link", the toggles both off; the dialog's toggle changes the latter.
 
 - defines:: [[openspec:settings#Capture settings]]
 - defines:: [[openspec:settings#One-time questions page]]

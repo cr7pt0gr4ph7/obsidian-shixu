@@ -2188,7 +2188,7 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * "From links and notes": the list for tasks from outside, adding tasks from `obsidian://quiet-tasks` links without the
+   * "Adding tasks from the outside": the list for tasks from outside, adding tasks from `obsidian://quiet-tasks` links without the
    * dialog, and "Replace selection with link"
    */
   // @tg: implements:: [[openspec:settings#Capture settings]]

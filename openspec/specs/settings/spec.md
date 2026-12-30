@@ -1280,7 +1280,7 @@ and apply to an open view.
 
 ### Requirement: Date chip settings
 
-The page "Adding & editing tasks" SHALL have the group "Date chips" after "From links and notes", which links to the pages "Date chips in "New task"" and "Date chips
+The page "Adding & editing tasks" SHALL have the group "Date chips" after "Adding tasks from the outside", which links to the pages "Date chips in "New task"" and "Date chips
 in the task details". Each link SHALL have a description and show the names of the chips turned on, or "None". Each page SHALL
 start with that description and have one toggle per date chip, in the order in which the chips are shown: "Today", "Tomorrow", "In 2 days", "Weekend", "Next Monday", "Next week", "Next month" and
 "No date". By default "New task" SHALL show "Today", "Tomorrow", "In 2 days", "Next Monday" and "No date", and
@@ -1455,7 +1455,7 @@ the settings file but SHALL NOT be shown in the settings tab.
 
 ### Requirement: Capture settings
 
-The page "Adding & editing tasks" SHALL start with the group "From links and notes". Its first
+The page "Adding & editing tasks" SHALL start with the group "Adding tasks from the outside". Its first
 setting, "Default list for incoming tasks", SHALL be a list input with suggestions that shows the chosen list, `Inbox` by default,
 also while that list does not exist; clearing it SHALL choose the default again (see task-lists "Default list for incoming tasks").
 It SHALL be offered on phones too. Two toggles SHALL follow: "Add tasks
@@ -1467,7 +1467,7 @@ name changes too. Changes SHALL be saved immediately.
 #### Scenario: Capture group
 - **GIVEN** a new installation
 - **WHEN** the user opens "Adding & editing tasks" in the plugin's settings
-- **THEN** "From links and notes" offers "Default list for incoming tasks" with `Inbox`, and "Add tasks from links without asking" and "Replace selection with link", both off
+- **THEN** "Adding tasks from the outside" offers "Default list for incoming tasks" with `Inbox`, and "Add tasks from links without asking" and "Replace selection with link", both off
 
 #### Scenario: Choose the list for tasks from outside
 - **GIVEN** the lists `Inbox` and `Work`

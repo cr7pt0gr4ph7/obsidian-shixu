@@ -1968,7 +1968,7 @@ describe("settings", () => {
       check(defs);
       expect(list(h).items).toHaveLength(2);
       const adding = page(h, "tasks");
-      expect(adding.items!.map((d) => d.heading)).toEqual(["From links and notes", "Date chips", "Task rows", "Task rows: Drag and drop", "Task rows: Batch mode"]);
+      expect(adding.items!.map((d) => d.heading)).toEqual(["Adding tasks from the outside", "Date chips", "Task rows", "Task rows: Drag and drop", "Task rows: Batch mode"]);
       const languages = defs[0].items!.find((d) => d.id === "quick-add-languages")!;
       expect(languages.items![0].items!.map((d) => d.control?.key)).toEqual([undefined, "quickAddLang.zh", "quickAddLang.en", "quickAddLang.de"]);
     });
@@ -2808,10 +2808,10 @@ describe("deadline settings", () => {
 
 describe("capture settings", () => {
   // @tg: verifies:: [[openspec:settings#Capture settings#Capture group]]
-  it("offers both capture settings under From links and notes, off in a new installation", async () => {
+  it("offers both capture settings under Adding tasks from the outside, off in a new installation", async () => {
     const h = await setup({ files: {}, rawData: undefined });
     const t = settingsTab(h, "Adding & editing tasks");
-    expect(section(t.el, "From links and notes")).toEqual(["Default list for incoming tasks", "Add tasks from links without asking", "Replace selection with link"]);
+    expect(section(t.el, "Adding tasks from the outside")).toEqual(["Default list for incoming tasks", "Add tasks from links without asking", "Replace selection with link"]);
     expect(t.input("Default list for incoming tasks").value).toBe("Inbox");
     expect(t.toggle("Add tasks from links without asking").checked).toBe(false);
     expect(t.toggle("Replace selection with link").checked).toBe(false);
