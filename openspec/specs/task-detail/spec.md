@@ -453,7 +453,7 @@ task was postponed, a "Postponed N days" badge SHALL be shown.
 
 The drawer SHALL show the task's tags as pills with a `×` to remove them and an input to add a tag:
 Enter adds the typed tag (leading `#` and whitespace removed); an invalid tag (e.g. purely numeric or
-with punctuation) SHALL show a notice and not be added; a tag the task already has SHALL be ignored.
+with punctuation) SHALL show a notice and not be added; a tag the task already has, in any case, SHALL be ignored.
 
 #### Scenario: Invalid tag
 - **WHEN** the user enters `123` as a tag
@@ -475,6 +475,11 @@ with punctuation) SHALL show a notice and not be added; a tag the task already h
 - **GIVEN** the task has the tag `#work`
 - **WHEN** the user enters `work` as a tag
 - **THEN** the task still has `#work` once
+
+#### Scenario: Existing tag in another case
+- **GIVEN** the task has the tag `#Work`
+- **WHEN** the user enters `work` as a tag
+- **THEN** the task still has only `#Work`
 
 ### Requirement: Tag suggestions
 
@@ -907,13 +912,19 @@ adds it to every task and a `×` button that removes it from every task; an entr
 SHALL have only the `×`. The input after the pills SHALL add an entry to every task. A pill to be added
 or removed SHALL be marked and have a button that takes the change back. All other entries of a task
 SHALL stay. Only tasks that can block every selected task SHALL be suggested as blockers. The numbers
-of blockers and people SHALL count open tasks only.
+of blockers and people SHALL count open tasks only. Tags that differ only in case SHALL be one pill (see sidebar "Tags in different cases").
 
 #### Scenario: Tags some tasks have
 - **GIVEN** a has `#both #one #gone` and b has `#both #two`
 - **THEN** `#one` shows "1/2" and `#both` no number
 - **WHEN** the user clicks `+` on `#one` and `×` on `#gone`, adds `new` and applies
 - **THEN** a has `#both #one #new` and b has `#both #two #one #new`
+
+#### Scenario: Tag in different cases on several tasks
+- **GIVEN** the tasks `- [ ] a #Work`, `- [ ] b #work` and `- [ ] c #work`, with a and b selected
+- **THEN** there is one pill `#work` without a number
+- **WHEN** the user clicks `×` on it and applies
+- **THEN** neither a nor b has the tag
 
 #### Scenario: Take a change back
 - **GIVEN** the user clicked `×` on a tag only one of two tasks has

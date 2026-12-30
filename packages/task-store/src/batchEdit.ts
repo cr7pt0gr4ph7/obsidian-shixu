@@ -1,5 +1,6 @@
 // Editing the details of several tasks at once: what the fields of the selected tasks have in common, and the edit the
 // batch details dialog makes. `TaskStore.batchEdit` applies it to every task as single edits would, in one undo step
+import { tagKey } from "@quiet-tasks/task-parser/text/tags";
 import { personOf, type Blocker, type Person } from "./blockers/dependencies";
 import type { TaskStore } from "./store";
 import { applyPatch, rescheduleTask } from "./tasks/edit";
@@ -140,7 +141,7 @@ export function editedCopy(store: TaskStore, h: TaskHit, edit: BatchEdit, target
   set("estimate", edit.estimate);
   set("spent", edit.spent);
   if (edit.priority) Object.assign(patch, edit.priority);
-  if (edit.tags) patch.tags = editSet(t.tags || [], (x) => x, edit.tags, (x) => x);
+  if (edit.tags) patch.tags = editSet(t.tags || [], tagKey, { add: edit.tags.add, remove: edit.tags.remove.map(tagKey) }, (x) => x);
   if (edit.goals) {
     const names = new Map(store.goalLinks(t, h.list).map((g) => [g.link, goalKey(g)]));
     patch.goals = editSet(t.goals || [], (link) => names.get(link) ?? link, edit.goals, (path) => {

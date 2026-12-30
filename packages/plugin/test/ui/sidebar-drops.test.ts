@@ -39,6 +39,14 @@ describe("dropping tasks on the sidebar", () => {
     expect(h.notices).toHaveLength(before);
   });
 
+  // @tg: verifies:: [[openspec:sidebar#Tags in different cases#Drop on a tag in another case]]
+  it("leaves a task with the tag in another case unchanged and adds the shown spelling", async () => {
+    const h = await setup({ files: { Home: "- [ ] a #Work\n- [ ] b #work\n- [ ] c #work\n- [ ] d" }, settings: { defaultSection: "all" } });
+    await h.drag(h.row("a"), h.railItem("work"));
+    await h.drag(h.row("d"), h.railItem("work"));
+    expect(h.lines("Home")).toEqual(["- [ ] a #Work", "- [ ] b #work", "- [ ] c #work", "- [ ] d #work"]);
+  });
+
   // @tg: verifies:: [[openspec:sidebar#Dropping tasks on tags and My day#Selection on a tag]]
   it("adds the tag to a selection in one step and keeps batch mode", async () => {
     const h = await setup({ files: { Home: "- [ ] a\n- [ ] b #work\n- [ ] c" }, settings: { defaultSection: "all" } });

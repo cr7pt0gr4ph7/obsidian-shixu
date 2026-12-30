@@ -2,7 +2,7 @@
 // no state of its own: it returns plain copies of tasks with public field names and calls the store's operations,
 // so that changes made here behave like the same changes made in the view. What the README documents is promised.
 import { EXTRA_FIELDS, extraDefaults, extraPatch, linkedFields, type FieldContext } from "./fields";
-import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
+import { hasTag, isValidTag, mergeTags } from "@quiet-tasks/task-parser/text/tags";
 import { addDays, fmtDate, parseDate, today } from "@quiet-tasks/utilities/dates";
 import { ensureIncomingList, rememberOutsideList, resolveTaskRef, taskRef } from "#obsidian-plugin/entry";
 import type { AddTaskDefaults } from "@quiet-tasks/task-store/store";
@@ -243,7 +243,7 @@ function checkTags(v: unknown) {
   if (v === undefined) return;
   if (!Array.isArray(v) || !v.every((t) => typeof t === "string" && isValidTag(t.replace(/^#/, "")))) fail("invalid", `Malformed tags: ${JSON.stringify(v)}`);
 }
-const cleanTags = (tags: string[]) => [...new Set(tags.map((t) => t.replace(/^#/, "")))];
+const cleanTags = (tags: string[]) => mergeTags([], tags.map((t) => t.replace(/^#/, "")));
 function checkNote(v: unknown) {
   if (v !== undefined && typeof v !== "string") fail("invalid", "note must be a string");
 }
@@ -455,7 +455,7 @@ export function createApi(host: ApiHost): ApiHandle {
         (q.important === undefined || t.important === q.important) &&
         (q.urgent === undefined || t.urgent === q.urgent) &&
         (q.shelved === undefined || t.shelved === q.shelved) &&
-        (tag === undefined || (t.tags || []).includes(tag)) &&
+        (tag === undefined || hasTag(t.tags, tag)) &&
         (text === undefined || containsText(t, text, list.name));
       const out: QxTask[] = [];
       for (const list of lists) {

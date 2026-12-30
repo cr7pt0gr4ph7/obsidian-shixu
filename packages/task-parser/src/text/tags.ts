@@ -25,6 +25,27 @@ export function isValidTag(tag: string): boolean {
   return TAG_NAME_RE.test(tag) && !NUMERIC_RE.test(tag);
 }
 
+/** What a tag is compared by: case doesn't matter, as in Obsidian */
+export const tagKey = (tag: string): string => tag.toLowerCase();
+
+/** Whether two tags are the same one, ignoring case; a nested tag is another tag */
+export const sameTag = (a: string, b: string): boolean => tagKey(a) === tagKey(b);
+
+/** Whether `tag` is among `tags`, ignoring case */
+export const hasTag = (tags: readonly string[] | undefined, tag: string): boolean => !!tags?.some((t) => sameTag(t, tag));
+
+/** `a` followed by the tags of `b` that `a` doesn't have yet, ignoring case; the first spelling is kept */
+export function mergeTags(a: readonly string[], b: readonly string[]): string[] {
+  const seen = new Set(a.map(tagKey));
+  const out = [...a];
+  for (const t of b) {
+    if (seen.has(tagKey(t))) continue;
+    seen.add(tagKey(t));
+    out.push(t);
+  }
+  return out;
+}
+
 /** The index of the `#` that starts the first valid tag in the text (see `extractTags`), or -1 if there is none. */
 export function firstTagIndex(text: string): number {
   for (const m of text.matchAll(TAG_IN_TEXT_RE)) {

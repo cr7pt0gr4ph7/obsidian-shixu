@@ -335,6 +335,8 @@ A `#tag` in a task's line, following Obsidian's tag rules: letters of any script
 
 Tags are stored in the title text and written right after the title. A task matches a tag filter if it or one of its subtasks has the tag. The tag filter narrows the task boards and the figures of "Statistics" alike.
 
+Case doesn't matter: `#Work` and `#work` are one tag. Compare tags with [[packages/task-parser/src/text/tags.ts#sameTag]], or key maps by [[packages/task-parser/src/text/tags.ts#tagKey]]. Where a tag stands for all tasks, it has the spelling from [[packages/task-parser/src/tagSpellings.ts#tagSpellings]]; a task keeps its own. See [[decisions#Most used spelling of a tag]].
+
 The sidebar sorts tags by open count, then by name. In tree display each level keeps that order, tags without children first; a group sits where its first tag would.
 
 A `#` inside a link starts no tag, so `[[Note #Heading]]` keeps its heading ([[packages/task-parser/src/text/links.ts#maskLinks]]). The same goes for every other attribute of a task line ([[decisions#Links are opaque to quick add and tags]]).
@@ -342,6 +344,7 @@ A `#` inside a link starts no tag, so `[[Note #Heading]]` keeps its heading ([[p
 - defines:: [[openspec:task-file-format#Tag recognition]]
 - defines:: [[openspec:main-view#Tag filter]]
 - defines:: [[openspec:sidebar#Tags group]]
+- defines:: [[openspec:sidebar#Tags in different cases]]
 - defines:: [[openspec:sidebar#Tag tree display]]
 
 ## Skip

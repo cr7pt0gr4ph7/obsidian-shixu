@@ -1,6 +1,6 @@
 // A list's defaults for new tasks: the default date and default tags kept in the list file's frontmatter
 import { addDays, fmtDate, parseDate, parseDateOrToday } from "@quiet-tasks/utilities/dates";
-import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
+import { isValidTag, mergeTags } from "@quiet-tasks/task-parser/text/tags";
 
 /** A list's defaults for new tasks; `date` is a canonical default date (see `parseDefaultDate`) */
 export interface ListDefaults {
@@ -69,18 +69,6 @@ export function parseDefaultTags(value: unknown): string[] {
 /** Tags of a tags input (`#a #b`, `a, b`) without `#`; invalid ones are skipped */
 export function tagsOfInput(text: string): string[] {
   return parseDefaultTags(text);
-}
-
-/** `a` followed by the tags of `b` that `a` doesn't have yet, ignoring case; the first spelling is kept */
-export function mergeTags(a: string[], b: string[]): string[] {
-  const seen = new Set(a.map((t) => t.toLowerCase()));
-  const out = [...a];
-  for (const t of b) {
-    if (seen.has(t.toLowerCase())) continue;
-    seen.add(t.toLowerCase());
-    out.push(t);
-  }
-  return out;
 }
 
 /** Plain scalars that YAML would not read back as the same text (booleans, null, numbers) */

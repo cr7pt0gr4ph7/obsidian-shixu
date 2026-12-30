@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatDefaultTags, mergeTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "#task-store/lists/defaults";
+import { formatDefaultTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "#task-store/lists/defaults";
+import { mergeTags } from "@quiet-tasks/task-parser/text/tags";
 import { replaceFrontmatterProp } from "@quiet-tasks/task-parser/format/frontmatter";
 
 describe("list defaults", () => {

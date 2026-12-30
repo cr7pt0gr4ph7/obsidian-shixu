@@ -6,6 +6,8 @@ import { fmtMonth, weekdayShort } from "./dateLabels";
 import { tr } from "@quiet-tasks/i18n";
 import type { StatsStore } from "./store";
 import { deadlinePassed, isDayOffTask, planDate } from "@quiet-tasks/task-parser/taskDates";
+import { tagKey } from "@quiet-tasks/task-parser/text/tags";
+import { tagSpellings, tagsOfLists } from "@quiet-tasks/task-parser/tagSpellings";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import { inContext, inNoContext, type ContextChoice } from "./contexts";
 import { formatDuration, taskTime } from "@quiet-tasks/utilities/duration";
@@ -37,11 +39,17 @@ export function completionDay(t: TaskNode): string | null {
   return isCompletedStatus(t.status) ? t.completedAt || t.due || null : null;
 }
 
-/** The task's tags and those of all its subtasks, each once */
-export function deepTags(t: TaskNode, into = new Set<string>()): Set<string> {
-  for (const tag of t.tags || []) into.add(tag);
+/** The task's tags and those of all its subtasks as compared (see `tagKey`), each once */
+function deepTags(t: TaskNode, into = new Set<string>()): Set<string> {
+  for (const tag of t.tags || []) into.add(tagKey(tag));
   for (const c of t.children) deepTags(c, into);
   return into;
+}
+
+/** Counts by `tagKey` with each tag in the spelling the sidebar shows */
+function spelled(store: Pick<StatsStore, "lists">, counts: Map<string, number>): [tag: string, count: number][] {
+  const spellings = tagSpellings(tagsOfLists(store.lists));
+  return [...counts].map(([key, n]) => [spellings.get(key) ?? key, n]);
 }
 
 /** Short name of a Monday-first weekday index */
@@ -795,7 +803,7 @@ export function computeStats(store: StatsStore, opts: StatsOptions = {}): StatsD
     for (const tag of deepTags(x.task)) tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
     weekdayCounts[weekdayIndex(date(x.day))]++;
   }
-  const sortedTags = [...tagCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const sortedTags = spelled(store, tagCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const tagMax = sortedTags[0]?.[1] || 1;
   const tags = sortedTags.slice(0, 8).map(([tag, count]) => ({ tag, count, width: Math.round((count / tagMax) * 100) }));
   const contexts = contextRows(store, breakdown.map((x) => x.task));
@@ -1030,9 +1038,12 @@ export interface FocusStats {
   tags: { tag: string | null; time: string; minutes: number }[];
 }
 
-/** The figures of the "Focused time" card from the focus log, as of `now`; null while the log holds no session */
+/**
+ * The figures of the "Focused time" card from the focus log, as of `now`; null while the log holds no session. A tag
+ * has the spelling of the tasks in `lists`, or its most used one in the log when no task has it
+ */
 // @tg: implements:: [[openspec:statistics-and-reports#Focused time in statistics]]
-export function computeFocusStats(entries: readonly FocusEntry[], now = today()): FocusStats | null {
+export function computeFocusStats(entries: readonly FocusEntry[], now = today(), lists: readonly { tasks: TaskNode[] }[] = []): FocusStats | null {
   if (!entries.length) return null;
   const nowDate = parseDateOrToday(now);
   const weekStartDate = startOfWeek(nowDate);
@@ -1045,17 +1056,20 @@ export function computeFocusStats(entries: readonly FocusEntry[], now = today())
   for (const e of entries) {
     if (e.date < cutoff30 || e.date > now) continue;
     byList.set(e.list, (byList.get(e.list) || 0) + e.minutes);
-    for (const tag of e.tags.length ? e.tags : [null]) byTag.set(tag, (byTag.get(tag) || 0) + e.minutes);
+    for (const tag of e.tags.length ? new Set(e.tags.map(tagKey)) : [null]) byTag.set(tag, (byTag.get(tag) || 0) + e.minutes);
   }
   const ranked = <K>(m: Map<K, number>) =>
     [...m.entries()].sort((a, b) => b[1] - a[1] || String(a[0] ?? "").localeCompare(String(b[0] ?? ""), "zh"));
   const fmt = (m: number) => formatDuration(m);
+  const inTasks = tagSpellings(tagsOfLists(lists));
+  const inLog = tagSpellings(entries.flatMap((e) => e.tags));
+  const shown = (key: string) => inTasks.get(key) ?? inLog.get(key) ?? key;
   return {
     today: fmt(focusedMinutes(entries, (d) => d === now)),
     thisWeek: fmt(focusedMinutes(entries, (d) => d >= weekStart && d <= now)),
     lastWeek: fmt(focusedMinutes(entries, (d) => d >= lastWeekStart && d <= lastWeekEnd)),
     lists: ranked(byList).map(([name, minutes]) => ({ name, minutes, time: fmt(minutes) })),
-    tags: ranked(byTag).map(([tag, minutes]) => ({ tag, minutes, time: fmt(minutes) })),
+    tags: ranked(byTag).map(([key, minutes]) => ({ tag: key === null ? null : shown(key), minutes, time: fmt(minutes) })),
   };
 }
 
@@ -1130,7 +1144,7 @@ export function buildYearReviewMarkdown(store: StatsStore, year: number, now = t
     lines.push(tr("stats.yearListItem", { name, n }));
 
   lines.push("", tr("stats.yearTagsHeading"));
-  const topTags = [...tagCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
+  const topTags = spelled(store, tagCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
   if (!topTags.length) lines.push(tr("stats.yearNoTags"));
   for (const [tag, n] of topTags) lines.push(`- #${tag}: ${n}`);
 

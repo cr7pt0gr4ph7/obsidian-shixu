@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { sameTag } from "@quiet-tasks/task-parser/text/tags";
   import { tooltip } from "@quiet-tasks/ui-controls/attach";
   import { isOpenStatus } from "#obsidian-plugin/statuses";
   // Matrix filter bar: by list, tag, date range, whether a date is set, or a specific day
@@ -92,7 +93,7 @@
   </select>
 {/if}
 {#if data.tags.length}
-  <select class="qx-quad-filter-sel" value={ctx.activeTag || ""} onchange={setTag}>
+  <select class="qx-quad-filter-sel" value={data.tags.find((t) => sameTag(t.tag, ctx.activeTag ?? ""))?.tag ?? ""} onchange={setTag}>
     <option value="">{tr("view.allTags")}</option>
     {#each data.tags as tg (tg.tag)}<option value={tg.tag}>#{tg.tag} ({tg.count})</option>{/each}
   </select>

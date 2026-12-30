@@ -2,7 +2,7 @@
 import { maskFields } from "#task-parser/text/fields";
 import { hideInLinks } from "#task-parser/text/links";
 import { maskPlaceholders } from "#task-parser/text/placeholders";
-import { extractTags } from "#task-parser/text/tags";
+import { extractTags, mergeTags } from "#task-parser/text/tags";
 import { today } from "@quiet-tasks/utilities/dates";
 import { tagPart, withoutParts, type PartsOff } from "./parts";
 import { parseSmartInput, type ParsedInput } from "./quickAdd";
@@ -66,6 +66,6 @@ export function parseTitleEdit(from: string, text: string, now: string = today()
   const head = unmask(tags.length ? untagged.replace(/\s+/g, " ").trim() : untagged);
   const tail = unmask(masked.slice(end)).trim();
   const p = parseSmartInput(head ? `${KEPT} ${tail}` : tail || text, now, off);
-  const all = { ...p, title: head ? p.title.replace(KEPT, () => head) : p.title, tags: [...new Set([...tags, ...p.tags])] };
+  const all = { ...p, title: head ? p.title.replace(KEPT, () => head) : p.title, tags: mergeTags(tags, p.tags) };
   return off ? withoutParts(all, off) : all;
 }

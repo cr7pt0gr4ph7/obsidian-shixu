@@ -354,6 +354,12 @@ describe("plugin API", () => {
       expect(titles(await api.tasks({ tag: "phone", important: true }))).toEqual(["A", "D"]);
     });
 
+    // @tg: verifies:: [[openspec:plugin-api#Querying tasks#Tag in another case]]
+    it("ignores the case of a tag", async () => {
+      const { api } = await start({ files: { Inbox: "- [ ] A #Phone\n- [ ] B #phone\n- [ ] C #phones" } });
+      expect(titles(await api.tasks({ tag: "phone" }))).toEqual(["A", "B"]);
+    });
+
     // @tg: verifies:: [[openspec:plugin-api#Querying tasks#Unscheduled]]
     it("finds unscheduled tasks", async () => {
       const { api } = await start({ files: { Inbox: "- [ ] A\n- [ ] B 🛫 2026-12-08\n- [ ] C 📅 2026-12-08" } });

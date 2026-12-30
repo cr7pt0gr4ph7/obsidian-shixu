@@ -1,5 +1,6 @@
 <script lang="ts">
   // A tag entry in the sidebar: click to filter by that #tag, click again to clear; may have a collapse arrow (in tree mode when it has child tags)
+  import { sameTag } from "@quiet-tasks/task-parser/text/tags";
   import type { RailGroupKey } from "@quiet-tasks/task-store/settings";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { chevron, cutOffTooltip, tooltip } from "@quiet-tasks/ui-controls/attach";
@@ -32,7 +33,7 @@
 
   const uid = $props.id();
   let row: HTMLElement;
-  const isOn = $derived(!!tag && ctx.activeTag === tag);
+  const isOn = $derived(!!tag && !!ctx.activeTag && sameTag(ctx.activeTag, tag));
   const pinned = $derived.by(() => {
     void ctx.rev;
     return !!tag && ctx.store.isTagPinned(tag);
@@ -47,7 +48,7 @@
       return;
     }
     if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
-    ctx.activeTag = ctx.activeTag === tag ? null : tag;
+    ctx.activeTag = isOn ? null : tag;
     if (ctx.activeTag) reportNav(ctx, "tag", ctx.activeTag, group === "favorites" ? "favorites" : ctx.railSearch.tags.query ? "search" : "sidebar");
     // "Statistics" stays: the tag filters its figures
     if (ctx.activeTag && ctx.section === "memos") ctx.section = "all";

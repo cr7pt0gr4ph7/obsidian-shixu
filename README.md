@@ -104,7 +104,7 @@ The search box understands a query language modeled after Obsidian's search: `"p
 
 * Subtasks render with clear indentation, a `1.5px` vertical guide line, and refined typography—keeping open subtasks first and collapsing completed ones neatly. Expand a task and click **Add subtask** below them to add more without opening the details.
 
-* The always-visible **Tags (`标签`)** sidebar section lists every tag with live counts and filters across views (recursively matching subtask tags as well).
+* The always-visible **Tags (`标签`)** sidebar section lists every tag with live counts and filters across views (recursively matching subtask tags as well). As in Obsidian, `#Work` and `#work` are one tag; it is shown in the spelling your tasks use most.
   Tags you don't want to see there or on task rows can be hidden in the settings under "Hidden tags".
 
 * While dragging, hold the pointer over the heading of a sidebar section (such as **My lists** or **Tags**) to expand it, or a little longer to collapse it.
@@ -296,7 +296,7 @@ A title can match several tasks of a list (subtasks included). Of several, the o
 | Filter | Matches |
 | --- | --- |
 | `list` | Tasks of that list. |
-| `tag` | Tasks with that tag (with or without `#`). |
+| `tag` | Tasks with that tag (with or without `#`, ignoring case). |
 | `status` | A status ID, `"unknown"` or `"any"`. Without `status` and `statusType`: the tasks that count as open (to do, in progress, waiting, …). |
 | `statusType` | Tasks whose status has that type (see `statusType` above). |
 | `date` | `"today"`, `"tomorrow"`, `"YYYY-MM-DD"` or `{ from, to }`: tasks whose date, or range from start date to date, covers one of these days. A task with only a deadline counts by its deadline. |

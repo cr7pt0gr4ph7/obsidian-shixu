@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { hasTag, sameTag } from "@quiet-tasks/task-parser/text/tags";
   import { openStatusMenu, statusMark } from "./statusMenu";
   import { boxLabel, isCompletedStatus, isOpenStatus } from "#obsidian-plugin/statuses";
   // Task detail drawer: editing a task's title, list, dates, time, repeat, priority, tags, subtasks and note
@@ -497,12 +498,12 @@
   // @tg: implements:: [[openspec:task-detail#Tags in the drawer]] {reviewed: "fp:fd429814e830"}
   function addTag(raw: string) {
     const clean = typedTag(raw);
-    if (clean && !(task.tags || []).includes(clean)) void ctx.store.update(task.id, { tags: [...(task.tags || []), clean] });
+    if (clean && !hasTag(task.tags, clean)) void ctx.store.update(task.id, { tags: [...(task.tags || []), clean] });
   }
 
   // @tg: implements:: [[openspec:task-detail#Tags in the drawer]]
   function removeTag(tg: string) {
-    void ctx.store.update(task.id, { tags: (task.tags || []).filter((x) => x !== tg) });
+    void ctx.store.update(task.id, { tags: (task.tags || []).filter((x) => !sameTag(x, tg)) });
   }
 
   // While a suggestion list is open, key presses are handled by its own Scope: let Ctrl/Cmd(+Shift)+Enter save and close there too

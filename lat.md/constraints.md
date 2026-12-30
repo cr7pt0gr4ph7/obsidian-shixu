@@ -28,8 +28,11 @@ The plugin can never assume its in-memory lists are the latest state, and cannot
 
 Obsidian decides what counts as a tag: `#` at the start or after whitespace, no punctuation, not purely numeric. Quiet Tasks' tags must match, or the sidebar and Obsidian's tag pane would disagree. Source: Obsidian's tag rules.
 
+Obsidian also ignores the case of tags: its tag pane, search and suggestions treat `#Work` and `#work` as one.
+
 - constrains:: [[openspec:task-file-format#Tag recognition]] {strength: must, source: "Obsidian help: Tags"}
 - constrains:: [[openspec:task-detail#Tags in the drawer]] {strength: must}
+- constrains:: [[openspec:sidebar#Tags in different cases]] {strength: must, note: "tags are compared without case"}
 - constrains:: [[openspec:search-query#List and tag operators]] {strength: must, note: "the value of tag: is a tag by the same rule"}
 - constrains:: [[openspec:task-lists#List defaults in the frontmatter]] {strength: must, note: "default tags that are not valid tags are skipped"}
 - constrains:: [[openspec:settings#Streak settings]] {strength: must}

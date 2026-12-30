@@ -180,7 +180,7 @@ it for the session. Without tree display the full list names SHALL be shown in o
 
 ### Requirement: Tags group
 
-"Tags" SHALL list every tag used by any task (at any depth), except hidden ones (see "Hidden tags"), with the number of open tasks that have
+"Tags" SHALL list every tag used by any task (at any depth), once whatever its case (see "Tags in different cases"), except hidden ones (see "Hidden tags"), with the number of open tasks that have
 it (hidden when zero), in the chosen order (see "List and tag sort order"), at first by that number,
 highest first, and then by name, alphabetically; with no tags it SHALL show a hint on
 how to add one. Each tag SHALL have a pin button and a `⋯` menu ("Pin to favorites" / "Unpin from
@@ -205,6 +205,42 @@ favorites").
 #### Scenario: Pin a tag
 - **WHEN** the user clicks the pin button of `#work`, or chooses "Pin to favorites" in its `⋯` menu
 - **THEN** `work` is shown in "My favorites", and the menu then offers "Unpin from favorites"
+
+### Requirement: Tags in different cases
+
+Tags that differ only in case, such as `#Work` and `#work`, SHALL be one tag, as in Obsidian: one entry with one number in
+the sidebar, one filter, one figure in "Statistics", one suggestion and one pin in "My favorites". Shown for all tasks together,
+the tag SHALL have the spelling used most in the tasks of all lists, completed ones and subtasks included; on a tie, the one that
+comes first in the sidebar's list order and then in the file. Tags outside the task lists SHALL NOT count. Of nested tags each path SHALL be decided on
+its own, with the tags below a path counting for it too. A task row SHALL show a tag as the task has it. The spelling of a tag a
+task already has SHALL NOT be changed; a tag that is added by dropping a task or picking a suggestion SHALL get the shown spelling, a
+typed one the spelling as typed. Removing a tag from a task SHALL remove each of its spellings there.
+
+#### Scenario: One entry for two spellings
+- **GIVEN** the open tasks `- [ ] a #Work`, `- [ ] b #work` and `- [ ] c #work`
+- **THEN** "Tags" lists only `work`, with 3, and the row of `a` shows `#Work`
+
+#### Scenario: Same number of uses
+- **GIVEN** the tasks `- [ ] a #Work` and `- [ ] b #work`, in this order
+- **THEN** "Tags" lists only `Work`, with 2
+
+#### Scenario: Nested tags in different cases
+- **GIVEN** the tasks `- [ ] a #Work/a`, `- [ ] b #work/b` and `- [ ] c #work/B`, and tree display is on
+- **THEN** one group `work` is shown with the number 3, and below it `a` with 1 and `b` with 2
+
+#### Scenario: Filter by a tag in different cases
+- **GIVEN** the tasks `- [ ] a #Work`, `- [ ] b #work`, `- [ ] c #work` and `- [ ] d`
+- **WHEN** the user clicks the tag `#Work` in the row of `a`
+- **THEN** `a`, `b` and `c` are shown, `work` is marked in "Tags", and a click on it there clears the filter
+
+#### Scenario: Drop on a tag in another case
+- **GIVEN** the tasks `- [ ] a #Work`, `- [ ] b #work`, `- [ ] c #work` and `- [ ] d`
+- **WHEN** the user drops `a`, then `d`, on `work` in the sidebar
+- **THEN** `a` is unchanged and `d` has `#work`
+
+#### Scenario: Favorite pinned in another case
+- **GIVEN** `Work` and `work` are both pinned in the settings, and `#work` is the spelling used most
+- **THEN** "My favorites" shows `work` once, and unpinning it removes both
 
 ### Requirement: Hidden tags
 
@@ -415,7 +451,7 @@ the board SHALL NOT take a dragged favorite.
 
 Besides the lists (see task-lists) and the contexts (see contexts "Dropping tasks on a context"), the sidebar SHALL take dropped tasks and batch selections on its tags, in "Tags" and in
 "My favorites", and on "My day", each highlighted while a task is dragged over it. A tag SHALL be added to the
-tasks, subtasks included, which stay where they are, with the notice "Added #work to 1 task"; a task that has exactly this tag itself
+tasks, subtasks included, which stay where they are, with the notice "Added #work to 1 task"; a task that has exactly this tag itself (case ignored)
 SHALL stay unchanged, whatever nested tags it has and whatever tags its subtasks or the task it belongs to have. Of a selection, a
 subtask SHALL get the tag also when the task it belongs to is selected too; subtasks that only come along with their task SHALL
 NOT get it. "My day" SHALL move the tasks to today as a drop on today's card does, a subtask as a top-level task,

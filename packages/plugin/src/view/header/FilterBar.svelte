@@ -1,5 +1,6 @@
 <script lang="ts">
   // Filter bar below the header: quick filters for the list boards, the matrix filters, or pills for the active filters and search
+  import { sameTag } from "@quiet-tasks/task-parser/text/tags";
   import { reportNav } from "#obsidian-plugin/view/hints/report";
   import { tr } from "@quiet-tasks/i18n";
   import {
@@ -59,15 +60,16 @@
   });
   // Active filters without a tag pill of their own in the list boards' bar
   const extraFilters = $derived(
-    ctx.filters.filter((f) => f.kind !== "tag" || f.negated || !tags.some((item) => item.tag === f.value))
+    ctx.filters.filter((f) => f.kind !== "tag" || f.negated || !tags.some((item) => sameTag(item.tag, f.value)))
   );
 
   // The matrix's tag selector shows the first tag filtered for; pills show the other filters
   // @tg: implements:: [[openspec:main-view#Filter pills]]
   const matrixExtra = $derived.by(() => {
     void ctx.rev;
-    const selected = ctx.allTags().some((item) => item.tag === ctx.activeTag) ? ctx.activeTag : null;
-    return ctx.filters.filter((f) => f.kind !== "tag" || f.negated || f.value !== selected);
+    const active = ctx.activeTag;
+    const selected = active !== null && ctx.allTags().some((item) => sameTag(item.tag, active)) ? active : null;
+    return ctx.filters.filter((f) => f.kind !== "tag" || f.negated || selected === null || !sameTag(f.value, selected));
   });
 
   // @tg: implements:: [[openspec:list-boards#Quick filters]] {reviewed: "fp:39687d596084"}

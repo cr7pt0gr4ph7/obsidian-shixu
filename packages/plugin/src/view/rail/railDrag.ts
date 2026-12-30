@@ -1,5 +1,6 @@
 // Drag and drop on sidebar entries besides "My lists" (RailListItem): tasks dropped on a tag, a context or "My day", and the
 // order of "My favorites"
+import { hasTag, tagKey } from "@quiet-tasks/task-parser/text/tags";
 import type { Attachment } from "svelte/attachments";
 import { today } from "@quiet-tasks/utilities/dates";
 import { tr } from "@quiet-tasks/i18n";
@@ -37,10 +38,10 @@ function railDropZone(ctx: QxViewContext, drop: (taskId: string, group: string[]
   });
 }
 
-/** A tag: the dropped tasks get it, unless they have exactly this tag, and stay where they are (see `addTag`) */
+/** A tag: the dropped tasks get it, unless they have exactly this tag (in any case), and stay where they are (see `addTag`) */
 // @tg: implements:: [[openspec:sidebar#Dropping tasks on tags and My day]]
 export function tagDrop(ctx: QxViewContext, tag: string): Attachment<HTMLElement> {
-  return railDropZone(ctx, (id, group) => addTag(ctx, id, group, tag, (t) => t.tags.includes(tag)));
+  return railDropZone(ctx, (id, group) => addTag(ctx, id, group, tag, (t) => hasTag(t.tags, tag)));
 }
 
 /**
@@ -110,8 +111,9 @@ export function favoriteDrag(ctx: QxViewContext, kind: "list" | "tag", name: str
       if (!ev.dataTransfer?.types.includes(type) || dragged?.kind !== kind || dragged.name === name) return;
       ev.preventDefault();
       const st = ctx.store.getSettings();
-      const names = (kind === "list" ? st.pinnedLists : st.pinnedTags) || [];
-      const down = names.indexOf(dragged.name) < names.indexOf(name);
+      const names = kind === "list" ? st.pinnedLists || [] : (st.pinnedTags || []).map(tagKey);
+      const at = (n: string) => names.indexOf(kind === "list" ? n : tagKey(n));
+      const down = at(dragged.name) < at(name);
       el.classList.toggle("is-drop-before", !down);
       el.classList.toggle("is-drop-after", down);
     });

@@ -1,4 +1,5 @@
 // Task filters of the main view: search query, active tag, quick filters in the header and the date filter of the matrix board
+import { hasTag, sameTag } from "@quiet-tasks/task-parser/text/tags";
 import { tr, translatedTable } from "@quiet-tasks/i18n";
 import { today } from "@quiet-tasks/utilities/dates";
 import { isOverdue, taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
@@ -36,8 +37,11 @@ export interface ViewFilter {
   negated: boolean;
 }
 
+/** Whether two filters are about the same list, goal or tag; the case of a tag doesn't matter */
+const sameTarget = (a: ViewFilter, b: ViewFilter) => a.kind === b.kind && (a.kind === "tag" ? sameTag(a.value, b.value) : a.value === b.value);
+
 export function sameFilter(a: ViewFilter, b: ViewFilter): boolean {
-  return a.kind === b.kind && a.value === b.value && a.negated === b.negated;
+  return sameTarget(a, b) && a.negated === b.negated;
 }
 
 /** A filter as plain text: `#tag`, `List`, `◎ Goal`, `-#tag`, `-List` or `-◎ Goal`. Tag and list pills show an icon instead of the `#` */
@@ -53,17 +57,19 @@ export function negateKey(ev: MouseEvent | KeyboardEvent): boolean {
 /**
  * A click on a tag or list in a task row. Without `add` (Shift): show only the tasks matching that filter, or
  * clear the filters when it is the only one active. With `add`: add the filter to the active ones (replacing
- * its opposite, e.g. `#x` for `-#x`), or remove it if it is active already
+ * its opposite, e.g. `#x` for `-#x`), or remove it if it is active already. A tag is filtered for in the spelling the
+ * sidebar shows, whatever the row has
  */
 // @tg: implements:: [[openspec:main-view#List filter]]
 // @tg: implements:: [[openspec:main-view#Filtering from a task row]]
 export function clickFilter(ctx: QxViewContext, f: ViewFilter, add = false) {
+  if (f.kind === "tag") f = { ...f, value: ctx.store.tagSpelling(f.value) };
   if (!add) {
     ctx.filters = ctx.filters.length === 1 && sameFilter(ctx.filters[0], f) ? [] : [f];
   } else if (hasFilter(ctx, f)) {
     removeFilter(ctx, f);
   } else {
-    ctx.filters = [...ctx.filters.filter((g) => g.kind !== f.kind || g.value !== f.value), f];
+    ctx.filters = [...ctx.filters.filter((g) => !sameTarget(g, f)), f];
   }
 }
 
@@ -147,7 +153,7 @@ export function matchesFilters(ctx: QxViewContext, t: TaskNode, listName?: strin
     if (f.kind === "goal") {
       if (f.negated ? namesGoal(ctx, t, listName, f.value) : !hasGoalDeep(ctx, t, listName, f.value)) return false;
     } else if (f.kind === "tag") {
-      if (f.negated ? (t.tags || []).includes(f.value) : !hasTagDeep(t, f.value)) return false;
+      if (f.negated ? hasTag(t.tags, f.value) : !hasTagDeep(t, f.value)) return false;
     } else if (!ctx.store.list(f.value)) {
       // The list was renamed or deleted outside the view: the filter has nothing to act on
       continue;
@@ -230,6 +236,6 @@ function hasGoalDeep(ctx: QxViewContext, t: TaskNode, listName: string | undefin
 }
 
 function hasTagDeep(t: TaskNode, tag: string): boolean {
-  if ((t.tags || []).includes(tag)) return true;
+  if (hasTag(t.tags, tag)) return true;
   return t.children.some((c) => hasTagDeep(c, tag));
 }

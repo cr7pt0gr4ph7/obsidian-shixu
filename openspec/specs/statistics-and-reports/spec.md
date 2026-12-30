@@ -376,9 +376,14 @@ list progress"), "Tags", "Contexts" (see "Completed by contexts") and "Weekdays"
 show the 8 tags with the most tasks completed in the shown period, most first and by name on a tie,
 each with a bar relative to the highest count and its count; a task SHALL count for each of its
 tags, including a tag that only one of its subtasks has, and a nested tag SHALL count as it is
-written. If more tags have completed tasks, a line SHALL give their number. "Weekdays" SHALL show a
+written; case is ignored (see sidebar "Tags in different cases"). If more tags have completed tasks, a line SHALL give their number. "Weekdays" SHALL show a
 bar and a count for each weekday from Monday to Sunday with the tasks completed on that weekday in
 the period. With no completed task in the period, both tabs SHALL show an empty message instead.
+
+#### Scenario: Top tags in different cases
+- **GIVEN** in December 2026 the completed tasks `a #X`, `b #x` and `c #x`
+- **WHEN** the tab "Tags" is shown for "Dec 2026"
+- **THEN** it lists only `x`, with 3
 
 #### Scenario: Top tags
 - **GIVEN** in December 2026 the completed tasks `a #x #y`, `b #x` and `c` with the completed subtask `c1 #y`
@@ -862,11 +867,16 @@ Once the focus log holds a session, "Statistics" SHALL show a card "Focused time
 focused today, the time focused this week (Monday to today) compared with last week, and the time
 focused in the last 30 days per list and per tag, longest first. Days are taken from the focus log
 (see focus-timer "Focus log"). A session SHALL count for its list and for each of its tags; sessions
-without tags SHALL be listed as "No tag". Without any session the card SHALL NOT be shown.
+without tags SHALL be listed as "No tag". Tags that differ only in case SHALL be one, in the spelling the sidebar shows, or the one
+used most in the log when no task has the tag. Without any session the card SHALL NOT be shown.
 
 #### Scenario: Today and this week
 - **GIVEN** today is Saturday 2026-12-19 and the focus log has sessions of 25m and 50m on 2026-12-19, 2h on 2026-12-15 and 1h on 2026-12-10
 - **THEN** the card shows 1h15m for today, 3h15m for this week and 1h for last week
+
+#### Scenario: Focused time of a tag in different cases
+- **GIVEN** the focus log has `25m [[Work]] a [tags::Client]` and `30m [[Work]] b [tags::client]` in the last 30 days, and the task `- [ ] a #Client`
+- **THEN** the card lists `#Client` with 55m
 
 #### Scenario: Per list and tag
 - **GIVEN** the focus log has, in the last 30 days, `25m [[Work]] Write report [tags::client, deep]` and `1h [[Home]] Taxes`

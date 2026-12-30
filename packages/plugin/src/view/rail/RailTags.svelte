@@ -1,5 +1,6 @@
 <script lang="ts">
   // "Tags": shown flat or as a tree, filtered by the input in the search box
+  import { tagKey } from "@quiet-tasks/task-parser/text/tags";
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { sortItems } from "@quiet-tasks/task-views/sidebarSort";
@@ -12,6 +13,7 @@
   let { ctx }: { ctx: QxViewContext } = $props();
 
   interface TagNode {
+    /** The path as compared (see `tagKey`) */
     path: string;
     name: string;
     /** The original tag and incomplete count when this path itself is used as a tag, otherwise null (pure group) */
@@ -58,7 +60,7 @@
     const below = new Map<string, Set<TaskNode>>();
     for (const [tag, tasks] of ctx.withoutHiddenTags([...ctx.openTasksByTag()], ([tag]) => tag)) {
       let path = "";
-      for (const seg of tag.split("/")) {
+      for (const seg of tagKey(tag).split("/")) {
         if (!seg) continue;
         path = path ? `${path}/${seg}` : seg;
         let set = below.get(path);
@@ -75,17 +77,20 @@
    */
   const root = $derived.by(() => {
     const tags = ctx.railSearch.tags.query
-      ? allTags.filter((t) => matched.some((m) => m.tag === t.tag || m.tag.startsWith(t.tag.replace(/\/+$/, "") + "/")))
+      ? allTags.filter((t) => matched.some((m) => m.tag === t.tag || tagKey(m.tag).startsWith(tagKey(t.tag).replace(/\/+$/, "") + "/")))
       : allTags;
+    const spellings = ctx.store.tagSpellings();
     const root: TagNode = { path: "", name: "", tag: null, count: null, children: new Map() };
     for (const { tag, count } of tags) {
       let node = root;
       for (const seg of tag.split("/")) {
         if (!seg) continue;
-        let child = node.children.get(seg);
+        const key = tagKey(seg);
+        let child = node.children.get(key);
         if (!child) {
-          child = { path: node.path ? `${node.path}/${seg}` : seg, name: seg, tag: null, count: null, children: new Map() };
-          node.children.set(seg, child);
+          const path = node.path ? `${node.path}/${key}` : key;
+          child = { path, name: spellings.get(path)?.split("/").at(-1) ?? seg, tag: null, count: null, children: new Map() };
+          node.children.set(key, child);
         }
         node = child;
       }

@@ -464,6 +464,21 @@ describe("sidebar", () => {
       expect(h.$$(".qx-rail-tags .qx-rail-item").map(badge)).toEqual(["2", "1", "1"]);
     });
 
+    // @tg: verifies:: [[openspec:sidebar#Tags in different cases#One entry for two spellings]]
+    it("lists a tag in different cases once, in the most used spelling", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #Work\n- [ ] b #work\n- [ ] c #work" }, settings: { defaultSection: "all" } });
+      expect(tags(h)).toEqual(["work"]);
+      expect(badge(h.railItem("work"))).toBe("3");
+      expect(text(h.$(".qx-task-tag", h.row("a")))).toContain("Work");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Tags in different cases#Same number of uses]]
+    it("shows the first of two equally used spellings", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #Work\n- [ ] b #work" } });
+      expect(tags(h)).toEqual(["Work"]);
+      expect(badge(h.railItem("Work"))).toBe("2");
+    });
+
     // @tg: verifies:: [[openspec:sidebar#Tags group#No tags]]
     it("shows a hint when no task has a tag", async () => {
       const h = await setup({ files: { Home: "- [ ] plain\n  - [ ] sub" } });
@@ -531,6 +546,12 @@ describe("sidebar", () => {
       expect(rows[0].classList).toContain("qx-rail-tag-group");
       expect(rows[0].dataset.railKey).toBeUndefined(); // not a tag itself
       expect(rows[1].querySelector<HTMLElement>(".qx-rail-left")!.style.getPropertyValue("--qx-depth")).toBe("1");
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Tags in different cases#Nested tags in different cases]]
+    it("puts nested tags in different cases into one group", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #Work/a\n- [ ] b #work/b\n- [ ] c #work/B" }, settings: { tagTreeView: true, tagSort: "name" } });
+      expect(h.$$(".qx-rail-tags .qx-rail-item").map((r) => [label(r), badge(r)])).toEqual([["work", "3"], ["a", "1"], ["b", "2"]]);
     });
 
     // @tg: verifies:: [[openspec:sidebar#Tag tree display#Number of a tag group]]
@@ -780,6 +801,15 @@ describe("sidebar", () => {
       h.ctx.render();
       expect(favLabels()).toEqual([]);
       expect(h.settings.pinnedTags).toEqual(["old"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Tags in different cases#Favorite pinned in another case]]
+    it("shows a tag pinned in two cases once and unpins both", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #Work\n- [ ] b #work\n- [ ] c #work" }, settings: { pinnedTags: ["Work", "work"] } });
+      expect(favorites(h).map(label)).toEqual(["work"]);
+      await h.click(favorites(h)[0].querySelector(".qx-rail-pin")!);
+      expect(favorites(h)).toEqual([]);
+      expect(h.settings.pinnedTags).toEqual([]);
     });
 
     // @tg: verifies:: [[openspec:sidebar#My favorites]]

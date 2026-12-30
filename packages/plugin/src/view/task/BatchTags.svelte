@@ -1,6 +1,7 @@
 <script lang="ts">
   // The tags of one or several tasks as a set field (`BatchSet`), with an input that suggests existing tags. It only
   // collects the changes; the batch details and the "Modify tags" dialog apply them
+  import { sameTag, tagKey } from "@quiet-tasks/task-parser/text/tags";
   import type { App } from "obsidian";
   import { untrack } from "svelte";
   import type { Attachment } from "svelte/attachments";
@@ -33,11 +34,18 @@
 
   let inputEl: HTMLInputElement;
   let suggest: TagSuggest | null = null;
-  const entries = $derived(sharedEntries(hits, (h) => (h.task.tags || []).map((x) => ({ key: x, label: `#${x}` }))));
+  // One entry per tag, whatever its case, in the spelling the sidebar shows
+  const entries = $derived.by(() => {
+    const spellings = store.tagSpellings();
+    return sharedEntries(hits, (h) => (h.task.tags || []).map((x) => spellings.get(tagKey(x)) ?? x).map((x) => ({ key: x, label: `#${x}` })));
+  });
 
   function add(raw: string): boolean {
     const clean = typedTag(raw);
-    if (clean) addEntry(entries, changes, clean, `#${clean}`, hits.length);
+    if (clean) {
+      const tag = [...entries.map((e) => e.key), ...changes.keys()].find((k) => sameTag(k, clean)) ?? clean;
+      addEntry(entries, changes, tag, `#${tag}`, hits.length);
+    }
     return clean !== null;
   }
 

@@ -16,7 +16,9 @@ import { DayEmoji, setDayEmoji, setEmojiShorthands, setFieldNames } from "@quiet
 import { FieldNames } from "@quiet-tasks/task-parser/fieldNames";
 import { frontmatterGoalLinks, goalNameError, goalPropertyLines, goalPropertyNames, readGoalProperties, yamlText, type Goal, type GoalProps } from "./goals";
 import { goalLinkPath, linkFromText } from "@quiet-tasks/task-parser/text/links";
-import { formatDefaultTags, ListDefaults, mergeTags, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "./lists/defaults";
+import { formatDefaultTags, ListDefaults, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "./lists/defaults";
+import { hasTag, mergeTags, sameTag, tagKey } from "@quiet-tasks/task-parser/text/tags";
+import { tagSpellings, tagsOfLists } from "@quiet-tasks/task-parser/tagSpellings";
 import { freePath, putBackListSettings, takeListSettings, type DeletedListSettings } from "./lists/undo";
 import { WriteActivity } from "./writeActivity";
 import { DependencyIndex, parseLink } from "./blockers/dependencies";
@@ -463,19 +465,30 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     return labels;
   }
 
+  /** The spelling shown for each tag of the tasks and each path above one, by `tagKey`: the most used one */
+  tagSpellings(): Map<string, string> {
+    return tagSpellings(tagsOfLists(this.lists));
+  }
+
+  /** `tag` in the spelling shown for it (see `tagSpellings`), or as it is when no task has it */
+  tagSpelling(tag: string): string {
+    return this.tagSpellings().get(tagKey(tag)) ?? tag;
+  }
+
   /**
-   * Every tag of every task, with the number of open tasks and subtasks that have it, most used first.
+   * Every tag of every task, once whatever its case and in its most used spelling, with the number of open tasks and subtasks that have it, most used first.
    * `counted`: only count inside the top-level tasks it accepts (the chosen context); every tag is still listed
    */
   // @tg: implements:: [[openspec:contexts#Counts in a chosen context]]
   allTags(counted?: (t: TaskNode) => boolean): { tag: string; count: number }[] {
     const openMap = new Map<string, number>();
+    const spellings = this.tagSpellings();
     const allSet = new Set<string>();
     for (const l of this.lists) {
       for (const top of l.tasks) {
         const count = !counted || counted(top);
         walkTasks([top], (t) => {
-          for (const tag of t.tags || []) {
+          for (const tag of new Set((t.tags || []).map(tagKey))) {
             allSet.add(tag);
             if (count && isOpenStatus(t.status)) openMap.set(tag, (openMap.get(tag) || 0) + 1);
           }
@@ -483,7 +496,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
       }
     }
     return [...allSet]
-      .map((tag) => ({ tag, count: openMap.get(tag) || 0 }))
+      .map((key) => ({ tag: spellings.get(key)!, count: openMap.get(key) || 0 }))
       .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, "zh"));
   }
 
@@ -494,12 +507,14 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
   // @tg: implements:: [[openspec:sidebar#List and tag sort order]]
   openTasksByTag(counted?: (t: TaskNode) => boolean): Map<string, TaskNode[]> {
     const byTag = new Map<string, TaskNode[]>();
+    const spellings = this.tagSpellings();
     for (const l of this.lists) {
       for (const top of l.tasks) {
         if (counted && !counted(top)) continue;
         walkTasks([top], (t) => {
           if (!isOpenStatus(t.status)) return;
-          for (const tag of new Set(t.tags || [])) {
+          for (const key of new Set((t.tags || []).map(tagKey))) {
+            const tag = spellings.get(key)!;
             const tasks = byTag.get(tag);
             if (tasks) tasks.push(t);
             else byTag.set(tag, [t]);
@@ -963,16 +978,22 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
   }
 
   isTagPinned(tag: string): boolean {
-    return (this.getSettings().pinnedTags || []).includes(tag);
+    return hasTag(this.getSettings().pinnedTags, tag);
+  }
+
+  /** The pinned tags still in use, each once whatever its case, with the numbers of `all` (see `allTags`) */
+  // @tg: implements:: [[openspec:sidebar#My favorites]]
+  favoriteTags(all = this.allTags()): { tag: string; count: number }[] {
+    const byKey = new Map(all.map((t) => [tagKey(t.tag), t]));
+    return mergeTags([], this.getSettings().pinnedTags || []).flatMap((tag) => byKey.get(tagKey(tag)) ?? []);
   }
 
   /** Number of entries actually shown in "My favorites": pinned lists that still exist and pinned tags still in use */
   favoritesCount(): number {
     const s = this.getSettings();
-    const tags = new Set(this.allTags().map((t) => t.tag));
     return (
       (s.pinnedLists || []).filter((n) => this.lists.some((l) => l.name === n)).length +
-      (s.pinnedTags || []).filter((t) => tags.has(t)).length
+      this.favoriteTags().length
     );
   }
 
@@ -1000,7 +1021,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
   async setTagPinned(tag: string, pinned: boolean) {
     const s = this.getSettings();
     if (pinned) this.expandEmptyFavorites();
-    const rest = (s.pinnedTags || []).filter((t) => t !== tag);
+    const rest = (s.pinnedTags || []).filter((t) => !sameTag(t, tag));
     s.pinnedTags = pinned ? [...rest, tag] : rest;
     this.trigger("pinned", { kind: "tag", name: tag, pinned } satisfies PinChange);
     await this.saveSettings();
@@ -1012,12 +1033,13 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
   async reorderFavorite(kind: "list" | "tag", from: string, to: string) {
     const s = this.getSettings();
     const key = kind === "list" ? "pinnedLists" : "pinnedTags";
-    const names = [...(s[key] || [])];
-    const fromIdx = names.indexOf(from);
-    const toIdx = names.indexOf(to);
-    if (from === to || fromIdx < 0 || toIdx < 0) return;
-    names.splice(fromIdx, 1);
-    names.splice(toIdx, 0, from);
+    // A tag pinned in two spellings is one entry, so only its first one keeps a place
+    const names = kind === "list" ? [...(s.pinnedLists || [])] : mergeTags([], s.pinnedTags || []);
+    const at = (name: string) => names.findIndex((n) => (kind === "list" ? n === name : sameTag(n, name)));
+    const fromIdx = at(from);
+    const toIdx = at(to);
+    if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0) return;
+    names.splice(toIdx, 0, ...names.splice(fromIdx, 1));
     s[key] = names;
     await this.saveSettings();
     this.trigger("update");
@@ -1287,7 +1309,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
       due: task.due,
       createdAt: task.createdAt,
       blockId: task.blockId,
-      tags: uniq([...(top.tags || []), ...(task.tags || [])]),
+      tags: mergeTags(top.tags || [], task.tags || []),
       parentTitle: top === task ? null : top.title,
       status: task.status,
     };
