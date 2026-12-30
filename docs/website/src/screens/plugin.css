@@ -1342,6 +1342,7 @@
 }
 @media (hover: hover) {
 .qx-hm-cell:not(.is-blank):hover {
+    font-weight: 700;
     background-image: linear-gradient(color-mix(in srgb, var(--qx-title-ink) 10%, transparent) 0 0);
   }
 }
