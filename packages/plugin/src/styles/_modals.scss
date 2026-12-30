@@ -90,7 +90,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  // List appearance modal (ListAppearanceModal) minimal refinement
+  // List and context dialogs (AppearancePreview.svelte)
   background: #f5f6f8 !important;
   border: none !important;
   border-radius: 12px;
@@ -568,6 +568,10 @@
   font-size: 14.5px;
   font-weight: 500;
   color: #111827;
+  // Keeps the line's height while the name is empty, as in "New context"
+  &:empty::before {
+    content: "\200b";
+  }
   .theme-dark & {
     color: #f8fafc;
   }

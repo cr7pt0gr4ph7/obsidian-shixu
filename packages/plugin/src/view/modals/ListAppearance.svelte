@@ -5,14 +5,13 @@
   import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import type { ListPropertyChanges } from "@quiet-tasks/task-store/store";
   import type { TaskStore } from "#obsidian-plugin/store";
-  import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { isCalendarDate, tagsOfInput, WEEKDAYS } from "@quiet-tasks/task-store/lists/defaults";
   import { today } from "@quiet-tasks/utilities/dates";
   import AppearancePicker from "./AppearancePicker.svelte";
+  import AppearancePreview from "./AppearancePreview.svelte";
   import PillGroup from "@quiet-tasks/ui-controls/PillGroup.svelte";
   import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
-  import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
-  import { colorName } from "./modals";
+  import { tooltip } from "@quiet-tasks/ui-controls/attach";
   import type { Goal } from "@quiet-tasks/task-store/goals";
   import GoalPicker from "#obsidian-plugin/view/controls/GoalPicker.svelte";
   import { chosenGoalChips } from "#obsidian-plugin/view/goalChips";
@@ -109,13 +108,7 @@
 
 <input class="qx-modal-input qx-list-name" type="text" placeholder={tr("view.listName")} {@attach tooltip(tr("view.listName"))} bind:value={name} onkeydown={onNameKey} />
 
-<div class="qx-appear-preview">
-  <div class="qx-appear-badge {listColorClass(color)}" style:--qx-c={listColorVar(color)} {@attach icon(iconId)}></div>
-  <div class="qx-appear-info">
-    <div class="qx-appear-name">{name}</div>
-    <div class="qx-appear-sub">{tr("modal.colorLabel", { color: colorName(color) })}</div>
-  </div>
-</div>
+<AppearancePreview {name} {color} {iconId} />
 
 <AppearancePicker bind:color bind:iconId {usedBy} />
 

@@ -735,6 +735,25 @@ describe("contexts", () => {
       expect(ic.dataset.icon).toBe("rocket");
     });
 
+    // @tg: verifies:: [[openspec:contexts#Context color and icon#Live preview of a context]]
+    it("previews the name, color and icon before saving", async () => {
+      const h = await setup({ settings: { contexts: [WORK] } });
+      await contextMenu(h, "Work", "Edit context");
+      const preview = h.modal.contentEl.querySelector(".qx-appear-preview")!;
+      const badge = preview.querySelector<HTMLElement>(".qx-appear-badge")!;
+      expect(text(preview.querySelector(".qx-appear-name"))).toBe("Work");
+      expect(badge.classList).toContain("c-blue");
+      expect(badge.dataset.icon).toBe("briefcase");
+      await h.type(nameField(h), "Job");
+      await h.click(h.modal.contentEl.querySelector('.qx-appear-swatch.c-rose')!);
+      await h.click(h.modal.contentEl.querySelector('.qx-appear-icon-btn[data-icon="rocket"]')!);
+      expect(text(preview.querySelector(".qx-appear-name"))).toBe("Job");
+      expect(text(preview.querySelector(".qx-appear-sub"))).toBe("Color: Rose");
+      expect(badge.classList).toContain("c-rose");
+      expect(badge.dataset.icon).toBe("rocket");
+      expect(h.store.getSettings().contexts[0]).toMatchObject({ name: "Work", color: "blue", icon: "briefcase" });
+    });
+
     // @tg: verifies:: [[openspec:contexts#Context color and icon#Random context color]]
     it("saves another theme color after Randomize colors", async () => {
       const h = await setup({ settings: { contexts: [WORK] } });
