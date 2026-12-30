@@ -1,4 +1,4 @@
-import { App, ButtonComponent, Notice, Platform, PluginSettingTab, SearchComponent, type Setting, type TextComponent, normalizePath, requireApiVersion } from "obsidian";
+import { App, ButtonComponent, Notice, Platform, PluginSettingTab, SearchComponent, type Setting, type TextComponent, normalizePath, requireApiVersion, setTooltip } from "obsidian";
 import type { SettingDefinition, SettingDefinitionGroup, SettingDefinitionItem, SettingDefinitionPage } from "obsidian";
 import { QUICK_ADD_LANGS, QuickAddLang, setQuickAddLanguages } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
 import { quickAddLanguageDesc } from "./quickAddHelp";
@@ -2243,9 +2243,17 @@ export class QxSettingTab extends PluginSettingTab {
       render: (setting) =>
         void setting.addText((text) => {
           text.setPlaceholder(placeholder()).setValue(this.plugin.settings[key]);
+          // The tooltip shows the whole path, which is often wider than the input. It sets `aria-label`, so the input is
+          // named by its row instead
+          setting.nameEl.id = `qx-setting-${key}`;
+          text.inputEl.setAttribute("aria-labelledby", setting.nameEl.id);
+          const showPath = () => setTooltip(text.inputEl, text.getValue() || placeholder());
+          showPath();
+          text.inputEl.addEventListener("input", showPath);
           const save = () => {
             const value = normalizeFilePath(text.getValue());
             text.setValue(value);
+            showPath();
             if (value === this.plugin.settings[key]) return;
             this.plugin.settings[key] = value;
             void (async () => {

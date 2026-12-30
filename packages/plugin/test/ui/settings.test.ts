@@ -2668,6 +2668,23 @@ describe("history settings", () => {
     expect(t.input("Deleted tasks file").value).toBe("Projects/Deleted.md");
   });
 
+  // @tg: verifies:: [[openspec:settings#History settings#Path in the tooltip]]
+  it("shows the whole path or the default path in the tooltip of each path input", async () => {
+    const h = await setup({ settings: { activityLogFile: "Projects/Log.md" } });
+    const t = settingsTab(h, "History & backups");
+    const deleted = t.input("Deleted tasks file");
+    // Obsidian's tooltips come from aria-label
+    expect(deleted.getAttribute("aria-label")).toBe(DEFAULT_DELETED);
+    expect(t.input("Activity log file").getAttribute("aria-label")).toBe("Projects/Log.md");
+    expect(text(document.getElementById(deleted.getAttribute("aria-labelledby")!))).toBe("Deleted tasks file");
+    await h.type(deleted, "Projects/Archive/Deleted");
+    expect(deleted.getAttribute("aria-label")).toBe("Projects/Archive/Deleted");
+    await h.change(deleted, "Projects/Archive/Deleted");
+    expect(deleted.getAttribute("aria-label")).toBe("Projects/Archive/Deleted.md");
+    await h.change(deleted, "");
+    expect(deleted.getAttribute("aria-label")).toBe(DEFAULT_DELETED);
+  });
+
   // @tg: verifies:: [[openspec:settings#History settings#Half-typed path is not used]]
   it("keeps using the previous file while a path is being typed", async () => {
     const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });

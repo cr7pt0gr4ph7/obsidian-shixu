@@ -9,7 +9,9 @@ The settings page "History & backups" SHALL offer under "History": "Keep deleted
 (see activity-log "Log retention"), and "Activity log file", a path input for the log (see
 activity-log "Activity log file"). In a Chinese interface the choice "∞" SHALL be shown as "永久". Each path
 input SHALL save only when it is left or Enter is pressed; an empty input SHALL mean the default
-path, and `.md` SHALL be appended to a path without that extension. A description at the
+path, and `.md` SHALL be appended to a path without that extension. The tooltip of each path input SHALL
+show the whole path in it, or the default path while it is empty, since a path can be wider than the input; the
+input's accessible name SHALL stay the name of the setting. A description at the
 start of "History" SHALL say once for both files that the default is the plugin's folder, which is deleted
 when the plugin is uninstalled and not synced by every sync tool.
 
@@ -28,6 +30,12 @@ when the plugin is uninstalled and not synced by every sync tool.
 #### Scenario: Path without extension
 - **WHEN** the user types `Projects/Deleted` in "Deleted tasks file" and leaves the field
 - **THEN** the setting is saved as `Projects/Deleted.md`
+
+#### Scenario: Path in the tooltip
+- **GIVEN** "Deleted tasks file" is empty
+- **THEN** the tooltip of its input shows the default path
+- **WHEN** the user types `Projects/Archive/Deleted` and leaves the field
+- **THEN** the tooltip shows `Projects/Archive/Deleted.md`
 
 #### Scenario: Half-typed path is not used
 - **WHEN** the user types `Projects/Del` in "Deleted tasks file" without leaving the field

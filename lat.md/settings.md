@@ -117,7 +117,7 @@ Each is a text input committed when it is left. [[packages/plugin/src/features/p
 
 The link to the page shows both periods and the number of backups, one per line.
 
-A path is saved when its input is left or Enter is pressed; empty means the default file in the plugin's folder, shown as placeholder, and `.md` is appended when missing ([[packages/task-store/src/history/file.ts#normalizeFilePath]]). Changing a path or a period writes no file: the old file stays as it is. Older installations get "30 days" and empty paths.
+A path is saved when its input is left or Enter is pressed; empty means the default file in the plugin's folder, shown as placeholder, and `.md` is appended when missing ([[packages/task-store/src/history/file.ts#normalizeFilePath]]). The tooltip of each input shows its whole path or placeholder, which are often wider than the input; `aria-labelledby` keeps the setting's name as the accessible name. Changing a path or a period writes no file: the old file stays as it is. Older installations get "30 days" and empty paths.
 
 - defines:: [[openspec:settings#History settings]]
 
