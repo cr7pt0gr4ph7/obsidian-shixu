@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import type { TaskContext } from "@quiet-tasks/task-views/contexts";
 import { Harness, settle, setup, text } from "./harness";
-import { WORK } from "./helpers";
+import { line, WORK } from "./helpers";
 
 const HOME: TaskContext = { name: "Home", tags: [{ tag: "home", includeSubtags: true }], color: "green", icon: "home" };
 
@@ -731,6 +731,108 @@ describe("contexts", () => {
       await h.drag(contextItem(h, "Work"), unassigned(h)!);
       expect(contextLabels(h)).toEqual(["Work", "Home", "Errands"]);
       expect(h.$$(".qx-rail-contexts .qx-rail-item").at(-1)).toBe(unassigned(h));
+    });
+  });
+
+  describe("dropping tasks on a context", () => {
+    const OFFICE: TaskContext = { ...WORK, tags: [...WORK.tags, { tag: "office", includeSubtags: false }] };
+
+    // @tg: verifies:: [[openspec:contexts#Dropping tasks on a context#Drop on a context]]
+    it("adds the context's first tag, also in a sorted order", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a #home" }, settings: { defaultSection: "all", contexts: [OFFICE], contextSort: "name" } });
+      const drag = await h.dragAcross(h.row("a"), contextItem(h, "Work"));
+      expect(contextItem(h, "Work").classList).toContain("is-drag-over");
+      await drag.drop();
+      expect(contextItem(h, "Work").classList).not.toContain("is-drag-over");
+      expect(h.lines("Inbox")).toEqual(["- [ ] a #home #work"]);
+      expect(h.notices.at(-1)).toBe("Added #work to 1 task");
+      expect(h.settings.activeContext).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Dropping tasks on a context#Task with a tag of the context]]
+    it("leaves tasks that have another tag of the context", async () => {
+      const lines = ["- [ ] a #office", "- [ ] b #work/meetings"];
+      const h = await setup({ files: { Inbox: lines.join("\n") }, settings: { defaultSection: "all", contexts: [OFFICE] } });
+      const before = h.notices.length;
+      for (const t of ["a", "b"]) await h.drag(h.row(t), contextItem(h, "Work"));
+      expect(h.lines("Inbox")).toEqual(lines);
+      expect(h.notices).toHaveLength(before);
+      expect(h.store.canUndo).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Dropping tasks on a context#Task in the context through a subtask]]
+    it("tags a task that only a subtask puts in the context", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a\n  - [ ] s #work" }, settings: { defaultSection: "all", contexts: [WORK] } });
+      await h.drag(h.row("a"), contextItem(h, "Work"));
+      expect(h.lines("Inbox")).toEqual(["- [ ] a #work", "  - [ ] s #work"]);
+      expect(h.notices.at(-1)).toBe("Added #work to 1 task");
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Dropping tasks on a context#Subtask on a context]]
+    it("tags a dragged subtask in its place, also when its task is in the context", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a #work\n  - [ ] s\n- [ ] b\n  - [ ] t" }, settings: { defaultSection: "all", contexts: [WORK] } });
+      for (const t of ["a", "b"]) await h.click(h.$(".qx-chevron", h.row(t))!);
+      await h.drag(h.row("s"), contextItem(h, "Work"));
+      await h.drag(h.row("t"), contextItem(h, "Work"));
+      expect(h.lines("Inbox")).toEqual(["- [ ] a #work", "  - [ ] s #work", "- [ ] b", "  - [ ] t #work"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Dropping tasks on a context#Selection on a context]]
+    it("tags the selected tasks that are not in the context in one step and keeps batch mode", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a\n- [ ] b #office\n- [ ] c" }, settings: { defaultSection: "all", contexts: [OFFICE] } });
+      await h.click(h.button("Batch", h.header));
+      for (const t of ["a", "b", "c"]) await h.click(line(h.row(t)));
+      await h.drag(h.row("b"), contextItem(h, "Work"));
+      expect(h.lines("Inbox")).toEqual(["- [ ] a #work", "- [ ] b #office", "- [ ] c #work"]);
+      expect(h.notices.at(-1)).toBe("Added #work to 2 tasks");
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.ctx.batchIds.size).toBe(3);
+      await h.click(h.$(".qx-undo-btn")!);
+      expect(h.lines("Inbox")).toEqual(["- [ ] a", "- [ ] b #office", "- [ ] c"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Dropping tasks on a context#Selected task with a selected subtask]]
+    it("tags a selected task and its selected subtask, but not its other subtasks", async () => {
+      const lines = ["- [ ] a", "  - [ ] s", "  - [ ] t"];
+      const h = await setup({ files: { Inbox: lines.join("\n") }, settings: { defaultSection: "all", contexts: [WORK] } });
+      await h.click(h.$(".qx-chevron", h.row("a"))!);
+      await h.click(h.button("Batch", h.header));
+      for (const t of ["a", "s"]) await h.click(line(h.row(t)));
+      await h.drag(h.row("s"), contextItem(h, "Work"));
+      expect(h.lines("Inbox")).toEqual(["- [ ] a #work", "  - [ ] s #work", "  - [ ] t"]);
+      expect(h.notices.at(-1)).toBe("Added #work to 2 tasks");
+      await h.click(h.$(".qx-undo-btn")!);
+      expect(h.lines("Inbox")).toEqual(lines);
+    });
+
+    it("tags only the selected subtask that is not in the context, though its task is", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a #work\n  - [ ] s\n  - [ ] t #work" }, settings: { defaultSection: "all", contexts: [WORK] } });
+      await h.click(h.$(".qx-chevron", h.row("a"))!);
+      await h.click(h.button("Batch", h.header));
+      for (const t of ["a", "s", "t"]) await h.click(line(h.row(t)));
+      await h.drag(h.row("a"), contextItem(h, "Work"));
+      expect(h.lines("Inbox")).toEqual(["- [ ] a #work", "  - [ ] s #work", "  - [ ] t #work"]);
+      expect(h.notices.at(-1)).toBe("Added #work to 1 task");
+    });
+
+    it("tags both of two selected subtasks of one task", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a\n  - [ ] s\n  - [ ] t" }, settings: { defaultSection: "all", contexts: [WORK] } });
+      await h.click(h.$(".qx-chevron", h.row("a"))!);
+      await h.click(h.button("Batch", h.header));
+      for (const t of ["s", "t"]) await h.click(line(h.row(t)));
+      await h.drag(h.row("s"), contextItem(h, "Work"));
+      expect(h.lines("Inbox")).toEqual(["- [ ] a", "  - [ ] s #work", "  - [ ] t #work"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Dropping tasks on a context#Contexts that refuse a task]]
+    it("refuses tasks on a context without tags and on Unassigned", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] a" }, settings: { defaultSection: "all", contexts: [{ ...WORK, name: "Empty", tags: [] }] } });
+      for (const target of [contextItem(h, "Empty"), unassigned(h)!]) {
+        const drag = await h.dragAcross(h.row("a"), target);
+        expect(target.classList).not.toContain("is-drag-over");
+        await drag.drop();
+      }
+      expect(h.lines("Inbox")).toEqual(["- [ ] a"]);
     });
   });
 

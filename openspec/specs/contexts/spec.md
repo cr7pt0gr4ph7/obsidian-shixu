@@ -397,7 +397,7 @@ While the sort order is manual, contexts SHALL be reordered by dragging their en
 contexts", and with "Move up" and "Move down" in their menu (see "Context menu"). A context dropped on
 another SHALL take its place: before it when moved up, after it when moved down. While dragging,
 a line SHALL show where the context will land. The order SHALL be saved and SHALL also apply to the
-context pills in "All". "Unassigned" SHALL stay last and SHALL be neither draggable nor a drop target.
+context pills in "All". "Unassigned" SHALL stay last and SHALL be neither draggable nor a drop target. For tasks dragged onto a context, see "Dropping tasks on a context".
 
 #### Scenario: Move a context up
 - **GIVEN** the contexts `Work`, `Home` and `Errands`, in that order
@@ -417,6 +417,53 @@ context pills in "All". "Unassigned" SHALL stay last and SHALL be neither dragga
 #### Scenario: Unassigned stays last
 - **WHEN** the user drags a context onto "Unassigned"
 - **THEN** nothing changes
+
+### Requirement: Dropping tasks on a context
+
+A context in "My contexts" SHALL take dropped tasks and batch selections, in every sort order, and SHALL be highlighted while a
+task is dragged over it. The context's first tag SHALL be added to each dropped task that has none of the context's tags itself
+(sub-tags as in "Tasks in a context"); the tasks, subtasks included, SHALL stay where they are, with the notice "Added #work to
+1 task". Each task SHALL be judged by its own tags only: not by those of its subtasks, although they put it in the context, and
+not by those of the task it belongs to. A subtask that is dragged itself or is part of the selection SHALL be treated like any
+other task, also when the task it belongs to is selected too. Subtasks that only come along with their task SHALL NOT get the
+tag. When no task changes, there SHALL be no notice and no undo step. Each drop SHALL be one undo step and SHALL
+keep batch mode and the selection. A context without tags and "Unassigned" SHALL refuse a dragged task. A drop SHALL NOT change
+the chosen context.
+
+#### Scenario: Drop on a context
+- **GIVEN** the context `Work` with the tags `work` and `office`, and the task `- [ ] a #home`
+- **WHEN** the user drops `a` on `Work` in the sidebar
+- **THEN** `Work` is highlighted until the drop, the task reads `- [ ] a #home #work`, the notice reads "Added #work to 1 task", and no context is chosen
+
+#### Scenario: Task with a tag of the context
+- **GIVEN** the context `Work` with the tags `work` (with sub-tags) and `office`, and the tasks `- [ ] a #office` and `- [ ] b #work/meetings`
+- **WHEN** the user drops each of them on `Work`
+- **THEN** nothing changes, and there is no notice and no undo step
+
+#### Scenario: Task in the context through a subtask
+- **GIVEN** the context `Work` (`#work`), and the task `- [ ] a` with the subtask `  - [ ] s #work`
+- **WHEN** the user drops `a` on `Work`
+- **THEN** `a` has `#work` too, and `s` is unchanged
+
+#### Scenario: Subtask on a context
+- **GIVEN** the context `Work` (`#work`), the task `- [ ] a #work` with the subtask `s`, and the task `- [ ] b` with the subtask `t`
+- **WHEN** the user drops `s`, then `t`, on `Work`
+- **THEN** both have `#work` and are still subtasks of `a` and `b`, and `a` and `b` are unchanged
+
+#### Scenario: Selected task with a selected subtask
+- **GIVEN** the context `Work` (`#work`), and batch mode with the task `- [ ] a` and its subtask `s` selected, but not its subtask `t`
+- **WHEN** the user drops them on `Work`
+- **THEN** `a` and `s` have `#work`, `t` is unchanged, the notice reads "Added #work to 2 tasks", and one undo removes both tags
+
+#### Scenario: Selection on a context
+- **GIVEN** the context `Work` with the tags `work` and `office`, and batch mode with `- [ ] a`, `- [ ] b #office` and `- [ ] c` selected
+- **WHEN** the user drops them on `Work`
+- **THEN** `a` and `c` have `#work`, `b` is unchanged, the notice reads "Added #work to 2 tasks", batch mode stays on with the three tasks selected, and one undo removes the added tags
+
+#### Scenario: Contexts that refuse a task
+- **GIVEN** the context `Empty` without tags
+- **WHEN** the user drags a task over `Empty`, then over "Unassigned", and drops it there
+- **THEN** neither is highlighted and the task is unchanged
 
 ### Requirement: Context sort order
 

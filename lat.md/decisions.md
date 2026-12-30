@@ -1980,6 +1980,28 @@ Choosing only the default list: the task would be missing from the context unles
 
 </option>
 
+## A task dropped on a context gets its first tag
+
+Dropping tasks on a context in the sidebar adds the context's first tag to those that have none of its tags themselves and leaves the others alone. Decided by the user.
+
+- motivated_by:: [[view#Contexts]] {weight: primary}
+- motivated_by:: [[decisions#A drop does what its card stands for]]
+- motivated_by:: [[decisions#New task in a context gets its first tag]] {note: "the same tag puts a new and an existing task in the context"}
+
+Every task the user dragged or selected is judged by its own tags only: picking it says that it is meant. So a subtask gets the tag even if its task has it or is selected too, and a task gets it even if a subtask already puts it in the context. Subtasks that only come along with their task get none. A drop on a tag follows the same rules but compares the exact tag, so a `#work/meetings` task dropped on `work` gets `#work` as well. A context without tags has nothing to add, so it refuses the drag instead of taking it and doing nothing.
+
+<option outcome="rejected">
+
+Leaving out a subtask whose top-level task is in the context, because the context's board shows it already: the user picked that subtask, and nothing would happen to it.
+
+</option>
+
+<option outcome="rejected">
+
+Leaving out a task that is in the context only through a subtask: it would leave the context when that subtask is moved or loses its tag.
+
+</option>
+
 ## Contexts stored in the settings
 
 Contexts live in `data.json` next to the grouping rules, not in the vault, and are edited in a dialog opened from the sidebar.

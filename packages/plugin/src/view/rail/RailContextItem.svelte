@@ -4,7 +4,7 @@
 </script>
 
 <script lang="ts">
-  // A context entry in the sidebar: click to choose the context, click again to clear the choice; right-click or ⋯ for its menu
+  // A context entry in the sidebar: click to choose the context, click again to clear the choice; takes dropped tasks; right-click or ⋯ for its menu
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
@@ -12,7 +12,7 @@
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { moveContext } from "@quiet-tasks/task-views/contexts";
   import { openContextDialog, openContextMenu } from "./menus";
-  import { CONTEXT } from "./railDrag";
+  import { CONTEXT, contextDrop } from "./railDrag";
   import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
 
   let {
@@ -118,6 +118,7 @@
     if (!ev.currentTarget.contains(ev.relatedTarget as Node | null)) dropSide = null;
   }}
   {ondrop}
+  {@attach contextDrop(ctx, name)}
   {@attach tooltip(tip, { placement: "right" })}
   {onclick}
   oncontextmenu={openMenu}

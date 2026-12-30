@@ -2534,8 +2534,9 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
    * Drag and drop onto something that stands for a property (a quadrant, a repeat rule, a person, the shelf, a tag, a
    * day): `change` gives it to each of the tasks among `ids` that are not inside another of them, or returns false to
    * leave the task as it is. It replaces values, never edits them in place: it is tried on a copy first. With
-   * `toTopLevel`, subtasks become top-level tasks right after the top-level task they belong to. One undo step; nothing
-   * is written when nothing changes. Returns how many tasks changed
+   * `toTopLevel`, subtasks become top-level tasks right after the top-level task they belong to. With `nested`, tasks
+   * inside another of them get the change too. One undo step; nothing is written when nothing changes. Returns how many
+   * tasks changed
    */
   // @tg: implements:: [[openspec:task-operations#Drops that set what a card stands for]]
   // @tg: implements:: [[openspec:task-operations#Dragging a batch selection]]
@@ -2543,10 +2544,10 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     ids: string[],
     kind: keyof typeof DROP_LABELS,
     change: (t: TaskNode, list: ListInfo) => void | false,
-    { toTopLevel = false }: { toTopLevel?: boolean } = {}
+    { toTopLevel = false, nested = false }: { toTopLevel?: boolean; nested?: boolean } = {}
   ): Promise<number> {
     this.releaseHolds();
-    const hits = this.outermostHits(ids).filter((h) => {
+    const hits = (nested ? this.hits(ids) : this.outermostHits(ids)).filter((h) => {
       const copy = { ...h.task, children: [] };
       const was = JSON.stringify(copy);
       if (change(copy, h.list) === false) return false;

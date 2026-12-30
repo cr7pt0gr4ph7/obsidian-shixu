@@ -435,7 +435,7 @@
   color: var(--qx-meta-ink);
 }
 
-// A task dragged over a list, a tag or "My day"
+// A task dragged over a list, a tag, a context or "My day"
 .qx-rail .qx-rail-item {
   &.is-drag-over {
     background: color-mix(in srgb, var(--qx-primary) 16%, transparent) !important;
