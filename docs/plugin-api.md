@@ -1,5 +1,7 @@
 # API for scripts
 
+English | [简体中文](plugin-api.zh.md)
+
 Other plugins and scripts (QuickAdd, Templater, Dataview JS, the developer console) can add, find, change and open
 tasks through the plugin's `api` object. The [README](../README.md#-api-for-scripts) has a short introduction; this
 page describes every function.
