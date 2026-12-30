@@ -247,8 +247,9 @@ const first = readQuickAdd(start, lang, quickAdd.chips, { input: lang });
     background: none;
     color: inherit;
     font: 500 16px/1.4 var(--sans);
-    text-align: right;
-    text-align-last: right;
+    /* As wide as the chosen language, so that its name stays next to the arrow */
+    field-sizing: content;
+    text-align: left;
     cursor: pointer;
   }
   select:focus-visible {
