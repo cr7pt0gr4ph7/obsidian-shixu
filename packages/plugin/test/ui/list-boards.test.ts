@@ -134,7 +134,7 @@ describe("list boards", () => {
     // @tg: verifies:: [[openspec:list-boards#List layout#Tag filter hides empty lists]]
     it("hides lists without matching tasks while a tag filter is active", async () => {
       const h = await setup({ files: { Home: "- [ ] stamps #errand\n- [ ] cook", Work: "- [ ] report" }, settings: ALL });
-      await h.click(h.byText(".qx-filter-tag", "#errand"));
+      await h.click(h.byText(".qx-filter-tag", "errand"));
       expect(sections(h)).toEqual(["Home"]);
       expect(h.titles(h.board)).toEqual(["stamps"]);
     });
@@ -322,13 +322,13 @@ describe("list boards", () => {
       const active = () => h.$$(".qx-filterbar .qx-filter-pill.is-active").map(text);
       await h.click(pill(h, "Today"));
       await h.click(h.$(".qx-filter-tag")!);
-      expect(active()).toEqual(["Today", "#work"]);
+      expect(active()).toEqual(["Today", "work"]);
       expect(h.titles(h.board)).toEqual(["a"]);
       await h.click(h.$(".qx-filter-tag")!);
       await h.click(pill(h, "All"));
       expect(active()).toEqual(["All"]);
       await h.click(h.$(".qx-filter-tag")!);
-      expect(active()).toEqual(["#work"]);
+      expect(active()).toEqual(["work"]);
     });
 
     // @tg: verifies:: [[openspec:list-boards#Quick filters#Important, Urgent and Recurring filters]]
@@ -383,7 +383,7 @@ describe("list boards", () => {
     // @tg: verifies:: [[openspec:list-boards#Quick filters#Quick filter clears the tag filter]]
     it("clears the tag filter when a quick filter is picked", async () => {
       const h = await setup({ files: { Home: "- [ ] a #work [urgent::yes]\n- [ ] b [urgent::yes]\n- [ ] c #work" }, settings: ALL });
-      await h.click(h.byText(".qx-filter-tag", "#work"));
+      await h.click(h.byText(".qx-filter-tag", "work"));
       expect(h.titles(h.board)).toEqual(["a", "c"]);
       await h.click(pill(h, "Urgent"));
       expect(h.$(".qx-filter-tag.is-active")).toBeNull();
@@ -395,12 +395,12 @@ describe("list boards", () => {
     // @tg: verifies:: [[openspec:list-boards#Tag pills#Tag pill]]
     it("sets and clears the tag filter", async () => {
       const h = await setup({ files: { Home: "- [ ] a #work\n- [ ] b" }, settings: ALL });
-      await h.click(h.byText(".qx-filter-tag", "#work"));
+      await h.click(h.byText(".qx-filter-tag", "work"));
       expect(h.titles(h.board)).toEqual(["a"]);
-      expect(h.byText(".qx-filter-tag", "#work").classList).toContain("is-active");
-      await h.click(h.byText(".qx-filter-tag", "#work"));
+      expect(h.byText(".qx-filter-tag", "work").classList).toContain("is-active");
+      await h.click(h.byText(".qx-filter-tag", "work"));
       expect(h.titles(h.board)).toEqual(["a", "b"]);
-      expect(h.byText(".qx-filter-tag", "#work").classList).not.toContain("is-active");
+      expect(h.byText(".qx-filter-tag", "work").classList).not.toContain("is-active");
     });
 
     // @tg: verifies:: [[openspec:list-boards#Tag pills#Top eight tags]]
@@ -409,7 +409,7 @@ describe("list boards", () => {
       for (let i = 1; i <= 10; i++) for (let n = 0; n < i; n++) lines.push(`- [ ] t${i}-${n} #tag${i}`);
       for (let n = 0; n < 20; n++) lines.push(`- [x] old${n} #closed ✅ 2026-12-01`);
       const h = await setup({ files: { Home: lines.join("\n") }, settings: ALL });
-      expect(h.$$(".qx-filter-tag").map(text)).toEqual(["#tag10", "#tag9", "#tag8", "#tag7", "#tag6", "#tag5", "#tag4", "#tag3"]);
+      expect(h.$$(".qx-filter-tag").map(text)).toEqual(["tag10", "tag9", "tag8", "tag7", "tag6", "tag5", "tag4", "tag3"]);
       const pills = h.$$(".qx-filter-pill, .qx-filter-tag");
       const firstTag = pills.findIndex((p) => p.classList.contains("qx-filter-tag"));
       expect(pills.slice(firstTag).every((p) => p.classList.contains("qx-filter-tag"))).toBe(true);

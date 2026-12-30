@@ -1081,7 +1081,7 @@ describe("statistics and reports", () => {
       await h.click(h.$(".qx-task-list", h.row("w"))!, { shiftKey: true });
       expect(h.ctx.filters.map((f) => f.value)).toEqual(["x", "Work"]);
       await h.click(h.railItem("Statistics"));
-      expect(h.$$(".qx-filterbar .qx-filter-pill").map(text)).toEqual(["#x ×", "Work ×"]);
+      expect(h.$$(".qx-filterbar .qx-filter-pill").map(text)).toEqual(["x ×", "Work ×"]);
       expect(kpiVal(h, "Open tasks")).toBe("1");
       await h.click(h.byText(".qx-filterbar .qx-filter-pill", "Work ×"));
       expect(kpiVal(h, "Open tasks")).toBe("2");
@@ -1138,7 +1138,7 @@ describe("statistics and reports", () => {
       expect(tagRows(h)).toEqual(["#x: 5", "#y: 3"]);
       await h.click(tagRow(h, "x"));
       expect(h.ctx.filters).toEqual([{ kind: "tag", value: "x", negated: false }]);
-      expect(h.byText(".qx-filterbar .qx-filter-pill", "#x ×")).toBeTruthy();
+      expect(h.byText(".qx-filterbar .qx-filter-pill", "x ×")).toBeTruthy();
       expect(summary(h)).toBe("5 done");
       expect(tagRows(h)).toEqual(["#x: 5"]);
     });
@@ -1176,7 +1176,7 @@ describe("statistics and reports", () => {
       await h.click(tab(h, "Tags"));
       await h.click(tagRow(h, "habit"), { ctrlKey: true });
       expect(h.ctx.filters).toEqual([{ kind: "tag", value: "habit", negated: true }]);
-      expect(h.byText(".qx-filterbar .qx-filter-pill", "-#habit ×")).toBeTruthy();
+      expect(h.byText(".qx-filterbar .qx-filter-pill", "-habit ×")).toBeTruthy();
       expect(summary(h)).toBe("1 done");
     });
 

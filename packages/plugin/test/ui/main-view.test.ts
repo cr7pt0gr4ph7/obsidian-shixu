@@ -629,7 +629,7 @@ describe("main view", () => {
       expect(h.titles().sort()).toEqual(["Lost invoice", "Paid invoice", "Send invoice"]);
 
       await h.click(h.$(".qx-search-clear")!);
-      await h.click(h.byText(".qx-filter-pill", "#billing"));
+      await h.click(h.byText(".qx-filter-pill", "billing"));
       expect(h.titles()).toEqual(["Send invoice"]);
     });
 
@@ -939,7 +939,7 @@ describe("main view", () => {
       await h.click(h.railItem("My day"));
       await h.click(h.$(".qx-task-tag", h.row("a"))!);
       expect(h.titles()).toEqual(["a"]);
-      expect(h.byText(".qx-filterbar .qx-filter-pill", "#x ×")).toBeTruthy();
+      expect(h.byText(".qx-filterbar .qx-filter-pill", "x ×")).toBeTruthy();
       expect(h.$(".qx-rail-tag-clear")).not.toBeNull();
       await h.click(h.$(".qx-rail-tag-clear")!);
       expect(h.titles().sort()).toEqual(["a", "b"]);
@@ -986,7 +986,7 @@ describe("main view", () => {
       await h.click(h.railItem("project"));
       expect(h.ctx.section).toBe("stats");
       expect(h.$(".qx-stats")).not.toBeNull();
-      expect(h.byText(".qx-filterbar .qx-filter-pill", "#project ×")).toBeTruthy();
+      expect(h.byText(".qx-filterbar .qx-filter-pill", "project ×")).toBeTruthy();
     });
 
     // @tg: verifies:: [[openspec:main-view#Tag filter#Tag pill and clear button]]
@@ -994,7 +994,7 @@ describe("main view", () => {
       const h = await setup({ files: { Home: "- [ ] a #project 📅 2026-12-05\n- [ ] b 📅 2026-12-05" } });
       await h.click(h.railItem("project"));
       expect(h.titles(h.$(".qx-day-card-body")!)).toEqual(["a"]);
-      const pill = h.byText(".qx-filterbar .qx-filter-pill", "#project ×");
+      const pill = h.byText(".qx-filterbar .qx-filter-pill", "project ×");
       const clear = h.$(".qx-rail-tag-clear")!;
       expect(clear).not.toBeNull();
       await h.click(how === "pill" ? pill : clear);
@@ -1119,7 +1119,7 @@ describe("main view", () => {
         await h.click(chip(h, "w1", ".qx-task-list"), { shiftKey: true });
         expect(h.ctx.filters).toEqual([tag("x"), list("Work")]);
         expect(h.titles()).toEqual(["w1"]);
-        expect(h.$$(".qx-filterbar .qx-filter-pill").map((el) => text(el))).toEqual(["#x ×", "Work ×"]);
+        expect(h.$$(".qx-filterbar .qx-filter-pill").map((el) => text(el))).toEqual(["x ×", "Work ×"]);
         expect(h.detail).toBeNull();
       });
 
@@ -1153,12 +1153,12 @@ describe("main view", () => {
         await h.click(chip(h, "w1"), { shiftKey: true, ctrlKey: true });
         expect(h.ctx.filters).toEqual([list("Work"), tag("x", true)]);
         expect(h.titles()).toEqual(["w2"]);
-        await h.click(h.byText(".qx-filterbar .qx-filter-pill", "-#x ×"));
+        await h.click(h.byText(".qx-filterbar .qx-filter-pill", "-x ×"));
         await h.click(chip(h, "w1"), { shiftKey: true });
         expect(h.ctx.filters).toEqual([list("Work"), tag("x")]);
         await h.click(chip(h, "w1"), { shiftKey: true, ctrlKey: true });
         expect(h.ctx.filters).toEqual([list("Work"), tag("x", true)]);
-        expect(h.$$(".qx-filterbar .qx-filter-pill").map((el) => text(el))).toEqual(["Work ×", "-#x ×"]);
+        expect(h.$$(".qx-filterbar .qx-filter-pill").map((el) => text(el))).toEqual(["Work ×", "-x ×"]);
       });
 
       // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Several lists]]
@@ -1192,7 +1192,7 @@ describe("main view", () => {
       await h.click(h.$(".qx-task-tag", h.row("a"))!, { ctrlKey: true });
       expect(h.ctx.filters).toEqual([NEG_X]);
       expect(h.titles().filter((t) => t !== "child").sort()).toEqual(["b", "c", "parent"]);
-      const pill = h.byText(".qx-filterbar .qx-filter-pill", "-#x ×");
+      const pill = h.byText(".qx-filterbar .qx-filter-pill", "-x ×");
       expect(pill.classList).toContain("is-negated");
       expect(h.detail).toBeNull();
       // The sidebar's tag entry stays off: it shows the tag filtered for, not against
@@ -1289,10 +1289,34 @@ describe("main view", () => {
       ];
       await settle();
       expect(h.titles()).toEqual(["c"]);
-      expect(h.$$(".qx-filterbar .qx-filter-pill").map((el) => text(el))).toEqual(["#x ×", "Work ×"]);
+      expect(h.$$(".qx-filterbar .qx-filter-pill").map((el) => text(el))).toEqual(["x ×", "Work ×"]);
       await h.click(h.byText(".qx-filterbar .qx-filter-pill", "Work ×"));
       expect(h.ctx.filters).toEqual([{ kind: "tag", value: "x", negated: false }]);
       expect(h.titles().sort()).toEqual(["a", "c"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Filter pills#Icons of the pills]]
+    // @tg: verifies:: [[openspec:main-view#Filter pills#Colors of the pills]]
+    it("shows with an icon and a class for the color what a pill filters by", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] report a 📅 2026-12-05", Work: "- [ ] c 📅 2026-12-05" },
+        settings: { contexts: [{ name: "Office", tags: [{ tag: "office", includeSubtags: true }], color: "blue", icon: "briefcase" }], activeContext: "Office" },
+      });
+      h.ctx.filters = [
+        { kind: "tag", value: "x", negated: true },
+        { kind: "list", value: "Work", negated: false },
+      ];
+      h.ctx.query = "report";
+      await settle();
+      const pills = h.$$(".qx-filterbar .qx-filter-pill");
+      expect(pills.map((el) => [text(el), h.$(".qx-filter-ic", el)?.dataset.icon])).toEqual([
+        ["Office ×", "shapes"],
+        ["-x ×", "hash"],
+        ["Work ×", "folder-open"],
+        ['"report" ×', "search"],
+      ]);
+      expect(pills.map((el) => ["context", "tag", "list", "query"].filter((k) => el.classList.contains(`qx-filter-${k}`)))).toEqual([["context"], ["tag"], ["list"], ["query"]]);
+      expect(pills.map((el) => el.classList.contains("is-negated"))).toEqual([false, true, false, false]);
     });
 
     // @tg: verifies:: [[openspec:main-view#Filter pills#Pill tooltips]]
@@ -1305,7 +1329,7 @@ describe("main view", () => {
       h.ctx.query = "report";
       await settle();
       expect(h.$$(".qx-filterbar .qx-filter-pill").map((el) => [text(el), el.getAttribute("aria-label")])).toEqual([
-        ["-#x ×", "Remove '-#x' filter"],
+        ["-x ×", "Remove '-#x' filter"],
         ["Work ×", "Remove 'Work' filter"],
         ['"report" ×', "Remove 'report' filter"],
       ]);
@@ -1314,9 +1338,9 @@ describe("main view", () => {
     // @tg: verifies:: [[openspec:main-view#Filter pills#Tooltip of an active tag pill]]
     it("gives the active tag pill of the list boards a tooltip", async () => {
       const h = await setup({ files: { Home: "- [ ] a #x\n- [ ] b #y" }, settings: { defaultSection: "all" } });
-      await h.click(h.byText(".qx-filter-pill", "#x"));
-      expect(h.byText(".qx-filter-pill", "#x").getAttribute("aria-label")).toBe("Remove '#x' filter");
-      expect(h.byText(".qx-filter-pill", "#y").getAttribute("aria-label")).toBeNull();
+      await h.click(h.byText(".qx-filter-pill", "x"));
+      expect(h.byText(".qx-filter-pill", "x").getAttribute("aria-label")).toBe("Remove '#x' filter");
+      expect(h.byText(".qx-filter-pill", "y").getAttribute("aria-label")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:main-view#Filter pills#List pill in the list boards]]
@@ -1325,7 +1349,7 @@ describe("main view", () => {
       h.ctx.filters = [{ kind: "list", value: "Work", negated: false }];
       await settle();
       const pills = h.$$(".qx-filterbar .qx-filter-pill").map((el) => text(el));
-      expect(pills.slice(-2)).toEqual(["#x", "Work ×"]);
+      expect(pills.slice(-2)).toEqual(["x", "Work ×"]);
       expect(h.titles()).toEqual(["c"]);
       await h.click(h.byText(".qx-filterbar .qx-filter-pill", "Work ×"));
       expect(h.ctx.filters).toEqual([]);
@@ -1406,7 +1430,7 @@ describe("main view", () => {
       const h = await setup({ files });
       h.ctx.filters = [x(true)];
       await settle();
-      await h.contextmenu(pill(h, "-#x ×"));
+      await h.contextmenu(pill(h, "-x ×"));
       expect(h.menu.layout()).toEqual(entries);
       expect(h.menu.items.filter((i) => i.isLabel).map((i) => i.title)).toEqual(["#x", "Modify filter"]);
       expect(h.menuItem("Hide tasks with this tag").checked).toBe(true);
@@ -1418,7 +1442,7 @@ describe("main view", () => {
       const h = await setup({ files, settings: { defaultSection: "all" } });
       h.ctx.filters = [work];
       await settle();
-      await h.contextmenu(pill(h, "#x"));
+      await h.contextmenu(pill(h, "x"));
       expect(h.menu.layout()).toEqual(entries);
       expect(h.ctx.filters).toEqual([work]);
       await h.chooseMenu("Hide tasks with this tag");
@@ -1427,7 +1451,7 @@ describe("main view", () => {
     });
 
     // @tg: verifies:: [[openspec:main-view#Tag pill menu#Long-press on a tag pill]]
-    it.each([["day", "#x ×"], ["all", "#x"]])("opens on a long-press in %s and keeps the filter", async (defaultSection, label) => {
+    it.each([["day", "x ×"], ["all", "x"]])("opens on a long-press in %s and keeps the filter", async (defaultSection, label) => {
       const h = await setup({ files, coarse: true, settings: { defaultSection } });
       h.ctx.filters = [x()];
       await settle();
@@ -1503,7 +1527,7 @@ describe("main view", () => {
       expect([idle.display, hover.display]).toEqual(["flex", "flex"]);
       expect([idle.gridArea, hover.gridArea]).toEqual([idle.gridArea, idle.gridArea]);
       expect(clearAll(h).getAttribute("aria-label")).toBeNull();
-      await h.click(h.byText(".qx-filter-pill", "#x"));
+      await h.click(h.byText(".qx-filter-pill", "x"));
       expect(clearAll(h).disabled).toBe(false);
     });
   });
@@ -1990,7 +2014,7 @@ describe("main view", () => {
     it("presets the shown list and the active tag", async () => {
       const h = await setup({ files: { Home: "- [ ] a #errand", Work: "- [ ] b" } });
       await h.click(h.railItem("Home"));
-      await h.click(h.byText(".qx-filter-pill", "#errand"));
+      await h.click(h.byText(".qx-filter-pill", "errand"));
       h.root.focus();
       await h.press("n", {}, h.root);
       const m = h.modal.contentEl;

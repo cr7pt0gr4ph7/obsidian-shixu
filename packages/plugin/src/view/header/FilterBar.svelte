@@ -147,7 +147,7 @@
           oncontextmenu={(ev) => openPillMenu("tag", item.tag, ev)}
           onclick={() => toggleTag(item.tag)}
         >
-          #{item.tag}
+          <span class="qx-filter-ic" {@attach icon("hash")}></span>{item.tag}
         </button>
       {/each}
     {/if}
@@ -160,7 +160,7 @@
           {@attach tooltip(item.active ? tr("view.clearContext") : undefined)}
           onclick={() => toggleContext(item)}
         >
-          {item.label}
+          <span class="qx-filter-ic" {@attach icon("shapes")}></span>{item.label}
         </button>
       {/each}
     {/if}
@@ -178,19 +178,21 @@
     {@render contextPill()}
     {@render filterPills(ctx.filters)}
     {#if ctx.query && ctx.section !== "stats"}
-      <button class="qx-filter-pill is-active" {@attach tooltip(tr("view.removeFilterTip", { filter: ctx.query }))} onclick={clearQuery}>{tr("view.queryPill", { query: ctx.query })}</button>
+      <button class="qx-filter-pill qx-filter-query is-active" {@attach tooltip(tr("view.removeFilterTip", { filter: ctx.query }))} onclick={clearQuery}
+        ><span class="qx-filter-ic" {@attach icon("search")}></span>{tr("view.queryPill", { query: ctx.query })}</button
+      >
     {/if}
   </div>
 {/if}
 
 {#snippet contextPill()}
   {#if chosenContext !== null}
-    <button class="qx-filter-pill qx-filter-context is-active" {@attach tooltip(tr("view.clearContext"))} onclick={() => void ctx.setActiveContext(null)}>{chosenContext} ×</button>
+    <button class="qx-filter-pill qx-filter-context is-active" {@attach tooltip(tr("view.clearContext"))} onclick={() => void ctx.setActiveContext(null)}><span class="qx-filter-ic" {@attach icon("shapes")}></span>{chosenContext} ×</button>
   {/if}
 {/snippet}
 
 {#snippet filterPills(list: ViewFilter[])}
-  <!-- Goal pills after the tag and list pills -->
+  <!-- Goal pills after the tag and list pills. An icon shows what a tag or list pill filters by; the tooltip keeps the `#` -->
   {#each [...list].sort((a, b) => (a.kind === "goal" ? 1 : 0) - (b.kind === "goal" ? 1 : 0)) as f (`${f.kind}:${f.negated}:${f.value}`)}
     <button
       class="qx-filter-pill is-active"
@@ -201,7 +203,8 @@
       {@attach tooltip(tr("view.removeFilterTip", { filter: filterLabel(f) }))}
       {@attach f.kind !== "goal" && longPress((pos) => openPillMenu(f.kind, f.value, pos))}
       oncontextmenu={(ev) => openPillMenu(f.kind, f.value, ev)}
-      onclick={() => clearFilter(f)}>{filterLabel(f)} ×</button
+      onclick={() => clearFilter(f)}
+      >{#if f.kind === "goal"}{filterLabel(f)}{:else}{f.negated ? "-" : ""}<span class="qx-filter-ic" {@attach icon(f.kind === "tag" ? "hash" : "folder-open")}></span>{f.value}{/if} ×</button
     >
   {/each}
 {/snippet}

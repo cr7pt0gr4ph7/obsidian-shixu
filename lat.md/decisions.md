@@ -2340,6 +2340,12 @@ Showing an empty shelf during a drag, as a target: the board would jump the mome
 
 "Custom" in "Recurring" stands for no single rule and takes nothing. In "Waiting for" only the person whose card the task came from is replaced, so a task that waits for several people keeps the others.
 
+## Filter pills colored by type
+
+An active pill of the filter bar is blue for a tag, amber for a list, purple for a context and teal for the search, next to its icon, so mixed filters can be told apart at a glance. Blue and amber were asked for by the user.
+
+Purple and teal are the list colors of the palette furthest from blue, amber and the red of negated filters. A negated pill stays red whatever its type, since hiding tasks matters more than the type, which its icon still shows. Inactive pills stay gray, so color means "this narrows the board". Quick filters and goal pills keep the blue. The inks are darker than the palette's colors in the light theme and lighter in the dark one, to stay readable at 12 px.
+
 ## A notice only for tasks that a filter hides
 
 After a change, one notice names a task that was shown and is now hidden by the search, a filter, the context or "Hide completed", because it otherwise seems lost. A task that left the board for another reason gives none.

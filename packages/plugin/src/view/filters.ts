@@ -40,7 +40,7 @@ export function sameFilter(a: ViewFilter, b: ViewFilter): boolean {
   return a.kind === b.kind && a.value === b.value && a.negated === b.negated;
 }
 
-/** Label of a filter as shown in the filter bar: `#tag`, `List`, `◎ Goal`, `-#tag`, `-List` or `-◎ Goal` */
+/** A filter as plain text: `#tag`, `List`, `◎ Goal`, `-#tag`, `-List` or `-◎ Goal`. Tag and list pills show an icon instead of the `#` */
 export function filterLabel(f: ViewFilter): string {
   return (f.negated ? "-" : "") + (f.kind === "tag" ? "#" : f.kind === "goal" ? "◎ " : "") + f.value;
 }

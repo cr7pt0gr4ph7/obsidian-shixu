@@ -507,6 +507,7 @@ describe("contexts", () => {
     it("ends the filter bar of All with a separator and the contexts, then Unassigned", async () => {
       const h = await setup({ files: { Inbox: "- [ ] a #work" }, settings: { contexts: [WORK, HOME], defaultSection: "all" } });
       expect(pills(h).map(text)).toEqual(["Work", "Home", "Unassigned"]);
+      expect(pills(h).map((el) => h.$(".qx-filter-ic", el)?.dataset.icon)).toEqual(["shapes", "shapes", "shapes"]);
       const bar = [...h.$(".qx-filterbar")!.children];
       const first = bar.indexOf(pills(h)[0]);
       expect(bar[first - 1].classList).toContain("qx-filter-sep");
@@ -575,10 +576,10 @@ describe("contexts", () => {
       const h = await setup({ files: { Inbox: "- [ ] a #work #urgent 📅 2026-12-05" }, settings: { contexts: [WORK], activeContext: "Work", defaultSection: "week" } });
       h.ctx.activeTag = "urgent";
       await settle();
-      expect(pills(h).map(text)).toEqual(["Work ×", "#urgent ×"]);
+      expect(pills(h).map(text)).toEqual(["Work ×", "urgent ×"]);
       await h.click(pills(h)[0]);
       expect(h.saved.activeContext).toBeNull();
-      expect(pills(h).map(text)).toEqual(["#urgent ×"]);
+      expect(pills(h).map(text)).toEqual(["urgent ×"]);
     });
 
     // @tg: verifies:: [[openspec:contexts#Pill of the chosen context#Pill for Unassigned]]
