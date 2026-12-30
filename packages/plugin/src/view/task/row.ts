@@ -15,6 +15,7 @@ import {
   batchEditDetails,
   batchFail,
   batchHasOpen,
+  batchModifyTags,
   batchMoveToList,
   batchPostponeOneWeek,
   batchReopen,
@@ -30,6 +31,7 @@ import {
   deleteTask,
   duplicateTask,
   markFailed,
+  modifyTags,
   moveToDate,
   moveToDay,
   moveToList,
@@ -213,6 +215,7 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
   }
 
   menu.addSeparator();
+  addModifyTags(menu, () => modifyTags(ctx, t, "menu"));
   const others = ctx.store.lists.filter((l) => l.name !== list.name);
   addMoveToList(ctx, menu, others, [t], (name) => void moveToList(ctx, t.id, name, "menu"));
   // @tg: implements:: [[openspec:task-operations#Duplicating tasks]]
@@ -232,6 +235,11 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
   menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => void openInFile(ctx, t.id)));
   menu.addItem((m) => m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(() => deleteTask(ctx, t, "menu")));
   return menu;
+}
+
+/** "Modify tags…", which opens the tags of the task or the selection in a dialog */
+function addModifyTags(menu: Menu, open: () => void) {
+  menu.addItem((m) => m.setTitle(tr("view.modifyTags")).setIcon("tags").onClick(open));
 }
 
 /** "Move to list…", which opens the list picker with `lists`; nothing without a list to move to */
@@ -287,6 +295,7 @@ export function batchTaskMenu(ctx: QxViewContext): Menu {
   // Lists that hold every selected task are left out: moving there would change nothing
   const targets = ctx.store.lists.filter((l) => !tasks.every((h) => h.list === l));
   menu.addSeparator();
+  addModifyTags(menu, () => batchModifyTags(ctx));
   addMoveToList(ctx, menu, targets, tasks.map((h) => h.task), (name) => void batchMoveToList(ctx, name));
   menu.addItem((m) => m.setTitle(tr("view.duplicate")).setIcon("copy-plus").onClick(() => void batchDuplicate(ctx)));
 

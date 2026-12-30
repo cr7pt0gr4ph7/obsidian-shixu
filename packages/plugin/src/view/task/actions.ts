@@ -3,7 +3,7 @@
 import { Notice } from "obsidian";
 import { addDays, fmtDate, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
 import { tr } from "@quiet-tasks/i18n";
-import type { BatchEdit } from "@quiet-tasks/task-store/batchEdit";
+import type { BatchEdit, SetEdit } from "@quiet-tasks/task-store/batchEdit";
 import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
@@ -11,6 +11,7 @@ import type { ChangeVia } from "#obsidian-plugin/features/hints/events";
 import { reportChange, reportMove, reportReschedule, reportToggle, rescheduleValue } from "#obsidian-plugin/view/hints/report";
 import { batchSelection, runBatch, runBatchOn } from "./batchSelect";
 import { BatchDetailModal } from "#obsidian-plugin/view/modals/batchDetail";
+import { ModifyTagsModal } from "#obsidian-plugin/view/modals/modifyTags";
 import { withUndoNotice } from "#obsidian-plugin/view/undoNotice";
 import type { TaskStatus } from "#obsidian-plugin/statuses";
 import { boxLabel, isOpenStatus } from "#obsidian-plugin/statuses";
@@ -109,6 +110,16 @@ export async function deleteTask(ctx: TaskHost, t: TaskNode, via: ChangeVia): Pr
   // The usual menu leaves batch mode on; a deleted task, and its subtasks, drop out of every view's selection
   ctx.forgetTasks(gone);
   if (!undoShown) new Notice(tr("common.deleted"));
+}
+
+/** "Modify tags…": open the tags of the task in a dialog; its "Apply" is one undo step */
+// @tg: implements:: [[openspec:task-detail#Modify tags dialog]]
+export function modifyTags(ctx: TaskHost, t: TaskNode, via: ChangeVia) {
+  const apply = (tags: SetEdit) => {
+    reportChange(t.id, "edit", via);
+    void noticed(ctx, via, () => ctx.store.batchEdit([t.id], { tags }));
+  };
+  new ModifyTagsModal(ctx.app, ctx.store, [t.id], apply).open();
 }
 
 /** "Duplicate": an open copy of the task right after it (see `TaskStore.duplicateTasks`); the drawer stays as it is */
@@ -223,6 +234,16 @@ export function batchEditDetails(ctx: QxViewContext) {
   const apply = (edit: BatchEdit) =>
     void runBatchOn(ctx, ids, (sel) => ctx.store.batchEdit(sel, edit), (n) => tr("view.editedTasks", { count: n }), { action: { action: "edit" } });
   new BatchDetailModal(ctx.app, ctx.store, ids, apply).open();
+}
+
+/** "Modify tags…" of the selection: the tags of all selected tasks in one dialog; its "Apply" is the batch action */
+// @tg: implements:: [[openspec:task-detail#Modify tags dialog]]
+export function batchModifyTags(ctx: QxViewContext) {
+  const ids = batchSelection(ctx);
+  if (!ids.length) return;
+  const apply = (tags: SetEdit) =>
+    void runBatchOn(ctx, ids, (sel) => ctx.store.batchEdit(sel, { tags }), (n) => tr("view.editedTasks", { count: n }), { action: { action: "edit" } });
+  new ModifyTagsModal(ctx.app, ctx.store, ids, apply).open();
 }
 
 /** Give every selected task a copy right after it; a selected subtask of a selected task is copied with its parent */

@@ -5583,6 +5583,18 @@ Until that gesture exists, tasks are reordered on phones and tablets only with t
 
 </consequence>
 
+## Tags dialog in the task menu
+
+"Modify tags…" opens the tags in a dialog that saves on "Apply", the same one for a single task and for a batch selection. The user asked for an entry that shows, adds and removes tags with autocompletion.
+
+As in [[decisions#Batch details apply at once]], nothing changes before "Apply". It is an exception from [[decisions#Task menu without a second way to do things]], as the detail drawer edits tags too. A single task could save each tag at once, as the drawer does, but then the same dialog would behave in two ways, and each tag would be an undo step.
+
+<option outcome="rejected">
+
+A submenu that checks and unchecks tags: it has no field to type in, so no autocompletion and no new tags.
+
+</option>
+
 ## Choosing an older action undoes the newer ones too
 
 In the list at the header's "Undo" button, choosing an action undoes it and every action above it, as the undo lists of word processors do. The list highlights them and counts them before the click.

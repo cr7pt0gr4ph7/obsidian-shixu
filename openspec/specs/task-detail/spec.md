@@ -916,6 +916,52 @@ without a change. Batch mode and the selection SHALL be kept, also after "Apply"
 - **WHEN** the user types `soon` in "Estimate"
 - **THEN** a notice is shown, the input shows 1 hour again and "Apply" is disabled
 
+### Requirement: Modify tags dialog
+
+"Modify tags…" in the task menu SHALL open a small dialog that names the task and shows its tags as pills with a
+`×`, and an input that adds a tag, with the suggestions of "Tag suggestions". In the menu of a batch selection the
+dialog SHALL be titled "Modify tags of 3 tasks" (with the number of selected tasks), name the tasks and show the
+tags as the batch details do (see "Tags, goals, blockers and people of several tasks"): a tag only some tasks have
+shows their number and can be added to every task. Nothing SHALL change until "Apply", which SHALL be disabled
+while there is no change and no typed text; a tag typed but not entered yet SHALL count, and an invalid one SHALL
+show a notice and keep the dialog open. Enter SHALL add the typed tag, and apply when the input is empty;
+Ctrl/Cmd+Enter SHALL apply. "Cancel" and Escape SHALL change nothing. All changes of one apply SHALL be one undo
+step; for a selection, batch mode SHALL stay on with the same tasks selected and a notice SHALL report how many
+tasks were changed. The dialog SHALL close when none of the tasks exists any more.
+
+#### Scenario: Add and remove tags of a task
+- **GIVEN** the task `a` with `#home #old`, and the tag `work` on another task
+- **WHEN** the user chooses "Modify tags…" in the menu of `a`, clicks `×` on `#old`, types `wo` and picks `work`
+- **THEN** the task still has `#home #old`
+- **WHEN** the user clicks "Apply"
+- **THEN** the dialog closes and the task has `#home #work`
+- **WHEN** the user undoes once
+- **THEN** the task has `#home #old` again
+
+#### Scenario: Modify the tags of a selection
+- **GIVEN** batch mode with a (`#both #one`) and b (`#both`) selected
+- **WHEN** the user chooses "Modify tags…" in the menu of the selection
+- **THEN** the dialog "Modify tags of 2 tasks" shows "1/2" at `#one` and no number at `#both`
+- **WHEN** the user clicks `+` on `#one`, `×` on `#both`, adds `new` and applies
+- **THEN** both tasks have `#one #new`, the notice reads "Changed 2 tasks", one undo takes all of it back, and batch mode stays on with both selected
+
+#### Scenario: Modify tags with the keyboard
+- **WHEN** the user types `trip` in the dialog and presses Enter twice
+- **THEN** the first Enter shows `#trip` as a pill to be added, and the second one applies it and closes the dialog
+
+#### Scenario: Typed tag counts
+- **WHEN** the user types `trip` and clicks "Apply"
+- **THEN** the task has the tag `#trip`
+
+#### Scenario: Invalid typed tag
+- **WHEN** the user types `123` and clicks "Apply"
+- **THEN** a notice says the tag is invalid, the dialog stays open and no task is changed
+
+#### Scenario: Cancel the dialog
+- **GIVEN** the user clicked `×` on a tag in the dialog
+- **WHEN** the user clicks "Cancel" or presses Escape
+- **THEN** the task keeps the tag
+
 ### Requirement: Time in the drawer
 
 The drawer SHALL have a "Time" row with the inputs "Estimate" and "Spent", showing the task's own
