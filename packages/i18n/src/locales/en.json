@@ -442,6 +442,7 @@
     "keepOpen": "Leave the \"New Task\" dialog open after creating the task",
     "dateDuration": "Date & duration",
     "customColor": "Choose a custom color",
+    "randomColor": "Randomize colors",
     "defaultDate": "Default date",
     "defaultDay": "Or on a date",
     "defaultDayPassed": "This date has passed. New tasks start without a date.",

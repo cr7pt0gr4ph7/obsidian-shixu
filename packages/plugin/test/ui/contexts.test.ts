@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/contexts/spec.md
 import { describe, expect, it } from "vitest";
+import { PALETTE } from "@quiet-tasks/task-store/lists/appearance";
 import type { TaskContext } from "@quiet-tasks/task-views/contexts";
 import { Harness, settle, setup, text } from "./harness";
 import { line, WORK } from "./helpers";
@@ -732,6 +733,15 @@ describe("contexts", () => {
       const ic = contextItem(h, "Work").querySelector<HTMLElement>(".qx-list-ic")!;
       expect(ic.classList).toContain("c-rose");
       expect(ic.dataset.icon).toBe("rocket");
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context color and icon#Random context color]]
+    it("saves another theme color after Randomize colors", async () => {
+      const h = await setup({ settings: { contexts: [WORK] } });
+      await contextMenu(h, "Work", "Edit context");
+      await h.click(h.modal.contentEl.querySelector('.qx-appear-random')!);
+      await h.click(h.button("Save", h.modal.contentEl));
+      expect(PALETTE.filter((c) => c !== "blue")).toContain(h.saved.contexts[0].color);
     });
 
     // @tg: verifies:: [[openspec:contexts#Context color and icon#Icon opens Edit context]]

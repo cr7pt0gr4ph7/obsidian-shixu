@@ -1,8 +1,8 @@
 <script lang="ts">
-  // Color and icon picker of the list appearance and context dialogs: theme colors, a custom color (system picker) and icons
+  // Color and icon picker of the list appearance and context dialogs: theme colors, a custom color (system picker), a random color and icons
   import { tick } from "svelte";
   import { tr } from "@quiet-tasks/i18n";
-  import { ICONS_PER_PAGE, isHexColor, LIST_ICONS, listColorClass, listColorVar, normalizeHexColor, PALETTE } from "@quiet-tasks/task-store/lists/appearance";
+  import { ICONS_PER_PAGE, isHexColor, LIST_ICONS, listColorClass, listColorVar, normalizeHexColor, PALETTE, randomColor } from "@quiet-tasks/task-store/lists/appearance";
   import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import { colorName } from "./modals";
@@ -30,7 +30,7 @@
   }
 
   /** Tooltip of the custom swatch: "Choose a custom color", then the custom color and the items with the same hex color on a second line */
-  // @tg: implements:: [[openspec:task-lists#Custom color in the list appearance dialog]] {reviewed: "fp:229712875dd8"}
+  // @tg: implements:: [[openspec:task-lists#Custom color in the list appearance dialog]] {reviewed: "fp:7bb22ffa3396"}
   function customTitle(): string {
     if (!custom) return tr("modal.customColor");
     const hex = normalizeHexColor(custom);
@@ -87,7 +87,7 @@
   const isCustom = $derived(custom !== null && color === custom);
   const colorStop = $derived(isCustom ? PALETTE.length : Math.max(0, PALETTE.indexOf(color)));
 
-  const radios = (palette: HTMLElement) => [...palette.querySelectorAll<HTMLButtonElement>("button")];
+  const radios = (palette: HTMLElement) => [...palette.querySelectorAll<HTMLButtonElement>("button[role=radio]")];
 
   /** The move of an arrow key in a palette, whose key press is then used up; null if there is none */
   function moveOf(ev: KeyboardEvent & { currentTarget: HTMLElement }) {
@@ -153,6 +153,7 @@
     >
     <input class="qx-appear-picker" type="color" tabindex="-1" aria-hidden="true" bind:this={picker} oninput={onPicked} onchange={onPicked} />
   </span>
+  <IconButton class="qx-appear-random" icon="refresh-cw" tip={tr("modal.randomColor")} onclick={() => (color = randomColor(color))} />
 </div>
 <div class="qx-appear-sec-title qx-appear-icon-head">
   {tr("modal.icon")}

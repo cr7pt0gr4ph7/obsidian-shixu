@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/task-lists/spec.md
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Harness } from "./harness";
 import { MEMOS, settle, setup, text, TASKS } from "./harness";
 import { deletedFile } from "./history";
@@ -826,6 +826,45 @@ describe("task lists", () => {
     function icon(h: Harness, name: string) {
       return railEntry(h, name).querySelector<HTMLElement>(".qx-list-ic")!;
     }
+  });
+
+  describe("random color", () => {
+    const m = (h: Harness) => h.modal.contentEl;
+    const button = (h: Harness) => m(h).querySelector<HTMLElement>(".qx-appear-random")!;
+    afterEach(() => void vi.restoreAllMocks());
+
+    // @tg: verifies:: [[openspec:task-lists#Random color in the list appearance dialog#Pick a random color]]
+    it("selects another theme color from the button after the custom swatch, previews it and saves it on Apply", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { ...ALL, listColors: { Home: "blue" } } });
+      await listMenu(h, "Home", "Edit list");
+      expect(button(h).getAttribute("aria-label")).toBe("Randomize colors");
+      expect(button(h).dataset.icon).toBe("refresh-cw");
+      expect(button(h).previousElementSibling!.querySelector(".qx-appear-custom")).not.toBeNull();
+      expect(button(h).nextElementSibling).toBeNull();
+
+      const random = vi.spyOn(Math, "random");
+      // The lowest and the highest value reach both ends of the other colors, and the selected one is skipped
+      for (const [value, color] of [[0, "green"], [0, "blue"], [0.9999, "slate"], [0.9999, "emerald"]] as const) {
+        random.mockReturnValue(value);
+        await h.click(button(h));
+        expect([...m(h).querySelectorAll(".qx-appear-swatch.is-on")]).toEqual([m(h).querySelector(`.qx-appear-swatch.c-${color}`)]);
+        expect(m(h).querySelector(".qx-appear-badge")!.classList).toContain(`c-${color}`);
+      }
+      expect(h.saved.listColors.Home).toBe("blue");
+      await h.click(h.button("Apply", m(h)));
+      expect(h.saved.listColors.Home).toBe("emerald");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Random color in the list appearance dialog#Random color replaces a custom color]]
+    it("selects a theme color in place of a custom color, which stays on its swatch", async () => {
+      const h = await setup({ files: { [`${TASKS}/Work.md`]: '---\ncolor: "#2563eb"\n---\n# Work\n' }, settings: FM });
+      await listMenu(h, "Work", "Edit list");
+      await h.click(button(h));
+      const on = [...m(h).querySelectorAll<HTMLElement>(".qx-appear-swatch.is-on")];
+      expect(on).toHaveLength(1);
+      expect(on[0].classList).not.toContain("qx-appear-custom");
+      expect(m(h).querySelector<HTMLElement>(".qx-appear-custom")!.style.getPropertyValue("--qx-c")).toBe("#2563eb");
+    });
   });
 
   describe("custom color", () => {
