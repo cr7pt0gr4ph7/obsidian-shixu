@@ -264,7 +264,9 @@ const first = readQuickAdd(quickAdd.start, lang, quickAdd.chips);
   }
   code {
     min-height: 54px;
-    padding: 16px 18px;
+    /* Where the text wraps, it goes on below the box of the task, behind the dash */
+    padding: 16px 18px 16px calc(18px + 2ch);
+    text-indent: -2ch;
     border-radius: 12px;
     background: var(--ink);
     color: #fff;
