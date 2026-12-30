@@ -362,6 +362,9 @@
     ]
   },
   "hints": {
+    "autoPostpone": "you don't have to move overdue tasks to today yourself. Turn on “{{setting}}” to have it done when Obsidian starts and at midnight.",
+    "enableAutoPostpone": "Turn on",
+    "autoPostponeOn": "Overdue tasks now move to today when Obsidian starts and at midnight. To turn this off later, switch off “{{setting}}” in the plugin's settings under “{{group}}”.",
     "typingKeys": "while you type a task, Alt+→ and Alt+← take it one level down or up, and Alt+↑ and Alt+↓ to the previous or next task. Tab and Shift+Tab can change the level too, but then no longer move the focus.",
     "enableTabIndents": "Use Tab and Shift+Tab",
     "tabIndentsOn": "Tab and Shift+Tab now indent tasks. Change this in the plugin's settings under \"Accessibility\".",

@@ -349,6 +349,9 @@
     ]
   },
   "hints": {
+    "autoPostpone": "不必手动把逾期事项移到今天。打开「{{setting}}」后，会在 Obsidian 启动时和午夜自动完成。",
+    "enableAutoPostpone": "打开",
+    "autoPostponeOn": "现在会在 Obsidian 启动时和午夜把逾期事项移到今天。以后如需关闭，可在插件设置的「{{group}}」中关闭「{{setting}}」。",
     "typingKeys": "输入事项时，Alt+→ 和 Alt+← 将其下移或上移一级，Alt+↑ 和 Alt+↓ 将其移到上一个或下一个事项。也可以用 Tab 和 Shift+Tab 改变层级，但它们就不再移动焦点。",
     "enableTabIndents": "使用 Tab 和 Shift+Tab",
     "tabIndentsOn": "现在可用 Tab 和 Shift+Tab 缩进事项。可在插件设置的「无障碍」中更改。",

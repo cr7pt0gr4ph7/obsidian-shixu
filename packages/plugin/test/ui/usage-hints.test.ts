@@ -718,4 +718,101 @@ describe("usage hints", () => {
       expect(card(h)).toBeNull();
     });
   });
+
+  describe("auto-postpone hint", () => {
+    const OFF = { ...ALL, autoPostpone: false };
+    const FILES = { Home: "- [ ] a 📅 2026-12-02\n- [ ] b 📅 2026-12-03\n- [ ] c 📅 2026-12-04\n- [ ] d 📅 2026-12-06" };
+    const buttons = (h: Harness) => [...card(h)!.querySelectorAll("button")].map(text);
+    async function toToday(h: Harness, titles = ["a", "b", "c"]) {
+      for (const t of titles) await menu(h, t, "Move to today");
+    }
+    async function turnedOn(settings = {}) {
+      const h = await setup({ files: FILES, settings: { ...OFF, ...settings } });
+      await toToday(h);
+      await h.click(h.button("Turn on", card(h)!));
+      return h;
+    }
+
+    // @tg: verifies:: [[openspec:usage-hints#Auto-postpone hint#Three overdue tasks moved one by one]]
+    it("offers the setting after three overdue tasks were moved to today", async () => {
+      const h = await setup({ files: FILES, settings: OFF });
+      await toToday(h, ["a", "b"]);
+      expect(card(h)).toBeNull();
+      await toToday(h, ["c"]);
+      expect(card(h)?.dataset.hintId).toBe("auto-postpone");
+      expect(text(card(h))).toContain("Turn on “Move overdue tasks to today”");
+      expect(buttons(h)).toEqual(["Turn on", "Don't show again", "Got it", ""]);
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Auto-postpone hint#Overdue tasks moved as a batch]]
+    it("counts each overdue task of a batch", async () => {
+      const h = await setup({ files: FILES, settings: OFF });
+      await h.click(h.button("Batch"));
+      for (const t of ["a", "b", "c"]) await h.click(line(h.row(t)));
+      await h.click(h.button("Today", h.$(".qx-batchbar")!));
+      expect(card(h)?.dataset.hintId).toBe("auto-postpone");
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Auto-postpone hint#Overdue tasks dragged to today]]
+    it("counts overdue tasks dragged onto today in the timeline", async () => {
+      const h = await setup({ files: FILES, settings: { autoPostpone: false, defaultSection: "day", dayLayout: "board", daySpan: 7, dayStart: "monday" } });
+      for (const t of ["a", "b", "c"]) {
+        const chip = h.$$(".qx-tlb-chip").find((el) => text(el.querySelector(".qx-tlb-title")) === t)!;
+        await h.drag(chip, h.$(".qx-tlb-strip-day[data-date='2026-12-05']")!);
+      }
+      expect(h.file("Home")).not.toMatch(/2026-12-0[234]/);
+      expect(card(h)?.dataset.hintId).toBe("auto-postpone");
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Auto-postpone hint#Turning it on from the hint]]
+    it("turns the setting on and confirms it in the same place", async () => {
+      const h = await turnedOn();
+      expect(h.saved.autoPostpone).toBe(true);
+      expect(h.$$(".qx-hint-card")).toHaveLength(1);
+      expect(text(card(h)!.querySelector(".qx-hint-text"))).toBe(
+        "Overdue tasks now move to today when Obsidian starts and at midnight. To turn this off later, switch off “Move overdue tasks to today” in the plugin's settings under “General”."
+      );
+      expect(buttons(h)).toEqual(["Undo", "Got it", ""]);
+      await h.click(h.button("Got it", card(h)!));
+      expect(card(h)).toBeNull();
+      expect(h.saved.autoPostpone).toBe(true);
+      expect(h.saved.hints.state["auto-postpone"].disabled).toBe("known");
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Auto-postpone hint#Undo turning it on]]
+    it("turns the setting off again with Undo", async () => {
+      const h = await turnedOn();
+      await h.click(h.button("Undo", card(h)!));
+      expect(card(h)).toBeNull();
+      expect(h.saved.autoPostpone).toBe(false);
+      // The moved tasks are not part of it
+      expect(h.file("Home")).not.toMatch(/2026-12-0[234]/);
+      expect(h.plugin.hints.status("auto-postpone").disabledBy).toBe("system");
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Auto-postpone hint#Turned off in the settings while the confirmation is shown]]
+    it("closes the confirmation when the setting is turned off in the settings", async () => {
+      const h = await turnedOn();
+      await h.app.__settingTabs[0].setControlValue("autoPostpone", false);
+      await h.advance(10);
+      expect(card(h)).toBeNull();
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Auto-postpone hint#Tasks that aren't overdue don't count]]
+    it("doesn't count a task that isn't overdue", async () => {
+      const h = await setup({ files: FILES, settings: OFF });
+      await toToday(h, ["a", "d", "b"]);
+      expect(card(h)?.dataset.hintId).not.toBe("auto-postpone");
+    });
+
+    // @tg: verifies:: [[openspec:usage-hints#Auto-postpone hint#Moved, undone and moved again]]
+    it("starts over after an undo", async () => {
+      const h = await setup({ files: FILES, settings: OFF });
+      for (let i = 0; i < 3; i++) {
+        await toToday(h, ["a"]);
+        await h.ctx.doUndo();
+      }
+      expect(card(h)).toBeNull();
+    });
+  });
 });

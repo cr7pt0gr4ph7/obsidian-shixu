@@ -6324,3 +6324,24 @@ The Scope comes before the user's hotkeys: a command bound to Ctrl/Cmd+F does no
 A default hotkey on "Search tasks": it would act everywhere in Obsidian, clash with "Search current file" in notes, and leave "Memos" and "Goals" for "All" instead of using their own search.
 
 </option>
+
+## The auto-postpone hint confirms in its card
+
+After three overdue tasks moved to today by hand, a usage hint offers to turn on "Move overdue tasks to today". A click on "Turn on" shows a second step in the same card, with "Undo" and "Got it".
+
+- motivated_by:: [[decisions#Auto-postpone overdue tasks]] {weight: primary}
+- motivated_by:: [[decisions#Features report events, hints interpret them]]
+
+The setting acts later, at the next start or midnight, so the click itself changes nothing the user could see. The card says what will happen and where to turn it off; the user asked for this second step.
+
+"Undo" turns off only the setting. The tasks moved by hand before are the user's own changes and stay in the undo history. The hint does not come back after "Undo": the user knows the setting then.
+
+Only tasks that automatic postponing would move count, so the hint never promises more than the setting does. The setting is on by default, so "on when loaded" does not retire the hint, unlike the setting of the typing hint; that would retire it for everyone before they turn the setting off.
+
+It comes before the batch hint, whose pattern three moves to today match as well: turning the setting on saves the moves altogether.
+
+<option outcome="rejected">
+
+An Obsidian notice after the click, as the typing hint shows: it goes away by itself and appears elsewhere on the screen.
+
+</option>

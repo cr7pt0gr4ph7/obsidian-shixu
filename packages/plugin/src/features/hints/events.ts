@@ -16,6 +16,13 @@ export type NavVia = "sidebar" | "favorites" | "search" | "filterbar";
 export interface HintEventMap {
   /** One task was changed, one at a time (not through batch mode) */
   "task.changed": { taskId: string; change: TaskChange; value?: string; via: ChangeVia };
+  /**
+   * The user moved a task to today that automatic postponing would have moved, alone or in a batch; `autoPostpone`: the
+   * setting "Move overdue tasks to today" is on
+   */
+  "overdue.movedToToday": { taskId: string; autoPostpone: boolean };
+  /** The setting "Move overdue tasks to today" was changed */
+  "autoPostpone.changed": { on: boolean };
   /** An open task was completed by tapping its circle on a task row; `swipeable`: swipes apply to that row now */
   "row.circleCompleted": { taskId: string; swipeable: boolean };
   /** A task row was swiped: completing or reopening the task, or opening its tray */

@@ -10,7 +10,7 @@ import { tr } from "@quiet-tasks/i18n";
 import type { Goal } from "@quiet-tasks/task-store/goals";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-import { reportChange, reportReschedule, rescheduleValue } from "#obsidian-plugin/view/hints/report";
+import { overdueTasks, reportChange, reportOverdueToToday, reportReschedule, rescheduleValue } from "#obsidian-plugin/view/hints/report";
 import { runBatchOn, type BatchAction } from "./batchSelect";
 import { clearDropMarks, confirmSubtasksToTopLevel, FROM_DAY, listeners, markDrop, MARKS, TASK } from "./dragBase";
 import { setCardEffect, taskDropZone } from "./dropZone";
@@ -195,13 +195,14 @@ export async function dropOnDay(ctx: QxViewContext, taskId: string, group: strin
   const closed = closedOnes(ctx, ids);
   if (closed.all && date > today()) return void new Notice(tr("view.completedNotLater"));
   const due = ctx.store.find(taskId)?.task.due;
+  const overdue = overdueTasks(ctx.store, [taskId]).length > 0;
   const done = tr("view.completionDateSet", { date });
   const n = await dropTasks(ctx, taskId, group, (sel) => ctx.store.dropOnDay(sel, date, byCompletion), {
     one: () => (closed.all ? done : tr("view.rescheduledTo", { date: humanDate(date) })),
     many: (count) => (closed.all ? done : tr("view.rescheduledTasksTo", { count, date: humanDate(date) })),
     action: closed.all ? undefined : { action: "reschedule", value: rescheduleValue(date) },
   });
-  if (n && !group && !closed.all && due !== date) reportReschedule(ctx.store, taskId, date, "drag");
+  if (n && !group && !closed.all && due !== date) reportReschedule(ctx.store, taskId, date, "drag", overdue);
 }
 
 /**
@@ -248,6 +249,7 @@ async function dropAtHour(ctx: QxViewContext, taskId: string, group: string[] | 
   const ids = group ?? [taskId];
   const date = humanDate(day);
   const due = ctx.store.find(taskId)?.task.due;
+  const overdue = overdueTasks(ctx.store, ids);
   const hourStr = typeof hour === "number" ? `${pad(hour)}:00` : null;
   const one = () => {
     const time = ctx.store.find(taskId)?.task.time;
@@ -263,5 +265,6 @@ async function dropAtHour(ctx: QxViewContext, taskId: string, group: string[] | 
     return;
   }
   const newDue = ctx.store.find(taskId)?.task.due;
-  if (!group && newDue && newDue !== due) reportReschedule(ctx.store, taskId, newDue, "drag");
+  if (!group && newDue && newDue !== due) reportReschedule(ctx.store, taskId, newDue, "drag", overdue.length > 0);
+  if (group && day === today()) reportOverdueToToday(ctx.store, overdue);
 }

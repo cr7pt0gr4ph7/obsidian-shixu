@@ -180,16 +180,22 @@ export interface CountWithinOptions {
   count: number;
   /** Longest time from the first to the last of them (ms) */
   within: number;
+  /** Events that start the count over */
+  resetOn?: Pred;
 }
 
 /**
  * `count` distinct events that `match` accepts within `within` of each other, first to last: older events drop out of
- * the window as new ones come. Other events are ignored.
+ * the window as new ones come. An event `resetOn` accepts empties the window; other events are ignored.
  */
 export function countWithin(opts: CountWithinOptions): Detector {
   let hits: HintEvent[] = [];
   return {
     feed(ev) {
+      if (opts.resetOn?.(ev)) {
+        hits = [];
+        return null;
+      }
       if (!opts.match(ev)) return null;
       hits = hits.filter((h) => ev.time - h.time <= opts.within && (!opts.distinct || opts.distinct(h) !== opts.distinct(ev)));
       hits.push(ev);

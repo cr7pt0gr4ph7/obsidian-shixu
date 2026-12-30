@@ -3,6 +3,7 @@
 import { Menu, Notice } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import { ConfirmModal } from "@quiet-tasks/ui-obsidian/modals/confirm";
+import { hintEvents } from "#obsidian-plugin/features/hints/index";
 import type { QxViewContext } from "./context.svelte";
 import type { HistorySection } from "./sections";
 import type { DeletedEntry } from "@quiet-tasks/task-store/history/deleted";
@@ -92,6 +93,7 @@ export function revertLogEntry(ctx: QxViewContext, entry: LogEntry, day: string)
     confirmText: t("activity.autoPostponeConfirm"),
     onConfirm: async () => {
       ctx.store.getSettings().autoPostpone = false;
+      hintEvents.trigger("autoPostpone.changed", { on: false });
       await ctx.saveSettings();
       await run();
     },
