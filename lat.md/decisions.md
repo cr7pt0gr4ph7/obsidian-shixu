@@ -938,6 +938,14 @@ Someone who relies on a screen reader finds all of them in one place, others whe
 
 - motivated_by:: [[decisions#One page per settings area]] {weight: primary}
 
+## Paths of special files are shown twice
+
+The paths of the focus log, the activity log and the deleted tasks file are under "Special files" on "Folders & files" and also with the settings of their area. Asked for by the user.
+
+"Special files" answers where the plugin writes, "Focus" and "History" belong to the feature. Both places build their row from the same definition ([[packages/plugin/src/settings/view.ts#QxSettingTab]]), so they always show and change the same setting.
+
+- motivated_by:: [[decisions#One page per settings area]]
+
 ## Shelved tasks stay in Schedule
 
 "Schedule" lists the shelved tasks of the shown day among the others, marked with the shelf icon; the day cards leave them out.

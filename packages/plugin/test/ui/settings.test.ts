@@ -560,7 +560,7 @@ describe("settings", () => {
       const t = settingsTab(h, "Folders & files");
       expect(section(t.el, "Markdown format")).toEqual(["Task statuses", "Field names"]);
       expect(text(t.setting("Field names").querySelector(".qx-settings-page-value"))).toBe("Default");
-      expect(t.headings()).toEqual(["Folders & files", "Folders", "Markdown format", "Task lines", "List files"]);
+      expect(t.headings()).toEqual(["Folders & files", "Folders", "Special files", "Markdown format", "Task lines", "List files"]);
     });
 
     // @tg: verifies:: [[openspec:settings#Markdown field settings#Custom names on the link]]
@@ -579,7 +579,7 @@ describe("settings", () => {
       expect(section(t.el, "Task fields")).toEqual(["Important field", "Urgent field", "Shelved field", "Proposed time field", "Postponed days field", "Order field", "Blocked-by field", "Waiting field", "Waiting since field", "Estimate field", "Spent time field", "Link field", "Source field", "Word for yes"]);
       await h.change(t.input("Important field"), "prio");
       await h.click(t.el.querySelector("button[aria-label='Back']")!);
-      expect(t.headings()).toEqual(["Folders & files", "Folders", "Markdown format", "Task lines", "List files"]);
+      expect(t.headings()).toEqual(["Folders & files", "Folders", "Special files", "Markdown format", "Task lines", "List files"]);
       expect(text(t.setting("Field names").querySelector(".qx-settings-page-value"))).toBe("1 custom name");
     });
 
@@ -1926,7 +1926,7 @@ describe("settings", () => {
       expect(t.headings()[0]).toBe("Task statuses");
       expect(document.activeElement).toBe(back());
       await h.click(back());
-      expect(t.headings()).toEqual(["Folders & files", "Folders", "Markdown format", "Task lines", "List files"]);
+      expect(t.headings()).toEqual(["Folders & files", "Folders", "Special files", "Markdown format", "Task lines", "List files"]);
       expect(document.activeElement).toBe(t.button("Task statuses"));
       await h.click(back());
       expect(t.headings()[0]).toBe("General");
@@ -2093,7 +2093,7 @@ describe("settings", () => {
       const h = await setup({ files: { Home: "" }, settings: { subtaskIndent: "tab" } });
       const t = settingsTab(h, "Folders & files");
       await changeExternally(h, { subtaskIndent: "2-spaces" });
-      expect(t.headings()).toEqual(["Folders & files", "Folders", "Markdown format", "Task lines", "List files"]);
+      expect(t.headings()).toEqual(["Folders & files", "Folders", "Special files", "Markdown format", "Task lines", "List files"]);
       expect(t.select("Subtask indentation").value).toBe("2-spaces");
       apiVersion.current = "1.13.0";
       const el = openNativePage(h, "files");
@@ -2655,16 +2655,36 @@ describe("history settings", () => {
     expect(text(t.el)).toMatch(/by default in the plugin's folder\. Uninstalling the plugin deletes that folder and not every sync tool syncs it/);
   });
 
+  // @tg: verifies:: [[openspec:settings#Special files#Special files section]]
+  // @tg: verifies:: [[openspec:settings#Special files#Path of the focus log in the tooltip]]
+  it("offers the files the plugin writes under Special files, the focus log first", async () => {
+    const h = await setup({ settings: { focusLogFile: "Projects/Focus log.md" } });
+    const t = settingsTab(h, "Folders & files");
+    expect(section(t.el, "Special files")).toEqual(["Focus log file", "Activity log file", "Deleted tasks file"]);
+    expect(text(t.el)).toContain("The plugin's folder is deleted when you uninstall the plugin, and not every sync tool syncs it.");
+    expect(t.input("Focus log file").getAttribute("aria-label")).toBe("Projects/Focus log.md");
+  });
+
+  // @tg: verifies:: [[openspec:settings#Special files#Same setting in both places]]
+  it("shows the paths of Special files also under Focus and History", async () => {
+    const h = await setup();
+    await h.change(settingsTab(h, "Folders & files").input("Activity log file"), "Projects/Log");
+    expect(settingsTab(h, "History & backups").input("Activity log file").value).toBe("Projects/Log.md");
+    await h.change(settingsTab(h, "Planning, focus & motivation").input("Focus log file"), "Journal/Focus");
+    expect(settingsTab(h, "Folders & files").input("Focus log file").value).toBe("Journal/Focus.md");
+  });
+
   // @tg: verifies:: [[openspec:settings#History settings#Defaults]]
   it("keeps 30 days with empty paths and the default paths as placeholders in a new installation", async () => {
     const h = await setup({ rawData: undefined });
     const t = settingsTab(h, "History & backups");
     expect(t.select("Keep deleted tasks").value).toBe("30");
     expect(t.select("Keep activity log").value).toBe("30");
-    expect(t.input("Deleted tasks file").value).toBe("");
-    expect(t.input("Deleted tasks file").placeholder).toBe(DEFAULT_DELETED);
-    expect(t.input("Activity log file").value).toBe("");
-    expect(t.input("Activity log file").placeholder).toBe(DEFAULT_LOG);
+    const files = settingsTab(h, "Folders & files");
+    expect(files.input("Deleted tasks file").value).toBe("");
+    expect(files.input("Deleted tasks file").placeholder).toBe(DEFAULT_DELETED);
+    expect(files.input("Activity log file").value).toBe("");
+    expect(files.input("Activity log file").placeholder).toBe(DEFAULT_LOG);
   });
 
   // @tg: verifies:: [[openspec:settings#History settings#Chinese label for forever]]
@@ -2679,7 +2699,7 @@ describe("history settings", () => {
   // @tg: verifies:: [[openspec:settings#History settings#Path without extension]]
   it("appends .md to a path without it", async () => {
     const h = await setup();
-    const t = settingsTab(h, "History & backups");
+    const t = settingsTab(h, "Folders & files");
     await h.change(t.input("Deleted tasks file"), "Projects/Deleted");
     expect(h.saved.deletedTasksFile).toBe("Projects/Deleted.md");
     expect(t.input("Deleted tasks file").value).toBe("Projects/Deleted.md");
@@ -2688,7 +2708,7 @@ describe("history settings", () => {
   // @tg: verifies:: [[openspec:settings#History settings#Path in the tooltip]]
   it("shows the whole path or the default path in the tooltip of each path input", async () => {
     const h = await setup({ settings: { activityLogFile: "Projects/Log.md" } });
-    const t = settingsTab(h, "History & backups");
+    const t = settingsTab(h, "Folders & files");
     const deleted = t.input("Deleted tasks file");
     // Obsidian's tooltips come from aria-label
     expect(deleted.getAttribute("aria-label")).toBe(DEFAULT_DELETED);
@@ -2705,7 +2725,7 @@ describe("history settings", () => {
   // @tg: verifies:: [[openspec:settings#History settings#Half-typed path is not used]]
   it("keeps using the previous file while a path is being typed", async () => {
     const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
-    const t = settingsTab(h, "History & backups");
+    const t = settingsTab(h, "Folders & files");
     await h.type(t.input("Deleted tasks file"), "Projects/Del");
     await deleteTask(h, "a");
     expect(h.settings.deletedTasksFile).toBe("");
@@ -2716,7 +2736,7 @@ describe("history settings", () => {
   // @tg: verifies:: [[openspec:settings#History settings#Empty means the default]]
   it("uses the default file again after clearing the path", async () => {
     const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list", deletedTasksFile: "Projects/Deleted.md" } });
-    const t = settingsTab(h, "History & backups");
+    const t = settingsTab(h, "Folders & files");
     await h.change(t.input("Deleted tasks file"), "");
     expect(h.saved.deletedTasksFile).toBe("");
     await deleteTask(h, "a");
@@ -2735,7 +2755,7 @@ describe("history settings", () => {
   // @tg: verifies:: [[openspec:settings#History settings#Log file in the vault]]
   it("saves Projects/Log as Projects/Log.md and logs there", async () => {
     const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "list" } });
-    const t = settingsTab(h, "History & backups");
+    const t = settingsTab(h, "Folders & files");
     await h.change(t.input("Activity log file"), "Projects/Log");
     expect(h.saved.activityLogFile).toBe("Projects/Log.md");
     await h.store.toggle(h.store.lists[0].tasks[0].id);

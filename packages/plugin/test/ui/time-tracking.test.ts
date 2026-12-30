@@ -701,7 +701,7 @@ describe("focus settings", () => {
     const log = "# Focus log\n\n- 2026-12-05 08:00 25m [[Home]] a\n- 2026-12-05 09:00 25m [[Home]] a\n- 2026-12-05 09:30 25m [[Home]] a\n";
     const h = await boot({ Home: "- [ ] a", [LOG]: log }, { settings: { ...ALL, defaultSection: "stats" } });
     expect(h.$(".qx-focus-stats")).not.toBeNull();
-    const t = settingsTab(h, "Planning, focus & motivation");
+    const t = settingsTab(h, "Folders & files");
     await h.change(t.input("Focus log file"), "Journal/Focus");
     expect(h.settings.focusLogFile).toBe("Journal/Focus.md");
     expect(t.input("Focus log file").value).toBe("Journal/Focus.md");

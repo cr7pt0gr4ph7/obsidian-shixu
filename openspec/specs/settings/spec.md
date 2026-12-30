@@ -42,7 +42,7 @@ shows the settings anew, SHALL leave the page open. Obsidian's settings search (
 settings on the pages and lead to the page a setting is on. The pages are, in this order:
 
 - "Accessibility" (see "Accessibility page")
-- "Folders & files" (see "Folder settings", "Goal folder setting", "Template folder setting", "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page"), whose link shows the folders
+- "Folders & files" (see "Folder settings", "Goal folder setting", "Template folder setting", "Special files", "Focus log file setting", "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page"), whose link shows the folders
 - "History & backups" (see "History settings" and "Settings backups"), whose link shows how long deleted tasks and the activity log are kept and how many backups of the settings file, one per line
 - "Adding & editing tasks" (see "Capture settings", "Date chip settings" and "Working with tasks")
 - "Planning, focus & motivation" (see "Day planning settings", "What now settings", "Focus settings", "Focus log file setting", "Motivation settings", "Daily goal setting", "Neglected goals setting" and "Streak settings")
@@ -261,9 +261,33 @@ open view.
 - **WHEN** the user types `Work` as match
 - **THEN** the field and the row's hint ("Match a tag, such as #Work …") are marked, and the fields and buttons stay where they were
 
+### Requirement: Special files
+
+The page "Folders & files" SHALL have, after "Folders", the group "Special files" with the paths of the files that the
+plugin writes itself: "Focus log file" (see "Focus log file setting"), "Activity log file" and "Deleted tasks file" (see
+"History settings"), in this order: first the file kept among the notes, then the two in the plugin's folder by default. Each SHALL
+also be offered with the settings of its area, "Focus log file" under "Focus" and the other two under "History"; both places SHALL show and change the same setting. A description at
+its start SHALL say that these files are never shown as lists, that changing a path does not move the old file, and that the
+plugin's folder is deleted when the plugin is uninstalled and not synced by every sync tool. The tooltip of each input SHALL show the whole path in it, or its default path
+while it is empty, since a path can be wider than the input; the input's accessible name SHALL stay the name of the setting.
+
+#### Scenario: Special files section
+- **WHEN** the user opens "Folders & files"
+- **THEN** "Special files" after "Folders" has a description and offers "Focus log file", "Activity log file" and "Deleted tasks file"
+
+#### Scenario: Same setting in both places
+- **WHEN** the user sets "Activity log file" under "Special files" to `Projects/Log`
+- **THEN** "Activity log file" under "History" shows `Projects/Log.md`
+- **WHEN** the user sets "Focus log file" under "Focus" to `Journal/Focus`
+- **THEN** "Focus log file" under "Special files" shows `Journal/Focus.md`
+
+#### Scenario: Path of the focus log in the tooltip
+- **GIVEN** "Focus log file" is `Projects/Focus log.md`
+- **THEN** the tooltip of its input shows `Projects/Focus log.md`
+
 ### Requirement: Markdown field settings
 
-The page "Folders & files" SHALL have, after "Folders", the group "Markdown format" with the entries "Task statuses" (see task-statuses "Task statuses
+The page "Folders & files" SHALL have, after "Special files", the group "Markdown format" with the entries "Task statuses" (see task-statuses "Task statuses
 page") and "Field names". "Field names" opens a page of its own (see
 "Settings pages"), the way Obsidian's "Excluded files" does. The
 entry SHALL show "Default" while every name is the default, and otherwise how many names are custom.
@@ -1190,7 +1214,7 @@ initially "Countdown"); "Focus timer length" (minutes, 1 to 180, initially 25); 
 initially 5); "Long break" (1 to 120, initially 15); "Long break after" (sessions, 2 to 12, initially
 4); "Start breaks automatically" (initially on); "Sound" (initially on); "System notification"
 (initially on; shown on desktop only); "Show timer in status bar" (initially on; shown on desktop
-only); and "Focus log file". A number outside its range SHALL be rejected with a notice and the
+only); and "Focus log file" (see "Focus log file setting"). A number outside its range SHALL be rejected with a notice and the
 previous value restored. Changes SHALL apply to the next session or break, not to a running one, and
 SHALL rewrite no file.
 
@@ -1214,7 +1238,7 @@ SHALL rewrite no file.
 
 ### Requirement: Focus log file setting
 
-"Focus log file" SHALL be the vault path of the focus log, committed when the input is left. Its
+"Focus log file", under "Special files" and under "Focus", SHALL be the vault path of the focus log, committed when the input is left or Enter is pressed. Its
 initial value SHALL be chosen and saved on first launch like the folders: `时序/专注记录.md` where
 the older Chinese folder `时序/事项` is used, otherwise the default of the interface language
 (`Projects/Focus log.md` in English, `项目/专注记录.md` in Chinese). A path SHALL be cleaned like a list

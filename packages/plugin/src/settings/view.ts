@@ -445,7 +445,7 @@ export class QxSettingTab extends PluginSettingTab {
           name: tr("settings.filesPage"),
           desc: tr("settings.filesPageDesc"),
           displayValue: () => this.folderSummary(),
-          items: [this.folderDefinitions(), ...this.fieldDefinitions()],
+          items: [this.folderDefinitions(), this.specialFileDefinitions(), ...this.fieldDefinitions()],
         },
         {
           type: "page",
@@ -540,6 +540,101 @@ export class QxSettingTab extends PluginSettingTab {
     };
   }
 
+  /**
+   * "Special files", after "Folders": the paths of the files the plugin writes itself, first the one kept among the
+   * notes, then those in the plugin's folder by default. Each is also offered with the settings of its area
+   */
+  // @tg: implements:: [[openspec:settings#Special files]]
+  // @tg: implements:: [[decisions#Paths of special files are shown twice]]
+  private specialFileDefinitions(): SettingDefinitionGroup {
+    return {
+      type: "group",
+      heading: tr("settings.specialFilesHeading"),
+      items: [
+        groupDescription(tr("settings.specialFilesDesc")),
+        this.focusLogFileSetting(),
+        this.activityLogFileSetting(),
+        this.deletedTasksFileSetting(),
+      ],
+    };
+  }
+
+  private focusLogFileSetting(): SettingDefinition {
+    return this.fileSetting(
+      "focusLogFile",
+      tr("settings.focusLogFile"),
+      trHtml("settings.focusLogFileDesc"),
+      () => this.initialFocusLogFile(),
+      (v) => this.focusLogPath(v)
+    );
+  }
+
+  private activityLogFileSetting(): SettingDefinition {
+    return this.fileSetting(
+      "activityLogFile",
+      tr("settings.activityLogFile"),
+      tr("settings.activityLogFileDesc"),
+      () => this.plugin.store.activity.defaultPath,
+      normalizeFilePath
+    );
+  }
+
+  private deletedTasksFileSetting(): SettingDefinition {
+    return this.fileSetting(
+      "deletedTasksFile",
+      tr("settings.deletedTasksFile"),
+      tr("settings.deletedTasksFileDesc"),
+      () => this.plugin.store.deleted.defaultPath,
+      normalizeFilePath
+    );
+  }
+
+  /**
+   * A row with the path of a file. The path is saved only when the input is left or Enter is pressed; `clean` turns what
+   * was typed into the path to save
+   */
+  private fileSetting(
+    key: "focusLogFile" | "activityLogFile" | "deletedTasksFile",
+    name: string,
+    desc: string | DocumentFragment,
+    placeholder: () => string,
+    clean: (input: string) => string
+  ): SettingDefinition {
+    return {
+      id: key,
+      name,
+      desc,
+      render: (setting) =>
+        void setting.addText((text) => {
+          text.setPlaceholder(placeholder()).setValue(this.plugin.settings[key]);
+          // The tooltip shows the whole path, which is often wider than the input. It sets `aria-label`, so the input is
+          // named by its row instead
+          setting.nameEl.id = `qx-setting-${key}`;
+          text.inputEl.setAttribute("aria-labelledby", setting.nameEl.id);
+          const showPath = () => setTooltip(text.inputEl, text.getValue() || placeholder());
+          showPath();
+          text.inputEl.addEventListener("input", showPath);
+          const save = () => {
+            const value = clean(text.getValue());
+            text.setValue(value);
+            showPath();
+            if (value === this.plugin.settings[key]) return;
+            this.plugin.settings[key] = value;
+            void (async () => {
+              await this.plugin.saveSettings();
+              // The old file may have been a list or a memo, the new one no longer is: read the lists again
+              await this.plugin.store.load();
+              this.plugin.store.trigger("update");
+            })();
+          };
+          text.inputEl.addEventListener("change", save);
+          text.inputEl.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter") save();
+          });
+        }),
+    };
+  }
+
   /** The task, memo, goal and template folder, one per line, for the link to "Folders & files" */
   // @tg: implements:: [[openspec:settings#Folder settings]]
   private folderSummary(): string {
@@ -548,7 +643,7 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * The groups after "Folders" on the page "Folders & files": links to the pages with the statuses and the field names,
+   * The groups after "Special files" on the page "Folders & files": links to the pages with the statuses and the field names,
    * then how task lines are written and what is kept in list files
    */
   private fieldDefinitions(): SettingDefinitionGroup[] {
@@ -1394,16 +1489,7 @@ export class QxSettingTab extends PluginSettingTab {
         { name: tr("settings.focusStatusBar"), desc: tr("settings.focusStatusBarDesc"), control: { type: "toggle", key: "focusStatusBar" } }
       );
     }
-    items.push({
-      id: "focusLogFile",
-      name: tr("settings.focusLogFile"),
-      desc: trHtml("settings.focusLogFileDesc"),
-      render: (setting) =>
-        void setting.addText((text) => {
-          text.setPlaceholder(this.initialFocusLogFile()).setValue(this.plugin.settings.focusLogFile);
-          text.inputEl.addEventListener("change", () => void this.commitFocusLogFile(text.inputEl));
-        }),
-    });
+    items.push(this.focusLogFileSetting());
     return { type: "group", heading: tr("settings.focusHeading"), items };
   }
 
@@ -1534,23 +1620,17 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * The focus log file: cleaned like a list name, with `.md` added if it has no extension; empty restores the initial
-   * path. The old file is neither moved nor changed; statistics read the new one.
+   * The focus log file typed in the settings: cleaned like a list name, with `.md` added if it has no extension; empty
+   * restores the initial path. The old file is neither moved nor changed; statistics read the new one.
    */
   // @tg: implements:: [[openspec:settings#Focus log file setting]]
-  private async commitFocusLogFile(input: HTMLInputElement) {
-    const segments = input.value
+  private focusLogPath(input: string): string {
+    const segments = input
       .split("/")
       .map((seg) => seg.trim().replace(/[\\:*?"<>|]/g, "_"))
       .filter((seg) => seg && seg !== "." && seg !== "..");
-    let value = segments.length ? normalizePath(segments.join("/")) : this.initialFocusLogFile();
-    if (!/\.[^/.]+$/.test(value)) value += ".md";
-    input.value = value;
-    if (value === this.plugin.settings.focusLogFile) return;
-    this.plugin.settings.focusLogFile = value;
-    await this.plugin.saveSettings();
-    await this.plugin.store.load();
-    this.plugin.store.trigger("update");
+    const value = segments.length ? normalizePath(segments.join("/")) : this.initialFocusLogFile();
+    return /\.[^/.]+$/.test(value) ? value : `${value}.md`;
   }
 
   /**
@@ -2276,10 +2356,7 @@ export class QxSettingTab extends PluginSettingTab {
     ].join("\n");
   }
 
-  /**
-   * "History": how long deleted tasks and the activity log are kept, and their files. A path is saved only when its
-   * input is left or Enter is pressed; empty means the default file in the plugin's folder
-   */
+  /** "History": how long deleted tasks and the activity log are kept, and their files, which are also under "Special files" */
   // @tg: implements:: [[openspec:settings#History settings]]
   private historyDefinitions(): SettingDefinitionGroup {
     const retention = (key: "keepDeletedTasks" | "keepActivityLog", name: string, desc: string): SettingDefinition => ({
@@ -2287,48 +2364,15 @@ export class QxSettingTab extends PluginSettingTab {
       desc,
       control: { type: "dropdown", key, defaultValue: DEFAULT_SETTINGS[key], options: retentionOptions() },
     });
-    const path = (key: "deletedTasksFile" | "activityLogFile", name: string, desc: string, placeholder: () => string): SettingDefinition => ({
-      id: key,
-      name,
-      desc,
-      render: (setting) =>
-        void setting.addText((text) => {
-          text.setPlaceholder(placeholder()).setValue(this.plugin.settings[key]);
-          // The tooltip shows the whole path, which is often wider than the input. It sets `aria-label`, so the input is
-          // named by its row instead
-          setting.nameEl.id = `qx-setting-${key}`;
-          text.inputEl.setAttribute("aria-labelledby", setting.nameEl.id);
-          const showPath = () => setTooltip(text.inputEl, text.getValue() || placeholder());
-          showPath();
-          text.inputEl.addEventListener("input", showPath);
-          const save = () => {
-            const value = normalizeFilePath(text.getValue());
-            text.setValue(value);
-            showPath();
-            if (value === this.plugin.settings[key]) return;
-            this.plugin.settings[key] = value;
-            void (async () => {
-              await this.plugin.saveSettings();
-              // The old file may have been a list or a memo, the new one no longer is: read the lists again
-              await this.plugin.store.load();
-              this.plugin.store.trigger("update");
-            })();
-          };
-          text.inputEl.addEventListener("change", save);
-          text.inputEl.addEventListener("keydown", (ev) => {
-            if (ev.key === "Enter") save();
-          });
-        }),
-    });
     return {
       type: "group",
       heading: tr("settings.history"),
       items: [
         groupDescription(tr("settings.historyDesc")),
         retention("keepDeletedTasks", tr("settings.keepDeletedTasks"), tr("settings.keepDeletedTasksDesc")),
-        path("deletedTasksFile", tr("settings.deletedTasksFile"), tr("settings.deletedTasksFileDesc"), () => this.plugin.store.deleted.defaultPath),
+        this.deletedTasksFileSetting(),
         retention("keepActivityLog", tr("settings.keepActivityLog"), tr("settings.keepActivityLogDesc")),
-        path("activityLogFile", tr("settings.activityLogFile"), tr("settings.activityLogFileDesc"), () => this.plugin.store.activity.defaultPath),
+        this.activityLogFileSetting(),
       ],
     };
   }

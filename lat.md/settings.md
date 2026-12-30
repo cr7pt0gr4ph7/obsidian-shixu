@@ -32,9 +32,12 @@ The tab itself holds "General", "Status bar" and "Quirks & workarounds". "More s
 
 "Folders", first on the page "Folders & files", holds the task, memo, goal and template folder; the link to the page shows all four, one per line. "Template folder" must differ from the task, memo and goal folders; a clash is refused with a notice. See [[data-model#Template#Template folder]].
 
+"Special files", after "Folders", holds the paths of the files the plugin writes itself: "Focus log file" ([[data-model#Focus log]]), "Activity log file" ([[data-model#Activity log]]) and "Deleted tasks file". The first is kept among the notes, the other two in the plugin's folder by default; how long those keep their entries is chosen on "History & backups". Each path is also under "Focus" or "History" ([[decisions#Paths of special files are shown twice]]). Each tooltip shows the whole path or placeholder, often wider than the input; `aria-labelledby` keeps the setting's name as the accessible name.
+
 Every change is saved at once. Changing a folder re-reads the lists from the new place; changing the Markdown format re-reads them without rewriting any file. See [[decisions#Settings never rewrite list files]].
 
 - defines:: [[openspec:settings#General settings]]
+- defines:: [[openspec:settings#Special files]]
 - defines:: [[openspec:settings#Folder settings]]
 - defines:: [[openspec:settings#Markdown format settings]]
 - defines:: [[openspec:settings#Quick add settings and help]]
@@ -65,7 +68,7 @@ The description of "Date emoji" says that the date is the day a task is planned 
 - defines:: [[openspec:settings#Deadline warning setting]]
 - defines:: [[openspec:settings#Date emoji hint for deadlines]]
 
-On the page "Folders & files", the group "Markdown format" after "Folders" holds the links "Task statuses" and "Field names". The latter opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields" (including blocked-by, waiting and since, see [[data-model#Blocker]] and [[data-model#Waiting for a person]]), the goal field, goal property names and state words under "Goals", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. Two more groups follow on "Folders & files" itself: "Task lines" with how a line is written (the date emoji, emoji shorthands, the space after date emojis, "Subtask indentation" and "Add creation date to new tasks") and "List files" with what is kept in frontmatter ("Store list appearance in frontmatter" and "Write list figures to frontmatter" with its buttons).
+On the page "Folders & files", the group "Markdown format" after "Special files" holds the links "Task statuses" and "Field names". The latter opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields" (including blocked-by, waiting and since, see [[data-model#Blocker]] and [[data-model#Waiting for a person]]), the goal field, goal property names and state words under "Goals", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. Two more groups follow on "Folders & files" itself: "Task lines" with how a line is written (the date emoji, emoji shorthands, the space after date emojis, "Subtask indentation" and "Add creation date to new tasks") and "List files" with what is kept in frontmatter ("Store list appearance in frontmatter" and "Write list figures to frontmatter" with its buttons).
 
 Above "Field names", the link "Task statuses" opens a page with one row per status, in their order: its symbol and label, how many tasks use it, and inputs for the label, the ID, the boxes (a space shown as `␣`), the type and the symbol (an icon name, pasted SVG, or an SVG file loaded with the upload button), with buttons to move it up or down and to delete it. To do, Completed and Failed keep their ID and type and cannot be deleted. An empty or repeated ID, no boxes, a box of more than one character and a box of another status are refused with a notice, and the input gets its old value back ([[packages/task-parser/src/statuses.ts#statusProblem]]). SVG is sanitized before it is saved and again before it is shown ([[packages/plugin/src/statuses.ts#sanitizeSvg]]). Labels left empty follow the interface language.
 
@@ -119,7 +122,7 @@ Each is a text input committed when it is left. [[packages/plugin/src/features/p
 
 The link to the page shows both periods and the number of backups, one per line.
 
-A path is saved when its input is left or Enter is pressed; empty means the default file in the plugin's folder, shown as placeholder, and `.md` is appended when missing ([[packages/task-store/src/history/file.ts#normalizeFilePath]]). The tooltip of each input shows its whole path or placeholder, which are often wider than the input; `aria-labelledby` keeps the setting's name as the accessible name. Changing a path or a period writes no file: the old file stays as it is. Older installations get "30 days" and empty paths.
+A path is saved when its input is left or Enter is pressed; empty means the default file in the plugin's folder, shown as placeholder, and `.md` is appended when missing ([[packages/task-store/src/history/file.ts#normalizeFilePath]]). Changing a path or a period writes no file: the old file stays as it is. Older installations get "30 days" and empty paths.
 
 - defines:: [[openspec:settings#History settings]]
 

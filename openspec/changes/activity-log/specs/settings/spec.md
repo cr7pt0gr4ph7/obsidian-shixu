@@ -7,7 +7,7 @@ The settings page "History & backups" SHALL offer under "History": "Keep deleted
 "Deleted tasks file", a path input whose placeholder shows the default path (see recently-deleted
 "Deleted tasks file"), "Keep activity log", a dropdown with the same choices and the same default
 (see activity-log "Log retention"), and "Activity log file", a path input for the log (see
-activity-log "Activity log file"). In a Chinese interface the choice "∞" SHALL be shown as "永久". Each path
+activity-log "Activity log file"). Both files are also offered under "Special files" on the page "Folders & files". In a Chinese interface the choice "∞" SHALL be shown as "永久". Each path
 input SHALL save only when it is left or Enter is pressed; an empty input SHALL mean the default
 path, and `.md` SHALL be appended to a path without that extension. The tooltip of each path input SHALL
 show the whole path in it, or the default path while it is empty, since a path can be wider than the input; the
