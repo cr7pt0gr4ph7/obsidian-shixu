@@ -292,7 +292,7 @@ In the desktop layout the command "Toggle sidebar" hides the sidebar (saved as `
 
 Every entry takes the keyboard focus. One listener on the sidebar ([[packages/plugin/src/view/rail/keys.ts#railKeys]]) moves the focus with `↑` and `↓`, opens with Enter and expands with Space by clicking the row or its arrow; the rows only carry `tabindex`, `role` and `aria-expanded`. See [[decisions#Sidebar entries are focusable rows]].
 
-A list opened from outside the sidebar, such as with "Open list" in the menu of a list name, is scrolled into sight there ([[packages/plugin/src/view/rail/rail.ts#revealRailList]], called by the context's `showList()`). A click on an entry sets the list without `showList()`, so the sidebar never moves under the pointer. Collapsed groups and folders stay collapsed.
+A list opened from outside the sidebar, such as with "Open list" in the menu of a list name, is scrolled into sight there ([[packages/plugin/src/view/rail/rail.ts#revealRailList]], called by the context's `showList()`). A click on an entry sets the list without `showList()`, so the sidebar never moves under the pointer. If neither "My favorites" nor "My lists" shows the list, "My lists" and the folders around it are expanded first (asked for by the user); the search is left alone.
 
 Every row puts its icon in a slot of the list icons' width (17px), whether a section icon, a colored list or context icon, a folder or a tag's `#`, so all labels of the sidebar start at the same position. A name that is cut off is shown in full in a tooltip ([[packages/ui-controls/src/attach.ts#cutOffTooltip]], measured when the pointer enters the row).
 

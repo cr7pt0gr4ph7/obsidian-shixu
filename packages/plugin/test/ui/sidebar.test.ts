@@ -1251,10 +1251,10 @@ describe("sidebar", () => {
     });
     afterEach(() => vi.restoreAllMocks());
 
-    async function openFromRow(h: Harness) {
+    async function openFromRow(h: Harness, name = "L25") {
       await h.contextmenu(h.$(".qx-task-list", h.row("a"))!);
       await h.chooseMenu("Open list");
-      expect(h.ctx.activeListName).toBe("L25");
+      expect(h.ctx.activeListName).toBe(name);
       return h.$(".qx-rail")!.scrollTop;
     }
 
@@ -1275,17 +1275,42 @@ describe("sidebar", () => {
     });
 
     // @tg: verifies:: [[openspec:sidebar#Opened list in sight#Collapsed lists]]
-    it("leaves My lists collapsed", async () => {
+    it("expands My lists if it is collapsed", async () => {
       const h = await setup({ files, settings: { collapsedRailGroups: { lists: true } as never } });
+      expect(listItem(h, "L25")).toBeNull();
+      expect(await openFromRow(h)).toBeGreaterThan(0);
+      expect(listItem(h, "L25").getBoundingClientRect().top).toBe(120);
+      expect(h.saved.collapsedRailGroups?.lists).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Opened list in sight#Collapsed folders]]
+    it("expands only the folders around the list", async () => {
+      const name = "Area/Deep/Work";
+      const h = await setup({ files: { [name]: "- [ ] a 📅 2026-12-05", "Other/X": "" }, settings: { listTreeView: true } });
+      for (const f of ["Area", "Area/Deep", "Other"]) h.ctx.collapsedListFolders.add(f);
+      await settle();
+      expect(listItem(h, name)).toBeNull();
+      await openFromRow(h, name);
+      expect(listItem(h, name)).not.toBeNull();
+      expect([...h.ctx.collapsedListFolders]).toEqual(["Other"]);
+    });
+
+    // @tg: verifies:: [[openspec:sidebar#Opened list in sight#List left out by the search]]
+    it("leaves the search alone", async () => {
+      const h = await setup({ files });
+      Object.assign(h.ctx.railSearch.lists, { open: true, query: "L01" });
+      await settle();
       expect(await openFromRow(h)).toBe(0);
+      expect(h.ctx.railSearch.lists.query).toBe("L01");
       expect(listItem(h, "L25")).toBeNull();
     });
 
     it("leaves a closed drawer alone", async () => {
-      const h = await setup({ files });
+      const h = await setup({ files, settings: { collapsedRailGroups: { lists: true } as never } });
       h.ctx.railDrawer = true;
       expect(await openFromRow(h)).toBe(0);
       expect(h.ctx.mobileNavOpen).toBe(false);
+      expect(listItem(h, "L25")).toBeNull();
     });
   });
 

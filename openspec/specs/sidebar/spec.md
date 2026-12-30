@@ -551,8 +551,9 @@ When a list is opened from outside the sidebar, with "Open list" in the menu of 
 also in the Today panel), a link, a script or the notice of a new task, the sidebar SHALL scroll so that the entry of the
 list is in sight, not covered by the row of buttons at the bottom. It SHALL NOT scroll if an entry of the list, in "My
 favorites" or "My lists", is in sight already. Otherwise it SHALL show the entry in "My lists", or the one in "My favorites" if "My
-lists" does not show the list. Collapsed groups and folders and the sidebar search SHALL stay as they are, and a hidden
-sidebar or closed drawer SHALL stay hidden or closed.
+lists" does not show the list. If neither shows it, "My lists" and, in tree display, the folders around the list SHALL be
+expanded first; other folders stay as they are. The sidebar search SHALL stay as it is, also if it leaves the list out, and a hidden sidebar or
+closed drawer SHALL stay hidden or closed, with nothing expanded in it.
 
 #### Scenario: Open a list further down
 - **GIVEN** the sidebar is scrolled to the top, and the entry of `Work` is below its visible part
@@ -567,7 +568,17 @@ sidebar or closed drawer SHALL stay hidden or closed.
 #### Scenario: Collapsed lists
 - **GIVEN** "My lists" is collapsed
 - **WHEN** the user chooses "Open list" in the menu of the list name `Work`
-- **THEN** the page of `Work` opens, "My lists" stays collapsed and the sidebar does not scroll
+- **THEN** the page of `Work` opens, "My lists" is expanded and the entry of `Work` is visible
+
+#### Scenario: Collapsed folders
+- **GIVEN** "My lists" is shown as a tree, and the folders `Area`, `Area/Deep` and `Other` are collapsed
+- **WHEN** the user chooses "Open list" in the menu of the list name `Area/Deep/Work`
+- **THEN** `Area` and `Area/Deep` are expanded and the entry of the list is visible, while `Other` stays collapsed
+
+#### Scenario: List left out by the search
+- **GIVEN** the search of "My lists" holds `home`
+- **WHEN** the user chooses "Open list" in the menu of the list name `Work`
+- **THEN** the page of `Work` opens, and the search and the sidebar stay as they are
 
 ### Requirement: Resizable sidebar
 
