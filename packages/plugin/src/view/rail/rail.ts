@@ -111,6 +111,28 @@ export function applyRailAnchor(ctx: QxViewContext, rail: HTMLElement) {
   if (row) rail.scrollTop += row.getBoundingClientRect().top - anchor.top;
 }
 
+/**
+ * Scroll the sidebar so that the entry of a list is in sight, unless one of its entries ("My favorites", "My lists") already
+ * is. Only the sidebar's own scroll position changes: `scrollIntoView` would also scroll the elements around it. Does nothing
+ * while the sidebar is hidden or a closed drawer, or while the list has no entry (collapsed group or folder, search)
+ */
+// @tg: implements:: [[openspec:sidebar#Opened list in sight]]
+export function revealRailList(ctx: QxViewContext, name: string) {
+  const rail = ctx.contentEl.querySelector<HTMLElement>(".qx-rail");
+  if (!rail || (ctx.railDrawer && !ctx.mobileNavOpen)) return;
+  const keys = [`favorites:list:${name}`, `lists:list:${name}`];
+  const rows = Array.from(rail.querySelectorAll<HTMLElement>("[data-rail-key]"))
+    .filter((r) => keys.includes(r.dataset.railKey ?? ""))
+    .map((r) => r.getBoundingClientRect());
+  // The row of buttons at the bottom stays in place and covers the entries below it
+  const top = rail.getBoundingClientRect().top;
+  const bottom = rail.querySelector(".qx-rail-foot")?.getBoundingClientRect().top ?? top + rail.clientHeight;
+  if (!rows.length || rows.some((r) => r.top >= top && r.bottom <= bottom)) return;
+  // The entry in "My lists" if there is one, in the middle
+  const row = rows[rows.length - 1];
+  rail.scrollTop += (row.top + row.bottom) / 2 - (top + bottom) / 2;
+}
+
 /** Returns the sidebar entry if the menu was triggered from one, otherwise (e.g. the menu of a board column header) null */
 export function railRowOf(ev: MouseEvent): HTMLElement | null {
   const target = ev.target instanceof HTMLElement ? ev.target : null;

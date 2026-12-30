@@ -545,6 +545,30 @@ entry that was clicked SHALL stay at the same place on screen.
 - **WHEN** the user unpins it
 - **THEN** the list's entry does not jump on screen although "My favorites" shrank
 
+### Requirement: Opened list in sight
+
+When a list is opened from outside the sidebar, with "Open list" in the menu of a list name (see task-rows "List name menu",
+also in the Today panel), a link, a script or the notice of a new task, the sidebar SHALL scroll so that the entry of the
+list is in sight, not covered by the row of buttons at the bottom. It SHALL NOT scroll if an entry of the list, in "My
+favorites" or "My lists", is in sight already. Otherwise it SHALL show the entry in "My lists", or the one in "My favorites" if "My
+lists" does not show the list. Collapsed groups and folders and the sidebar search SHALL stay as they are, and a hidden
+sidebar or closed drawer SHALL stay hidden or closed.
+
+#### Scenario: Open a list further down
+- **GIVEN** the sidebar is scrolled to the top, and the entry of `Work` is below its visible part
+- **WHEN** the user chooses "Open list" in the menu of the list name `Work` in a task row
+- **THEN** the page of `Work` opens, and the sidebar is scrolled so that the entry of `Work` is visible and marked active
+
+#### Scenario: Entry already in sight
+- **GIVEN** the entry of `Work` is visible in "My favorites" and its entry in "My lists" is not
+- **WHEN** the user chooses "Open list" in the menu of the list name `Work`
+- **THEN** the sidebar does not scroll
+
+#### Scenario: Collapsed lists
+- **GIVEN** "My lists" is collapsed
+- **WHEN** the user chooses "Open list" in the menu of the list name `Work`
+- **THEN** the page of `Work` opens, "My lists" stays collapsed and the sidebar does not scroll
+
 ### Requirement: Resizable sidebar
 
 Dragging the sidebar's right border SHALL resize it between 150 and 480 pixels; the width SHALL be
