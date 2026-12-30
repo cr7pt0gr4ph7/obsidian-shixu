@@ -66,11 +66,12 @@ export type TaskTarget = { kind: "task"; task: TaskNode; list: ListInfo } | { ki
 
 /**
  * The target of the task commands. In batch mode the ticked tasks (none: nothing, even with a task in the detail
- * drawer), otherwise the task shown in the detail drawer. Also for the later keyboard-move, indent and clipboard commands.
+ * drawer, or while their details are open: they may hold unsaved changes), otherwise the task shown in the detail drawer. Also for the later keyboard-move, indent and clipboard commands.
  */
 // @tg: implements:: [[openspec:commands#Command availability]]
 // @tg: implements:: [[decisions#Task commands act on the batch selection]]
 export function taskTarget(ctx: QxViewContext): TaskTarget {
+  if (ctx.batchDetail) return null;
   if (ctx.batchMode) {
     // The ticked tasks the batch actions apply to: those the board shows
     const ids = batchSelection(ctx);
@@ -240,7 +241,7 @@ export const COMMANDS: readonly CommandDef[] = [
     available: (ctx) => ctx.section === "all" || ctx.section === "single-list" || ctx.section === "day" || ctx.section === "week",
     run: toggleBoardLayout,
   },
-  { scope: "view", id: "view-undo", name: () => tr("command.undo"), available: (ctx) => ctx.store.canUndo, run: (ctx) => ctx.doUndo() },
+  { scope: "view", id: "view-undo", name: () => tr("command.undo"), available: (ctx) => ctx.store.canUndo && !ctx.batchDetail, run: (ctx) => ctx.doUndo() },
 
   // ---------- On the selected task, or the ticked tasks ----------
   // @tg: implements:: [[openspec:commands#Selected task commands]]
@@ -377,7 +378,7 @@ export const COMMANDS: readonly CommandDef[] = [
     single: { run: (ctx, t) => copyToClipboard(ctx, false, t.id) },
     batch: { run: (ctx) => copyToClipboard(ctx, false) },
   },
-  { scope: "view", id: "view-paste", name: () => tr("command.paste"), available: canPasteHere, run: (ctx) => pasteFromClipboard(ctx) },
+  { scope: "view", id: "view-paste", name: () => tr("command.paste"), available: (ctx) => canPasteHere(ctx) && !ctx.batchDetail, run: (ctx) => pasteFromClipboard(ctx) },
 
   // ---------- Focus timer ----------
   // The timer belongs to the plugin: pausing, stopping and starting on the last task work with the view closed too

@@ -381,6 +381,9 @@ then unshelve them. "Move selected task up" and "down", "Cut selected tasks" and
 tasks" SHALL also act on the ticked tasks (see "Clipboard and keyboard move commands"). The other task commands SHALL NOT be available in batch mode, and none while
 no task is ticked.
 
+While the batch details are open (see task-detail "Batch details panel"), no command whose id starts with `task-` SHALL be
+available, nor "Undo last change" and "Paste tasks", so none changes the tasks under changes that are not applied yet.
+
 #### Scenario: Complete the ticked tasks
 - **GIVEN** batch mode is on in "All" and the open tasks `A` and `B` and the completed task `C` are ticked
 - **WHEN** the user runs "Complete or reopen selected task"
@@ -410,6 +413,14 @@ no task is ticked.
 #### Scenario: Nothing ticked
 - **GIVEN** batch mode is on and no task is ticked
 - **THEN** the command palette offers no command that names the selected task
+
+#### Scenario: Batch details open
+- **GIVEN** batch mode is on, two tasks are ticked, a change can be undone and the batch details are open
+- **THEN** the command palette offers no command that names the selected task, and neither "Undo last change" nor "Paste tasks"
+- **WHEN** the user presses the hotkey bound to "Delete selected task"
+- **THEN** no task is deleted and the batch details stay open
+- **WHEN** the user closes the batch details
+- **THEN** these commands are offered again
 
 #### Scenario: Duplicate the ticked tasks
 - **GIVEN** batch mode is on in the list `a`, `b`, `c` with a and c ticked

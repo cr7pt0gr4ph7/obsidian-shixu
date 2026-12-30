@@ -2534,6 +2534,8 @@ Removing the fixed keys and shipping them as default hotkeys: bare keys as globa
 
 In batch mode with tasks ticked, the task commands with a batch form act on all ticked tasks like the batch bar; those without one ("Mark failed", the flags, "Open in file") are unavailable then.
 
+While the batch details are open, all of them, "Undo" and "Paste tasks" are unavailable, like the bar ([[decisions#Batch details in the place of the drawer]]).
+
 The batch forms are "Complete or reopen", the date moves, "Shelve or unshelve", "Move to list…" and "Delete": one undo step and a notice with the count; batch mode stays on ([[decisions#Only the user ends batch mode]]).
 
 The user chose this over disabling task commands in batch mode: a hotkey for "move to tomorrow" is most useful on many tasks at once. "Postpone one week" uses the batch form the batch menu already has. While batch mode is on, the task in the detail drawer is not a target, so a command never acts on a task the user did not tick.

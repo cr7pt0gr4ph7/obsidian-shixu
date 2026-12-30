@@ -353,7 +353,7 @@ Turning batch mode on closes the drawer ([[packages/plugin/src/view/task/batchSe
 
 [[packages/plugin/src/view/task/actions.ts#batchEditDetails]] puts the ids into `ctx.batchDetail`, for which `Body.svelte` shows `BatchDetail.svelte`. The panel collects only the fields the user changed into a [[packages/task-store/src/batchEdit.ts#BatchEdit]]. [[packages/task-store/src/store.ts#TaskStore#batchEdit]] computes each task's new fields on a copy with [[packages/task-store/src/batchEdit.ts#editedCopy]], which uses the same `applyPatch` and `rescheduleTask` as single edits, then records one step for the tasks that differ.
 
-Setting `ctx.selectedId` clears `ctx.batchDetail`, so the drawer and the panel are never open together; `QxApp.svelte` clears it when the view's batch selection is another one. `keyboard.ts` and `clipboard.ts` keep the board's keys away while it is set: a dialog did that by itself. See [[decisions#Batch details in the place of the drawer]].
+Setting `ctx.selectedId` clears `ctx.batchDetail`, so the drawer and the panel are never open together; `QxApp.svelte` clears it when the view's batch selection is another one. `keyboard.ts` and `clipboard.ts` keep the board's keys away while it is set, and [[packages/plugin/src/commands.ts#taskTarget]] leaves the task commands without a target: a dialog did that by itself. See [[decisions#Batch details in the place of the drawer]].
 
 However the panel closes, `BatchDetail.svelte` hands what was entered to [[packages/plugin/src/view/task/batchDraft.ts#showDiscardNotice]] as it is torn down, unless it was applied. A click on that notice sets `ctx.batchDetail` again with the draft, from which the new panel starts.
 

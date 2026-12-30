@@ -799,6 +799,7 @@ it SHALL be hidden. When they close it SHALL be as before, with the same selecti
 
 While they are open, the keys that act on the board SHALL do
 nothing, also when nothing in the panel has the focus, so a stray key neither changes tasks nor loses what was entered.
+The commands that change tasks SHALL NOT be available either (see commands "Task commands in batch mode").
 
 #### Scenario: Open from the batch bar
 - **GIVEN** batch mode with a and c selected
