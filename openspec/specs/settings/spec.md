@@ -1255,9 +1255,9 @@ and apply to an open view.
 
 ### Requirement: Date chip settings
 
-The page "Adding & editing tasks" SHALL have the group "Date chips" after "From links and notes", which offers "Date chips in "New task"" and "Date chips
-in the task details", each with a description and one toggle per date chip, in the order in which the
-chips are shown: "Today", "Tomorrow", "In 2 days", "Weekend", "Next Monday", "Next week", "Next month" and
+The page "Adding & editing tasks" SHALL have the group "Date chips" after "From links and notes", which links to the pages "Date chips in "New task"" and "Date chips
+in the task details". Each link SHALL have a description and show the names of the chips turned on, or "None". Each page SHALL
+start with that description and have one toggle per date chip, in the order in which the chips are shown: "Today", "Tomorrow", "In 2 days", "Weekend", "Next Monday", "Next week", "Next month" and
 "No date". By default "New task" SHALL show "Today", "Tomorrow", "In 2 days", "Next Monday" and "No date", and
 the details "Today", "Tomorrow", "Weekend", "Next week", "Next month" and "No date", where "No date" is the
 button "Clear". The two choices SHALL be independent of each other, saved immediately (as `newTaskDateChips`
@@ -1265,20 +1265,26 @@ and `detailDateChips`) and apply to open details at once and to the "New task" d
 opened. Any number of chips, also none, MAY be chosen; unknown saved names SHALL be ignored.
 
 #### Scenario: Defaults of the date chips
-- **WHEN** the user opens "Adding & editing tasks" on a new installation
-- **THEN** both rows have the eight toggles, and those of the chips each dialog shows by default are on
+- **WHEN** the user opens each of the two pages on a new installation
+- **THEN** both have the eight toggles, and those of the chips each dialog shows by default are on
+
+#### Scenario: Chips on the links
+- **GIVEN** a new installation
+- **THEN** the link "Date chips in "New task"" shows "Today, Tomorrow, In 2 days, Next Monday, No date"
+- **WHEN** the user turns every toggle on its page off
+- **THEN** the link shows "None"
 
 #### Scenario: Chips chosen for each dialog
-- **WHEN** the user turns "Weekend" on and "In 2 days" off under "Date chips in "New task"" and "Next month" off under "Date chips in the task details"
+- **WHEN** the user turns "Weekend" on and "In 2 days" off on the page "Date chips in "New task"" and "Next month" off on the page "Date chips in the task details"
 - **THEN** "New task" shows "Today", "Tomorrow", "Weekend", "Next Monday" and "No date", the details of a task with a date show "Today", "Tomorrow", "Weekend", "Next week" and "Clear", and both choices are kept after a restart
 
 #### Scenario: Open details follow
 - **GIVEN** the details of an open task are shown
-- **WHEN** the user turns "In 2 days" on under "Date chips in the task details"
+- **WHEN** the user turns "In 2 days" on on the page "Date chips in the task details"
 - **THEN** the details show "In 2 days" after "Tomorrow"
 
 #### Scenario: No chips
-- **WHEN** the user turns every toggle of "Date chips in "New task"" off
+- **WHEN** the user turns every toggle on the page "Date chips in "New task"" off
 - **THEN** the dialog shows no date chips, also after a restart, and its date inputs still work
 
 ### Requirement: Streak settings

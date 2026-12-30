@@ -129,7 +129,7 @@
   }
 }
 
-// The link "Folders & files" shows one folder per line, each shortened on its own when it is too long.
+// The links "Folders & files" and "History & backups" show one value per line, each shortened on its own when it is too long.
 .setting-group.qx-page-links .setting-item-value {
   white-space: pre;
 }
@@ -160,7 +160,8 @@
     color: var(--text-muted);
     font-size: var(--font-ui-small);
     text-align: end;
-    white-space: pre;
+    // One value per line; a long one, such as the chosen date chips, wraps
+    white-space: pre-wrap;
   }
   .qx-settings-page-header {
     justify-content: flex-start;
@@ -176,9 +177,8 @@
   }
 }
 
-// "Rest days" and the two "Date chips" settings: a row of toggles, each after its label
-.qx-rest-days .setting-item-control,
-.qx-date-chip-toggles .setting-item-control {
+// "Rest days": a row of toggles, each after its label
+.qx-rest-days .setting-item-control {
   flex-wrap: wrap;
   gap: 4px 12px;
 }

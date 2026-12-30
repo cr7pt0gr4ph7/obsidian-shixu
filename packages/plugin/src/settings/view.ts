@@ -32,7 +32,7 @@ import {
 import { statusMark } from "#obsidian-plugin/view/task/statusMenu";
 import { MAX_SETTINGS_BACKUPS, toBackupCount } from "./backups";
 import { groupDescription, renderSettingPages } from "./compat";
-import { dateChipDefinitions } from "./chips";
+import { dateChipPages } from "./chips";
 import { setStableSuggestPopups } from "@quiet-tasks/ui-obsidian/suggest/placement";
 import { html } from "#obsidian-plugin/utilities/html-fragments";
 import {
@@ -1286,10 +1286,10 @@ export class QxSettingTab extends PluginSettingTab {
     ];
   }
 
-  /** "Date chips": the date chips of "New task" and of the task details */
+  /** "Date chips": the links to the pages with the date chips of "New task" and of the task details */
   // @tg: implements:: [[openspec:settings#Date chip settings]]
   private dateChipDefinitions(): SettingDefinitionGroup {
-    return { type: "group", heading: tr("settings.dateChipsHeading"), items: dateChipDefinitions(this.plugin) };
+    return { type: "group", heading: tr("settings.dateChipsHeading"), cls: "qx-wrapped-values", items: dateChipPages(this.plugin) };
   }
 
   /** "Task rows", "Keyboard", "Drag and drop" and "Batch mode": how the view reacts to swipes, clicks, keys, drags and batch mode */

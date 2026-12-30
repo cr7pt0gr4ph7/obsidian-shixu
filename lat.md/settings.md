@@ -24,7 +24,7 @@ The tab itself holds "General", "Status bar" and "Quirks & workarounds". "More s
 
 - defines:: [[openspec:settings#Accessibility page]]
 
-"Date chips", on the page "Adding & editing tasks" after "From links and notes", holds the chips of "New task" and of the task details, chosen separately from one set ([[packages/plugin/src/dateChips.ts#DATE_CHIPS]]). `newTaskDateChips` and `detailDateChips` hold the names of the chosen ones; without a saved value each dialog shows its default chips.
+"Date chips", on the page "Adding & editing tasks" after "From links and notes", links to a page each for the chips of "New task" and of the task details, whose links name the chips turned on ([[packages/plugin/src/settings/chips.ts#dateChipPages]]). They are chosen separately from one set ([[packages/plugin/src/dateChips.ts#DATE_CHIPS]]). `newTaskDateChips` and `detailDateChips` hold the names of the chosen ones; without a saved value each dialog shows its default chips.
 
 "Week starts on", after "Default view" (`weekStartsOn`, the English name of a weekday, Monday by default) is the first day of the week in template expressions only ([[packages/task-templates/src/expressions.ts#evaluateTemplateExpression]]). Boards and statistics count weeks from Monday.
 
