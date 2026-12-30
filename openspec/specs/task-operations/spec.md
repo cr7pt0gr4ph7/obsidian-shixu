@@ -1096,7 +1096,7 @@ SHALL be disabled while nothing is selected.
 ### Requirement: Editing several tasks at once
 
 "Edit details" in the batch bar and in the menu of the selection SHALL open the batch details (see
-task-detail "Batch details dialog"). Applying them SHALL change the chosen fields of every selected
+task-detail "Batch details panel"). Applying them SHALL change the chosen fields of every selected
 task, subtasks included, as the same edit of that one task in its details would: the postponed count
 follows each task's own old date, a quick date button follows the rules of the buttons for open
 tasks, a start date gives a task without a date its date, a proposed time is dropped with its day,

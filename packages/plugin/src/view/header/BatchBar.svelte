@@ -127,7 +127,7 @@
     <button class="qx-btn qx-btn-xs qx-batch-status" disabled={!selection.length} aria-haspopup="menu" onclick={openStatus}>
       {tr("statuses.menu")}
     </button>
-    <button class="qx-btn qx-btn-xs qx-batch-details" disabled={!selection.length} onclick={() => batchEditDetails(ctx)}>
+    <button class="qx-btn qx-btn-xs qx-batch-details" disabled={!selection.length} onclick={() => void batchEditDetails(ctx)}>
       {tr("view.editDetails")}
     </button>
     <button class="qx-btn qx-btn-xs qx-batch-cut" disabled={!selection.length} {@attach tooltip(withShortcut(tr("view.cut"), "Mod+X"))} onclick={() => void copyToClipboard(ctx, true)}>

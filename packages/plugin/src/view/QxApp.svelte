@@ -29,6 +29,12 @@
     return ctx.section === "memos" || ctx.section === "stats" || ctx.section === "goals" || isHistorySection(ctx.section) || ctx.planBoard();
   });
 
+  // The batch details belong to the selection of the view they were opened in: they close with it
+  // @tg: implements:: [[openspec:task-detail#Batch details panel]]
+  $effect(() => {
+    if (ctx.batchDetail && (noBatch || ctx.batchDetail.view !== ctx.batchViewKey())) ctx.batchDetail = null;
+  });
+
   $effect(() => {
     void ctx.rev;
     void sidebarShown;
@@ -58,7 +64,7 @@
   <!-- Above the batch bar, so a card never covers it -->
   <HintHost placement="view" root={() => ctx.contentEl} canShow={hintCanShow} env={hintEnv} />
   <EventDetails {ctx} />
-  {#if ctx.batchMode && !noBatch}
+  {#if ctx.batchMode && !noBatch && !ctx.batchDetail}
     <BatchBar {ctx} />
   {/if}
 </div>

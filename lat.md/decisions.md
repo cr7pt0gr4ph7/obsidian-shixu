@@ -3215,7 +3215,7 @@ Counting neglected goals: it would read as an alarm, and it is empty when the ne
 
 The details of several tasks save nothing until "Apply", which makes all changes in one undo step; the details of one task save every field as it is left.
 
-An edit of twenty tasks is worth a look before it happens, and one undo has to take all of it back. Fields the tasks differ in read "Mixed" and are left out of the edit unless touched, so nothing is overwritten by opening and applying the dialog. Entries of tags, goals, blockers and people are added or removed one by one for the same reason.
+An edit of twenty tasks is worth a look before it happens, and one undo has to take all of it back. Fields the tasks differ in read "Mixed" and are left out of the edit unless touched, so nothing is overwritten by opening and applying the details. Entries of tags, goals, blockers and people are added or removed one by one for the same reason.
 
 <option outcome="rejected">
 
@@ -3230,6 +3230,26 @@ Showing the values of the first task: the user could not see that the others dif
 </option>
 
 - motivated_by:: [[decisions#Undo by file snapshots]] {weight: primary, note: "one batch action is one undo step"}
+
+## Batch details in the place of the drawer
+
+The details of several tasks open where the details of one task do, as a panel over the right of the board, not as a dialog in the middle. The user asked for it on 2026-12-30.
+
+The same fields should be in the same place however many tasks are edited. Everything about saving stays: "Apply" makes the changes, closing the panel any other way drops them, the backdrop included. Because a stray key could lose them, the board's keys do nothing while the panel is open, unlike with the drawer.
+
+<option outcome="rejected">
+
+Leaving the board usable beside the panel, so the selection could change under it: the drawer covers the board with its backdrop too, and entered changes would silently apply to other tasks than those named.
+
+</option>
+
+<option outcome="rejected">
+
+Keeping the batch bar below the panel: its actions, "Delete" among them, would change the tasks under entered changes, and on phones the bar takes a sixth of the screen from the fields.
+
+</option>
+
+- motivated_by:: [[decisions#Batch details apply at once]] {note: "unsaved changes: the board's keys stay away"}
 
 ## A list names its goals in its frontmatter
 

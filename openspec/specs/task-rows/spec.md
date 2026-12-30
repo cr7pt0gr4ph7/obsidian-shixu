@@ -975,9 +975,9 @@ Batch mode SHALL end when the user leaves it: with the "Batch" button or "Exit b
 copying or pasting, switching the view or its layout, nor a task opened by a script or a link. Sections and layouts
 without batch mode SHALL show no checkboxes and no batch bar until the user switches back.
 
-#### Scenario: Batch mode outlasts a dialog
+#### Scenario: Batch mode outlasts the batch details
 - **GIVEN** batch mode with `a` and `c` selected
-- **WHEN** the user clicks "Edit details" in the batch bar and leaves the dialog with "Apply", "Cancel" or Escape
+- **WHEN** the user clicks "Edit details" in the batch bar and leaves the panel with "Apply", "Cancel" or Escape
 - **THEN** batch mode is on with `a` and `c` selected
 
 #### Scenario: Leave batch mode

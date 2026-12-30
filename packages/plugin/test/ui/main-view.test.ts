@@ -1731,6 +1731,43 @@ describe("main view", () => {
       expect(h.ctx.batchMode).toBe(false);
     });
 
+    /** Batch mode with a and b selected and the "New task" dialog open, in which nothing has the focus */
+    async function dialogOverBatch() {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] b" }, settings: { defaultSection: "list" } });
+      await h.click(h.button("Batch"));
+      for (const title of ["a", "b"]) await h.click(h.row(title).querySelector(":scope > .qx-task-line")!);
+      await h.press("n", {}, h.root);
+      expect(h.modals).toHaveLength(1);
+      (document.activeElement as HTMLElement | null)?.blur();
+      return h;
+    }
+
+    // @tg: verifies:: [[openspec:main-view#Escape key#Keys in a dialog don't reach the board]]
+    it("keeps keys pressed with nothing focused in a dialog away from the board", async () => {
+      const h = await dialogOverBatch();
+      document.body.dispatchEvent(new Event("cut", { bubbles: true, cancelable: true }));
+      await h.press("w", {}, document.body);
+      expect(h.ctx.cutIds.size).toBe(0);
+      expect(h.ctx.whatNow).toBeFalsy();
+      expect(h.modals).toHaveLength(1);
+      expect(h.ctx.batchIds.size).toBe(2);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Escape key#Escape closes a dialog only]]
+    it.each(["before", "after"])("keeps batch mode on Escape with nothing focused, when Obsidian closes the dialog %s the view sees the key", async (when) => {
+      const h = await dialogOverBatch();
+      const modal = h.modal;
+      if (when === "before") window.addEventListener("keydown", () => modal.close(), { capture: true, once: true });
+      document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+      if (when === "after") modal.close();
+      await settle();
+      expect(h.modals).toHaveLength(0);
+      expect(h.ctx.batchMode).toBe(true);
+      expect(h.ctx.batchIds.size).toBe(2);
+      await h.press("Escape", {}, document.body);
+      expect(h.ctx.batchMode).toBe(false);
+    });
+
     // @tg: verifies:: [[openspec:main-view#Escape key#Escape clears the search of a section]]
     it("clears the search of Goals, Memos, Recently deleted and Activity", async () => {
       const h = await setup({ files: { Home: "- [ ] a", "Projects/Memos/One.md": "1" } });

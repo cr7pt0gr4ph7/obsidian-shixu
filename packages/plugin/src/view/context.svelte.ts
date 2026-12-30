@@ -177,6 +177,12 @@ export class QxViewContext extends TaskHost {
   /** Anchor of Shift+click ranges of each view (see `task/batchSelect.ts`) */
   readonly batchRanges = new Map<string, BatchRange>();
 
+  /**
+   * The open batch details: the tasks they edit, and the `batchViewKey()` of the view they were opened in, with which
+   * they close (see `QxApp.svelte`)
+   */
+  batchDetail: { ids: string[]; view: string } | null = $state.raw(null);
+
   /** Batch selection scope the view last saw in the settings; a change clears the selection (see `refresh`) */
   batchScope: BatchSelectionScope = $state("view");
 
@@ -848,6 +854,15 @@ export class QxViewContext extends TaskHost {
   selectOnBoard(id: string) {
     if (this.clickSelectsOnly() && !this.detailId) this.selectOnly(id);
     else this.selectedId = id;
+  }
+
+  /** The details of one task and of the batch selection share one place: opening those of a task closes the others */
+  get selectedId(): string | null {
+    return super.selectedId;
+  }
+  set selectedId(id: string | null) {
+    super.selectedId = id;
+    if (id) this.batchDetail = null;
   }
 
   /** Where clicks only select, the task stays selected when its details close */

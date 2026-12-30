@@ -938,7 +938,7 @@ theme. A control focused by a click SHALL NOT be marked.
 Escape SHALL, in this order of precedence: leave a focused text
 field, close the detail drawer opened from the "What now?" screen, close the "What now?" screen (see
 what-now "Leaving the screen"), leave the zoomed matrix quadrant, cancel a pending cut (see task-clipboard "Cutting tasks"),
-close the detail drawer (saving pending edits), clear the selection of a task whose details are closed, leave batch mode, or clear the search and tag filter.
+close the detail drawer (saving pending edits) or the batch details (without a change), clear the selection of a task whose details are closed, leave batch mode, or clear the search and tag filter.
 In "Goals", "Memos", "Recently deleted" and "Activity" the search it clears SHALL be the section's own. While a
 menu is open, Escape SHALL close the menu and do nothing else. While a dialog is open, keys SHALL act only in the
 dialog, also when nothing in it has the focus. While the view is the active tab,
@@ -969,6 +969,11 @@ Escape SHALL NOT make Obsidian switch to another tab.
 - **WHEN** the user presses Escape
 - **THEN** the drawer closes and batch mode and the selection stay; a second Escape leaves batch mode
 
+#### Scenario: Escape closes the batch details before leaving batch mode
+- **GIVEN** batch mode is on with two tasks selected and their batch details are open
+- **WHEN** the user presses Escape
+- **THEN** the batch details close and batch mode and the selection stay; a second Escape leaves batch mode
+
 #### Scenario: Escape clears the filters
 - **GIVEN** no field has focus, the drawer is closed, the search holds `invoice` and the tag `#billing` is active
 - **WHEN** the user presses Escape
@@ -994,12 +999,12 @@ Escape SHALL NOT make Obsidian switch to another tab.
 - **THEN** batch mode ends
 
 #### Scenario: Keys in a dialog don't reach the board
-- **GIVEN** batch mode is on with two tasks selected, and the user opened the batch details and clicked an empty place in them
+- **GIVEN** batch mode is on with two tasks selected, and the user opened the "New task" dialog and clicked an empty place in it
 - **WHEN** the user presses Ctrl+X or W
 - **THEN** no task is cut, "What now?" does not open and batch mode stays on
 
 #### Scenario: Escape closes a dialog only
-- **GIVEN** batch mode is on with two tasks selected, and the user opened the batch details and clicked an empty place in them
+- **GIVEN** batch mode is on with two tasks selected, and the user opened the "New task" dialog and clicked an empty place in it
 - **WHEN** the user presses Escape
 - **THEN** the dialog closes, and batch mode and the selection are unchanged
 

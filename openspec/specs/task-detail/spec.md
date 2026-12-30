@@ -540,7 +540,7 @@ suggestions are open and although Obsidian binds Ctrl/Cmd+Enter to a command.
 
 ### Requirement: Tab stays in the details
 
-While the detail drawer or the details dialog is open, Tab SHALL move the focus only among its controls:
+While the detail drawer, the batch details or the details dialog is open, Tab SHALL move the focus only among its controls:
 from the last one to the first, and with Shift from the first to the last. If the focus is on the board
 behind the drawer or nowhere, Tab SHALL move it to the drawer's first control and Shift+Tab to its last. In
 a popover opened from the details, such as "Complete with note", Tab SHALL go round inside the popover.
@@ -786,25 +786,36 @@ with a "‹ Back" button, as the drawer is.
 - **WHEN** the user adds the tag `#work` in the dialog
 - **THEN** the drawer shows `#work` too
 
-### Requirement: Batch details dialog
+### Requirement: Batch details panel
 
-The batch details SHALL be a dialog titled "Edit 3 tasks" (with the number of selected tasks) that
-names the tasks and offers the fields of the task details that several tasks can share: list, start
+The batch details SHALL open over the board in the place, size and look of the detail drawer, without narrowing the
+board. They SHALL be titled "Edit 3 tasks" (with the number of selected tasks), name the tasks and offer the fields of the task details that several tasks can share: list, start
 date, date, deadline, time, repeat, the date buttons chosen for the task details (see settings "Date
 chip settings"; "Clear" is always offered when chosen), estimate, spent, priority, tags, goals and, when
 an open task is selected, blockers, people waited for and, when someone is, since when. Title, note,
-subtasks and links SHALL be left out. The dialog SHALL close when none of the tasks exists any more.
-On phones it SHALL be shown full screen with a "‹ Back" button, as the details are.
+subtasks and links SHALL be left out. On phones they SHALL be shown full screen with a "‹ Back" button, as the drawer is. The batch bar SHALL be hidden while they are open, and return with the same selection
+when they close.
+
+Only one of the drawer and the batch details SHALL be open: opening one closes the other. The batch details SHALL also
+close when none of the tasks exists any more, when batch mode ends, when "What now?" opens, and when the user switches to
+a view with another batch selection or without batch mode. While they are open, the keys that act on the board SHALL do
+nothing, also when nothing in the panel has the focus, so a stray key neither changes tasks nor loses what was entered.
 
 #### Scenario: Open from the batch bar
 - **GIVEN** batch mode with a and c selected
 - **WHEN** the user clicks "Edit details" in the batch bar
-- **THEN** the dialog "Edit 2 tasks" opens and names a and c
+- **THEN** the panel "Edit 2 tasks" opens in the place of the detail drawer and names a and c
+
+#### Scenario: Batch bar while the panel is open
+- **GIVEN** the batch details of a and b are open
+- **THEN** the batch bar is hidden
+- **WHEN** the user clicks "Cancel"
+- **THEN** the batch bar is shown again and a and b are still selected
 
 #### Scenario: Open from the menu of the selection
 - **GIVEN** batch mode with a and b selected
 - **WHEN** the user right-clicks a and chooses "Edit details"
-- **THEN** the dialog "Edit 2 tasks" opens
+- **THEN** the panel "Edit 2 tasks" opens
 
 #### Scenario: Date buttons of the details
 - **GIVEN** only "Tomorrow" and "Clear" are chosen as date buttons of the task details
@@ -814,7 +825,27 @@ On phones it SHALL be shown full screen with a "‹ Back" button, as the details
 #### Scenario: Selected task removed
 - **GIVEN** the batch details of one task are open
 - **WHEN** the task is deleted elsewhere
-- **THEN** the dialog closes
+- **THEN** the panel closes
+
+#### Scenario: Open while the drawer is open
+- **GIVEN** batch mode with a and b selected, and c open in the detail drawer with a note being typed
+- **WHEN** the user clicks "Edit details" in the batch bar
+- **THEN** the note of c is saved and the batch details of a and b take the place of the drawer
+
+#### Scenario: Another task opened
+- **GIVEN** the batch details are open
+- **WHEN** a script opens a task
+- **THEN** the detail drawer shows the task, and the batch details are closed
+
+#### Scenario: Switch the view
+- **GIVEN** the batch details are open and "Batch selection" is "Per view"
+- **WHEN** the user switches to another section and back
+- **THEN** the batch details are closed, and batch mode is on with the same tasks selected
+
+#### Scenario: Keys don't reach the board
+- **GIVEN** the batch details are open and nothing in them has the focus
+- **WHEN** the user presses Ctrl+X, W or Alt+↓
+- **THEN** no task is cut or moved, "What now?" does not open and the batch details stay open
 
 ### Requirement: Mixed fields in the batch details
 
@@ -893,18 +924,23 @@ of blockers and people SHALL count open tasks only.
 Unlike the details of one task, the batch details SHALL save nothing until "Apply", which SHALL be
 disabled while nothing is changed. Ctrl/Cmd+Enter, and Enter in a date, time or length input, SHALL
 apply; a tag or name typed but not entered yet SHALL count, and a length that cannot be read SHALL be
-rejected with a notice. "Cancel", the close button, Escape and a click outside the dialog SHALL close it
-without a change. Batch mode and the selection SHALL be kept, also after "Apply".
+rejected with a notice. "Cancel", the close button, a click on the backdrop, the mobile "Back" button, a swipe
+to the right on touch devices and Escape (in a field it first leaves the field) SHALL close them without a change. Batch mode and the selection SHALL be kept, also after "Apply".
 
 #### Scenario: Apply
 - **GIVEN** the user changed the date, a tag and the priority of three tasks
 - **WHEN** the user clicks "Apply"
-- **THEN** the dialog closes, all three tasks are changed and batch mode stays on with the three tasks selected
+- **THEN** the panel closes, all three tasks are changed and batch mode stays on with the three tasks selected
 
 #### Scenario: Cancel
 - **GIVEN** the user changed the date in the batch details
 - **WHEN** the user clicks "Cancel"
 - **THEN** no task is changed, and batch mode is on with the same tasks selected
+
+#### Scenario: Close with the backdrop or Escape
+- **GIVEN** the user changed the date in the batch details and no field has focus
+- **WHEN** the user clicks next to the panel, or presses Escape
+- **THEN** it closes, no task is changed, and batch mode is on with the same tasks selected
 
 #### Scenario: Apply with the keyboard
 - **GIVEN** the user typed `30m` in "Estimate" and is still in the input
