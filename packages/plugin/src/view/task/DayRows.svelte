@@ -1,8 +1,7 @@
 <script lang="ts">
   import { isOpenStatus } from "#obsidian-plugin/statuses";
-  // The task rows of one day card in "My day", "My week" and "My month", with group headers while the header toggle "Groups" is on
+  // The task rows of one day card in "My day", "My week" and "My month", with the group headers chosen with the header button "Groups"
   import type { Snippet } from "svelte";
-  import { tr } from "@quiet-tasks/i18n";
   import type { TaskHit } from "@quiet-tasks/task-parser/model";
   import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
   import { groupRows } from "@quiet-tasks/task-views/grouping";
@@ -29,17 +28,17 @@
     addRow?: Snippet;
   } = $props();
 
-  const rules = $derived.by(() => {
+  const grouper = $derived.by(() => {
     void ctx.rev;
-    return ctx.groupingRules();
+    return ctx.rowGrouper();
   });
   /** The completed rows in their areas, while they need headings; otherwise the rows go on after the open ones as they are */
   // @tg: implements:: [[openspec:planning-boards#Completed tasks of a day]]
   const areas = $derived.by(() => {
     const done = contextDate ? doneAreas(rows, contextDate) : null;
-    return done?.titled ? done.areas.map((a) => ({ area: a.area, items: groupRows(a.rows, rules, tr("view.otherGroup")) })) : [];
+    return done?.titled ? done.areas.map((a) => ({ area: a.area, items: groupRows(a.rows, grouper) })) : [];
   });
-  const items = $derived(groupRows(areas.length ? rows.filter((r) => isOpenStatus(r.task.status)) : rows, rules, tr("view.otherGroup")));
+  const items = $derived(groupRows(areas.length ? rows.filter((r) => isOpenStatus(r.task.status)) : rows, grouper));
   /** Where the completed rows start (the sort mode puts them last), with the group header right above the first of them */
   const split = $derived.by(() => {
     let i = items.findIndex((it) => it.kind === "row" && !isOpenStatus(it.row.task.status));

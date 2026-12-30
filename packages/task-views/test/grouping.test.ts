@@ -1,6 +1,6 @@
 // Unit tests for src/grouping.ts: grouping rules and group headers between task rows
 import { describe, expect, it } from "vitest";
-import { activeGroupingRules, groupOf, groupRows, parseGroupMatch, type GroupingRule } from "#task-views/grouping";
+import { activeGroupingRules, groupByRules, groupOf, groupRows, parseGroupMatch, type GroupingRule } from "#task-views/grouping";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import { parseTaskLine } from "@quiet-tasks/task-parser/format/taskLine";
 
@@ -13,7 +13,7 @@ const rule = (header: string, match: string, enabled = true): GroupingRule => ({
 /** The rows of `lines` as the sequence of headers (`# H`) and task titles that groupRows() gives */
 function layout(rules: GroupingRule[], lines: string[]): string[] {
   const rows = lines.map((l) => ({ task: task(l) }));
-  return groupRows(rows, activeGroupingRules(rules), "Other").map((it) => (it.kind === "header" ? `# ${it.header}` : it.row.task.title));
+  return groupRows(rows, groupByRules(activeGroupingRules(rules), "Other")).map((it) => (it.kind === "header" ? `# ${it.header}` : it.row.task.title));
 }
 
 describe("grouping", () => {
@@ -100,7 +100,7 @@ describe("grouping", () => {
 
     it("gives every header a unique key", () => {
       const rows = ["- [ ] a #one", "- [ ] b #two", "- [ ] c #one", "- [ ] d", "- [ ] e #two"].map((l) => ({ task: task(l) }));
-      const keys = groupRows(rows, activeGroupingRules(rules), "Other").flatMap((it) => (it.kind === "header" ? [it.key] : []));
+      const keys = groupRows(rows, groupByRules(activeGroupingRules(rules), "Other")).flatMap((it) => (it.kind === "header" ? [it.key] : []));
       expect(new Set(keys).size).toBe(keys.length);
       expect(keys).toHaveLength(5);
     });

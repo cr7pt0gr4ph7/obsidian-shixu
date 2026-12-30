@@ -69,13 +69,16 @@ The Matrix layout shows `QuadrantBoard.svelte` with the matrix filters, of all l
 
 #### Group headers
 
-Headers shown between the task rows of a list board or a planning board's day card while the header toggle "Groups" is on. Each task belongs to the first enabled grouping rule whose `#tag` it has.
+Headers shown between the task rows of a list board or a planning board's day card by context, by list or by the grouping rules, as chosen with the header button "Groups".
 
-A header goes before every row whose group differs from the row above, so the same header can appear several times; rows matching no rule after a group get "Other". The matching and the header placement are in [[packages/task-views/src/grouping.ts#groupRows]]; `TaskGroup.svelte` renders them in the list boards and `DayRows.svelte` in the day cards of "My day", "My week" and "My month". The toggle uses Lucide's `group` icon and is hidden where no rows are grouped ("Schedule", "Matrix", memos, statistics); [[packages/plugin/src/view/header/actions.ts#hasTaskGroups]] decides.
+By context, a task belongs to the first context in the manual order that it is in, and by the rules, to the first enabled one whose `#tag` it has. By list, cards that hold the tasks of one list only show no headers, since they would repeat the card's title ([[packages/plugin/src/view/host.svelte.ts#TaskHost#rowGrouper]]).
+
+A header goes before every row whose group differs from the row above, so the same header can appear several times; rows in no group after a group get "Other", or "Unassigned" when grouped by context. The matching and the header placement are in [[packages/task-views/src/grouping.ts#groupRows]]; `TaskGroup.svelte` renders them in the list boards and `DayRows.svelte` in the day cards of "My day", "My week" and "My month". The button always has Lucide's `group` icon; a click goes to the next grouping and its menu offers all four, each with its own icon ([[packages/plugin/src/view/header/actions.ts#addTaskGroupingItems]], [[decisions#Groups button cycles through groupings]]). It is hidden where no rows are grouped ("Schedule", "Matrix", memos, statistics); [[packages/plugin/src/view/header/actions.ts#hasTaskGroups]] decides.
 
 - defines:: [[openspec:list-boards#Grouping rules]]
 - defines:: [[openspec:list-boards#Group headers in a task group]]
-- defines:: [[openspec:list-boards#Groups toggle]]
+- defines:: [[openspec:list-boards#Groups button]]
+- defines:: [[openspec:list-boards#Grouping by context or list]]
 - defines:: [[openspec:planning-boards#Group headers in a day card]]
 - defines:: [[openspec:planning-boards#Day progress bar]]
 - defines:: [[openspec:planning-boards#Day complete]]
@@ -387,7 +390,7 @@ Every icon button of the header that isn't a plain step (date navigation, `+`) o
 
 - defines:: [[openspec:main-view#Header button menus]]
 
-The show/hide buttons and "Groups" share [[packages/plugin/src/view/header/actions.ts#TOGGLE_MENUS]]; "Report", "Batch" and "What now?" have [[packages/plugin/src/view/header/actions.ts#addReportItems]], [[packages/plugin/src/view/header/actions.ts#addBatchItems]] and [[packages/plugin/src/view/header/actions.ts#addWhatNowItems]]. "Undo" opens its list of recent actions. See [[decisions#Menus on the other header buttons]].
+The show/hide buttons share [[packages/plugin/src/view/header/actions.ts#TOGGLE_MENUS]]; "Report", "Batch" and "What now?" have [[packages/plugin/src/view/header/actions.ts#addReportItems]], [[packages/plugin/src/view/header/actions.ts#addBatchItems]] and [[packages/plugin/src/view/header/actions.ts#addWhatNowItems]]. "Undo" opens its list of recent actions. See [[decisions#Menus on the other header buttons]].
 
 ### Collapsing to one line
 

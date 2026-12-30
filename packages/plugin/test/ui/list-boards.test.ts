@@ -617,6 +617,7 @@ describe("list boards", () => {
       { enabled: true, header: "Header 1", match: "#one" },
       { enabled: true, header: "Header 2", match: "#two" },
     ];
+    const JOB = [{ name: "Job", tags: [{ tag: "Work", includeSubtags: true }], color: "blue", icon: "briefcase" }];
     const FOUR = "- [ ] Task 1 #one\n- [ ] Task 2 #one\n- [ ] Task 3 #one\n- [ ] Task 4 #two";
     /** Group headers (`# Header`) and titles of the top-level task rows of a list section, in document order */
     const layout = (h: Harness, list: string) =>
@@ -626,13 +627,13 @@ describe("list boards", () => {
 
     // @tg: verifies:: [[openspec:list-boards#Group headers in a task group#Headers between runs of tasks]]
     it("shows a header before every run of tasks of the same group", async () => {
-      const h = await setup({ files: { Home: FOUR }, settings: { ...ALL, groupTasks: true, groupingRules: RULES } });
+      const h = await setup({ files: { Home: FOUR }, settings: { ...ALL, groupTasks: "rules", groupingRules: RULES } });
       expect(layout(h, "Home")).toEqual(["# Header 1", "Task 1", "Task 2", "Task 3", "# Header 2", "Task 4"]);
     });
 
     // @tg: verifies:: [[openspec:list-boards#Group headers in a task group#Moving a task does not regroup]]
     it("keeps the order of the tasks when a task is dragged into another group", async () => {
-      const h = await setup({ files: { Home: FOUR }, settings: { ...ALL, sortMode: "manual", groupTasks: true, groupingRules: RULES } });
+      const h = await setup({ files: { Home: FOUR }, settings: { ...ALL, sortMode: "manual", groupTasks: "rules", groupingRules: RULES } });
       await h.drag(h.row("Task 4"), h.row("Task 2"));
       expect(h.lines("Home")).toEqual(["- [ ] Task 1 #one", "- [ ] Task 4 #two", "- [ ] Task 2 #one", "- [ ] Task 3 #one"]);
       expect(layout(h, "Home")).toEqual(["# Header 1", "Task 1", "# Header 2", "Task 4", "# Header 1", "Task 2", "Task 3"]);
@@ -643,14 +644,14 @@ describe("list boards", () => {
       const rules = [{ enabled: true, header: "Work", match: "#Work" }];
       const h = await setup({
         files: { A: "- [ ] a #Work\n- [ ] b #Work\n- [ ] c", B: "- [ ] c2\n- [ ] a2 #Work\n- [ ] b2 #Work" },
-        settings: { ...ALL, sortMode: "manual", groupTasks: true, groupingRules: rules },
+        settings: { ...ALL, sortMode: "manual", groupTasks: "rules", groupingRules: rules },
       });
       expect(layout(h, "A")).toEqual(["# Work", "a", "b", "# Other", "c"]);
       expect(layout(h, "B")).toEqual(["c2", "# Work", "a2", "b2"]);
     });
 
-    // @tg: verifies:: [[openspec:list-boards#Group headers in a task group#No headers while the toggle is off]]
-    it("shows no headers while the toggle is off", async () => {
+    // @tg: verifies:: [[openspec:list-boards#Group headers in a task group#No headers without grouping]]
+    it("shows no headers without grouping", async () => {
       const h = await setup({ files: { Home: FOUR }, settings: { ...ALL, groupingRules: RULES } });
       expect(h.$(".qx-task-group-head")).toBeNull();
       expect(layout(h, "Home")).toEqual(["Task 1", "Task 2", "Task 3", "Task 4"]);
@@ -659,43 +660,98 @@ describe("list boards", () => {
     it("groups the shown completed tasks too", async () => {
       const h = await setup({
         files: { Home: "- [x] d1 #one ✅ 2026-12-03\n- [x] d2 #two ✅ 2026-12-02" },
-        settings: { ...ALL, groupTasks: true, groupingRules: RULES, hideDoneByView: { tasks: false, plan: true, month: false } },
+        settings: { ...ALL, groupTasks: "rules", groupingRules: RULES, hideDoneByView: { tasks: false, plan: true, month: false } },
       });
       await h.click(h$(h, ".qx-done-head", section(h, "Home")));
       expect(h.$$(".qx-done-group > .qx-task-group-head", section(h, "Home")).map(text)).toEqual(["Header 1", "Header 2"]);
     });
 
     it("shows group headers in the kanban layout and in a single list", async () => {
-      const h = await setup({ files: { Home: FOUR }, settings: { ...ALL, boardLayout: "kanban", groupTasks: true, groupingRules: RULES } });
+      const h = await setup({ files: { Home: FOUR }, settings: { ...ALL, boardLayout: "kanban", groupTasks: "rules", groupingRules: RULES } });
       expect(h.$$(".qx-col[data-list='Home'] .qx-task-group-head").map(text)).toEqual(["Header 1", "Header 2"]);
       await h.click(h.railItem("Home"));
       expect(h.$$(".qx-task-group-head").map(text)).toEqual(["Header 1", "Header 2"]);
     });
 
-    // @tg: verifies:: [[openspec:list-boards#Groups toggle#Turn groups on]]
-    it("turns groups on from the header and keeps them on after a restart", async () => {
-      const h = await setup({ files: { Home: "- [ ] w #Work" }, settings: { ...ALL, groupingRules: [{ enabled: true, header: "Work", match: "#Work" }] } });
+    // @tg: verifies:: [[openspec:list-boards#Groups button#Cycle through the groupings]]
+    it("cycles through the groupings from the header and keeps the chosen one after a restart", async () => {
+      const h = await setup({
+        files: { Home: "- [ ] w #Work" },
+        settings: { ...ALL, contexts: JOB, groupingRules: [{ enabled: true, header: "Work", match: "#Work" }] },
+      });
       const btn = () => h.button("Groups");
+      const heads = () => h.$$(".qx-task-group-head").map(text);
       expect(btn().classList.contains("is-active-btn")).toBe(false);
       await h.click(btn());
-      expect(h.$$(".qx-task-group-head").map(text)).toEqual(["Work"]);
+      expect(h.saved.groupTasks).toBe("context");
+      expect(heads()).toEqual(["Job"]);
       expect(btn().classList.contains("is-active-btn")).toBe(true);
-      expect(h.saved.groupTasks).toBe(true);
-      await h.restart();
-      expect(h.$$(".qx-task-group-head").map(text)).toEqual(["Work"]);
+      expect(btn().getAttribute("aria-label")).toBe("Groups: Group by context. Click for the next mode, hold to choose one");
       await h.click(btn());
+      expect(h.saved.groupTasks).toBe("list");
+      await h.click(btn());
+      expect(h.saved.groupTasks).toBe("rules");
+      expect(heads()).toEqual(["Work"]);
+      await h.restart();
+      expect(heads()).toEqual(["Work"]);
+      await h.click(btn());
+      expect(heads()).toEqual([]);
+      expect(h.saved.groupTasks).toBe("none");
+      expect(btn().classList.contains("is-active-btn")).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Groups button#Choice of an earlier version]]
+    it("reads the on/off choice of earlier versions as grouping rules or no grouping", async () => {
+      const on = await setup({ files: { Home: FOUR }, settings: { ...ALL, groupTasks: true as never, groupingRules: RULES } });
+      expect(on.settings.groupTasks).toBe("rules");
+      expect(on.$$(".qx-task-group-head").map(text)).toEqual(["Header 1", "Header 2"]);
+      const off = await setup({ files: { Home: FOUR }, settings: { ...ALL, groupTasks: false as never, groupingRules: RULES } });
+      expect(off.settings.groupTasks).toBe("none");
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Grouping by context or list#By context]]
+    it("groups by the first context a task is in, with Unassigned after a context", async () => {
+      const contexts = [...JOB, { name: "Private", tags: [{ tag: "home", includeSubtags: true }], color: "green", icon: "home" }];
+      const h = await setup({
+        files: { Home: "- [ ] a #home #Work\n- [ ] b\n- [ ] c #home\n- [ ] d\n\t- [ ] s #Work" },
+        settings: { ...ALL, sortMode: "manual", groupTasks: "context", contexts },
+      });
+      expect(layout(h, "Home")).toEqual(["# Job", "a", "# Unassigned", "b", "# Private", "c", "# Job", "d"]);
+    });
+
+    it("shows no headers by context without contexts", async () => {
+      const h = await setup({ files: { Home: FOUR }, settings: { ...ALL, groupTasks: "context" } });
       expect(h.$(".qx-task-group-head")).toBeNull();
-      expect(h.saved.groupTasks).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Grouping by context or list#By list]]
+    it("groups by list in cards with tasks of several lists", async () => {
+      const files = { A: "- [ ] a1 🔁 every day 📅 2026-12-05\n- [ ] a2 🔁 every day 📅 2026-12-05", B: "- [ ] b1 🔁 every day 📅 2026-12-05" };
+      const h = await setup({ files, now: "2026-12-05T10:00", settings: { defaultSection: "day", sortMode: "manual", groupTasks: "list" } });
+      expect(h.$$(".qx-task-group-head").map(text)).toEqual(["A", "B"]);
+      await h.click(h.railItem("Recurring"));
+      expect(h.$$(".qx-task-group-head").map(text)).toEqual(["A", "B"]);
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Grouping by context or list#Cards of one list]]
+    it("repeats no list name in the cards of a single list", async () => {
+      const h = await setup({ files: { A: "- [ ] a", B: "- [ ] b" }, settings: { ...ALL, groupTasks: "list" } });
+      expect(h.$(".qx-task-group-head")).toBeNull();
+      await h.click(h.button("By list"));
+      expect(h.$$(".qx-task-group-head").map(text)).toEqual(["A", "B"]);
+      await h.click(h.railItem("A"));
+      expect(h.$(".qx-task-group-head")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:mobile#Mobile overflow menu#Groups from the menu]]
-    it("offers Show groups and Hide groups in the mobile menu", async () => {
+    it("offers the groupings in the mobile menu", async () => {
       const h = await setup({ files: { Home: "- [ ] w #Work" }, settings: { ...ALL, groupingRules: [{ enabled: true, header: "Work", match: "#Work" }] } });
       await h.click(h$(h, ".qx-mobile-more-btn", h.header));
-      await h.chooseMenu("Show groups");
+      await h.chooseMenu("Group by grouping rules");
       expect(h.$$(".qx-task-group-head").map(text)).toEqual(["Work"]);
       await h.click(h$(h, ".qx-mobile-more-btn", h.header));
-      await h.chooseMenu("Hide groups");
+      expect(h.menu.items.find((i) => i.title === "Group by grouping rules")?.checked).toBe(true);
+      await h.chooseMenu("No grouping");
       expect(h.$(".qx-task-group-head")).toBeNull();
     });
 
@@ -704,7 +760,7 @@ describe("list boards", () => {
       expect(h.button("Groups").querySelector(".qx-btn-ic")?.getAttribute("data-icon")).toBe("group");
     });
 
-    // @tg: verifies:: [[openspec:list-boards#Groups toggle#In the planning boards]]
+    // @tg: verifies:: [[openspec:list-boards#Groups button#In the planning boards]]
     it("has a Groups button in My day, My week and My month", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "day" } });
       for (const board of ["My day", "My week", "My month"]) {
@@ -713,15 +769,15 @@ describe("list boards", () => {
       }
     });
 
-    it("offers Show groups in the mobile menu of My month", async () => {
+    it("offers the groupings in the mobile menu of My month", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "day" } });
       await h.click(h.railItem("My month"));
       await h.click(h$(h, ".qx-mobile-more-btn", h.header));
-      await h.chooseMenu("Show groups");
-      expect(h.saved.groupTasks).toBe(true);
+      await h.chooseMenu("Group by list");
+      expect(h.saved.groupTasks).toBe("list");
     });
 
-    // @tg: verifies:: [[openspec:list-boards#Groups toggle#Not in the schedule]]
+    // @tg: verifies:: [[openspec:list-boards#Groups button#Not in the schedule]]
     it("has no Groups button in Schedule", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "day" } });
       await h.click(h.railItem("Schedule"));

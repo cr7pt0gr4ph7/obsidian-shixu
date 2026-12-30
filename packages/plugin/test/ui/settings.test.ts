@@ -1802,7 +1802,7 @@ describe("settings", () => {
 
     // @tg: verifies:: [[openspec:settings#Grouping rule settings#Add a rule]]
     it("adds a rule that an open view with groups on uses right away", async () => {
-      const h = await setup({ files: { Home: "- [ ] w #Work\n- [ ] x" }, settings: { defaultSection: "all", groupTasks: true } });
+      const h = await setup({ files: { Home: "- [ ] w #Work\n- [ ] x" }, settings: { defaultSection: "all", groupTasks: "rules" } });
       expect(h.$(".qx-task-group-head")).toBeNull();
       const t = settingsTab(h, "Task groups");
       await h.click(settingButton(t.el, "Add group"));
@@ -1885,7 +1885,7 @@ describe("settings", () => {
     it("keeps only well-formed saved rules", async () => {
       const h = await setup({ files: { Home: "" }, settings: { groupingRules: [{ header: "W", match: "#Work" }, null, "x"] as never } });
       expect(h.settings.groupingRules).toEqual([{ enabled: true, header: "W", match: "#Work" }]);
-      expect(h.settings.groupTasks).toBe(false);
+      expect(h.settings.groupTasks).toBe("none");
     });
   });
 

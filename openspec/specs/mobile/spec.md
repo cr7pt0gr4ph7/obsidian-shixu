@@ -109,14 +109,14 @@ layout" or "List layout" ("All", see list-boards "Layout switch", "My day" and "
 only" and the monthly report ("My month"), "Hide/Show completed", the sort mode, batch mode, "Hide
 tags" / "Show tags", "Hide lists" / "Show lists" ("My day", "My week", "My month", "Matrix", "Recurring" and "Waiting for"), "Hide dates" / "Show dates", "Hide events" / "Show events"
 ("My day", "My week", "My month" and "Schedule", while a calendar feed exists), "Show
-deadline-only tasks" / "Hide deadline-only tasks" ("Unscheduled"), "Show
-groups" / "Hide groups" ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
+deadline-only tasks" / "Hide deadline-only tasks" ("Unscheduled"), "No grouping", "Group by context", "Group by list" and
+"Group by grouping rules" ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month"), "Fit my day", "Re-fit" or "Re-fit from now" as on the board's button ("Schedule", see
 planning-boards "Fit my day button"), "Paste tasks from clipboard" where tasks can be pasted (see task-clipboard "Clipboard
 controls"), on a list's page "Select all" (see task-rows "Select all from a card's menu") and the entries of the list's menu from "Edit list" to "Delete list" (see
 task-lists "List menu") and undo; right after "What now?", while a focus session exists, its entries (see "Focus timer on
-phones"). In "Activity" the views "Changes" and "Recently deleted" SHALL follow "What now?" under the heading "View mode", which can't be chosen. The chosen day span, the shown view of "Activity" and an active "Completed only" SHALL have the menu's check mark. In the board layout of "My day" and "My week" the menu SHALL offer neither
-batch mode nor the groups entry.
+phones"). In "Activity" the views "Changes" and "Recently deleted" SHALL follow "What now?" under the heading "View mode", which can't be chosen. The chosen day span, the chosen grouping, the shown view of "Activity" and an active "Completed only" SHALL have the menu's check mark. In the board layout of "My day" and "My week" the menu SHALL offer neither
+batch mode nor the groupings of "Groups".
 
 #### Scenario: Daily report on a phone
 - **WHEN** the user opens `⋯` in "My day" and chooses "Copy daily report"
@@ -124,7 +124,7 @@ batch mode nor the groups entry.
 
 #### Scenario: Menu in My day
 - **WHEN** the user opens `⋯` in "My day" on a phone
-- **THEN** the menu offers "Previous day", "Back to today", "Next day", the day spans, "Board layout", "Copy daily report", "Hide completed" or "Show completed", "Change sort (current: …)", "Batch edit", "Hide tags" or "Show tags", "Hide lists" or "Show lists", "Hide dates" or "Show dates", "Show groups" or "Hide groups" and, while undo is possible, "Undo: …"
+- **THEN** the menu offers "Previous day", "Back to today", "Next day", the day spans, "Board layout", "Copy daily report", "Hide completed" or "Show completed", "Change sort (current: …)", "Batch edit", "Hide tags" or "Show tags", "Hide lists" or "Show lists", "Hide dates" or "Show dates", "No grouping", "Group by context", "Group by list", "Group by grouping rules" and, while undo is possible, "Undo: …"
 
 #### Scenario: Menu in My week
 - **WHEN** the user opens `⋯` in "My week" on a phone
@@ -171,8 +171,9 @@ batch mode nor the groups entry.
 
 #### Scenario: Groups from the menu
 - **GIVEN** "All" is shown on a phone
-- **WHEN** the user chooses "Show groups" in `⋯`
-- **THEN** group headers are shown, and the menu then offers "Hide groups"
+- **THEN** `⋯` offers "No grouping", "Group by context", "Group by list" and "Group by grouping rules"
+- **WHEN** the user chooses "Group by grouping rules"
+- **THEN** the headers of the grouping rules are shown, and the menu then ticks "Group by grouping rules"
 
 #### Scenario: Fit my day from the menu
 - **GIVEN** "Schedule" shows today on a phone, with an open task without a time
@@ -187,7 +188,7 @@ batch mode nor the groups entry.
 #### Scenario: Board layout from the menu
 - **GIVEN** "My week" is shown in the list layout on a phone
 - **WHEN** the user chooses "Board layout" in `⋯`
-- **THEN** the timeline is shown, and the menu then offers "List layout" and neither "Batch edit" nor "Show groups" or "Hide groups"
+- **THEN** the timeline is shown, and the menu then offers "List layout" and neither "Batch edit" nor "No grouping" or another entry of "Groups"
 
 #### Scenario: What now from the menu
 - **GIVEN** "Matrix" is shown on a phone

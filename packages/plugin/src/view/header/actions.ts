@@ -10,6 +10,7 @@ import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { setBatchMode } from "#obsidian-plugin/view/task/batchSelect";
 import type { BoardLayout, Grouping, PlanLayout } from "#obsidian-plugin/settings/index";
 import type { SortMode } from "@quiet-tasks/task-views/order";
+import { TASK_GROUPINGS, type TaskGrouping } from "@quiet-tasks/task-views/grouping";
 import { isPhoneWindow } from "./fit";
 import { canPasteHere, pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
 import { shownMonday } from "#obsidian-plugin/view/boards/days";
@@ -111,7 +112,7 @@ export async function setPlanLayout(ctx: QxViewContext, next: PlanLayout) {
   ctx.render();
 }
 
-/** Sections whose boards are made of task groups, where the "Groups" toggle has an effect (not the timeline) */
+/** Sections whose boards are made of task groups, where the "Groups" button has an effect (not the timeline) */
 export function hasTaskGroups(ctx: QxViewContext): boolean {
   if (ctx.planBoard()) return false;
   switch (ctx.section) {
@@ -128,12 +129,39 @@ export function hasTaskGroups(ctx: QxViewContext): boolean {
   }
 }
 
-// @tg: implements:: [[openspec:list-boards#Groups toggle]]
-export async function toggleGroupTasks(ctx: QxViewContext) {
-  const st = ctx.store.getSettings();
-  st.groupTasks = !ctx.groupTasks();
+const TASK_GROUPING_MODES: Record<TaskGrouping, { icon: string; label: () => string }> = {
+  none: { icon: "ungroup", label: () => tr("view.noGrouping") },
+  context: { icon: "shapes", label: () => tr("view.groupRowsByContext") },
+  list: { icon: "folder", label: () => tr("view.groupRowsByList") },
+  rules: { icon: "group", label: () => tr("view.groupRowsByRules") },
+};
+
+export function taskGroupingLabel(g: TaskGrouping): string {
+  return TASK_GROUPING_MODES[g].label();
+}
+
+/** Show headers between the task rows by context, list or grouping rules, or none */
+// @tg: implements:: [[openspec:list-boards#Groups button]]
+export async function setTaskGrouping(ctx: QxViewContext, g: TaskGrouping) {
+  if (ctx.taskGrouping() === g) return;
+  ctx.store.getSettings().groupTasks = g;
   await ctx.saveSettings();
   ctx.render();
+}
+
+/** The "Groups" button: the next grouping of the task rows */
+// @tg: implements:: [[openspec:list-boards#Groups button]]
+export async function cycleTaskGrouping(ctx: QxViewContext) {
+  await setTaskGrouping(ctx, TASK_GROUPINGS[(TASK_GROUPINGS.indexOf(ctx.taskGrouping()) + 1) % TASK_GROUPINGS.length]);
+}
+
+/** The groupings of the task rows, ticked at the current one: the menu of the "Groups" button, and in the phone's `⋯` menu */
+// @tg: implements:: [[openspec:main-view#Header mode menus]]
+export function addTaskGroupingItems(menu: Menu, ctx: QxViewContext) {
+  const cur = ctx.taskGrouping();
+  for (const g of TASK_GROUPINGS) {
+    menu.addItem((m) => m.setTitle(taskGroupingLabel(g)).setIcon(TASK_GROUPING_MODES[g].icon).setChecked(g === cur).onClick(() => void setTaskGrouping(ctx, g)));
+  }
 }
 
 // @tg: implements:: [[openspec:task-rows#Tag and list visibility]]
@@ -326,8 +354,6 @@ export const TOGGLE_MENUS = {
       { title: tr("calendar.hideEvents"), icon: "calendar-off-alt" },
       () => toggleEvents(ctx)
     ),
-  groups: (menu: Menu, ctx: QxViewContext) =>
-    addToggleItems(menu, ctx.groupTasks(), { title: tr("view.showGroups"), icon: "group" }, { title: tr("view.hideGroups"), icon: "ungroup" }, () => toggleGroupTasks(ctx)),
 };
 
 /** The menu of the "Report" button: all three reports. The one of the shown board covers the period it shows, the others the current one */
@@ -653,12 +679,8 @@ export function openMobileMoreMenu(ctx: QxViewContext, ev: MouseEvent) {
     );
   }
   if (hasTaskGroups(ctx)) {
-    menu.addItem((m) =>
-      m
-        .setTitle(ctx.groupTasks() ? tr("view.hideGroups") : tr("view.showGroups"))
-        .setIcon("group")
-        .onClick(() => void toggleGroupTasks(ctx))
-    );
+    menu.addSeparator();
+    addTaskGroupingItems(menu, ctx);
   }
 
   if (canPasteHere(ctx)) {

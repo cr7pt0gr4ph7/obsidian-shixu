@@ -39,7 +39,6 @@ describe("menus of the header buttons", () => {
   it.each([
     ["all", ".qx-hide-done-btn", "Show completed", "Hide completed"],
     ["all", ".qx-row-dates-btn", "Show dates", "Hide dates"],
-    ["all", ".qx-groups-btn", "Show groups", "Hide groups"],
     ["day", ".qx-row-lists-btn", "Show lists", "Hide lists"],
     ["day", ".qx-events-btn", "Show events", "Hide events"],
     ["unscheduled", ".qx-deadline-only-btn", "Show deadline-only tasks", "Hide deadline-only tasks"],
@@ -54,6 +53,18 @@ describe("menus of the header buttons", () => {
     await h.chooseMenu(other);
     await h.contextmenu(btn(h, sel));
     expect(menuChoices(h).checked).toEqual([other]);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Header mode menus#Hold the Groups button]]
+  it("offers the groupings of the Groups button, each with its own icon", async () => {
+    const h = await setup(ALL);
+    await h.contextmenu(btn(h, ".qx-groups-btn"));
+    expect(menuChoices(h)).toEqual({ titles: ["No grouping", "Group by context", "Group by list", "Group by grouping rules"], checked: ["No grouping"] });
+    expect(new Set(h.menu.items.map((i) => i.icon)).size).toBe(4);
+    await h.chooseMenu("Group by list");
+    expect(h.saved.groupTasks).toBe("list");
+    await h.contextmenu(btn(h, ".qx-groups-btn"));
+    expect(menuChoices(h).checked).toEqual(["Group by list"]);
   });
 
   it("opens the menu on a hold, without the button's click", async () => {

@@ -2,6 +2,7 @@ import { EventRef, MarkdownView, Menu, Notice, Platform, Plugin, TAbstractFile, 
 import { normalizeTaskStatuses, setTaskStatuses } from "./statuses";
 import type { Command } from "obsidian";
 import { normalizeContexts, validChoice, validContextSort } from "@quiet-tasks/task-views/contexts";
+import { toTaskGrouping } from "@quiet-tasks/task-views/grouping";
 import { MANUAL_SORTS, TAG_SORTS, validSort } from "@quiet-tasks/task-views/sidebarSort";
 import { setQuickAddLanguages } from "@quiet-tasks/task-parser/quickAdd/quickAdd";
 import { setStableSuggestPopups } from "@quiet-tasks/ui-obsidian/suggest/placement";
@@ -672,7 +673,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     settings.showDeadlineOnly = loaded.showDeadlineOnly === true;
     settings.emojiShorthands = loaded.emojiShorthands === true;
     settings.sidebarHidden = loaded.sidebarHidden === true;
-    settings.groupTasks = loaded.groupTasks === true;
+    settings.groupTasks = toTaskGrouping(loaded.groupTasks);
     settings.groupingRules = Array.isArray(loaded.groupingRules)
       ? loaded.groupingRules.filter((r) => r && typeof r === "object").map((r) => ({ enabled: r.enabled !== false, header: String(r.header ?? ""), match: String(r.match ?? "") }))
       : [];

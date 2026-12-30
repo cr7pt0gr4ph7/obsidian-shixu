@@ -9,9 +9,10 @@ import type { Attachment } from "svelte/attachments";
 import type { SortMode } from "@quiet-tasks/task-views/order";
 import type { QuickAddPart } from "@quiet-tasks/task-parser/quickAdd/parts";
 import { TaskStore } from "#obsidian-plugin/store";
-import { TaskNode } from "@quiet-tasks/task-parser/model";
+import { TaskNode, type TaskHit } from "@quiet-tasks/task-parser/model";
+import { tr } from "@quiet-tasks/i18n";
 import { smartSort } from "@quiet-tasks/task-views/order";
-import { activeGroupingRules, type ActiveGroupingRule } from "@quiet-tasks/task-views/grouping";
+import { activeGroupingRules, GROUP_BY_LIST, groupByContext, groupByRules, type RowGrouper, type TaskGrouping } from "@quiet-tasks/task-views/grouping";
 import { matchesChoice, validChoice, type ContextChoice, type TaskContext } from "@quiet-tasks/task-views/contexts";
 import { findContext } from "@quiet-tasks/task-store/contexts";
 import { AddTaskModal } from "./modals/addTask";
@@ -686,9 +687,9 @@ export class TaskHost {
     return m === "time" || m === "manual" ? m : "smart";
   }
 
-  /** Whether the "Groups" toggle in the header is on */
-  groupTasks(): boolean {
-    return this.store.getSettings().groupTasks === true;
+  /** What the "Groups" button in the header groups the task rows by */
+  taskGrouping(): TaskGrouping {
+    return this.store.getSettings().groupTasks;
   }
 
   showRowTags(): boolean {
@@ -703,9 +704,23 @@ export class TaskHost {
     return this.store.getSettings().showRowDates !== false;
   }
 
-  /** The grouping rules to apply to task groups: none while the "Groups" toggle is off */
-  groupingRules(): ActiveGroupingRule[] {
-    return this.groupTasks() ? activeGroupingRules(this.store.getSettings().groupingRules) : [];
+  /**
+   * How the rows of a card get group headers, or null for no headers. `oneList`: the card holds the tasks of a single
+   * list, where headers with the list's name would only repeat it
+   */
+  // @tg: implements:: [[openspec:list-boards#Grouping by context or list]]
+  rowGrouper(oneList = false): RowGrouper<TaskHit> | null {
+    const st = this.store.getSettings();
+    switch (this.taskGrouping()) {
+      case "context":
+        return groupByContext(st.contexts || [], tr("view.unassigned"));
+      case "list":
+        return oneList ? null : GROUP_BY_LIST;
+      case "rules":
+        return groupByRules(activeGroupingRules(st.groupingRules), tr("view.otherGroup"));
+      default:
+        return null;
+    }
   }
 
   /** What is chosen in "My contexts" (a context or "Unassigned"), or null; read `rev` to follow changes */

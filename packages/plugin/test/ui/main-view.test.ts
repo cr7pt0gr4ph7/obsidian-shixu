@@ -368,10 +368,10 @@ describe("main view", () => {
     it("keeps Groups on across a switch to the board layout and back", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "week" } });
       await h.click(h.button("Groups", h.header));
-      expect(h.saved.groupTasks).toBe(true);
+      expect(h.saved.groupTasks).toBe("context");
       await h.click(h.button("List", h.header));
       await h.click(h.button("Board", h.header));
-      expect(h.saved.groupTasks).toBe(true);
+      expect(h.saved.groupTasks).toBe("context");
       expect(h.$(".qx-groups-btn", h.header)!.classList).toContain("is-active-btn");
     });
 

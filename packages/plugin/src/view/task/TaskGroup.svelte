@@ -35,7 +35,7 @@
     addRow?: Snippet;
     /** The card shows the "Add task" line below the group (pinned in a kanban column) */
     addRowBelow?: boolean;
-    /** Whether the header toggle "Groups" applies to the group ("Waiting for" has no such toggle) */
+    /** Whether the header button "Groups" applies to the group ("Waiting for" has no such button) */
     headers?: boolean;
   } = $props();
 
@@ -44,13 +44,13 @@
   const budget = $derived(ctx.firstPaint ? Math.max(0, FIRST_PAINT_ROWS - rowsAbove) : Infinity);
   const shownOpen = $derived(budget < openRows.length ? openRows.slice(0, budget) : openRows);
 
-  // Group headers (header toggle "Groups"): inserted between the rows, without changing their order
-  const rules = $derived.by(() => {
+  // Group headers (header button "Groups"): inserted between the rows, without changing their order
+  const grouper = $derived.by(() => {
     void ctx.rev;
-    return headers ? ctx.groupingRules() : [];
+    return headers ? ctx.rowGrouper(typeof inlineDropList === "string" || ctx.section === "single-list") : null;
   });
-  const openItems = $derived(groupRows(shownOpen, rules, tr("view.otherGroup")));
-  const doneItems = $derived(groupRows(shownDone, rules, tr("view.otherGroup")));
+  const openItems = $derived(groupRows(shownOpen, grouper));
+  const doneItems = $derived(groupRows(shownDone, grouper));
 
   // @tg: implements:: [[openspec:list-boards#Expanding the completed group]] {reviewed: "fp:3376dbac9908"}
   function toggleDone() {

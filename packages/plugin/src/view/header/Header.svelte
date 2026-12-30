@@ -54,7 +54,9 @@
     hasBatchButton,
     togglePlanLayout,
     hasTaskGroups,
-    toggleGroupTasks,
+    cycleTaskGrouping,
+    taskGroupingLabel,
+    addTaskGroupingItems,
     toggleRowTags,
     toggleDeadlineOnly,
     toggleRowLists,
@@ -87,7 +89,7 @@
       daySpan: ctx.daySpan(),
       sortLabel: sortLabel(ctx),
       hideDone: ctx.hideDone(),
-      groupTasks: ctx.groupTasks(),
+      taskGrouping: ctx.taskGrouping(),
       showTags: ctx.showRowTags(),
       showDeadlineOnly: ctx.store.getSettings().showDeadlineOnly === true,
       showLists: ctx.showRowLists(),
@@ -400,13 +402,13 @@
       {/if}
       {#if info.hasGroups}
         {@render iconBtn(
-          "qx-btn qx-groups-btn qx-collapsible" + (info.groupTasks ? " is-active-btn" : ""),
+          "qx-btn qx-groups-btn qx-collapsible" + (info.taskGrouping !== "none" ? " is-active-btn" : ""),
           "group",
           tr("view.groups"),
-          () => void toggleGroupTasks(ctx),
-          tr("view.groupsTitle"),
+          () => void cycleTaskGrouping(ctx),
+          tr("view.groupsTip", { mode: taskGroupingLabel(info.taskGrouping) }),
           undefined,
-          (menu) => TOGGLE_MENUS.groups(menu, ctx)
+          (menu) => addTaskGroupingItems(menu, ctx)
         )}
       {/if}
       {#if info.canUndo}

@@ -202,7 +202,7 @@ describe("planning boards", () => {
       const h = await setup({
         files: { Home: "- [x] late #one 📅 2026-12-15 ✅ 2026-12-18\n- [x] done #one 📅 2026-12-18 ✅ 2026-12-18" },
         now,
-        settings: { ...shown, groupTasks: true, groupingRules: [{ enabled: true, header: "Header 1", match: "#one" }] },
+        settings: { ...shown, groupTasks: "rules", groupingRules: [{ enabled: true, header: "Header 1", match: "#one" }] },
       });
       const body = cardFor(h, "Today").querySelector(".qx-day-card-body")!;
       expect(heads(body)).toHaveLength(2);
@@ -416,7 +416,7 @@ describe("planning boards", () => {
 
     // @tg: verifies:: [[openspec:planning-boards#Group headers in a day card#Headers in a day card]]
     it("shows group headers in today's card in My day, My week and My month", async () => {
-      const h = await setup({ files: { Home: FILE }, settings: { sortMode: "manual", groupTasks: true, groupingRules: RULES } });
+      const h = await setup({ files: { Home: FILE }, settings: { sortMode: "manual", groupTasks: "rules", groupingRules: RULES } });
       expect(items(cardFor(h, "Today").querySelector(".qx-day-card-body"))).toEqual(EXPECTED);
       await h.click(h.railItem("My week"));
       expect(items(cardFor(h, "(today)").querySelector(".qx-day-card-body"))).toEqual(EXPECTED);
@@ -424,11 +424,11 @@ describe("planning boards", () => {
       expect(items(h.$(".qx-month-day-card[data-date='2026-12-05'] .qx-day-card-body"))).toEqual(EXPECTED);
     });
 
-    // @tg: verifies:: [[openspec:planning-boards#Group headers in a day card#No headers while the toggle is off]]
-    it("shows no group headers while the toggle is off", async () => {
+    // @tg: verifies:: [[openspec:planning-boards#Group headers in a day card#No headers without grouping]]
+    it("shows no group headers without grouping", async () => {
       const h = await setup({ files: { Home: FILE }, settings: { sortMode: "manual", groupingRules: RULES } });
       expect(cardFor(h, "Today").querySelector(".qx-task-group-head")).toBeNull();
-      await h.click(h.button("Groups"));
+      for (let i = 0; i < 3; i++) await h.click(h.button("Groups"));
       expect(items(cardFor(h, "Today").querySelector(".qx-day-card-body"))).toEqual(EXPECTED);
     });
   });
