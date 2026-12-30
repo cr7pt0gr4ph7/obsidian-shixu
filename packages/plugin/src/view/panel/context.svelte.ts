@@ -6,6 +6,8 @@ import { App } from "obsidian";
 import { SvelteSet } from "svelte/reactivity";
 import type { TaskStore } from "#obsidian-plugin/store";
 import { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
+import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import { openListDialogFrom } from "#obsidian-plugin/view/rail/menus";
 import { TaskDetailModal } from "#obsidian-plugin/view/modals/taskDetail";
 
 // The row host's defaults are the panel's behavior: no batch mode, dragging or tag filters, the shelf offered, and
@@ -17,6 +19,12 @@ export class TodayPanelContext extends TaskHost {
   progressExpanded = $state(false);
   /** Later cards whose tasks are hidden, by date */
   readonly collapsedCards = new SvelteSet<string>();
+
+  /** Open the Quiet Tasks view at a list; set by the plugin */
+  openList: (name: string) => void = () => {};
+
+  /** The open Quiet Tasks views, which follow a list renamed here; set by the plugin */
+  openViews: () => QxViewContext[] = () => [];
 
   constructor(
     app: App,
@@ -41,6 +49,14 @@ export class TodayPanelContext extends TaskHost {
     this.store.getSettings().todayPanelDaySpan = span;
     this.refresh();
     await this.saveSettings();
+  }
+
+  showList(name: string) {
+    this.openList(name);
+  }
+
+  editList(name: string) {
+    openListDialogFrom(this, name, this.openViews);
   }
 
   /** Details open in a dialog over the workspace; the Quiet Tasks view and its selection are left as they are */

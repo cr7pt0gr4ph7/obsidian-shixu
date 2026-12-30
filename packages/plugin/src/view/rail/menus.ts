@@ -9,6 +9,7 @@ import { findContext } from "@quiet-tasks/task-store/contexts";
 import { cleanListName } from "@quiet-tasks/task-store/lists/folders";
 import type { ListInfo } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
+import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 import type { RailSort } from "@quiet-tasks/task-views/sidebarSort";
 import { anchorRailRow, isRailTree, RAIL_SORTS, railRowOf, railSort, railSortIcon, setRailSort, toggleRailTree, type SortedRailGroup } from "./rail";
 import { followListInFilters } from "#obsidian-plugin/view/filters";
@@ -89,15 +90,20 @@ const showsList = (ctx: QxViewContext, name: string) => ctx.section === "single-
 
 /** Open the "Edit list" dialog of the list named `name` */
 export function openListDialog(ctx: QxViewContext, name: string) {
-  new ListAppearanceModal(ctx.app, ctx.store, name, (to) => renameShownList(ctx, name, to)).open();
+  openListDialogFrom(ctx, name, () => [ctx]);
+}
+
+/** The same dialog opened from any row host; `views`: the open Quiet Tasks views, which follow a new name */
+export function openListDialogFrom(host: TaskHost, name: string, views: () => QxViewContext[]) {
+  new ListAppearanceModal(host.app, host.store, name, (to) => renameShownList(host, views(), name, to)).open();
 }
 
 /**
- * Rename a list and let the view follow: its filters, the open page and the list new tasks go to. `input` is the name as
+ * Rename a list and let the views follow: their filters, the open page and the list new tasks go to. `input` is the name as
  * typed; returns the name the list has now, or null, after a notice, if it can't have that name
  */
 // @tg: implements:: [[openspec:task-lists#Renaming lists]]
-async function renameShownList(ctx: QxViewContext, oldName: string, input: string): Promise<string | null> {
+async function renameShownList(host: TaskHost, views: QxViewContext[], oldName: string, input: string): Promise<string | null> {
   const name = cleanListName(input);
   if (!name) {
     new Notice(tr("view.listNeedsName"));
@@ -105,14 +111,14 @@ async function renameShownList(ctx: QxViewContext, oldName: string, input: strin
   }
   if (name === oldName) return name;
   // Asked before: once the old name is gone, the board of a single list turns to the first list
-  const shown = ctx.activeListName === oldName;
-  if (ctx.store.list(name) || !(await ctx.store.renameList(oldName, name))) {
+  const showing = views.filter((ctx) => ctx.activeListName === oldName);
+  if (host.store.list(name) || !(await host.store.renameList(oldName, name))) {
     new Notice(tr("common.aListNamedAlreadyExists", { name }));
     return null;
   }
-  followListInFilters(ctx, oldName, name);
-  if (shown) ctx.activeListName = name;
-  if (ctx.lastAddList === oldName) ctx.lastAddList = name;
+  for (const ctx of views) followListInFilters(ctx, oldName, name);
+  for (const ctx of showing) ctx.activeListName = name;
+  for (const ctx of new Set<TaskHost>([host, ...views])) if (ctx.lastAddList === oldName) ctx.lastAddList = name;
   new Notice(tr("view.renamedTo", { name }));
   return name;
 }

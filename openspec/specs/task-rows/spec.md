@@ -209,6 +209,57 @@ title field"), Escape cancels.
 - **WHEN** the user double-clicks the title `Old`, clears it and presses Enter
 - **THEN** the task keeps the title `Old`
 
+### Requirement: List name menu
+
+A right-click on the list name of a task row, or a long-press on a touch device, SHALL open a menu about that list in
+place of the task menu. It SHALL hold, in this order: the name of the list with a folder icon, as a label; "Add task"; a
+separator; the label "Modify filter" with "Show tasks from this list" and "Hide tasks from this list"; a separator; "Edit
+list", "Open list" and "Open file". The rest of the row SHALL keep opening the task menu.
+
+"Add task" SHALL open the "New task" dialog with what is known from the row: its list, the day of the card it is in, and
+what the board's `+` presets there: importance and urgency in "Matrix", today and the repeat rule in "Recurring", the status in
+"All" grouped by status. "Show tasks from this list" SHALL add the list to the active filters, and "Hide tasks from this
+list" the negative filter, each replacing its opposite and leaving the other filters active, like a Shift+click on the
+name (see main-view "Filtering from a task row"). The entry of an active filter SHALL be checked, and choosing it SHALL
+remove the filter. "Edit list" SHALL open the "Edit list" dialog (see task-lists "List appearance dialog"), "Open list" its page, and "Open file" its file.
+
+#### Scenario: Entries of the list name menu
+- **WHEN** the user right-clicks the list name `Work` in a row of "My day"
+- **THEN** a menu opens with the label `Work`, "Add task", the label "Modify filter", "Show tasks from this list", "Hide tasks from this list", "Edit list", "Open list" and "Open file", and the task menu does not open
+
+#### Scenario: Add task beside the row's
+- **GIVEN** the card of tomorrow in "My week" shows a task of the list `Work`
+- **WHEN** the user chooses "Add task" in the menu of its list name
+- **THEN** the "New task" dialog opens with the list `Work` and tomorrow's date
+
+#### Scenario: Add task in a quadrant
+- **GIVEN** "Matrix" shows an important task that is not urgent, of the list `Work`
+- **WHEN** the user chooses "Add task" in the menu of its list name
+- **THEN** the "New task" dialog opens with the list `Work`, important and not urgent
+
+#### Scenario: Add task in Recurring
+- **GIVEN** "Recurring" shows a task that repeats every week, of the list `Work`
+- **WHEN** the user chooses "Add task" in the menu of its list name
+- **THEN** the "New task" dialog opens with the list `Work`, today's date and the repeat rule "every week"
+
+#### Scenario: Show and hide a list
+- **GIVEN** "My day" is filtered to `#x`
+- **WHEN** the user chooses "Hide tasks from this list" in the menu of the list name `Work`
+- **THEN** the filters `#x` and `-Work` are active
+
+#### Scenario: Remove the filter again
+- **GIVEN** "My day" is filtered to `Work`
+- **WHEN** the user opens the menu of the list name `Work`
+- **THEN** "Show tasks from this list" is checked, and choosing it removes the filter
+
+#### Scenario: Edit and open the list
+- **WHEN** the user chooses "Edit list", "Open list" or "Open file" in the menu of the list name `Work`
+- **THEN** the "Edit list" dialog of `Work`, the page of `Work`, or the file of `Work` opens
+
+#### Scenario: Long-press on the list name
+- **WHEN** the user holds a finger on the list name `Work` for 500 ms on a touch device
+- **THEN** the menu of the list name opens, and the task menu does not
+
 ### Requirement: Editing a title by double-click
 
 A double-click with a mouse or pen on a task row's title SHALL edit the title in place (see "Row actions") without

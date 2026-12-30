@@ -47,6 +47,7 @@ import {
   FilterX,
   Flame,
   Folder,
+  FunnelPlus,
   History,
   FolderInput,
   FolderTree,
@@ -158,6 +159,12 @@ const TAG_OFF_ALT: IconNode = [
   ["circle", { cx: "7.5", cy: "7.5", r: ".5", fill: "currentColor" }],
 ];
 
+/** `funnel-minus` as proposed to Lucide in https://github.com/lucide-icons/lucide/pull/5537: `funnel-plus` with a minus. Use Lucide's once it has it */
+const FUNNEL_MINUS: IconNode = [
+  ["path", { d: "M13.354 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14v6a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L16.921 10" }],
+  ["path", { d: "M16 6h6" }],
+];
+
 /**
  * The icon of source links: Lucide's `redo-2` flipped vertically, an arrow that bends back down like `↪`. Not in
  * Lucide, so always added
@@ -226,6 +233,8 @@ export const BUNDLED_ICONS: Record<string, IconNode> = {
   "folder-off-alt": FOLDER_OFF_ALT,
   "folder-open-off-alt": FOLDER_OPEN_OFF_ALT,
   "folder-tree": FolderTree,
+  "funnel-minus": FUNNEL_MINUS,
+  "funnel-plus": FunnelPlus,
   globe: Globe,
   "grip-vertical": GripVertical,
   group: Group,

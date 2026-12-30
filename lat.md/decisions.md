@@ -729,6 +729,35 @@ Keep ES2018: runs on older mobile WebViews that Obsidian 1.7.2 does not support 
 
 - motivated_by:: [[decisions#Svelte components for the view]] {weight: primary}
 
+## A menu of its own for the list name
+
+A right-click or long press on the list name of a task row opens a menu about the list, not the task menu; it has no `⋯` button of its own.
+
+The name already filters by a click, but nothing led from a row to its list: opening, editing or adding to it took a way through the sidebar. The filter entries add to the active filters like a Shift+click, since "Modify filter" promises to keep the others, and they carry a check mark so the menu also shows and undoes what is set. "Add task" presets what the `+` of the row's card would, plus the row's list.
+
+The Today panel has no filters, so its menu leaves them out, and "Open list" goes to the Quiet Tasks view.
+
+<consequence kind="bad">
+
+A right-click that hits the list name no longer opens the task menu. The rest of the row and its `⋯` button still do.
+
+</consequence>
+
+<option outcome="rejected">
+
+A second `⋯` beside the list name: two of them in one row with different menus could not be told apart, and the meta line has no room to spare.
+
+</option>
+
+<option outcome="rejected">
+
+The entries as a submenu of the task menu: that menu is long already, and they are about the list rather than the task.
+
+</option>
+
+- motivated_by:: [[decisions#Cheap setup per task row]] {weight: secondary, note: "the menu is built when it opens; a row only gains the listeners on the name"}
+- -contradicts:: [[decisions#Menu button for every context menu]] {reason: "the row's menu button opens the task menu, and a second one in the row could not be told apart from it"}
+
 ## Cheap setup per task row
 
 Work done for every task row is kept small, because boards mount hundreds of rows at once.
@@ -1550,7 +1579,7 @@ Moving the focus during keydown and letting the browser deliver the character to
 
 Every icon the plugin draws is bundled from the `lucide` package; on load, the plugin adds the ones Obsidian doesn't know with `addIcon()` and removes exactly those again on unload.
 
-Icons are looked up by the name the code uses (`check-circle-2`, `edit-3`, ...) with `getIcon()`; only a name that returns nothing is added, so Obsidian's own icon wins wherever it has one and the plugin's icons match the rest of the app. Only the icons in `packages/plugin/src/icons.ts` are imported, so the bundle grows by about 17 KB instead of the whole Lucide set. An added icon nests Lucide's 24×24 drawing in an `<svg>` that fills Obsidian's 100×100 box and leaves out the stroke width, so it inherits `--icon-stroke` and looks like a built-in icon. One icon Lucide lacks, `arrow-down-m` ("manual order" next to `arrow-down-a-z` and `arrow-down-1-0`), is drawn in `packages/plugin/src/icons.ts` in Lucide's style and always added. `calendar-off-alt`, `folder-off-alt`, `folder-open-off-alt` and `tag-off-alt` were supplied by the maintainer, are copied into the same file and always added too. They are crossed out from the top right to the bottom left, unlike Lucide's `-off` icons; the header's toggles use them, except `folder-off-alt`, which no view uses yet: Obsidian draws its own `folder` as an open folder, so the open one matches it. A test scans `packages/plugin/src/` for icon names and fails when one is not bundled, or when a bundled one is no longer used, apart from the alternative drawings it names. List icons from the frontmatter are limited to the curated set, which is bundled too.
+Icons are looked up by the name the code uses (`check-circle-2`, `edit-3`, ...) with `getIcon()`; only a name that returns nothing is added, so Obsidian's own icon wins wherever it has one and the plugin's icons match the rest of the app. Only the icons in `packages/plugin/src/icons.ts` are imported, so the bundle grows by about 17 KB instead of the whole Lucide set. An added icon nests Lucide's 24×24 drawing in an `<svg>` that fills Obsidian's 100×100 box and leaves out the stroke width, so it inherits `--icon-stroke` and looks like a built-in icon. One icon Lucide lacks, `arrow-down-m` ("manual order" next to `arrow-down-a-z` and `arrow-down-1-0`), is drawn in `packages/plugin/src/icons.ts` in Lucide's style and always added. `funnel-minus`, the counterpart of `funnel-plus`, is copied into the file from a pull request to Lucide (lucide-icons/lucide, 5537) until a release has it. `calendar-off-alt`, `folder-off-alt`, `folder-open-off-alt` and `tag-off-alt` were supplied by the maintainer, are copied into the same file and always added too. They are crossed out from the top right to the bottom left, unlike Lucide's `-off` icons; the header's toggles use them, except `folder-off-alt`, which no view uses yet: Obsidian draws its own `folder` as an open folder, so the open one matches it. A test scans `packages/plugin/src/` for icon names and fails when one is not bundled, or when a bundled one is no longer used, apart from the alternative drawings it names. List icons from the frontmatter are limited to the curated set, which is bundled too.
 
 <option id="register-missing" outcome="chosen">
 

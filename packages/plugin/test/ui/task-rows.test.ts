@@ -5,6 +5,7 @@ import { Menu, Platform } from "obsidian";
 import { compile } from "sass";
 import { css, Harness, settle, setup, text } from "./harness";
 import { line } from "./helpers";
+import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
 import { CHECK_POP_MS, CLOSE_GAP_MS, SLIDE_DELAY_MS, SLIDE_OUT_MS } from "#obsidian-plugin/view/task/checkPop";
 
 const meta = (row: HTMLElement) => text(line(row).querySelector(".qx-task-meta"));
@@ -883,6 +884,116 @@ describe("task rows", () => {
       await vi.advanceTimersByTimeAsync(500);
       expect(h.menu.titles()[0]).toBe("Mark complete");
       expect(vibrate).toHaveBeenCalled();
+    });
+  });
+
+  describe("list name menu", () => {
+    const name = (h: Harness, title: string) => h.$(".qx-task-list", h.row(title))!;
+    const list = (value: string, negated = false) => ({ kind: "list", value, negated });
+    const opts = (h: Harness) => (h.modal as unknown as { opts: Record<string, unknown> }).opts;
+
+    // @tg: verifies:: [[openspec:task-rows#List name menu]]
+    // @tg: verifies:: [[openspec:task-rows#List name menu#Entries of the list name menu]]
+    it("opens a menu about the list on a right-click on its name, and the task menu elsewhere", async () => {
+      const h = await setup({ files: { Work: "- [ ] a 📅 2026-12-05" } });
+      await h.contextmenu(name(h, "a"));
+      expect(h.menu.layout()).toEqual(["Work", "Add task", "---", "Modify filter", "Show tasks from this list", "Hide tasks from this list", "---", "Edit list", "Open list", "Open file"]);
+      const items = h.menu.items.filter((i) => !i.isSeparator);
+      expect(items.filter((i) => i.isLabel).map((i) => i.title)).toEqual(["Work", "Modify filter"]);
+      expect(items[0].icon).toBe("folder");
+      expect(h.menuItem("Show tasks from this list").icon).toBe("funnel-plus");
+      expect(h.menuItem("Hide tasks from this list").icon).toBe("funnel-minus");
+      await h.contextmenu(line(h.row("a")));
+      expect(h.menu.titles()[0]).toBe("Mark complete");
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#List name menu#Add task beside the row's]]
+    it("prefills the list and the day of the card", async () => {
+      const h = await setup({ files: { Home: "- [ ] b 📅 2026-12-05", Work: "- [ ] a 📅 2026-12-06" }, settings: { defaultSection: "week" } });
+      await h.contextmenu(name(h, "a"));
+      await h.chooseMenu("Add task");
+      expect(opts(h)).toMatchObject({ defaultList: "Work", dateStr: "2026-12-06" });
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#List name menu#Add task in a quadrant]]
+    it("prefills importance and urgency in the matrix", async () => {
+      const h = await setup({ files: { Home: "", Work: "- [ ] a ⏫" }, settings: { defaultSection: "matrix" } });
+      await h.contextmenu(name(h, "a"));
+      await h.chooseMenu("Add task");
+      expect(opts(h)).toMatchObject({ defaultList: "Work", important: true, urgent: false });
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#List name menu#Add task in Recurring]]
+    it("prefills today and the repeat rule in Recurring", async () => {
+      const h = await setup({ files: { Home: "", Work: "- [ ] a 🔁 every week 📅 2026-12-10" }, settings: { defaultSection: "recurring" } });
+      await h.contextmenu(name(h, "a"));
+      await h.chooseMenu("Add task");
+      expect(opts(h)).toMatchObject({ defaultList: "Work", dateStr: "2026-12-05", repeat: "every week" });
+    });
+
+    it("prefills the status in All grouped by status, except from a finished task", async () => {
+      const h = await setup({
+        files: { Home: "", Work: "- [/] a\n- [x] b ✅ 2026-12-05" },
+        settings: { defaultSection: "all", hideDoneByView: { tasks: false, plan: false, month: false } },
+      });
+      expect(h.ctx.newTaskPreset(h.store.list("Work")!.tasks[0])).toEqual({});
+      vi.spyOn(h.ctx, "statusGrouped").mockReturnValue(true);
+      const [a, b] = h.store.list("Work")!.tasks;
+      expect(h.ctx.newTaskPreset(a).status).toBe("/");
+      expect(h.ctx.newTaskPreset(b).status).toBeUndefined();
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#List name menu#Show and hide a list]]
+    it("adds the list to the active filters, replacing its opposite", async () => {
+      const h = await setup({ files: { Work: "- [ ] a #x 📅 2026-12-05", Home: "- [ ] b #x 📅 2026-12-05" } });
+      const x = { kind: "tag", value: "x", negated: false };
+      h.ctx.filters = [x as never];
+      await settle();
+      await h.contextmenu(name(h, "a"));
+      await h.chooseMenu("Show tasks from this list");
+      expect(h.ctx.filters).toEqual([x, list("Work")]);
+      await h.contextmenu(name(h, "a"));
+      await h.chooseMenu("Hide tasks from this list");
+      expect(h.ctx.filters).toHaveLength(2);
+      expect(h.ctx.filters).toEqual(expect.arrayContaining([x, list("Work", true)]));
+      expect(h.titles()).toEqual(["b"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#List name menu#Remove the filter again]]
+    it("checks the entry of an active filter and removes the filter with it", async () => {
+      const h = await setup({ files: { Work: "- [ ] a 📅 2026-12-05" } });
+      await h.contextmenu(name(h, "a"));
+      expect(h.menuItem("Show tasks from this list").checked).toBe(false);
+      await h.chooseMenu("Show tasks from this list");
+      await h.contextmenu(name(h, "a"));
+      expect(h.menuItem("Show tasks from this list").checked).toBe(true);
+      expect(h.menuItem("Hide tasks from this list").checked).toBe(false);
+      await h.chooseMenu("Show tasks from this list");
+      expect(h.ctx.filters).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#List name menu#Edit and open the list]]
+    it("opens the list's details, file and page", async () => {
+      const h = await setup({ files: { Home: "", Work: "- [ ] a 📅 2026-12-05" } });
+      const openFile = vi.spyOn(h.ctx, "openFile").mockImplementation(() => undefined as never);
+      await h.contextmenu(name(h, "a"));
+      await h.chooseMenu("Open file");
+      expect(openFile).toHaveBeenCalledWith(h.store.list("Work")!.path);
+      await h.contextmenu(name(h, "a"));
+      await h.chooseMenu("Edit list");
+      expect(h.modal).toBeInstanceOf(ListAppearanceModal);
+      h.modal.close();
+      await h.contextmenu(name(h, "a"));
+      await h.chooseMenu("Open list");
+      expect([h.ctx.section, h.ctx.activeListName]).toEqual(["single-list", "Work"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-rows#List name menu#Long-press on the list name]]
+    it("opens the list's menu, not the task menu, on a long-press on its name", async () => {
+      const h = await setup({ files: { Work: "- [ ] a 📅 2026-12-05" }, coarse: true });
+      name(h, "a").dispatchEvent(Object.assign(new Event("touchstart", { bubbles: true }), { touches: [{ clientX: 10, clientY: 10 }] }));
+      await vi.advanceTimersByTimeAsync(600);
+      expect(h.menu.titles().slice(0, 2)).toEqual(["Work", "Add task"]);
     });
   });
 
