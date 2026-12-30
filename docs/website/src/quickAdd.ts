@@ -1,6 +1,6 @@
 // What the typing box shows for a text: read and written with the plugin's own code
 import { ENGLISH_FIELD_NAMES } from "@quiet-tasks/task-parser/fieldNames";
-import { setFieldNames } from "@quiet-tasks/task-parser/format/options";
+import { setEmojiShorthands, setFieldNames } from "@quiet-tasks/task-parser/format/options";
 import { applyQuickFields, serializeTask } from "@quiet-tasks/task-parser/format/taskLine";
 import { blankNode } from "@quiet-tasks/task-parser/model";
 import { completedBox } from "@quiet-tasks/task-parser/statuses";
@@ -21,7 +21,8 @@ export interface QuickAddResult {
 }
 
 // @tg: implements:: [[decisions#Website as a package of the workspace]]
-export function readQuickAdd(text: string, lang: Lang, chips: Texts["quickAdd"]["chips"], done = false): QuickAddResult {
+export function readQuickAdd(text: string, lang: Lang, chips: Texts["quickAdd"]["chips"], { done = false, emoji = true } = {}): QuickAddResult {
+  setEmojiShorthands(emoji);
   const p = parseSmartInput(text);
   const task = { ...blankNode(), title: p.title, due: p.due, deadline: p.deadline, time: p.time, repeat: p.repeat, important: p.important, urgent: p.urgent, tags: p.tags };
   applyQuickFields(task, p);
