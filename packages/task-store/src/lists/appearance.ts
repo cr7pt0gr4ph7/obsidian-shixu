@@ -4,6 +4,13 @@ import { tr, translatedTable } from "@quiet-tasks/i18n";
 /** Refined 12-color list theme palette (Shiguangxu-style) */
 export const PALETTE = ["blue", "green", "purple", "orange", "teal", "rose", "indigo", "amber", "pink", "sky", "emerald", "slate"];
 
+/** A random theme color other than `current`, so that the color always changes */
+// @tg: implements:: [[openspec:task-lists#Random color in the list appearance dialog]]
+export function randomColor(current: string): string {
+  const others = PALETTE.filter((c) => c !== current);
+  return others[Math.floor(Math.random() * others.length)];
+}
+
 const HEX_COLOR_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 
 /** Whether a list color is a custom hex color (`#rgb` / `#rrggbb`) rather than a theme color name */

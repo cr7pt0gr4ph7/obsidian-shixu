@@ -429,6 +429,7 @@
     "keepOpen": "创建事项后保持“新建事项”对话框打开",
     "dateDuration": "日期与持续天数",
     "customColor": "选择自定义颜色",
+    "randomColor": "随机颜色",
     "defaultDate": "默认日期",
     "defaultDay": "或指定日期",
     "defaultDayPassed": "该日期已过，新事项不会预填日期。",

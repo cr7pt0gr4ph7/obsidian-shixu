@@ -224,16 +224,16 @@
   pointer-events: none;
 }
 
-// The chevrons that turn the pages of icons, over the last column. They hang over the line of the title, so that it
+// The buttons in the row of a title, over the last column: "Randomize colors" and the chevrons that turn the pages of icons. They hang over the line of the title, so that it
 // stays as low as the other titles
-.qx-appear-icon-head {
+.qx-appear-head {
   position: relative;
 }
 
-.qx-appear-pages {
+.qx-appear-head-btns {
   position: absolute;
   top: 50%;
-  // The last icon's right edge, less the space around a chevron
+  // The last icon's right edge, less the space around the button's icon
   right: calc((100% - 56px) / 8 - 36px - 8px);
   display: flex;
   transform: translateY(-50%);
@@ -242,7 +242,7 @@
   }
 }
 
-.qx-modal .qx-appear-pages button.qx-appear-page {
+.qx-modal .qx-appear-head-btns button {
   width: 30px;
   height: 26px;
   min-height: 0;
@@ -260,6 +260,13 @@
   svg {
     width: 14px;
     height: 14px;
+  }
+  // Fainter than the chevrons, as it matters less
+  &.qx-appear-random {
+    color: var(--text-faint);
+    &:hover {
+      color: var(--text-muted);
+    }
   }
 }
 

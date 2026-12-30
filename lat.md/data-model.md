@@ -53,6 +53,14 @@ The swatch shows "+" until the custom color is selected, then a check mark, and 
 
 - defines:: [[openspec:task-lists#Custom color in the list appearance dialog]]
 
+#### Random list color
+
+The "Randomize colors" button, an icon at the right edge of the "Color" heading, selects one of the other 11 theme colors at random, so every click changes the color ([[packages/task-store/src/lists/appearance.ts#randomColor]]).
+
+It is part of the picker shared by "Edit list" and the context dialog (`packages/plugin/src/view/modals/AppearancePicker.svelte`). Colors used by other lists or contexts are not left out, and a custom color stays on its swatch.
+
+- defines:: [[openspec:task-lists#Random color in the list appearance dialog]]
+
 ### List figures
 
 Five computed properties in a list file's frontmatter (`tasks-open`, `tasks-done`, `tasks-progress`, `tasks-next-due`, `tasks-last-done`), counted over its top-level tasks for Bases and Dataview.
