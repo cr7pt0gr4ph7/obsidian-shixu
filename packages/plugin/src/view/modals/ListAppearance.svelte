@@ -1,6 +1,7 @@
 <script lang="ts">
-  // Content of the list dialog: live preview, the color and icon picker, then the list's defaults for new tasks
+  // Content of the list dialog: the name, live preview, the color and icon picker, the goals, then the list's defaults for new tasks
   import { tr } from "@quiet-tasks/i18n";
+  import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
   import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import type { ListPropertyChanges } from "@quiet-tasks/task-store/store";
   import type { TaskStore } from "#obsidian-plugin/store";
@@ -18,12 +19,19 @@
   import { suggester } from "@quiet-tasks/ui-obsidian/suggest/picker";
 
   // @tg: implements:: [[openspec:task-lists#List appearance dialog]] {reviewed: "fp:18cab98000f1"}
-  let { store, listName, close }: { store: TaskStore; listName: string; close: () => void } = $props();
+  let {
+    store,
+    listName,
+    rename,
+    close,
+  }: { store: TaskStore; listName: string; rename: (to: string) => Promise<string | null>; close: () => void } = $props();
 
   // What the dialog opened with: "Apply" saves only the values that differ from these
   // svelte-ignore state_referenced_locally
   const initial = { color: store.colorOf(listName), icon: store.iconOf(listName), ...store.listDefaults(listName) };
 
+  // svelte-ignore state_referenced_locally
+  let name = $state(listName);
   let color = $state(initial.color);
   let iconId = $state(initial.icon);
 
@@ -63,23 +71,48 @@
   let tagSuggest: TagSuggest | null = null;
   const tagInput = suggester((el) => new TagSuggest(store.app, el, store, { multi: true }), (s) => (tagSuggest = s));
 
+  let applying = false;
+
   async function apply() {
-    await store.setListGoals(listName, goals);
+    // A second click while the file is being renamed would look for the list under its old name
+    if (applying) return;
+    applying = true;
+    try {
+      await save();
+    } finally {
+      applying = false;
+    }
+  }
+
+  async function save() {
+    // First, so that a refused name leaves everything as it is and the dialog open
+    const saved = name === listName ? listName : await rename(name);
+    if (saved === null) return;
+    await store.setListGoals(saved, goals);
     const changes: ListPropertyChanges = {};
     if (color !== initial.color) changes.color = color;
-    if (iconId !== initial.icon) changes.icon = iconId;
+    // A new name can bring another default icon: the list keeps the one shown here
+    if (iconId !== initial.icon || (saved !== listName && iconId !== store.iconOf(saved))) changes.icon = iconId;
     if (defaultDate !== initial.date) changes.defaultDate = defaultDate;
     const tags = tagsOfInput(tagEl?.value ?? "");
     if (tags.join(" ") !== initial.tags.join(" ")) changes.defaultTags = tags;
-    if (Object.keys(changes).length) await store.saveListProperties(listName, changes);
+    if (Object.keys(changes).length) await store.saveListProperties(saved, changes);
     close();
   }
+
+  function onNameKey(ev: KeyboardEvent) {
+    if (isImeEvent(ev) || ev.key !== "Enter") return;
+    ev.preventDefault();
+    void apply();
+  }
 </script>
+
+<input class="qx-modal-input qx-list-name" type="text" placeholder={tr("view.listName")} {@attach tooltip(tr("view.listName"))} bind:value={name} onkeydown={onNameKey} />
 
 <div class="qx-appear-preview">
   <div class="qx-appear-badge {listColorClass(color)}" style:--qx-c={listColorVar(color)} {@attach icon(iconId)}></div>
   <div class="qx-appear-info">
-    <div class="qx-appear-name">{listName}</div>
+    <div class="qx-appear-name">{name}</div>
     <div class="qx-appear-sub">{tr("modal.colorLabel", { color: colorName(color) })}</div>
   </div>
 </div>
@@ -130,5 +163,5 @@
 
 <div class="qx-modal-btns">
   <button class="qx-btn" {@attach tooltip(withShortcut(tr("common.cancel"), "Esc"), { placement: "top" })} onclick={close}>{tr("common.cancel")}</button>
-  <button class="qx-btn-primary" onclick={() => void apply()}>{tr("modal.apply")}</button>
+  <button class="qx-btn-primary" {@attach tooltip(withShortcut(tr("modal.apply"), "Enter"), { placement: "top" })} onclick={() => void apply()}>{tr("modal.apply")}</button>
 </div>

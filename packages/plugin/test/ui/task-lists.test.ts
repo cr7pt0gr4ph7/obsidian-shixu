@@ -14,6 +14,10 @@ async function prompt(h: Harness, value: string) {
   await h.type(h.modal.contentEl.querySelector("input") as HTMLInputElement, value);
   await h.click(h.button("OK", h.modal.contentEl));
 }
+async function rename(h: Harness, name: string) {
+  await h.type(h.modal.contentEl.querySelector(".qx-list-name") as HTMLInputElement, name);
+  await h.click(h.button("Apply", h.modal.contentEl));
+}
 async function listMenu(h: Harness, name: string, ...path: string[]) {
   await h.contextmenu(railEntry(h, name));
   await h.chooseMenu(...path);
@@ -282,9 +286,9 @@ describe("task lists", () => {
         files: { A: "", Home: "- [ ] dishes" },
         settings: { ...ALL, listColors: { Home: "green", A: "blue" }, listIcons: { Home: "star" }, pinnedLists: ["Home"], listOrder: ["Home", "A"] },
       });
-      await listMenu(h, "Home", "Rename list");
+      await listMenu(h, "Home", "Edit list");
       expect((h.modal.contentEl.querySelector("input") as HTMLInputElement).value).toBe("Home");
-      await prompt(h, "Family");
+      await rename(h, "Family");
       expect(h.vault.has(`${TASKS}/Home.md`)).toBe(false);
       expect(h.file("Family")).toBe("# Family\n\n- [ ] dishes\n");
       expect(h.saved.listColors.Family).toBe("green");
@@ -298,11 +302,11 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#Renaming lists]]
     it("creates folders for the new path and refuses an existing target", async () => {
       const h = await setup({ files: { Home: "", Work: "" }, settings: ALL });
-      await listMenu(h, "Home", "Rename list");
-      await prompt(h, "Private/Home");
+      await listMenu(h, "Home", "Edit list");
+      await rename(h, "Private/Home");
       expect(h.file("Private/Home")).toMatch(/^# Home\n*$/);
-      await listMenu(h, "Work", "Rename list");
-      await prompt(h, "Private/Home");
+      await listMenu(h, "Work", "Edit list");
+      await rename(h, "Private/Home");
       expect(h.notices.at(-1)).toBe('A list named "Private/Home" already exists');
       expect(h.vault.has(`${TASKS}/Work.md`)).toBe(true);
     });
@@ -311,8 +315,8 @@ describe("task lists", () => {
     it("creates the folder of the new name and keeps the list's position", async () => {
       const h = await setup({ files: { A: "", Home: "- [ ] dishes", Z: "" }, settings: { ...ALL, listOrder: ["Z", "Home", "A"] } });
       expect(h.vault.has(`${TASKS}/Private`)).toBe(false);
-      await listMenu(h, "Home", "Rename list");
-      await prompt(h, "Private/Home");
+      await listMenu(h, "Home", "Edit list");
+      await rename(h, "Private/Home");
       expect(h.vault.has(`${TASKS}/Private`)).toBe(true);
       expect(h.vault.has(`${TASKS}/Home.md`)).toBe(false);
       expect(h.file("Private/Home")).toBe("# Home\n\n- [ ] dishes\n");
@@ -324,11 +328,72 @@ describe("task lists", () => {
       const h = await setup({ files: { Home: "- [ ] h", Family: "- [ ] f" }, settings: ALL });
       const before = [h.file("Home"), h.file("Family")];
       const writes = h.vault.writes.length;
-      await listMenu(h, "Home", "Rename list");
-      await prompt(h, "Family");
+      await listMenu(h, "Home", "Edit list");
+      await rename(h, "Family");
       expect(h.notices.at(-1)).toBe('A list named "Family" already exists');
       expect([h.file("Home"), h.file("Family")]).toEqual(before);
       expect(h.vault.writes.length).toBe(writes);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Renaming lists#Refused name]]
+    it("keeps the dialog open and saves nothing when the name is taken or empty", async () => {
+      const h = await setup({ files: { Home: "- [ ] h", Family: "" }, settings: FM });
+      const before = h.file("Home");
+      await listMenu(h, "Home", "Edit list");
+      const m = h.modal.contentEl;
+      await h.click(m.querySelector(".qx-appear-swatch.c-teal")!);
+      await rename(h, "Family");
+      expect(h.modal.contentEl).toBe(m);
+      await rename(h, "  ");
+      expect(h.notices.at(-1)).toBe("Give the list a name");
+      expect(h.file("Home")).toBe(before);
+      await rename(h, "Home 2");
+      expect(h.file("Home 2")).toBe("---\ncolor: teal\n---\n# Home 2\n\n- [ ] h\n");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Renaming lists#Rename with other changes]]
+    it("saves a new name together with the appearance and the defaults", async () => {
+      const h = await setup({ files: { Misc: "- [ ] a" }, settings: FM });
+      await listMenu(h, "Misc", "Edit list");
+      const m = h.modal.contentEl;
+      await h.click(m.querySelector(".qx-appear-swatch.c-teal")!);
+      await h.type(m.querySelector(".qx-appear-default-tags") as HTMLInputElement, "#out");
+      await rename(h, "Errands");
+      expect(h.vault.has(`${TASKS}/Misc.md`)).toBe(false);
+      expect(h.file("Errands")).toBe("---\ncolor: teal\ndefault-tags: [out]\n---\n# Errands\n\n- [ ] a\n");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Renaming lists#Default icon of the old name]]
+    it("keeps the icon shown in the dialog when the new name has another default icon", async () => {
+      const h = await setup({ files: { Misc: "" }, settings: ALL });
+      await listMenu(h, "Misc", "Edit list");
+      await rename(h, "Fitness");
+      expect(railEntry(h, "Fitness").querySelector(".qx-list-ic")!.getAttribute("data-icon")).toBe("folder");
+      expect(h.saved.listIcons.Fitness).toBe("folder");
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Renaming lists#Characters a file name can't have]]
+    it("keeps showing a renamed list whose name was cleaned up for the file system", async () => {
+      const h = await setup({ files: { Home: "", Work: "- [ ] w" }, settings: ALL });
+      await h.click(h.railItem("Work"));
+      await listMenu(h, "Work", "Edit list");
+      await rename(h, "Work: 2027");
+      expect(text(h.$(".qx-title"))).toBe("Work_ 2027");
+      expect(h.titles()).toEqual(["w"]);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Renaming lists#Name field]]
+    it("focuses the name with its text selected, previews what is typed and applies on Enter", async () => {
+      const h = await setup({ files: { Home: "" }, settings: ALL });
+      await listMenu(h, "Home", "Edit list");
+      await h.advance(50);
+      const input = h.modal.contentEl.querySelector(".qx-list-name") as HTMLInputElement;
+      expect(document.activeElement).toBe(input);
+      expect([input.selectionStart, input.selectionEnd]).toEqual([0, 4]);
+      await h.type(input, "Family");
+      expect(text(h.modal.contentEl.querySelector(".qx-appear-name"))).toBe("Family");
+      await h.press("Enter", {}, input);
+      expect(h.file("Family")).toMatch(/^# Family\n*$/);
     });
   });
 
@@ -341,8 +406,8 @@ describe("task lists", () => {
       const h = await setup({ files, settings: { daySpan: 1 } });
       h.ctx.filters = [{ kind: "list", value: "Work", negated: false }];
       h.ctx.render();
-      await listMenu(h, "Work", "Rename list");
-      await prompt(h, "Job");
+      await listMenu(h, "Work", "Edit list");
+      await rename(h, "Job");
       expect(pills(h)).toEqual(["Job ×"]);
       expect(h.titles()).toEqual(["w"]);
     });
@@ -376,8 +441,8 @@ describe("task lists", () => {
   it("keeps showing a list renamed on its own page", async () => {
     const h = await setup({ files: { Home: "- [ ] h", Work: "- [ ] w" }, settings: ALL });
     await h.click(h.railItem("Work"));
-    await listMenu(h, "Work", "Rename list");
-    await prompt(h, "Job");
+    await listMenu(h, "Work", "Edit list");
+    await rename(h, "Job");
     expect(text(h.$(".qx-title"))).toBe("Job");
     expect(h.titles()).toEqual(["w"]);
   });
@@ -472,7 +537,7 @@ describe("task lists", () => {
       expect(colors).toContain(saved.Z);
 
       await h.contextmenu(railEntry(h, "Z"));
-      await h.chooseMenu("Icon & color");
+      await h.chooseMenu("Edit list");
       expect(h.modal.contentEl.querySelectorAll(".qx-appear-swatch:not(.qx-appear-custom)")).toHaveLength(12);
       expect(h.modal.contentEl.querySelectorAll(".qx-appear-icon-btn")).toHaveLength(16);
     });
@@ -505,7 +570,7 @@ describe("task lists", () => {
       const icon = () => railEntry(h, "Fitness").querySelector(".qx-list-ic")!.getAttribute("data-icon");
       expect(icon()).toBe("heart");
       await h.contextmenu(railEntry(h, "Fitness"));
-      await h.chooseMenu("Icon & color");
+      await h.chooseMenu("Edit list");
       await h.click(h.modal.contentEl.querySelector(".qx-appear-icon-btn[data-icon='star']")!);
       await h.click(h.button("Apply", h.modal.contentEl));
       expect(icon()).toBe("star");
@@ -534,7 +599,7 @@ describe("task lists", () => {
     it("applies teal and the star icon everywhere and saves them", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: FM });
       await h.click(h.$(".qx-list-section[data-list='Home'] .qx-list-ic")!);
-      expect(h.modal.titleEl.textContent).toBe("List details");
+      expect(h.modal.titleEl.textContent).toBe("Edit list");
       await h.click(h.modal.contentEl.querySelector(".qx-appear-swatch.c-teal")!);
       await h.click(h.modal.contentEl.querySelector(".qx-appear-icon-btn[data-icon='star']")!);
       await h.click(h.button("Apply", h.modal.contentEl));
@@ -550,7 +615,7 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#List appearance dialog]]
     it("ends the colors with the Custom color swatch, selected for a hex list, and does not count a hex list as using a theme color", async () => {
       const h = await setup({ files: { [`${TASKS}/Work.md`]: '---\ncolor: "#2563eb"\n---\n# Work\n', Home: "" }, settings: { ...FM, listColors: { Home: "blue" } } });
-      await listMenu(h, "Work", "Icon & color");
+      await listMenu(h, "Work", "Edit list");
       const m = h.modal.contentEl;
       const swatches = [...m.querySelectorAll<HTMLElement>(".qx-appear-swatch")];
       expect(swatches).toHaveLength(13);
@@ -562,7 +627,7 @@ describe("task lists", () => {
       expect(text(m.querySelector(".qx-appear-sub"))).toContain("#2563eb");
       expect((m.querySelector(".qx-appear-badge") as HTMLElement).style.getPropertyValue("--qx-c")).toBe("#2563eb");
       await h.click(h.button("Cancel", m));
-      await listMenu(h, "Home", "Icon & color");
+      await listMenu(h, "Home", "Edit list");
       expect(h.modal.contentEl.querySelector(".qx-appear-swatch.c-blue")!.getAttribute("aria-label")).not.toContain("Work");
     });
 
@@ -570,10 +635,10 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#List appearance dialog#Colors in use]]
     // @tg: verifies:: [[openspec:task-lists#List appearance dialog#Cancel the dialog]]
     // @tg: verifies:: [[openspec:task-lists#List appearance dialog#Open from the list menu]]
-    it("opens from Icon & color in the list menu, shows a live preview and which lists use each color, and keeps the color on Cancel", async () => {
+    it("opens from Edit list in the list menu, shows a live preview and which lists use each color, and keeps the color on Cancel", async () => {
       const h = await setup({ files: { Home: "", Work: "" }, settings: { ...ALL, listColors: { Home: "blue", Work: "green" } } });
-      await listMenu(h, "Home", "Icon & color");
-      expect(h.modal.titleEl.textContent).toBe("List details");
+      await listMenu(h, "Home", "Edit list");
+      expect(h.modal.titleEl.textContent).toBe("Edit list");
       const m = h.modal.contentEl;
       expect(text(m.querySelector(".qx-appear-name"))).toBe("Home");
       expect(m.querySelector(".qx-appear-swatch.c-green")!.getAttribute("aria-label")).toContain("Work");
@@ -671,7 +736,7 @@ describe("task lists", () => {
 
   describe("writing the list appearance", () => {
     async function apply(h: Harness, name: string, color: string | null, iconId: string | null) {
-      await listMenu(h, name, "Icon & color");
+      await listMenu(h, name, "Edit list");
       if (color) await h.click(h.modal.contentEl.querySelector(`.qx-appear-swatch.c-${color}`)!);
       if (iconId) await h.click(h.modal.contentEl.querySelector(`.qx-appear-icon-btn[data-icon='${iconId}']`)!);
       await h.click(h.button("Apply", h.modal.contentEl));
@@ -735,7 +800,7 @@ describe("task lists", () => {
       await settle();
     }
     async function openDialog(h: Harness, name: string) {
-      await listMenu(h, name, "Icon & color");
+      await listMenu(h, name, "Edit list");
       // The system picker can't be shown in jsdom: record that it was asked for
       const opened: string[] = [];
       picker(h).showPicker = () => void opened.push(picker(h).value);
@@ -805,7 +870,7 @@ describe("task lists", () => {
       expect(text(m(h).querySelector(".qx-appear-swatch.c-rose"))).toBe("✓");
       await h.click(customSwatch(h));
       expect(text(customSwatch(h))).toBe("✓");
-      expect(m(h).querySelector(".qx-appear-hex, .qx-appear-hex-row, input[type=text]:not(.qx-goal-input):not(.qx-appear-default-tags)")).toBeNull();
+      expect(m(h).querySelector(".qx-appear-hex, .qx-appear-hex-row, input[type=text]:not(.qx-list-name):not(.qx-goal-input):not(.qx-appear-default-tags)")).toBeNull();
     });
 
     // @tg: verifies:: [[openspec:task-lists#Custom color in the list appearance dialog]]
@@ -907,7 +972,7 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#List menu#Menu items]]
     it("offers the list actions from the sidebar, the ⋯ button and section headers", async () => {
       const h = await setup({ files: { Home: "" }, settings: ALL });
-      const entries = ["Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Save as template…", "Open file", "---", "Delete list"];
+      const entries = ["Edit list", "Move up / left", "Move down / right", "Pin to favorites", "Save as template…", "Open file", "---", "Delete list"];
       const add = ["New task", "---", "Paste tasks from clipboard (Ctrl+V)", "---"];
       const expected = [...add, ...entries];
       await h.contextmenu(railEntry(h, "Home"));
@@ -1187,7 +1252,7 @@ describe("task lists", () => {
       // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter#Defaults from the frontmatter]]
       it("reads default-date: tomorrow and default-tags: [out, errand] from Errands.md", async () => {
         const h = await setup({ files: errands("---\ndefault-date: tomorrow\ndefault-tags: [out, errand]\n---\n"), settings: FM, now: NOW });
-        await listMenu(h, "Errands", "Icon & color");
+        await listMenu(h, "Errands", "Edit list");
         expect(selectedDate(h)).toEqual(["Tomorrow"]);
         expect(tagsField(h).value).toBe("#out #errand");
         await h.click(h.button("Cancel", dm(h)));
@@ -1198,7 +1263,7 @@ describe("task lists", () => {
       // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter#Read while the appearance is stored in the settings]]
       it("reads default-tags while Store list appearance in frontmatter is off", async () => {
         const h = await setup({ files: errands("---\ndefault-tags: [out]\n---\n"), settings: ALL, now: NOW });
-        await listMenu(h, "Errands", "Icon & color");
+        await listMenu(h, "Errands", "Edit list");
         expect(tagsField(h).value).toBe("#out");
       });
 
@@ -1239,21 +1304,21 @@ describe("task lists", () => {
         await addInline(h, "Errands", "Post");
         expect(tasks(h)).toEqual(["- [ ] Post"]);
         expect(h.file("Errands")!.startsWith(`---\ndefault-date: ${date}\n---\n# Errands\n`)).toBe(true);
-        await listMenu(h, "Errands", "Icon & color");
+        await listMenu(h, "Errands", "Edit list");
         expect(selectedDate(h)).toEqual(["None"]);
       });
 
       // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter#Tags as a block list]]
       it("reads default tags written as a block list", async () => {
         const h = await setup({ files: errands('---\ndefault-tags:\n  - out\n  - "#errand"\n---\n'), settings: ALL, now: NOW });
-        await listMenu(h, "Errands", "Icon & color");
+        await listMenu(h, "Errands", "Edit list");
         expect(tagsField(h).value).toBe("#out #errand");
       });
 
       // @tg: verifies:: [[openspec:task-lists#List defaults in the frontmatter#Tags as text]]
       it("reads default tags written as text separated by commas", async () => {
         const h = await setup({ files: errands("---\ndefault-tags: out, errand\n---\n"), settings: ALL, now: NOW });
-        await listMenu(h, "Errands", "Icon & color");
+        await listMenu(h, "Errands", "Edit list");
         expect(tagsField(h).value).toBe("#out #errand");
       });
 
@@ -1277,7 +1342,7 @@ describe("task lists", () => {
 
     describe("writing", () => {
       async function applyDefaults(h: Harness, name: string, date: string | null, tags: string | null) {
-        await listMenu(h, name, "Icon & color");
+        await listMenu(h, name, "Edit list");
         if (date) await pick(h, date);
         if (tags !== null) await h.type(tagsField(h), tags);
         await h.click(h.button("Apply", dm(h)));
@@ -1300,7 +1365,7 @@ describe("task lists", () => {
       // @tg: verifies:: [[openspec:task-lists#Writing the list defaults#Block list is replaced]]
       it("replaces a block list of default tags by one line", async () => {
         const h = await setup({ files: errands("---\ndefault-tags:\n  - out\nicon: star\n---\n"), settings: FM, now: NOW });
-        await listMenu(h, "Errands", "Icon & color");
+        await listMenu(h, "Errands", "Edit list");
         await h.type(tagsField(h), `${tagsField(h).value} #errand`);
         await h.click(h.button("Apply", dm(h)));
         expect(h.file("Errands")).toBe("---\ndefault-tags: [out, errand]\nicon: star\n---\n# Errands\n\n");
@@ -1334,7 +1399,7 @@ describe("task lists", () => {
       it("writes a weekday in lower case, quotes tags YAML would not read as text and uses the configured property names", async () => {
         const settings = { ...FM, listDefaultDateField: "new-date", listDefaultTagsField: "new-tags" };
         const h = await setup({ files: errands("---\nnew-date: FRIDAY\n---\n"), settings, now: NOW });
-        await listMenu(h, "Errands", "Icon & color");
+        await listMenu(h, "Errands", "Edit list");
         await pick(h, "Next Monday");
         await h.type(tagsField(h), "#true, out #Out");
         await h.click(h.button("Apply", dm(h)));
@@ -1346,7 +1411,7 @@ describe("task lists", () => {
       // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#Section shows the current defaults]]
       it("shows Tomorrow and #out under New tasks", async () => {
         const h = await setup({ files: errands("---\ndefault-date: tomorrow\ndefault-tags: [out]\n---\n"), settings: FM, now: NOW });
-        await listMenu(h, "Errands", "Icon & color");
+        await listMenu(h, "Errands", "Edit list");
         expect(text(dm(h).querySelector(".qx-appear-defaults-title"))).toBe("New tasks");
         expect(pillLabels(h)).toEqual(["None", "Today", "Tomorrow", "In 2 days", "Next Monday"]);
         expect(selectedDate(h)).toEqual(["Tomorrow"]);
@@ -1356,7 +1421,7 @@ describe("task lists", () => {
       // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#No defaults]]
       it("selects None and leaves Default tags empty for a list without defaults", async () => {
         const h = await setup({ files: { Home: "" }, settings: FM, now: NOW });
-        await listMenu(h, "Home", "Icon & color");
+        await listMenu(h, "Home", "Edit list");
         expect(selectedDate(h)).toEqual(["None"]);
         expect(tagsField(h).value).toBe("");
       });
@@ -1364,7 +1429,7 @@ describe("task lists", () => {
       // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#Date outside the pills]]
       it("shows default-date: friday as a selected pill Friday after Next Monday and keeps it", async () => {
         const h = await setup({ files: errands("---\ndefault-date: friday\n---\n"), settings: FM, now: NOW });
-        await listMenu(h, "Errands", "Icon & color");
+        await listMenu(h, "Errands", "Edit list");
         expect(pillLabels(h)).toEqual(["None", "Today", "Tomorrow", "In 2 days", "Next Monday", "Friday"]);
         expect(selectedDate(h)).toEqual(["Friday"]);
         await pick(h, "Today");
@@ -1379,24 +1444,22 @@ describe("task lists", () => {
       // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#A specific date]]
       it("saves a specific date and shows it again without a selected pill", async () => {
         const h = await setup({ files: errands("---\ndefault-date: today\n---\n"), settings: FM, now: NOW });
-        await listMenu(h, "Errands", "Edit defaults");
+        await listMenu(h, "Errands", "Edit list");
         expect(day(h).value).toBe("");
         await h.change(day(h), "2027-01-31");
         expect(selectedDate(h)).toEqual([]);
         await h.click(h.button("Apply", dm(h)));
         expect(h.file("Errands")).toBe("---\ndefault-date: 2027-01-31\n---\n# Errands\n\n");
-        await listMenu(h, "Errands", "Edit defaults");
-        await h.advance(50);
+        await listMenu(h, "Errands", "Edit list");
         expect(day(h).value).toBe("2027-01-31");
         expect(selectedDate(h)).toEqual([]);
         expect(pillLabels(h)).toHaveLength(5);
-        expect(document.activeElement).toBe(day(h));
       });
 
       it("keeps the default while a new date is typed halfway", async () => {
         const h = await setup({ files: errands("---\ndefault-date: 2027-01-31\n---\n"), settings: FM, now: NOW });
         const before = h.file("Errands");
-        await listMenu(h, "Errands", "Edit defaults");
+        await listMenu(h, "Errands", "Edit list");
         // jsdom has no date segments: the browser reports a date typed halfway as empty with bad input
         Object.defineProperty(day(h), "validity", { value: { badInput: true }, configurable: true });
         await h.change(day(h), "");
@@ -1408,7 +1471,7 @@ describe("task lists", () => {
       // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#Pill replaces the date]]
       it("empties the date when a pill is picked, and selects None when the date is emptied", async () => {
         const h = await setup({ files: errands("---\ndefault-date: 2027-01-31\n---\n"), settings: FM, now: NOW });
-        await listMenu(h, "Errands", "Edit defaults");
+        await listMenu(h, "Errands", "Edit list");
         await pick(h, "Tomorrow");
         expect(day(h).value).toBe("");
         expect(selectedDate(h)).toEqual(["Tomorrow"]);
@@ -1420,26 +1483,17 @@ describe("task lists", () => {
       // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#Date has passed]]
       it("says that a passed date is not used", async () => {
         const h = await setup({ files: errands("---\ndefault-date: 2026-12-01\n---\n"), settings: FM, now: NOW });
-        await listMenu(h, "Errands", "Edit defaults");
+        await listMenu(h, "Errands", "Edit list");
         expect(day(h).value).toBe("2026-12-01");
         expect(text(dm(h).querySelector(".qx-appear-day-passed"))).toBe("This date has passed. New tasks start without a date.");
         await h.change(day(h), "2026-12-18");
         expect(dm(h).querySelector(".qx-appear-day-passed")).toBeNull();
       });
 
-      // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#Edit defaults]]
-      it("opens at the defaults with the focus on the selected date", async () => {
-        const h = await setup({ files: errands("---\ndefault-date: tomorrow\n---\n"), settings: FM, now: NOW });
-        await listMenu(h, "Errands", "Edit defaults");
-        await h.advance(50);
-        expect(text(h.modal.titleEl)).toBe("List details");
-        expect(document.activeElement).toBe(datePills(h)[2]);
-      });
-
       // @tg: verifies:: [[openspec:task-lists#List defaults in the list dialog#Tag suggestions for the defaults]]
       it("suggests #errand when #err is typed in Default tags", async () => {
         const h = await setup({ files: { Home: "- [ ] x #errand", Errands: "" }, settings: FM, now: NOW });
-        await listMenu(h, "Errands", "Icon & color");
+        await listMenu(h, "Errands", "Edit list");
         await h.type(tagsField(h), "#err");
         const items = [...document.querySelectorAll(".suggestion-container .suggestion-item")];
         expect(items.map((i) => text(i))).toEqual(["#errand"]);
@@ -1451,7 +1505,7 @@ describe("task lists", () => {
       it("leaves the file unchanged when the dialog is closed without Apply", async () => {
         const h = await setup({ files: { Errands: "- [ ] a" }, settings: FM, now: NOW });
         const before = h.file("Errands");
-        await listMenu(h, "Errands", "Icon & color");
+        await listMenu(h, "Errands", "Edit list");
         await pick(h, "Today");
         await h.click(h.button("Cancel", dm(h)));
         expect(h.file("Errands")).toBe(before);
@@ -1464,7 +1518,7 @@ describe("task lists", () => {
         const h = await setup({ files: { Home: "- [ ] a" }, settings, now: NOW });
         const before = h.file("Home");
         const saved = JSON.stringify({ c: h.saved.listColors, i: h.saved.listIcons });
-        await listMenu(h, "Home", "Icon & color");
+        await listMenu(h, "Home", "Edit list");
         await h.click(h.button("Apply", dm(h)));
         expect(h.file("Home")).toBe(before);
         expect(JSON.stringify({ c: h.saved.listColors, i: h.saved.listIcons })).toBe(saved);
@@ -1475,7 +1529,7 @@ describe("task lists", () => {
     it("writes only icon: star when the automatic color is kept", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: FM, now: NOW });
       const auto = h.saved.listColors.Home;
-      await listMenu(h, "Home", "Icon & color");
+      await listMenu(h, "Home", "Edit list");
       await h.click(dm(h).querySelector(".qx-appear-icon-btn[data-icon='star']")!);
       await h.click(h.button("Apply", dm(h)));
       expect(h.file("Home")).toBe("---\nicon: star\n---\n# Home\n\n- [ ] a\n");
@@ -1537,7 +1591,7 @@ describe("task lists", () => {
     });
 
     async function openDialog(h: Harness) {
-      await listMenu(h, "Website", "Icon & color");
+      await listMenu(h, "Website", "Edit list");
       return h.modal.contentEl;
     }
 

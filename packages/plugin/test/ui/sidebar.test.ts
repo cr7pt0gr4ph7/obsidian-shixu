@@ -225,12 +225,12 @@ describe("sidebar", () => {
       expect(home.querySelector(".qx-rail-more")).not.toBeNull();
 
       await h.click(ic);
-      expect(h.modal.titleEl.textContent).toBe("List details");
+      expect(h.modal.titleEl.textContent).toBe("Edit list");
       h.modal.close();
       expect(h.$(".qx-title")?.textContent).toBe("My day"); // the icon click doesn't open the list
 
       await h.contextmenu(home);
-      expect(h.menu.titles()).toContain("Rename list");
+      expect(h.menu.titles()).toContain("Edit list");
       await h.click(h.railItem("Home").querySelector(".qx-rail-more")!);
       expect(h.menu.titles()).toContain("Delete list");
 
@@ -292,11 +292,11 @@ describe("sidebar", () => {
       expect(getComputedStyle(listItem(h, "Home").querySelector(".qx-rail-pin")!).display).toBe("none");
     });
 
-    // @tg: verifies:: [[openspec:sidebar#My lists#Icon opens List details]]
-    it("opens List details for Work when its icon is clicked", async () => {
+    // @tg: verifies:: [[openspec:sidebar#My lists#Icon opens Edit list]]
+    it("opens Edit list for Work when its icon is clicked", async () => {
       const h = await setup({ files: { Home: "", Work: "" } });
       await h.click(listItem(h, "Work").querySelector(".qx-list-ic")!);
-      expect(h.modal.titleEl.textContent).toBe("List details");
+      expect(h.modal.titleEl.textContent).toBe("Edit list");
       expect(h.modal.contentEl.textContent).toContain("Work");
       expect(h.ctx.section).not.toBe("single-list");
     });
@@ -306,7 +306,7 @@ describe("sidebar", () => {
       const h = await setup({ files: { Home: "", Work: "" } });
       await h.contextmenu(listItem(h, "Work"));
       const items = h.menu.titles();
-      expect(items).toEqual(expect.arrayContaining(["New task", "Rename list", "Delete list"]));
+      expect(items).toEqual(expect.arrayContaining(["New task", "Edit list", "Delete list"]));
       await h.click(listItem(h, "Work").querySelector(".qx-rail-more")!);
       expect(h.menu.titles()).toEqual(items);
       // the menu acts on Work

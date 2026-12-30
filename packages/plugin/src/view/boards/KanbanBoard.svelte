@@ -2,7 +2,6 @@
   import { isOpenStatus } from "#obsidian-plugin/statuses";
   // "All" board in kanban layout: a summary column, one column per list (drag the header to reorder) and a "New list" column
   import { tr } from "@quiet-tasks/i18n";
-  import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { ListInfo, TaskHit } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
@@ -17,7 +16,7 @@
   import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
   import { groupRowIds } from "#obsidian-plugin/view/task/group";
   import { columnDrag, listBodyDrop, listDropTarget, orderedBody, taskDropEnd } from "#obsidian-plugin/view/task/dragDrop";
-  import { openListMenu, promptNewList } from "#obsidian-plugin/view/rail/menus";
+  import { openListDialog, openListMenu, promptNewList } from "#obsidian-plugin/view/rail/menus";
   import { openCardMenu } from "#obsidian-plugin/view/widgets";
   import { isTaskVisible, noPinnedLists, visibleLists } from "./lists";
 
@@ -93,7 +92,7 @@
           class="qx-list-ic {listColorClass(c.color)}" style:--qx-c={listColorVar(c.color)}
           onclick={(ev) => {
             ev.stopPropagation();
-            new ListAppearanceModal(ctx.app, ctx.store, l.name).open();
+            openListDialog(ctx, l.name);
           }}
           {@attach icon(c.icon)}
         ></span>

@@ -361,8 +361,8 @@ describe("mobile", () => {
       expect(getComputedStyle(h.$(".qx-title-more")!).display).toBe("none");
       await h.click(h.$(".qx-mobile-more-btn")!);
       const titles = h.menu.layout();
-      const at = titles.indexOf("Icon & color");
-      expect(titles.slice(at, at + 10)).toEqual(["Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Save as template…", "Open file", "---", "Delete list"]);
+      const at = titles.indexOf("Edit list");
+      expect(titles.slice(at, at + 8)).toEqual(["Edit list", "Move up / left", "Move down / right", "Pin to favorites", "Save as template…", "Open file", "---", "Delete list"]);
       expect(titles.filter((x) => /^Paste/.test(x))).toHaveLength(1);
       expect(titles[at - 1]).toBe("---");
       expect(titles[at - 2]).toBe("Select all");

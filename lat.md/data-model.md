@@ -30,7 +30,7 @@ The same setting keeps the list's layout and groupings as `layout: list`, `board
 
 This applies only while the setting "Store list appearance in frontmatter" is on; it is off by default, and then color and icon live in the settings alone and these properties are ignored.
 
-A valid value in the file wins over one saved in the settings; color and icon are resolved separately. Invalid values are ignored and left in the file. Only "Apply" in the "List details" dialog writes the two lines, each only if the user changed it there, and it removes the list's old entry for a written line from the settings ([[packages/task-store/src/store.ts#TaskStore#saveListProperties]]). A theme color is shown with a `c-<name>` class, a hex color with an inline `--qx-c` ([[packages/task-store/src/lists/appearance.ts#listColorClass]], [[packages/task-store/src/lists/appearance.ts#listColorVar]]).
+A valid value in the file wins over one saved in the settings; color and icon are resolved separately. Invalid values are ignored and left in the file. Only "Apply" in the "Edit list" dialog writes the two lines, each only if the user changed it there, and it removes the list's old entry for a written line from the settings ([[packages/task-store/src/store.ts#TaskStore#saveListProperties]]). A theme color is shown with a `c-<name>` class, a hex color with an inline `--qx-c` ([[packages/task-store/src/lists/appearance.ts#listColorClass]], [[packages/task-store/src/lists/appearance.ts#listColorVar]]).
 
 - defines:: [[openspec:task-lists#List appearance in the frontmatter]]
 - defines:: [[openspec:task-lists#Writing the list appearance]]
@@ -42,7 +42,7 @@ A valid value in the file wins over one saved in the settings; color and icon ar
 
 #### Custom list color
 
-A list color outside the 12 theme colors, written as a quoted hex value (`color: "#2563eb"`). The "List details" dialog offers it as a "Custom color" swatch after the theme colors.
+A list color outside the 12 theme colors, written as a quoted hex value (`color: "#2563eb"`). The "Edit list" dialog offers it as a "Custom color" swatch after the theme colors.
 
 While the list appearance is not stored in the frontmatter, the hex value is kept in the settings instead.
 
@@ -70,7 +70,7 @@ What a new top-level task in a list starts with, kept in two properties of the l
 
 They are always read from and written to the file, whatever "Store list appearance in frontmatter" says. The date is resolved when a task is created; a weekday means the coming one, 1 to 7 days ahead, and a calendar date is used until it has passed. Other values are ignored and left in the file ([[packages/task-store/src/lists/defaults.ts#parseDefaultDate]], [[packages/task-store/src/lists/defaults.ts#parseDefaultTags]]).
 
-The section "New tasks" of the list dialog, which "Edit defaults" in the list menu opens with the focus on it, shows and edits them; "Apply" writes only a changed default and removes one set to "None" or left empty, together with the lines of a block-style list ([[packages/task-parser/src/format/frontmatter.ts#replaceFrontmatterProp]]). How a new task gets them is described in [[task-lifecycle#Creating a task#Context defaults]]. See [[decisions#List defaults in the frontmatter]].
+The section "New tasks" of the "Edit list" dialog shows and edits them; "Apply" writes only a changed default and removes one set to "None" or left empty, together with the lines of a block-style list ([[packages/task-parser/src/format/frontmatter.ts#replaceFrontmatterProp]]). How a new task gets them is described in [[task-lifecycle#Creating a task#Context defaults]]. See [[decisions#List defaults in the frontmatter]].
 
 - defines:: [[openspec:task-lists#List defaults in the frontmatter]]
 - defines:: [[openspec:task-lists#Writing the list defaults]]

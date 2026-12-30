@@ -82,7 +82,7 @@
     await ctx.setActiveContext(active ? null : { kind: "context", name });
   }
 
-  /** The icon opens "Edit context", where the color and icon are chosen, as a list's icon opens "List details" */
+  /** The icon opens "Edit context", where the color and icon are chosen, as a list's icon opens "Edit list" */
   // @tg: implements:: [[openspec:contexts#Context color and icon]] {reviewed: "fp:70bd51e06374"}
   function openEdit(ev: MouseEvent) {
     ev.stopPropagation();

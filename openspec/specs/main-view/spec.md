@@ -141,7 +141,7 @@ in the sections with tasks, right before "New goal" in "Goals", and last in the 
 - **WHEN** the list `Home` is shown
 - **THEN** the header title shows the icon and the name of `Home` and a `⋯` button
 - **WHEN** the user clicks the icon
-- **THEN** "List details" opens for `Home`
+- **THEN** "Edit list" opens for `Home`
 
 #### Scenario: Header of My month
 - **GIVEN** the interface is English
@@ -1319,8 +1319,8 @@ key of the control SHALL be named once.
 - **AND** in "Memos" the "Preview" button has the tooltip "Preview (Ctrl+E)", and "Edit (Ctrl+E)" while the preview is shown
 
 #### Scenario: Dialog buttons
-- **THEN** "Cancel" in the confirmation, text prompt and "List details" dialogs has the tooltip "Cancel (Esc)"
-- **AND** the confirming button of the confirmation and text prompt dialogs names Enter, e.g. "OK (Enter)" or "Delete (Enter)"
+- **THEN** "Cancel" in the confirmation, text prompt and "Edit list" dialogs has the tooltip "Cancel (Esc)"
+- **AND** the confirming button of these dialogs names Enter, e.g. "OK (Enter)", "Delete (Enter)" or "Apply (Enter)"
 
 #### Scenario: Cmd on macOS
 - **GIVEN** Obsidian runs on macOS

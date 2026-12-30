@@ -127,7 +127,7 @@ describe("task file format", () => {
       const fm = "---\naliases: [W]\ncolor: green # old\nicon:   rocket\ncssclasses:\n  - wide\n---\n";
       const h = await setup({ files: { [`${TASKS}/Work.md`]: `${fm}# Work\n\n- [ ] a\n` }, settings: { ...ALL, storeListAppearanceInFrontmatter: true } });
       await h.contextmenu(h.$('.qx-rail-lists [data-rail-key="lists:list:Work"]')!);
-      await h.chooseMenu("Icon & color");
+      await h.chooseMenu("Edit list");
       await h.click(h.modal.contentEl.querySelector(".qx-appear-swatch.c-teal")!);
       await h.click(h.button("Apply", h.modal.contentEl));
       // The icon was not changed in the dialog, so its line is left as it was

@@ -5,7 +5,6 @@
   import { tr } from "@quiet-tasks/i18n";
   import { withShortcut, type CommandShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
   import { fullCommandId, type HeaderCommand } from "#obsidian-plugin/view/headerCommands";
-  import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
   import { HISTORY_VIEWS, isHistorySection, sectionEntry } from "#obsidian-plugin/view/sections";
   import { GoalDialogModal } from "#obsidian-plugin/view/goals/goalDialog";
   import { clearLog, historyViewTooltip, logHasEntries, purgeDeleted } from "#obsidian-plugin/view/history";
@@ -22,7 +21,7 @@
   import { batchSelection } from "#obsidian-plugin/view/task/batchSelect";
   import { untrack } from "svelte";
   import { clampRailWidth, RAIL_HANDLE_WIDTH } from "#obsidian-plugin/view/rail/rail";
-  import { openListMenu } from "#obsidian-plugin/view/rail/menus";
+  import { openListDialog, openListMenu } from "#obsidian-plugin/view/rail/menus";
   import { listPageRowIds } from "#obsidian-plugin/view/boards/listPage";
   import { currentRailWidth, fitLayout, isPhoneWindow, measureHeader } from "./fit";
   import {
@@ -295,8 +294,8 @@
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <span
         class="qx-list-ic {listColorClass(l.color)}" style:--qx-c={listColorVar(l.color)}
-        {@attach tooltip(tr("view.changeIconColor"))}
-        onclick={() => new ListAppearanceModal(ctx.app, ctx.store, l.name).open()}
+        {@attach tooltip(tr("view.editList"))}
+        onclick={() => openListDialog(ctx, l.name)}
         {@attach icon(l.icon)}
       ></span>
     {/if}

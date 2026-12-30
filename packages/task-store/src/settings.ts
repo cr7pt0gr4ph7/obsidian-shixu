@@ -105,7 +105,7 @@ export interface TaskStoreSettings {
   listListGroupingField: string;
   /** Frontmatter property that holds the grouping of a list's Board layout (`status` or `list`) */
   listBoardGroupingField: string;
-  /** Read list colors and icons from the list files' frontmatter, and write the ones chosen in "List details" there (off: settings only) */
+  /** Read list colors and icons from the list files' frontmatter, and write the ones chosen in "Edit list" there (off: settings only) */
   storeListAppearanceInFrontmatter: boolean;
   /** Keep the list figures (`tasks-open`, …) in each list file's frontmatter, set whenever the plugin saves the list */
   listFiguresInFrontmatter: boolean;

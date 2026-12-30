@@ -113,7 +113,7 @@ deadline-only tasks" / "Hide deadline-only tasks" ("Unscheduled"), "Show
 groups" / "Hide groups" ("All", single lists, "Unscheduled", "Recurring", "My day", "My week" and
 "My month"), "Fit my day", "Re-fit" or "Re-fit from now" as on the board's button ("Schedule", see
 planning-boards "Fit my day button"), "Paste tasks from clipboard" where tasks can be pasted (see task-clipboard "Clipboard
-controls"), on a list's page "Select all" (see task-rows "Select all from a card's menu") and the entries of the list's menu from "Icon & color" to "Delete list" (see
+controls"), on a list's page "Select all" (see task-rows "Select all from a card's menu") and the entries of the list's menu from "Edit list" to "Delete list" (see
 task-lists "List menu") and undo; right after "What now?", while a focus session exists, its entries (see "Focus timer on
 phones"). In "Activity" the views "Changes" and "Recently deleted" SHALL follow "What now?" under the heading "View mode", which can't be chosen. The chosen day span, the shown view of "Activity" and an active "Completed only" SHALL have the menu's check mark. In the board layout of "My day" and "My week" the menu SHALL offer neither
 batch mode nor the groups entry.
@@ -146,7 +146,7 @@ batch mode nor the groups entry.
 #### Scenario: Menu on a list's page
 - **GIVEN** the list `Work` is shown on a phone
 - **WHEN** the user opens `⋯`
-- **THEN** the menu also offers "Select all", "Icon & color", "Edit defaults", "Rename list", "Move up / left", "Move down / right", "Pin to favorites", "Open file" and "Delete list", and there is no second `⋯` beside the title
+- **THEN** the menu also offers "Select all", "Edit list", "Move up / left", "Move down / right", "Pin to favorites", "Open file" and "Delete list", and there is no second `⋯` beside the title
 
 #### Scenario: Batch mode from the menu
 - **GIVEN** "All" is shown on a phone

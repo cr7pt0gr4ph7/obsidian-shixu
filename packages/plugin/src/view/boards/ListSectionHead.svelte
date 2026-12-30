@@ -3,7 +3,6 @@
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { ListInfo } from "@quiet-tasks/task-parser/model";
   import { tr } from "@quiet-tasks/i18n";
-  import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { chevron, icon } from "@quiet-tasks/ui-controls/attach";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
@@ -11,7 +10,7 @@
   import SelectAll from "#obsidian-plugin/view/task/SelectAll.svelte";
   import BatchChip from "#obsidian-plugin/view/task/BatchChip.svelte";
   import { groupRowIds, type GroupRow } from "#obsidian-plugin/view/task/group";
-  import { openListMenu } from "#obsidian-plugin/view/rail/menus";
+  import { openListDialog, openListMenu } from "#obsidian-plugin/view/rail/menus";
   import { toggleIn } from "@quiet-tasks/utilities/collections";
 
   let {
@@ -48,9 +47,9 @@
     openListMenu(ctx, ev, l, rowIds);
   }
 
-  function openAppearance(ev: MouseEvent) {
+  function openEdit(ev: MouseEvent) {
     ev.stopPropagation();
-    new ListAppearanceModal(ctx.app, ctx.store, l.name).open();
+    openListDialog(ctx, l.name);
   }
 </script>
 
@@ -58,7 +57,7 @@
 <div class="qx-list-sec-head" onclick={toggle} oncontextmenu={onMenu}>
   <SelectAll {ctx} ids={rowIds} />
   <span class="qx-agenda-chev" {@attach chevron(!collapsed)}></span>
-  <span class="qx-list-ic {listColorClass(look.color)}" style:--qx-c={listColorVar(look.color)} onclick={openAppearance} {@attach icon(look.icon)}></span>
+  <span class="qx-list-ic {listColorClass(look.color)}" style:--qx-c={listColorVar(look.color)} onclick={openEdit} {@attach icon(look.icon)}></span>
   <span class="qx-col-name">{l.name}</span>
   <ColCount n={open} />
   <BatchChip {ctx} tasks={rows.map((r) => r.task)} />

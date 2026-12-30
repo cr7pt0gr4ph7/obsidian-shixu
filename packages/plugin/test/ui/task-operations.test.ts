@@ -1984,9 +1984,9 @@ describe("task operations", () => {
       await h.type(h.modal.contentEl.querySelector("input") as HTMLInputElement, "Fresh");
       await h.click(h.button("OK", h.modal.contentEl));
       await h.contextmenu(h.railItem("Home"));
-      await h.chooseMenu("Rename list");
+      await h.chooseMenu("Edit list");
       await h.type(h.modal.contentEl.querySelector("input") as HTMLInputElement, "Family");
-      await h.click(h.button("OK", h.modal.contentEl));
+      await h.click(h.button("Apply", h.modal.contentEl));
       await h.click(h.$(".qx-sort")!);
       expect(h.railLabels(".qx-rail-lists .qx-rail-item").sort()).toEqual(["Family", "Fresh"]);
       expect(h.$(".qx-undo-btn")).toBeNull();
@@ -2016,9 +2016,9 @@ describe("task operations", () => {
     it("keeps a renamed list's new name after Ctrl+Z", async () => {
       const h = await setup({ files: { Home: "- [ ] a" }, settings: { defaultSection: "all" } });
       await h.contextmenu(h.railItem("Home"));
-      await h.chooseMenu("Rename list");
+      await h.chooseMenu("Edit list");
       await h.type(h.modal.contentEl.querySelector("input") as HTMLInputElement, "Family");
-      await h.click(h.button("OK", h.modal.contentEl));
+      await h.click(h.button("Apply", h.modal.contentEl));
       h.root.focus();
       await h.press("z", { ctrl: true }, h.root);
       expect(h.railLabels(".qx-rail-lists .qx-rail-item")).toEqual(["Family"]);
@@ -2217,7 +2217,7 @@ describe("task operations", () => {
       it("leaves - [ ] Buy stamps unchanged when the default tag #out is applied", async () => {
         const h = await setup({ files: { Errands: "- [ ] Buy stamps" }, settings: ALL, now: NOW });
         await h.contextmenu(h.$('.qx-rail-lists [data-rail-key="lists:list:Errands"]')!);
-        await h.chooseMenu("Icon & color");
+        await h.chooseMenu("Edit list");
         await h.type(h.modal.contentEl.querySelector(".qx-appear-default-tags") as HTMLInputElement, "#out");
         await h.click(h.button("Apply", h.modal.contentEl));
         expect(h.file("Errands")).toBe("---\ndefault-tags: [out]\n---\n# Errands\n\n- [ ] Buy stamps\n");
