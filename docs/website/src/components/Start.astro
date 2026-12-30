@@ -27,7 +27,7 @@ const parts = (text: string) => text.split("`");
         <ol>
           {start.manually.map((step) => <li>{parts(step).map((part, i) => (i % 2 ? <code>{part}</code> : part))}</li>)}
         </ol>
-        <a class="link" href={LINKS.releases}>{start.releases}</a>
+        <a class="button button-outline" href={LINKS.releases}>{start.releases}</a>
       </div>
     </div>
   </div>
@@ -59,7 +59,10 @@ const parts = (text: string) => text.split("`");
     font: 500 0.88em/1.4 var(--mono);
     overflow-wrap: anywhere;
   }
-  .link {
+  /* Next to each other, both buttons are at the same height */
+  .button {
     min-height: 52px;
+    margin-top: auto;
+    padding-inline: 26px;
   }
 </style>

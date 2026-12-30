@@ -109,6 +109,7 @@ export const en = {
     start: "Call Anna tomorrow 3pm #phone",
     task: "In Quiet Tasks",
     file: "In your file",
+    emoji: "Use emoji shorthands",
     /** What the demo shows under the task. `{}` stands for the value */
     chips: { untitled: "Your task", deadline: "Due {}", repeat: "Repeats {}", important: "Important", urgent: "Urgent", estimate: "Takes {}", waiting: "Waiting for {}" },
   },

@@ -72,16 +72,19 @@ const { files } = Astro.props.t;
   const demo = document.getElementById("file-and-list")!;
   const inRow = (row: string, selector: string) => demo.querySelectorAll<HTMLElement>(`[data-row="${row}"] ${selector}`);
 
-  // A click anywhere on a task completes or reopens it, and its line in the file follows
+  // A click anywhere on a task, or on the box of its line, completes or reopens it, and the other side follows
   for (const task of demo.querySelectorAll<HTMLElement>(".task")) {
     const row = task.dataset.row!;
-    task.addEventListener("click", () => {
+    const box = inRow(row, ".box")[0];
+    const toggle = () => {
       const done = task.classList.toggle("done");
       task.querySelector("button")!.setAttribute("aria-checked", String(done));
       task.querySelector("svg")!.classList.toggle("done", done);
-      inRow(row, ".box")[0].textContent = done ? "- [x]" : "- [ ]";
+      box.textContent = done ? "- [x]" : "- [ ]";
       for (const el of inRow(row, '[data-part="done"]')) el.hidden = !done;
-    });
+    };
+    task.addEventListener("click", toggle);
+    box.addEventListener("click", toggle);
   }
 
   // A part of the file and what the list makes of it light up together
@@ -157,9 +160,12 @@ const { files } = Astro.props.t;
   }
   .field {
     background: #fff;
+    cursor: default;
   }
   .box {
     margin-inline: -6px;
+    cursor: default;
+    user-select: none;
   }
   .lit:not(button) {
     background: var(--accent);
