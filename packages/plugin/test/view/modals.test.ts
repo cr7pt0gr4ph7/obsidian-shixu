@@ -34,7 +34,7 @@ describe("ListAppearance", () => {
     /** The dialog of a list with the given color and icon, laid out in 8 columns */
     const open = (color: string, icon: string) => {
       const { store } = makeContext({ Work: "" }, { listColors: { Work: color }, listIcons: { Work: icon } });
-      const { container } = render(ListAppearance, { props: { store, listName: "Work", rename: async () => "Work", close: () => {} } });
+      const { container } = render(ListAppearance, { props: { store, listName: "Work", titleEl: document.createElement("div"), rename: async () => "Work", close: () => {} } });
       const all = (s: string) => [...container.querySelectorAll<HTMLElement>(s)];
       const layOut = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
         const i = all(this.matches(".qx-appear-swatch") ? ".qx-appear-swatch" : ".qx-appear-icon-btn").indexOf(this);
