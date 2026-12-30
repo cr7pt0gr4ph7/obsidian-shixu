@@ -529,7 +529,7 @@
     "filesPage": "Folders & files",
     "filesPageDesc": "Where your files are kept, and how tasks and lists are written to them.",
     "tasksPage": "Adding & editing tasks",
-    "tasksPageDesc": "Quick add keywords, links and notes, date chips, swipes, clicks, keys, dragging and batch mode.",
+    "tasksPageDesc": "Links and notes, date chips, swipes, clicks, keys, dragging and batch mode.",
     "planningPage": "Planning, focus & motivation",
     "planningPageDesc": "Working hours, suggestions of \"What now?\", focus timer, daily goal and streaks.",
     "groupsPageDesc": "Headers that show tasks with the same tag together.",
@@ -664,7 +664,7 @@
     "memoFolderDesc": "Each Markdown file in it is a memo; subfolders are categories.",
     "propertyDefault": "Default: <code>{{name}}</code>.",
     "propertyInvalid": "Property names must not be empty, must differ from each other, must not contain : and must not start with # or -",
-    "quickAddDesc": "Languages whose keywords are recognized while you type a new task, e.g. \"tomorrow 3pm Report important\". <code>#tags</code>, times (<code>15:30</code>), dates (<code>12/9</code>, <code>2026-12-09</code>) and fields (<code>[estimate::2h]</code>) always work.",
+    "quickAddDesc": "Turn on the languages in which you type new tasks, e.g. \"tomorrow 3pm Report important\". <code>#tags</code>, times (<code>15:30</code>), dates (<code>12/9</code>, <code>2026-12-09</code>) and fields (<code>[estimate::2h]</code>) always work.",
     "quickAddExampleSuffix": " (e.g. {{examples}})",
     "quickAddGroup": {
       "blockedBy": "Blocked by",
@@ -678,7 +678,9 @@
       "waiting": "Waiting for",
       "weekdays": "Weekdays"
     },
-    "quickAddHeading": "Quick add keywords",
+    "quickAddLanguages": "Quick add languages",
+    "quickAddLanguagesDesc": "Languages whose keywords, such as \"tomorrow\", are recognized while you type a new task.",
+    "noneChosen": "None",
     "quickAddLang": {
       "de": "German (Deutsch)",
       "en": "English",

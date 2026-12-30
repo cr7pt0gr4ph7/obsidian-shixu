@@ -326,6 +326,7 @@ export class QxSettingTab extends PluginSettingTab {
       {
         type: "group",
         heading: tr("settings.general"),
+        cls: "qx-wrapped-values",
         items: [
           {
             name: tr("settings.language"),
@@ -340,6 +341,7 @@ export class QxSettingTab extends PluginSettingTab {
               },
             },
           },
+          this.quickAddLanguagesPage(),
           {
             name: tr("settings.defaultView"),
             desc: tr("settings.defaultViewDesc"),
@@ -454,7 +456,7 @@ export class QxSettingTab extends PluginSettingTab {
           id: "tasks",
           name: tr("settings.tasksPage"),
           desc: tr("settings.tasksPageDesc"),
-          items: [this.keywordDefinitions(), this.captureDefinitions(), this.dateChipDefinitions(), ...this.interactionDefinitions()],
+          items: [this.captureDefinitions(), this.dateChipDefinitions(), ...this.interactionDefinitions()],
         },
         {
           type: "page",
@@ -2020,22 +2022,33 @@ export class QxSettingTab extends PluginSettingTab {
     ];
   }
 
-  /** Quick-add parsing languages: one toggle per language; the description lists that language's recognized keywords and forms */
+  /**
+   * The page "Quick add languages", linked from "General" with the names of the languages turned on: one toggle per
+   * language; the description lists that language's recognized keywords and forms
+   */
   // @tg: implements:: [[openspec:quick-add-parsing#Keyword help in the settings]] {reviewed: "fp:8bb9ac1b393f"}
   // @tg: implements:: [[openspec:settings#Quick add settings and help]] {reviewed: "fp:8bb9ac1b393f"}
-  private keywordDefinitions(): SettingDefinitionGroup {
+  private quickAddLanguagesPage(): SettingDefinitionPage {
     return {
-      type: "group",
-      heading: tr("settings.quickAddHeading"),
+      type: "page",
+      id: "quick-add-languages",
+      name: tr("settings.quickAddLanguages"),
+      desc: tr("settings.quickAddLanguagesDesc"),
+      displayValue: () => this.plugin.settings.quickAddLanguages.map((l) => tr(`settings.quickAddLang.${l}`)).join(tr("common.listSeparator")) || tr("settings.noneChosen"),
       items: [
-        groupDescription(trHtml("settings.quickAddDesc")),
-        ...QUICK_ADD_LANGS.map(
-          (l): SettingDefinition => ({
-            name: tr(`settings.quickAddLang.${l}`),
-            desc: quickAddLanguageDesc(l),
-            control: { type: "toggle", key: `${QUICK_ADD_LANG_KEY}${l}` },
-          })
-        ),
+        {
+          type: "group",
+          items: [
+            groupDescription(trHtml("settings.quickAddDesc")),
+            ...QUICK_ADD_LANGS.map(
+              (l): SettingDefinition => ({
+                name: tr(`settings.quickAddLang.${l}`),
+                desc: quickAddLanguageDesc(l),
+                control: { type: "toggle", key: `${QUICK_ADD_LANG_KEY}${l}` },
+              })
+            ),
+          ],
+        },
       ],
     };
   }

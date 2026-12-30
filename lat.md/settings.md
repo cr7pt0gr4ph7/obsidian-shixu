@@ -18,6 +18,8 @@ The tab itself holds "General", "Status bar" and "Quirks & workarounds". "More s
 
 - defines:: [[openspec:settings#Settings pages]]
 
+"Quick add languages", in "General" right after "Language", opens a page with a toggle per language, each listing its keywords; the link shows the names of the languages turned on ([[packages/plugin/src/settings/view.ts#QxSettingTab#quickAddLanguagesPage]]).
+
 "Accessibility" repeats the settings of "Adding & editing tasks" that can get in the way of screen readers or the keyboard; [[packages/plugin/src/settings/view.ts#QxSettingTab#interactionSetting]] builds them for both pages. The page starts with the description its link shows ([[decisions#Accessibility settings are shown twice]]).
 
 - defines:: [[openspec:settings#Accessibility page]]
@@ -51,7 +53,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 
 - defines:: [[openspec:settings#Usage hint settings]]
 
-Right before "Usage hints", "One-time questions" opens a page of the one-time dialogs, showing "None yet" or how many were answered ([[decisions#One-time dialogs on their own page]]). On the page "Adding & editing tasks", "From links and notes", after "Quick add keywords", holds "List for tasks from outside" ([[task-lifecycle#Task lifecycle#Creating a task#List for tasks from outside]]), "Add tasks from links without asking" and "Replace selection with link", the toggles both off; the dialog's toggle changes the latter.
+Right before "Usage hints", "One-time questions" opens a page of the one-time dialogs, showing "None yet" or how many were answered ([[decisions#One-time dialogs on their own page]]). "From links and notes", first on the page "Adding & editing tasks", holds "List for tasks from outside" ([[task-lifecycle#Task lifecycle#Creating a task#List for tasks from outside]]), "Add tasks from links without asking" and "Replace selection with link", the toggles both off; the dialog's toggle changes the latter.
 
 - defines:: [[openspec:settings#Capture settings]]
 - defines:: [[openspec:settings#One-time questions page]]

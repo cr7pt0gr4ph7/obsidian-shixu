@@ -513,7 +513,7 @@
     "filesPage": "文件夹与文件",
     "filesPageDesc": "文件存放的位置，以及事项和清单写入文件的方式。",
     "tasksPage": "新建与编辑事项",
-    "tasksPageDesc": "快捷输入的关键词、从链接和笔记添加事项、日期按钮、滑动、点击、按键、拖放和批量模式。",
+    "tasksPageDesc": "从链接和笔记添加事项、日期按钮、滑动、点击、按键、拖放和批量模式。",
     "planningPage": "规划、专注与激励",
     "planningPageDesc": "「安排今天」的工作时间、「现在做什么？」的建议、专注计时器、每日目标和连续记录。",
     "groupsPageDesc": "把带有相同标签的事项归在同一个标题下。",
@@ -646,7 +646,7 @@
     "memoFolderDesc": "其中每个 Markdown 文件是一篇备忘录，子文件夹即分类。",
     "propertyDefault": "默认值：<code>{{name}}</code>。",
     "propertyInvalid": "属性名不能为空、不能互相重复、不能包含 :，且不能以 # 或 - 开头",
-    "quickAddDesc": "输入新事项时识别哪些语言的关键词，如“明天下午3点 提交方案 重要”。<code>#标签</code>、时间（<code>15:30</code>）、日期（<code>12/9</code>、<code>2026-12-09</code>）和字段（<code>[estimate::2h]</code>）始终可识别。",
+    "quickAddDesc": "开启你输入新事项时使用的语言，如“明天下午3点 提交方案 重要”。<code>#标签</code>、时间（<code>15:30</code>）、日期（<code>12/9</code>、<code>2026-12-09</code>）和字段（<code>[estimate::2h]</code>）始终可识别。",
     "quickAddExampleSuffix": "（如 {{examples}}）",
     "quickAddGroup": {
       "blockedBy": "受阻于",
@@ -660,7 +660,9 @@
       "waiting": "等待",
       "weekdays": "星期"
     },
-    "quickAddHeading": "快捷输入关键词",
+    "quickAddLanguages": "快捷输入语言",
+    "quickAddLanguagesDesc": "输入新事项时识别哪些语言的关键词，如「明天」。",
+    "noneChosen": "无",
     "quickAddLang": {
       "de": "德语 (Deutsch)",
       "en": "英文 (English)",

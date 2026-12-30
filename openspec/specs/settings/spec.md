@@ -11,6 +11,7 @@ interface language.
 ### Requirement: General settings
 
 The settings tab SHALL offer under "General", in this order: "Language" (the interface language, see localization),
+"Quick add languages" (see "Quick add settings and help"),
 "Default view" (the section shown when the view opens), "Week starts on" (see "Week start setting"),
 "Move overdue tasks to today" (on by default), "Warn before a deadline" (see "Deadline warning setting"), "One-time questions" (see "One-time questions page") and "Usage hints" (see "Usage hint settings"). Changes SHALL be saved immediately. The
 sort order SHALL NOT be offered here, since the view's header offers it (see main-view, "Sort mode").
@@ -21,7 +22,7 @@ sort order SHALL NOT be offered here, since the view's header offers it (see mai
 
 #### Scenario: General section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** "General" offers "Language", "Default view", "Week starts on", "Move overdue tasks to today", "Warn before a deadline", "One-time questions" and "Usage hints"
+- **THEN** "General" offers "Language", "Quick add languages", "Default view", "Week starts on", "Move overdue tasks to today", "Warn before a deadline", "One-time questions" and "Usage hints"
 
 #### Scenario: Toggle defaults
 - **GIVEN** a new installation
@@ -43,7 +44,7 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 - "Accessibility" (see "Accessibility page")
 - "Folders & files" (see "Folder settings", "Goal folder setting", "Template folder setting", "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page"), whose link shows the folders
 - "History & backups" (see "History settings" and "Settings backups"), whose link shows how long deleted tasks and the activity log are kept and how many backups of the settings file, one per line
-- "Adding & editing tasks" (see "Quick add settings and help", "Capture settings", "Date chip settings" and "Working with tasks")
+- "Adding & editing tasks" (see "Capture settings", "Date chip settings" and "Working with tasks")
 - "Planning, focus & motivation" (see "Day planning settings", "What now settings", "Focus settings", "Focus log file setting", "Motivation settings", "Daily goal setting", "Neglected goals setting" and "Streak settings")
 - "Task groups" (see "Grouping rule settings")
 - "External apps" on computers (see "External apps settings"), whose link shows "On" or "Off"
@@ -390,8 +391,8 @@ task-file-format "Created date").
 
 ### Requirement: Quick add settings and help
 
-The page "Adding & editing tasks" SHALL start with the group "Quick add keywords" with one toggle per language (Chinese,
-English, German) as described in quick-add-parsing. At the end of the settings tab there SHALL be a "Help & quick syntax" section about quick syntax, tag filters,
+"Quick add languages", in "General" right after "Language", SHALL open a page with one toggle per language (Chinese,
+English, German) as described in quick-add-parsing. The link SHALL show the names of the languages turned on, or "None". At the end of the settings tab there SHALL be a "Help & quick syntax" section about quick syntax, tag filters,
 search, mouse/touch actions and keyboard shortcuts.
 
 #### Scenario: Turn off Chinese
@@ -399,8 +400,14 @@ search, mouse/touch actions and keyboard shortcuts.
 - **THEN** new tasks no longer recognize Chinese keywords
 
 #### Scenario: Language toggles
-- **WHEN** the user opens "Adding & editing tasks"
-- **THEN** "Quick add keywords" has one toggle each for Chinese, English and German, each describing the keywords of its language
+- **WHEN** the user opens "Quick add languages"
+- **THEN** the page has one toggle each for Chinese, English and German, each describing the keywords of its language
+
+#### Scenario: Languages on the link
+- **GIVEN** Chinese and English are turned on
+- **THEN** the link "Quick add languages" shows "Chinese (中文), English"
+- **WHEN** the user turns off both
+- **THEN** the link shows "None"
 
 #### Scenario: Help section
 - **WHEN** the user scrolls to the end of the settings tab
@@ -1416,7 +1423,7 @@ the settings file but SHALL NOT be shown in the settings tab.
 
 ### Requirement: Capture settings
 
-The page "Adding & editing tasks" SHALL have a group "From links and notes" after "Quick add keywords". Its first
+The page "Adding & editing tasks" SHALL start with the group "From links and notes". Its first
 setting, "List for tasks from outside", SHALL be a list input with suggestions that shows the chosen list, `Inbox` by default,
 also while that list does not exist; clearing it SHALL choose the default again (see task-lists "List for tasks from
 outside"). It SHALL be offered on phones too. Two toggles SHALL follow: "Add tasks

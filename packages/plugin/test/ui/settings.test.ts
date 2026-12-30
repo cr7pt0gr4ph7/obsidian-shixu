@@ -103,6 +103,7 @@ describe("settings", () => {
       expect(t.headings()[0]).toBe("General");
       expect(section(t.el, "General")).toEqual([
         "Language",
+        "Quick add languages",
         "Default view",
         "Week starts on",
         "Move overdue tasks to today",
@@ -1033,7 +1034,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Quick add settings and help#Turn off Chinese]]
     it("stops recognizing Chinese keywords after turning Chinese off", async () => {
       const h = await setup({ files: { Home: "" }, settings: { defaultSection: "all" } });
-      const t = settingsTab(h, "Adding & editing tasks");
+      const t = settingsTab(h, "Quick add languages");
       await h.toggle(t.toggle("Chinese (中文)"));
       expect(h.saved.quickAddLanguages).toEqual(["en"]);
       await h.click(h.$(".qx-header-add")!);
@@ -1043,14 +1044,26 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Quick add settings and help#Language toggles]]
-    it("has a toggle for Chinese, English and German under Quick add parsing, each describing its keywords", async () => {
+    it("has a toggle for Chinese, English and German on the page Quick add languages, each describing its keywords", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Adding & editing tasks");
-      expect(section(t.el, "Quick add keywords")).toEqual(["Chinese (中文)", "English", "German (Deutsch)"]);
+      const t = settingsTab(h, "Quick add languages");
+      expect(t.headings()).toEqual(["Quick add languages"]);
+      for (const name of ["Chinese (中文)", "English", "German (Deutsch)"]) expect(t.toggle(name)).toBeTruthy();
       const desc = (name: string) => text(t.setting(name).querySelector(".setting-item-description"));
       expect(desc("Chinese (中文)")).toContain("明天");
       expect(desc("English")).toContain("tomorrow");
       expect(desc("German (Deutsch)")).toContain("morgen");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Quick add settings and help#Languages on the link]]
+    it("names the languages turned on on the link to Quick add languages", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { quickAddLanguages: ["zh", "en"] } });
+      const value = () => text(settingsTab(h).setting("Quick add languages").querySelector(".qx-settings-page-value"));
+      expect(value()).toBe("Chinese (中文), English");
+      const page = settingsTab(h, "Quick add languages");
+      await h.toggle(page.toggle("Chinese (中文)"));
+      await h.toggle(page.toggle("English"));
+      expect(value()).toBe("None");
     });
 
     // @tg: verifies:: [[openspec:settings#Quick add settings and help#Help section]]
@@ -1067,7 +1080,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Quick add settings and help]]
     it("has one toggle per language and a help section", async () => {
       const h = await setup({ files: { Home: "" } });
-      const page = settingsTab(h, "Adding & editing tasks");
+      const page = settingsTab(h, "Quick add languages");
       expect(page.toggle("Chinese (中文)").checked).toBe(true);
       expect(page.toggle("English").checked).toBe(true);
       const t = settingsTab(h);
@@ -1684,13 +1697,13 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Initial and saved quick-add languages#All languages turned off]]
     it("keeps both languages off after a restart", async () => {
       const h = await setup({ files: { Home: "" } });
-      const t = settingsTab(h, "Adding & editing tasks");
+      const t = settingsTab(h, "Quick add languages");
       await h.toggle(t.toggle("Chinese (中文)"));
       await h.toggle(t.toggle("English"));
       expect(h.saved.quickAddLanguages).toEqual([]);
       await h.restart();
       expect(h.saved.quickAddLanguages).toEqual([]);
-      expect(settingsTab(h, "Adding & editing tasks").toggle("Chinese (中文)").checked).toBe(false);
+      expect(settingsTab(h, "Quick add languages").toggle("Chinese (中文)").checked).toBe(false);
     });
 
     // @tg: verifies:: [[openspec:settings#Initial and saved quick-add languages#Unsupported value dropped]]
@@ -1708,7 +1721,7 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Initial and saved quick-add languages]]
     it("starts with German turned off and saves it when turned on", async () => {
       const h = await setup({ files: { Home: "" }, rawData: {} });
-      const t = settingsTab(h, "Adding & editing tasks");
+      const t = settingsTab(h, "Quick add languages");
       expect(t.toggle("German (Deutsch)").checked).toBe(false);
       await h.toggle(t.toggle("German (Deutsch)"));
       expect(h.saved.quickAddLanguages).toEqual(["zh", "en", "de"]);
@@ -1952,8 +1965,9 @@ describe("settings", () => {
       check(defs);
       expect(list(h).items).toHaveLength(2);
       const adding = page(h, "tasks");
-      expect(adding.items!.map((d) => d.heading)).toEqual(["Quick add keywords", "From links and notes", "Date chips", "Task rows", "Keyboard", "Drag and drop", "Batch mode"]);
-      expect(adding.items![0].items!.map((d) => d.control?.key)).toEqual([undefined, "quickAddLang.zh", "quickAddLang.en", "quickAddLang.de"]);
+      expect(adding.items!.map((d) => d.heading)).toEqual(["From links and notes", "Date chips", "Task rows", "Keyboard", "Drag and drop", "Batch mode"]);
+      const languages = defs[0].items!.find((d) => d.id === "quick-add-languages")!;
+      expect(languages.items![0].items!.map((d) => d.control?.key)).toEqual([undefined, "quickAddLang.zh", "quickAddLang.en", "quickAddLang.de"]);
     });
 
     it("reads and saves control values through the tab, with the side effects of each setting", async () => {

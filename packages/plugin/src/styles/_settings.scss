@@ -134,6 +134,11 @@
   white-space: pre;
 }
 
+// Links that name what is turned on, such as "Quick add languages": Obsidian would cut the names off after one line
+.setting-group.qx-wrapped-values .setting-item-value {
+  white-space: normal;
+}
+
 // Before Obsidian 1.13, a settings page (the field names) is drawn by the plugin: a row that links to it, showing its
 // current value and a chevron, and on the page a header with a "Back" button before its name.
 .qx-settings {
