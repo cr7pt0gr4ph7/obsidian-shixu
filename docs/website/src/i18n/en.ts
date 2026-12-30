@@ -125,6 +125,7 @@ export const en = {
     ],
   },
   start: {
+    label: "Getting started · Installation instructions",
     title: "Start with the vault you have",
     // Backticks mark file names
     obsidian: ["Open the plugin page in Obsidian with the button below.", "Choose Install, then Enable.", "Open Quiet Tasks and add your first task."],

@@ -13,7 +13,10 @@ const parts = (text: string) => text.split("`");
 
 <section class="pad section" id="install">
   <div class="wrap stack">
-    <h2 class="h2">{start.title}</h2>
+    <div>
+      <p class="showcase">{start.label}</p>
+      <h2 class="h2">{start.title}</h2>
+    </div>
     <div class="cols ways">
       <div class="way">
         <h3 class="h3">{install.obsidian}</h3>
@@ -36,6 +39,9 @@ const parts = (text: string) => text.split("`");
 <style>
   section {
     background: var(--band);
+  }
+  .showcase {
+    margin-bottom: 14px;
   }
   .ways {
     --gap: 44px 72px;
