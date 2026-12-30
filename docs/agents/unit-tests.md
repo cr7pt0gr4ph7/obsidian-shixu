@@ -60,26 +60,62 @@ Vitest 5 needs Node 22.12 or newer (`node -v`).
 
 ## 3. Run the tests
 
+The full suite takes about four minutes, nearly all of it in the plugin's UI tests. Run
+the smallest set that answers your question.
+
+**While you work on something**, run only its test file:
+
+```bash
+npm test -w packages/plugin -- test/ui/sidebar.test.ts
+```
+
+**Before you commit**, run the tests your changes are likely to break, once:
+
+```bash
+npm run test:affected
+```
+
+This needs `tools/affected-tests.mjs`, which `v2` gets from the branch
+`claude/v2-faster-agent-tests`. On branches without it, run the test files of what you
+changed. How it works:
+
+- It takes the files changed since the merge base with `origin/v2` (fetch `v2` first),
+  uncommitted ones included. `-- --since HEAD` looks only at uncommitted changes,
+  `-- --list` only prints the selection, and `-- <file>...` acts as if these files had
+  changed.
+- It runs the quick tests of the changed packages and of those that depend on them, and
+  the UI tests that verify a requirement the changed files implement, by their `@tg:`
+  comments. One changed source file takes about 20 to 25 seconds; a change to shared
+  files such as `store.ts` can select most UI tests.
+- It can miss a test. If CI fails in a test it left out, add the missing
+  `@tg: implements::` or `@tg: verifies::` comment if that is the reason.
+
+**The full suite** runs in the Build workflow on every push. Check its result before you
+call the work done. Run it locally only when the selection can't be trusted (a
+refactoring across packages, new dependencies, a change to the test harness) or when the
+user asks:
+
 ```bash
 npm test
 ```
 
-This runs every test once and exits non-zero on failure. Useful variants:
+When you report results, say which tests ran: "affected tests pass" is not "all tests
+pass". Write long output to a file and search it there, instead of running the tests
+again. Other variants:
 
 ```bash
-npm test -- test/store.test.ts
-```
-
-```bash
-npm test -- -t "emoji shorthands"
+npm test -w packages/plugin -- -t "emoji shorthands"
 ```
 
 ```bash
 npm run test:watch
 ```
 
-These work in the repository root on every Vitest branch. In the workspace, `npx vitest`
-works only inside `packages/plugin/`: the root has no Vitest config.
+Run these in the repository root. `-w packages/plugin` is for branches with the npm
+workspace; leave it out on older ones. `npx vitest` works in the root only if it has a
+`vitest.config.mts`, otherwise inside the package. With that root config, `npm test` runs
+all packages in one Vitest with the root as working directory, so a test that reads a file
+must start from `import.meta.dirname`, not from a path like `src/store.ts`.
 
 `-t` matches against the `describe` and `it` names. Run `npm run build` as well
 when you change `src/`: Vitest doesn't type check, the build does (`tsc`, or

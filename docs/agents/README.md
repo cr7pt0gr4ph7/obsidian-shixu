@@ -39,7 +39,8 @@ Much of the plugin's code that needs no view then moves on to packages of its ow
   `node_modules/` are in the root on every branch.
 - **Commands:** run `npm ci`, `npm run build`, `npm run check` and `npm test` in the
   root on every branch; the workspace forwards them to the plugin. Arguments go
-  after `--`, with paths relative to the plugin's folder: `npm test -- test/store.test.ts`.
+  after `--`. To run some tests, name the package and a path in it:
+  `npm test -w packages/plugin -- test/store.test.ts`.
 - **Build output:** the workspace build writes `main.js`, `styles.css` and a copy of
   `manifest.json` to `packages/plugin/`. Edit only the `manifest.json` in the root.
 - **Scripts that work on both:** the guides set the plugin's folder first and then use `$P`:
@@ -85,7 +86,8 @@ What it covers:
   `new-staging`. How to tell which one a branch uses.
 - **Running:** `npm ci` (the lockfile should use `registry.npmjs.org`; older
   branches still use `registry.npmmirror.com`, with a workaround when it is
-  blocked), `npm test`, running one file or one test by name, watch mode, and
+  blocked), one test file while working, `npm run test:affected` before a commit,
+  the full suite in CI, one test by name, watch mode, and
   `npm run build` for the type check that Vitest skips.
 - **Layout:** what each test file covers, the Vitest config and the `obsidian`
   stub.
