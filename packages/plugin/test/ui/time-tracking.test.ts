@@ -615,7 +615,7 @@ describe("focus settings", () => {
   // @tg: verifies:: [[openspec:settings#Focus settings]]
   it("has a Focus group with the mode, lengths, breaks, sound, notification, status bar and log file", async () => {
     const h = await boot({ Home: "- [ ] a" });
-    const t = settingsTab(h, "Planning & focus");
+    const t = settingsTab(h, "Planning, focus & motivation");
     expect(t.names("Focus")).toEqual([
       "Timer mode",
       "Focus length",
@@ -638,7 +638,7 @@ describe("focus settings", () => {
   it("applies a new focus length to the next countdown, not the running one", async () => {
     const h = await boot({ Home: "- [ ] a" });
     await startFocus(h, "a");
-    const t = settingsTab(h, "Planning & focus");
+    const t = settingsTab(h, "Planning, focus & motivation");
     await h.change(t.input("Focus length"), "50");
     expect(h.saved.focusLength).toBe(50);
     expect(chip(h)).toContain("25:00 · a");
@@ -650,7 +650,7 @@ describe("focus settings", () => {
   // @tg: verifies:: [[openspec:settings#Focus settings#Value out of range]]
   it("rejects a value out of range with a notice naming the range", async () => {
     const h = await boot({ Home: "- [ ] a" });
-    const t = settingsTab(h, "Planning & focus");
+    const t = settingsTab(h, "Planning, focus & motivation");
     await h.change(t.input("Focus length"), "0");
     expect(h.notices.at(-1)).toBe("Enter a whole number from 1 to 180");
     expect(t.input("Focus length").value).toBe("25");
@@ -661,7 +661,7 @@ describe("focus settings", () => {
   it("rewrites no file when the focus length changes", async () => {
     const h = await boot({ Home: "- [ ] a [estimate::1h15m]" });
     const before = h.file("Home");
-    const t = settingsTab(h, "Planning & focus");
+    const t = settingsTab(h, "Planning, focus & motivation");
     await h.change(t.input("Focus length"), "50");
     expect(h.file("Home")).toBe(before);
     expect(task(h, "a").estimate).toBe(75);
@@ -673,7 +673,7 @@ describe("focus settings", () => {
     Platform.isMobile = true;
     try {
       const h = await boot({ Home: "- [ ] a" });
-      const names = settingsTab(h, "Planning & focus").names("Focus");
+      const names = settingsTab(h, "Planning, focus & motivation").names("Focus");
       expect(names).not.toContain("System notification");
       expect(names).not.toContain("Show timer in status bar");
       expect(names).toContain("Sound");
@@ -701,7 +701,7 @@ describe("focus settings", () => {
     const log = "# Focus log\n\n- 2026-12-05 08:00 25m [[Home]] a\n- 2026-12-05 09:00 25m [[Home]] a\n- 2026-12-05 09:30 25m [[Home]] a\n";
     const h = await boot({ Home: "- [ ] a", [LOG]: log }, { settings: { ...ALL, defaultSection: "stats" } });
     expect(h.$(".qx-focus-stats")).not.toBeNull();
-    const t = settingsTab(h, "Planning & focus");
+    const t = settingsTab(h, "Planning, focus & motivation");
     await h.change(t.input("Focus log file"), "Journal/Focus");
     expect(h.settings.focusLogFile).toBe("Journal/Focus.md");
     expect(t.input("Focus log file").value).toBe("Journal/Focus.md");
@@ -714,7 +714,7 @@ describe("focus settings", () => {
   // @tg: verifies:: [[openspec:settings#Markdown field settings#Rename the spent field]]
   it("writes spent time with a renamed spent field", async () => {
     const h = await boot({ Home: "- [ ] a" });
-    const t = settingsTab(h, "Markdown settings", "Field names");
+    const t = settingsTab(h, "Folders & files", "Field names");
     await h.change(t.input("Spent time field"), "used");
     const d = await openDrawer(h, "a");
     await h.change(d.querySelector<HTMLInputElement>(".qx-field-spent")!, "25m");
@@ -724,7 +724,7 @@ describe("focus settings", () => {
   // @tg: verifies:: [[openspec:settings#Markdown field settings#Field inputs]]
   it("describes the English and Chinese defaults of the time fields", async () => {
     const h = await boot({ Home: "- [ ] a" });
-    const t = settingsTab(h, "Markdown settings", "Field names");
+    const t = settingsTab(h, "Folders & files", "Field names");
     expect(text(t.setting("Estimate field").querySelector(".setting-item-description"))).toContain("Default: estimate (English), 预计 (Chinese).");
     expect(text(t.setting("Spent time field").querySelector(".setting-item-description"))).toContain("Default: spent (English), 耗时 (Chinese).");
   });

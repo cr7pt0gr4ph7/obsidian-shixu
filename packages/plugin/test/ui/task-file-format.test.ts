@@ -91,8 +91,8 @@ async function create(h: Harness, title: string) {
   expect(h.modals).toHaveLength(0);
 }
 
-/** A setting under "Markdown settings", or on the page `page` linked there */
-const setting = (h: Harness, name: string, ...page: string[]) => settingRow(openSettings(h, "Markdown settings", ...page), name);
+/** A setting under "Folders & files", or on the page `page` linked there */
+const setting = (h: Harness, name: string, ...page: string[]) => settingRow(openSettings(h, "Folders & files", ...page), name);
 
 /** The input of a setting on the "Field names" page */
 const settingInput = (h: Harness, name: string) => setting(h, name, "Field names").querySelector("input:not([type=checkbox])") as HTMLInputElement;

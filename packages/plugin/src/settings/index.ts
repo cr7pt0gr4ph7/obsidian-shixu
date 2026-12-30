@@ -196,7 +196,7 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   showDayComplete: boolean;
   /** Show the evening line "N-day streak · complete a task today to keep it" in today's card while a streak is at risk */
   streakReminder: boolean;
-  /** Calendar feeds whose events the planning boards show (section "Calendars") */
+  /** Calendar feeds whose events the planning boards show (page "External calendars") */
   calendarFeeds: CalendarFeed[];
   /** Keep feed addresses in Obsidian's secret storage instead of this settings file */
   storeFeedUrlsAsSecrets: boolean;

@@ -388,40 +388,6 @@ export class QxSettingTab extends PluginSettingTab {
           this.hintDefinition(),
         ],
       },
-      {
-        type: "group",
-        heading: tr("settings.foldersHeading"),
-        items: [
-          groupDescription(trHtml("settings.foldersDesc")),
-          {
-            id: "folder",
-            name: tr("settings.taskFolder"),
-            desc: trHtml("settings.taskFolderDesc"),
-            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "folder")),
-          },
-          {
-            id: "memoFolder",
-            name: tr("settings.memoFolder"),
-            desc: trHtml("settings.memoFolderDesc"),
-            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "memoFolder")),
-          },
-          {
-            id: "goalFolder",
-            name: tr("settings.goalFolder"),
-            desc: trHtml("settings.goalFolderDesc"),
-            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "goalFolder")),
-          },
-          {
-            id: "templateFolder",
-            name: tr("settings.templateFolder"),
-            desc: trHtml("settings.templateFolderDesc", {
-              tasks: this.plugin.settings.templateTaskFolderName || DEFAULT_SETTINGS.templateTaskFolderName,
-              lists: this.plugin.settings.templateListFolderName || DEFAULT_SETTINGS.templateListFolderName,
-            }),
-            render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "templateFolder")),
-          },
-        ],
-      },
       this.pageLinks(),
       this.todayDefinitions(),
       this.quirkDefinitions(),
@@ -458,6 +424,7 @@ export class QxSettingTab extends PluginSettingTab {
     return {
       type: "group",
       heading: tr("settings.morePages"),
+      cls: "qx-page-links",
       items: [
         {
           type: "page",
@@ -468,31 +435,32 @@ export class QxSettingTab extends PluginSettingTab {
         },
         {
           type: "page",
-          id: "adding-tasks",
-          name: tr("settings.addingTasksPage"),
-          desc: tr("settings.addingTasksPageDesc"),
-          items: [this.keywordDefinitions(), this.captureDefinitions()],
+          id: "files",
+          name: tr("settings.filesPage"),
+          desc: tr("settings.filesPageDesc"),
+          displayValue: () => this.folderSummary(),
+          items: [this.folderDefinitions(), ...this.fieldDefinitions()],
         },
         {
           type: "page",
-          id: "interaction",
-          name: tr("settings.customizations"),
-          desc: tr("settings.customizationsDesc"),
-          items: this.customizationDefinitions(),
+          id: "history",
+          name: tr("settings.historyPage"),
+          desc: tr("settings.historyPageDesc"),
+          items: [this.historyDefinitions(), this.backupDefinitions()],
+        },
+        {
+          type: "page",
+          id: "tasks",
+          name: tr("settings.tasksPage"),
+          desc: tr("settings.tasksPageDesc"),
+          items: [this.keywordDefinitions(), this.captureDefinitions(), this.dateChipDefinitions(), ...this.interactionDefinitions()],
         },
         {
           type: "page",
           id: "planning",
           name: tr("settings.planningPage"),
           desc: tr("settings.planningPageDesc"),
-          items: [this.dayPlanningDefinitions(), ...this.whatNowDefinitions(), this.focusDefinitions()],
-        },
-        {
-          type: "page",
-          id: "motivation",
-          name: tr("settings.motivation"),
-          desc: tr("settings.motivationPageDesc"),
-          items: this.motivationDefinitions(),
+          items: [this.dayPlanningDefinitions(), ...this.whatNowDefinitions(), this.focusDefinitions(), ...this.motivationDefinitions()],
         },
         {
           type: "page",
@@ -500,24 +468,6 @@ export class QxSettingTab extends PluginSettingTab {
           name: tr("settings.groupsHeading"),
           desc: tr("settings.groupsPageDesc"),
           items: this.groupingDefinitions(),
-        },
-        {
-          type: "page",
-          id: "calendars",
-          name: tr("calendar.heading"),
-          desc: tr("settings.calendarsPageDesc"),
-          displayValue: () => {
-            const count = this.plugin.settings.calendarFeeds.length;
-            return count ? tr("calendar.feedCount", { count }) : "";
-          },
-          items: this.calendarDefinitions(),
-        },
-        {
-          type: "page",
-          id: "markdown",
-          name: tr("settings.fieldsHeading"),
-          desc: tr("settings.markdownPageDesc"),
-          items: this.fieldDefinitions(),
         },
         // On computers only
         ...(this.plugin.externalApps
@@ -534,19 +484,72 @@ export class QxSettingTab extends PluginSettingTab {
           : []),
         {
           type: "page",
-          id: "history",
-          name: tr("settings.historyPage"),
-          desc: tr("settings.historyPageDesc"),
-          items: [this.historyDefinitions(), this.backupDefinitions()],
+          id: "calendars",
+          name: tr("calendar.heading"),
+          desc: tr("settings.calendarsPageDesc"),
+          displayValue: () => {
+            const count = this.plugin.settings.calendarFeeds.length;
+            return count ? tr("calendar.feedCount", { count }) : "";
+          },
+          items: this.calendarDefinitions(),
         },
       ],
     };
   }
 
-  /** "Markdown settings": links to the pages with the statuses and the field names, then how task lines are written and what is kept in list files */
+  /** The group "Folders", first on the page "Folders & files" */
+  // @tg: implements:: [[openspec:settings#Folder settings]]
+  private folderDefinitions(): SettingDefinitionGroup {
+    return {
+      type: "group",
+      heading: tr("settings.foldersHeading"),
+      items: [
+        groupDescription(trHtml("settings.foldersDesc")),
+        {
+          id: "folder",
+          name: tr("settings.taskFolder"),
+          desc: trHtml("settings.taskFolderDesc"),
+          render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "folder")),
+        },
+        {
+          id: "memoFolder",
+          name: tr("settings.memoFolder"),
+          desc: trHtml("settings.memoFolderDesc"),
+          render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "memoFolder")),
+        },
+        {
+          id: "goalFolder",
+          name: tr("settings.goalFolder"),
+          desc: trHtml("settings.goalFolderDesc"),
+          render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "goalFolder")),
+        },
+        {
+          id: "templateFolder",
+          name: tr("settings.templateFolder"),
+          desc: trHtml("settings.templateFolderDesc", {
+            tasks: this.plugin.settings.templateTaskFolderName || DEFAULT_SETTINGS.templateTaskFolderName,
+            lists: this.plugin.settings.templateListFolderName || DEFAULT_SETTINGS.templateListFolderName,
+          }),
+          render: (setting) => void setting.addSearch((t) => this.bindFolderInput(t, "templateFolder")),
+        },
+      ],
+    };
+  }
+
+  /** The task, memo, goal and template folder, one per line, for the link to "Folders & files" */
+  // @tg: implements:: [[openspec:settings#Folder settings]]
+  private folderSummary(): string {
+    const s = this.plugin.settings;
+    return (["folder", "memoFolder", "goalFolder", "templateFolder"] as const).map((key) => s[key] || DEFAULT_SETTINGS[key]).join("\n");
+  }
+
+  /**
+   * The groups after "Folders" on the page "Folders & files": links to the pages with the statuses and the field names,
+   * then how task lines are written and what is kept in list files
+   */
   private fieldDefinitions(): SettingDefinitionGroup[] {
     return [
-      { type: "group", items: [this.taskStatusesPage(), this.fieldNamesPage()] },
+      { type: "group", heading: tr("settings.markdownFormatHeading"), items: [this.taskStatusesPage(), this.fieldNamesPage()] },
       {
         type: "group",
         heading: tr("settings.taskFormatHeading"),
@@ -640,7 +643,7 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * The page with the Markdown inline field names and the list property names, linked from "Markdown settings". The link
+   * The page with the Markdown inline field names and the list property names, linked from "Folders & files". The link
    * shows how many names differ from their defaults. A name is committed only on leaving its input (change event).
    */
   // @tg: implements:: [[openspec:settings#Markdown field settings]] {reviewed: "fp:422772dee762"}
@@ -1244,7 +1247,7 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * A setting shown on "Working with tasks" and on "Accessibility": the same on both, with a paragraph on how it affects
+   * A setting shown on "Adding & editing tasks" and on "Accessibility": the same on both, with a paragraph on how it affects
    * screen readers and the use of the keyboard alone
    */
   // @tg: implements:: [[openspec:settings#Accessibility page]]
@@ -1279,9 +1282,15 @@ export class QxSettingTab extends PluginSettingTab {
     ];
   }
 
-  /** "Working with tasks": how the view reacts to swipes, clicks, drags and batch mode, and the date chips of the dialogs */
+  /** "Date chips": the date chips of "New task" and of the task details */
+  // @tg: implements:: [[openspec:settings#Date chip settings]]
+  private dateChipDefinitions(): SettingDefinitionGroup {
+    return { type: "group", heading: tr("settings.dateChipsHeading"), items: dateChipDefinitions(this.plugin) };
+  }
+
+  /** "Task rows", "Keyboard", "Drag and drop" and "Batch mode": how the view reacts to swipes, clicks, keys, drags and batch mode */
   // @tg: implements:: [[openspec:settings#Working with tasks]] {reviewed: "fp:be5d80d24e70"}
-  private customizationDefinitions(): SettingDefinitionGroup[] {
+  private interactionDefinitions(): SettingDefinitionGroup[] {
     return [
       {
         type: "group",
@@ -1336,7 +1345,6 @@ export class QxSettingTab extends PluginSettingTab {
           },
         ],
       },
-      { type: "group", heading: tr("settings.dateChipsHeading"), items: dateChipDefinitions(this.plugin) },
     ];
   }
 
@@ -1538,8 +1546,8 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * "Motivation": optional encouragement in the view (the daily goal, "Day complete" and the mark of neglected goals, then
-   * the streak's rest rules and evening reminder). Every change is saved at once and shown in an open view; no list file is rewritten.
+   * "Goals" and "Streak": optional encouragement in the view (the daily goal, "Day complete" and the mark of neglected goals,
+   * then the streak's rest rules and evening reminder). Every change is saved at once and shown in an open view; no list file is rewritten.
    */
   // @tg: implements:: [[openspec:settings#Motivation settings]]
   // @tg: implements:: [[openspec:settings#Streak settings]]
@@ -1550,6 +1558,7 @@ export class QxSettingTab extends PluginSettingTab {
     return [
       {
         type: "group",
+        heading: tr("goals.goals"),
         items: [
           groupDescription(tr("settings.motivationDesc")),
           {
@@ -1842,7 +1851,7 @@ export class QxSettingTab extends PluginSettingTab {
   }
 
   /**
-   * The page "Calendars": its description, a list with one row per feed (name, source, color, "Enabled" and its status),
+   * The page "External calendars": its description, a list with one row per feed (name, source, color, "Enabled" and its status),
    * built like the grouping rules, then "Refresh" and "Keep addresses out of the settings file". Rows are rendered again when
    * feeds are added, deleted or get a new source.
    */
@@ -2078,7 +2087,7 @@ export class QxSettingTab extends PluginSettingTab {
             render: (setting) => void setting.addToggle((toggle) => toggle.setValue(enabled).onChange((on) => void external.setEnabled(on))),
           },
           ...(enabled
-            ? [{ id: "external-apps-list", name: "", desc: tr("externalApps.listHint", { list: this.plugin.store.incomingList, setting: tr("settings.incomingTaskList"), page: tr("settings.addingTasksPage") }), render: () => {} }]
+            ? [{ id: "external-apps-list", name: "", desc: tr("externalApps.listHint", { list: this.plugin.store.incomingList, setting: tr("settings.incomingTaskList"), page: tr("settings.tasksPage") }), render: () => {} }]
             : []),
           ...list.map((app) => ({
             id: `connected-app-${app.id}`,

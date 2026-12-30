@@ -53,7 +53,7 @@ The **Fit my day** button in the Schedule's **All day / no time** area proposes 
 
 The proposal is a preview of dashed blocks; nothing is written until you click **Apply**, and **Discard** drops it. Drag a block to another hour, remove it with `✕`, or use its menu (**Earlier**, **Later**, **Morning**, **Afternoon**, **Not today**; on phones, tap the block). Tasks that do not fit are listed under **Did not fit** with a **Move to tomorrow** button. **Apply** writes each time as `⏰ 10:10 [proposed::yes]` in one undo step and never changes dates.
 
-A proposed time belongs to its day: it is removed when the task's date changes (auto-postpone, **Tomorrow**, a drop on another day) and is not copied to the next occurrence of a repeating task. Once you set the time yourself (in the detail drawer or by dropping the task on an hour), the marker is removed and the time counts as fixed. On a day with proposed times the button reads **Re-fit** (**Re-fit from now** on today) and plans those tasks again. The working hours, task length and break are set under **Settings → Planning & focus → Day planning**.
+A proposed time belongs to its day: it is removed when the task's date changes (auto-postpone, **Tomorrow**, a drop on another day) and is not copied to the next occurrence of a repeating task. Once you set the time yourself (in the detail drawer or by dropping the task on an hour), the marker is removed and the time counts as fixed. On a day with proposed times the button reads **Re-fit** (**Re-fit from now** on today) and plans those tasks again. The working hours, task length and break are set under **Settings → Planning, focus & motivation → Day planning**.
 
 ### 🎯 What Now?
 
@@ -61,9 +61,9 @@ Too many rows to choose from? Press **What now?** in the header (the ✨ button,
 
 * **Done** completes the task and pauses on "Done. Another?" with **Next**, **That's enough** and **Undo**.
 * **Not now** sets the task aside until tomorrow, **Later today** for two hours. Neither changes the task or its postponed count; **Start over** brings skipped tasks back.
-* The chips **15 min**, **1 hour** and **An afternoon** show only what fits, measured by the task's estimate or its duration tags (`#5min`, `#15min`, `#30min`, `#1h`, editable in **Settings → Planning & focus → What now?**). The context chips choose the same context as the sidebar.
+* The chips **15 min**, **1 hour** and **An afternoon** show only what fits, measured by the task's estimate or its duration tags (`#5min`, `#15min`, `#30min`, `#1h`, editable in **Settings → Planning, focus & motivation → What now?**). The context chips choose the same context as the sidebar.
 * **Start focus** runs the focus timer on the shown task. When nothing is left, the screen says why and offers to **Pull something from Unscheduled**.
-* Keys: `Space` done, `→` not now, `L` later today, `Enter` open, `F` focus, `Esc` close. The order of suggestions is fixed rules, not scores: the focused task, a time that is coming up, a near deadline, importance and urgency, postponed days, the last day of a multi-day task, the day's manual order (**Settings → What now? → Day's manual order**: only as a tie-breaker, or always first), then the time and the file order.
+* Keys: `Space` done, `→` not now, `L` later today, `Enter` open, `F` focus, `Esc` close. The order of suggestions is fixed rules, not scores: the focused task, a time that is coming up, a near deadline, importance and urgency, postponed days, the last day of a multi-day task, the day's manual order (**Settings → Planning, focus & motivation → What now? → Manual order**: only as a tie-breaker, or always first), then the time and the file order.
 
 ### 📅 Multi-Day Continuous Tasks
 
@@ -75,7 +75,7 @@ The date (`📅`) is the day you plan to work on a task; it moves when you resch
 
 ### 🌱 Gentle Motivation (no points, no badges)
 
-Optional encouragement under **Settings → Motivation**, worked out from your task lists alone:
+Optional encouragement under **Settings → Planning, focus & motivation**, worked out from your task lists alone:
 
 * **Day complete**: when no task that ends today is open and at least one is done, today's card in **My Day** shows one quiet line, e.g. `Day complete · 7 done`, with a check mark drawn once. It looks at the whole day, whatever filter or context is chosen. The day progress bar leaves out failed tasks and multi-day tasks that continue after today, so it reaches 100% on a finished day.
 * **A streak that allows rest**: weekdays chosen under **Rest days** neither break the streak nor are needed for it, and **Allow one missed day a week** forgives one slip per week (Monday to Sunday). The streak card says "Resting today" or "1 day bridged this week", and **Statistics** shows `Longest streak: 21 days · Best day: 9`. From 18:00, today's card reminds you of a streak of 3 days or more that a completion today would keep (with its own toggle).
@@ -129,7 +129,7 @@ color: "#2563eb"
 | Token | Meaning |
 | ----- | ----- |
 | `- [ ]` / `- [x]` / `- [-]` | Open / Completed (`✅ YYYY-MM-DD`) / Failed or Cancelled |
-| `- [/]` / `- [&]` / `- [<]` / `- [?]` | In progress / Waiting / Scheduled / Unclear. Right-click (or hold, or long-press) a task's circle to pick a status. Other boxes, such as `- [!]`, are kept as written; **Settings → Markdown settings → Task statuses** names them, sets their symbols and adds statuses of your own, including `Non-task` lines that are kept in the file but not shown |
+| `- [/]` / `- [&]` / `- [<]` / `- [?]` | In progress / Waiting / Scheduled / Unclear. Right-click (or hold, or long-press) a task's circle to pick a status. Other boxes, such as `- [!]`, are kept as written; **Settings → Folders & files → Task statuses** names them, sets their symbols and adds statuses of your own, including `Non-task` lines that are kept in the file but not shown |
 | `⏫` / `🔺` | Important / Urgent (maps directly to Eisenhower Quadrants), with **Emoji shorthands** on |
 | `[important::yes]` / `[urgent::yes]` | Important / Urgent (maps directly to Eisenhower Quadrants) |
 | `[shelved::yes]` / `📑` | Set aside on the **Shelved tasks** card of **My Day** and **My Week** |
@@ -137,7 +137,7 @@ color: "#2563eb"
 | `[proposed::yes]` | The task's `⏰` time was proposed by **Fit my day** (written only by **Apply**; older plugin versions show it as part of the title) |
 | `➕ YYYY-MM-DD` | Day the task was created |
 | `🛫 YYYY-MM-DD` | Start date (pair with `📅` for multi-day tasks) |
-| `📅 YYYY-MM-DD` | Date the task is planned for (choose `⏳` instead under **Settings → Markdown settings → Date emoji**; both are always recognized) |
+| `📅 YYYY-MM-DD` | Date the task is planned for (choose `⏳` instead under **Settings → Folders & files → Date emoji**; both are always recognized) |
 | `🗓️ YYYY-MM-DD` | Deadline: the day the task must be done by |
 | `⏰ HH:MM` | Scheduled Time (places task on the Hourly Schedule) |
 | `🔁 ...` | Recurrence rule (e.g. `every day`, `every week`, `every month`, `every weekday`) |
@@ -147,23 +147,23 @@ color: "#2563eb"
 | `[waiting::[[Alice]], Bob]` `[since::YYYY-MM-DD]` | People the task waits for, and since when |
 | `[estimate::1h30m]` / `[spent::45m]` | Estimated time, and the time spent, which the focus timer adds to |
 | `[link::[[Note]], https://…]` / `🔗[[Note]]` | Links to notes and web pages. Links that stand after a subtask are written among the subtasks, as `- [link::[[Note]]]` |
-| `[order::2]` | Position within a day in **My Day** / **My Week** with manual sorting, written when you drag tasks within a day (field name configurable under **Settings → Markdown settings → Field names**) |
-| indented `- [ ] ...` | Subtask. Written with a tab or 4 spaces per level like Obsidian's editor, or always with a tab, 2 or 4 spaces (**Settings → Markdown settings → Subtask indentation**); every one of them is read |
+| `[order::2]` | Position within a day in **My Day** / **My Week** with manual sorting, written when you drag tasks within a day (field name configurable under **Settings → Folders & files → Field names**) |
+| indented `- [ ] ...` | Subtask. Written with a tab or 4 spaces per level like Obsidian's editor, or always with a tab, 2 or 4 spaces (**Settings → Folders & files → Subtask indentation**); every one of them is read |
 | `  > text` | Task note, one `>` line per note line |
 
 Nothing you write between your tasks is lost. A task's note is whatever Markdown puts into the task's list item: lines indented under the task (by two spaces for `- [ ] task`), a line of text directly below the task line, and nested bullets that are not tasks (`* idea`). They show up in the task's note in the detail drawer, and the next save writes them as `  > text` note lines. Everything else, such as a paragraph after an empty line, a heading, a quote, a code block, a horizontal rule (`---`) or the empty lines between tasks, belongs to no task and stays exactly as you wrote it. When you reorder, move or delete tasks, this text keeps its place in the file. The only change the plugin makes is to collapse several empty lines in a row into one (except inside code blocks). Task lines inside a fenced code block are not tasks.
 
-The field names are configurable under **Settings → Markdown settings → Field names**. They default to the language Obsidian uses on the plugin's first start (`[important::yes]` in English, `[重要::是]` in Chinese); installations from before this setting existed keep the Chinese names. The configured names and the built-in English and Chinese names are recognized when reading. A configured name is only recognized for its own field, even if it is another field's built-in name: with the urgent field named `重要`, `[重要::是]` is read as urgent, not important. Changing a name does not rewrite existing files: a list is written with the new name only when the plugin next saves it, so lines that still use a previous custom name are no longer recognized as flagged.
+The field names are configurable under **Settings → Folders & files → Field names**. They default to the language Obsidian uses on the plugin's first start (`[important::yes]` in English, `[重要::是]` in Chinese); installations from before this setting existed keep the Chinese names. The configured names and the built-in English and Chinese names are recognized when reading. A configured name is only recognized for its own field, even if it is another field's built-in name: with the urgent field named `重要`, `[重要::是]` is read as urgent, not important. Changing a name does not rewrite existing files: a list is written with the new name only when the plugin next saves it, so lines that still use a previous custom name are no longer recognized as flagged.
 
-With **Settings → Markdown settings → Store list appearance in frontmatter** turned on (it is off by default), the frontmatter's `icon` and `color` properties hold the list's icon and color, as chosen under **Icon & color** in the list menu. While it is off, the plugin keeps them in its settings and ignores these properties. `icon` is one of the 16 icons offered there (e.g. `briefcase`, `star`, `rocket`); `color` is one of the 12 theme colors (`blue`, `green`, `purple`, `orange`, `teal`, `rose`, `indigo`, `amber`, `pink`, `sky`, `emerald`, `slate`) or a hex color such as `"#2563eb"`, which you can pick with **Custom color** in the dialog. When editing the file by hand, put hex colors in quotes: an unquoted `#` starts a YAML comment. Applying an appearance in the plugin writes the line of each value you changed and leaves the rest of the frontmatter as it is; edits made in the editor show up in the view right away. Lists without these properties keep the color and icon the plugin saved in its settings. The same setting keeps the list's layout and kanban columns as `layout: board` (or `list`) and `columns: status` (or `quadrant`), written as soon as you switch them in the header. The property names can be changed under **Settings → Markdown settings → Field names** (e.g. if another plugin uses `icon`); changing them does not rewrite existing files.
+With **Settings → Folders & files → Store list appearance in frontmatter** turned on (it is off by default), the frontmatter's `icon` and `color` properties hold the list's icon and color, as chosen under **Icon & color** in the list menu. While it is off, the plugin keeps them in its settings and ignores these properties. `icon` is one of the 16 icons offered there (e.g. `briefcase`, `star`, `rocket`); `color` is one of the 12 theme colors (`blue`, `green`, `purple`, `orange`, `teal`, `rose`, `indigo`, `amber`, `pink`, `sky`, `emerald`, `slate`) or a hex color such as `"#2563eb"`, which you can pick with **Custom color** in the dialog. When editing the file by hand, put hex colors in quotes: an unquoted `#` starts a YAML comment. Applying an appearance in the plugin writes the line of each value you changed and leaves the rest of the frontmatter as it is; edits made in the editor show up in the view right away. Lists without these properties keep the color and icon the plugin saved in its settings. The same setting keeps the list's layout and kanban columns as `layout: board` (or `list`) and `columns: status` (or `quadrant`), written as soon as you switch them in the header. The property names can be changed under **Settings → Folders & files → Field names** (e.g. if another plugin uses `icon`); changing them does not rewrite existing files.
 
 Two more properties say what a new task in the list starts with: `default-date` is `today`, `tomorrow`, `in N days` (e.g. `in 3 days`), a weekday such as `monday` (the coming Monday) or a date such as `2027-01-31` (used until it has passed), and `default-tags` lists tags with or without `#`, e.g. `default-tags: [out, errand]`. Set them with **Edit defaults** in the list menu (the section **New tasks** of the list's dialog), or write them by hand (Obsidian's Properties editor works too). They are always kept in the list file, whatever **Store list appearance in frontmatter** says. The **New task** dialog fills them into its date and tags fields, where you can change or remove them; tasks added from an **Add task** line get them too. A date you type in the title, or the day of the card you add the task on, wins over the default date. Moved tasks, subtasks and repeating copies are left alone. Their names can be changed under **Field names** as well.
 
-Important and urgent are written as the `⏫` / `🔺` emojis shown above when **Settings → Markdown settings → Emoji shorthands** is on, and as the `[important::yes]` / `[urgent::yes]` fields when it is off (the default). Both forms are always recognized when reading, so switching the option does not rewrite existing files: a list switches to the new form the next time the plugin saves it. Postponed days are always written as a field.
+Important and urgent are written as the `⏫` / `🔺` emojis shown above when **Settings → Folders & files → Emoji shorthands** is on, and as the `[important::yes]` / `[urgent::yes]` fields when it is off (the default). Both forms are always recognized when reading, so switching the option does not rewrite existing files: a list switches to the new form the next time the plugin saves it. Postponed days are always written as a field.
 
 ### 📊 List figures for Bases and Dataview
 
-With **Settings → Markdown settings → Write list figures to frontmatter** turned on (it is off by default), every time Quiet Tasks saves a list it also keeps five figures in the list file's frontmatter:
+With **Settings → Folders & files → Write list figures to frontmatter** turned on (it is off by default), every time Quiet Tasks saves a list it also keeps five figures in the list file's frontmatter:
 
 ```yaml
 tasks-open: 5              # open top-level tasks
@@ -204,7 +204,7 @@ Subtasks and failed tasks are not counted, and a missing date leaves the value e
 | `Alt + →` / `Alt + ←` | Make the selected task a subtask of the task above, or a subtask a top-level task again |
 | `Alt + ↑` / `↓` / `→` / `←` | While a title is edited in its row: move that task and go on typing. In an **Add task** or **Add subtask** field: take the text to the previous or next task or card, one level down or one level up |
 | `Tab` / `Shift + Tab` | The same as `Alt + →` / `Alt + ←`, if you turn on **Settings → Accessibility → Tab and Shift+Tab indent tasks** (off by default: `Tab` moves the focus). While the details of a task are open, `Tab` moves into them |
-| `Enter` | Open the details of the selected task, if you turn on **Settings → Working with tasks → Open details by double-click**: a click and `↑` / `↓` then only select a task |
+| `Enter` | Open the details of the selected task, if you turn on **Settings → Adding & editing tasks → Open details by double-click**: a click and `↑` / `↓` then only select a task |
 | `Space` | Complete or reopen the selected task |
 | `F` | Start focus on the selected task, or pause and resume it |
 | `W` | Open **What now?**: one task to do now (on it: `Space` done, `→` not now, `L` later today, `Enter` open) |
@@ -239,12 +239,12 @@ Every function except `on` returns a promise, also the ones that only read: **us
 | `version` | `2`. Raised only when a documented call changes its behavior. Version 2 names statuses by their ID (`"completed"` instead of version 1's `"done"`). |
 | `ready()` | Resolves once the lists are loaded. |
 | `lists()` | The names of the lists, in the sidebar's order. |
-| `addTask(text, options?)` | Adds a task from text typed like in "New task" (dates, times, repeat rules, `#tags` and priorities are recognized). `options`: `list` (otherwise the one chosen under **Settings → Adding tasks → List for tasks from outside**), `parent` (a task reference: the new task becomes its last subtask) and `defaults` (fields used where the text gives none). Resolves to the new task. |
+| `addTask(text, options?)` | Adds a task from text typed like in "New task" (dates, times, repeat rules, `#tags` and priorities are recognized). `options`: `list` (otherwise the one chosen under **Settings → Adding & editing tasks → List for tasks from outside**), `parent` (a task reference: the new task becomes its last subtask) and `defaults` (fields used where the text gives none). Resolves to the new task. |
 | `addTask(fields)` | Adds a task from fields: `title` (required, taken as it is), `list`, `parent`, `date`, `startDate`, `deadline`, `time`, `repeat`, `important`, `urgent`, `tags`, `note`, `subtasks` (titles) and the [deadline, times and links](#deadline-times-and-links) below. |
 | `tasks(query?)` | The tasks matching every filter of `query` (see below). |
 | `get(ref)` | One task, or `null`. |
 | `complete(ref, done = true)` | Completes the task (a repeating task gets its next occurrence), or reopens it with `false`. |
-| `setStatus(ref, status)` | Sets the status with that ID: `"open"`, `"in-progress"`, `"waiting"`, `"scheduled"`, `"unclear"`, `"completed"`, `"failed"` or one added in **Settings → Markdown settings → Task statuses**. |
+| `setStatus(ref, status)` | Sets the status with that ID: `"open"`, `"in-progress"`, `"waiting"`, `"scheduled"`, `"unclear"`, `"completed"`, `"failed"` or one added in **Settings → Folders & files → Task statuses**. |
 | `update(ref, changes)` | Changes `title`, `list` (moves the task to the end of that list), `date`, `startDate`, `deadline`, `time`, `repeat`, `important`, `urgent`, `shelved`, `tags`, `note` and the [times and links](#deadline-times-and-links) below. `null` removes a date, time or repeat rule. A later date counts as postponed, as in the view. |
 | `remove(ref)` | Deletes the task with its subtasks and note. |
 | `pin(ref)` | Gives the task a block id (`^qx-k3m9q2`), so that its `ref` survives renaming. The only other block ids Quiet Tasks writes are those of tasks you choose as blockers. |
@@ -403,9 +403,9 @@ Quiet Tasks was called **Shixu** before. Obsidian sees it as a new plugin with t
 
 * **Default View**: Choose which view opens first (default: `My Day`).
 
-* **Tasks Folder**: Vault folder storing your list `.md` files (default: `Projects/Tasks`; `项目/事项` with a Chinese interface).
+* **Tasks Folder** (**Settings → Folders & files → Task folder**): Vault folder storing your list `.md` files (default: `Projects/Tasks`; `项目/事项` with a Chinese interface).
 
-* **Memos Folder**: Vault folder storing categorized memo notes (default: `Projects/Memos`; `项目/备忘录` with a Chinese interface).
+* **Memos Folder** (**Settings → Folders & files → Memo folder**): Vault folder storing categorized memo notes (default: `Projects/Memos`; `项目/备忘录` with a Chinese interface).
 
   The default folders are chosen from Obsidian's language on the plugin's first start and saved, so changing the language later does not move your data. Vaults that already contain `时序/事项` or `时序/备忘录` keep using them.
 
@@ -425,7 +425,7 @@ Quiet Tasks was called **Shixu** before. Obsidian sees it as a new plugin with t
 
 ### 🌐 Interface Language
 
-Unless you choose English or Chinese under **Settings → General → Language**, the interface follows Obsidian's language setting: it is shown in Chinese when Obsidian is set to Chinese (简体中文 / 繁體中文), and in English for every other language. Restart Obsidian after changing its language. Under **Settings → Adding tasks → Quick add keywords** you choose which languages' quick-add keywords are recognized: Chinese (`明天`, `下周五`, `每2周`, `重要`, `下午3点半`, `12月9日`), English (`tomorrow`, `next friday`, `every 2 weeks`, `important`, `3pm`) and German (`am freitag`, `alle 2 tage`, `15 uhr`), in any combination. Each option lists the keywords it recognizes. Chinese and English are enabled by default. `#tags`, times such as `15:30` and dates such as `12/9` and `2026-12-09` always work.
+Unless you choose English or Chinese under **Settings → General → Language**, the interface follows Obsidian's language setting: it is shown in Chinese when Obsidian is set to Chinese (简体中文 / 繁體中文), and in English for every other language. Restart Obsidian after changing its language. Under **Settings → Adding & editing tasks → Quick add keywords** you choose which languages' quick-add keywords are recognized: Chinese (`明天`, `下周五`, `每2周`, `重要`, `下午3点半`, `12月9日`), English (`tomorrow`, `next friday`, `every 2 weeks`, `important`, `3pm`) and German (`am freitag`, `alle 2 tage`, `15 uhr`), in any combination. Each option lists the keywords it recognizes. Chinese and English are enabled by default. `#tags`, times such as `15:30` and dates such as `12/9` and `2026-12-09` always work.
 
 Translations are managed with [i18next](https://www.i18next.com/) and live in `packages/i18n/src/locales/en.json` and `packages/i18n/src/locales/zh.json`; translation keys are type-checked against `en.json` at build time.
 
@@ -506,13 +506,13 @@ Notes:
 
   * **待排期 / 重复 / 备忘录 / 统计复盘**：未排期任务集中整理、重复任务自动防重并生成下一次实例、子文件夹分类备忘录（`Ctrl/Cmd + E` 瞬切预览）、2×2 KPI 与趋势复盘图表。
 
-* **现在做什么？**：在顶栏点击 ✨ 按钮或按 `W`，视图被一张卡片覆盖，只显示**现在要做的一件事**、一行选中理由（如“14:00 开始 · 重要”“已顺延 3 天”）以及「完成」「现在不做」「今天晚些」「打开」四个大按钮。它从今天未完成的顶层事项和截止日期为今天或已过的事项中挑选，不包括搁置、阻塞、等待中与休息日的事项；有子事项时标出第一个未完成的为「下一步」。「完成」后停在“完成了。再来一个？”，可「下一个」「今天到此为止」或「撤销」；「现在不做」与「今天晚些」（两小时）不修改事项，也不计入顺延次数。「15 分钟」「1 小时」「一个下午」只显示时长合适的事项（按预估时长或 **设置 → 现在做什么？** 中的时长标签，如 `#5min`、`#1h`）；情境标签与侧边栏的选择相同；也可直接开始专注。
+* **现在做什么？**：在顶栏点击 ✨ 按钮或按 `W`，视图被一张卡片覆盖，只显示**现在要做的一件事**、一行选中理由（如“14:00 开始 · 重要”“已顺延 3 天”）以及「完成」「现在不做」「今天晚些」「打开」四个大按钮。它从今天未完成的顶层事项和截止日期为今天或已过的事项中挑选，不包括搁置、阻塞、等待中与休息日的事项；有子事项时标出第一个未完成的为「下一步」。「完成」后停在“完成了。再来一个？”，可「下一个」「今天到此为止」或「撤销」；「现在不做」与「今天晚些」（两小时）不修改事项，也不计入顺延次数。「15 分钟」「1 小时」「一个下午」只显示时长合适的事项（按预估时长或 **设置 → 规划、专注与激励 → 现在做什么？** 中的时长标签，如 `#5min`、`#1h`）；情境标签与侧边栏的选择相同；也可直接开始专注。
 
 * **多天持续任务**：同时设置开始日期（`🛫`）与日期（`📅`），任务自动贯穿覆盖的每一天，并实时显示进度徽章（如 `12/8~12/10 · 第1/3天`）。
 
 * **日期与截止日期**：日期（`📅`）是计划处理事项的那一天，改期或自动顺延时会变化；截止日期（`🗓️`）是事项必须完成的那一天，只有你能修改，临近时会高亮显示。
 
-* **温和的激励（没有积分和徽章）**：在 **设置 → 激励** 中开启，一切都根据事项清单计算：
+* **温和的激励（没有积分和徽章）**：在 **设置 → 规划、专注与激励** 中开启，一切都根据事项清单计算：
 
   * **今日已完成**：今天没有未完成的事项且至少完成一项时，“我的一天”中今天的卡片显示一行“今日已完成 · 共 7 项”，勾号只绘制一次；不受筛选和情境影响。进度条不再计入失败的事项和今天之后才结束的多天事项，完成的一天会显示 100%。
 
@@ -575,12 +575,12 @@ const today = await api.tasks({ date: "today" });
 | `version` | `2`；只有已记载的调用行为改变时才会提高。版本 2 用状态 ID 表示状态（版本 1 的 `"done"` 现为 `"completed"`）。 |
 | `ready()` | 清单读取完成后 resolve。 |
 | `lists()` | 清单名称，按侧边栏顺序。 |
-| `addTask(text, options?)` | 按「新建任务」的输入方式解析文本并新建任务；`options`：`list`（未指定时使用 **设置 → 新建事项 → 外部事项的清单** 中所选的清单）、`parent`（任务引用，新任务成为其最后一个子任务）、`defaults`（文本未给出时使用的字段）。 |
+| `addTask(text, options?)` | 按「新建任务」的输入方式解析文本并新建任务；`options`：`list`（未指定时使用 **设置 → 新建与编辑事项 → 外部事项的清单** 中所选的清单）、`parent`（任务引用，新任务成为其最后一个子任务）、`defaults`（文本未给出时使用的字段）。 |
 | `addTask(fields)` | 按字段新建任务：`title`（必填，原样使用）、`list`、`parent`、`date`、`startDate`、`deadline`、`time`、`repeat`、`important`、`urgent`、`tags`、`note`、`subtasks`（标题数组）。 |
 | `tasks(query?)` | 返回满足 `query` 中所有条件的任务：`list`、`tag`、`status`（状态 ID、`"unknown"` 或 `"any"`；不给 `status` 和 `statusType` 时为所有算作未完成的任务）、`statusType`（状态类型）、`date`（`"today"`、`"tomorrow"`、`YYYY-MM-DD` 或 `{ from, to }`；只有截止日期的任务按截止日期）、`unscheduled`（没有日期、开始日期和截止日期）、`important`、`urgent`、`shelved`、`text`、`subtasks`（`true` 时子任务也单独匹配并返回）。默认只返回顶层任务（含 `subtasks`），按侧边栏与文件顺序。 |
 | `get(ref)` | 单个任务，找不到时为 `null`。 |
 | `complete(ref, done = true)` | 完成任务（重复任务生成下一次），`false` 时重新打开。 |
-| `setStatus(ref, status)` | 设为该 ID 的状态：`"open"`、`"in-progress"`、`"waiting"`、`"scheduled"`、`"unclear"`、`"completed"`、`"failed"` 或在“设置 → Markdown 设置 → 事项状态”中添加的状态。 |
+| `setStatus(ref, status)` | 设为该 ID 的状态：`"open"`、`"in-progress"`、`"waiting"`、`"scheduled"`、`"unclear"`、`"completed"`、`"failed"` 或在“设置 → 文件夹与文件 → 事项状态”中添加的状态。 |
 | `update(ref, changes)` | 修改 `title`、`list`（移到该清单末尾）、`date`、`startDate`、`deadline`、`time`、`repeat`、`important`、`urgent`、`shelved`、`tags`、`note` 及下述时长与关联字段；`null` 删除日期、截止日期、时间、重复规则、预计或实际用时。 |
 | `remove(ref)` | 删除任务及其子任务与备注。 |
 | `pin(ref)` | 为任务写入块 ID（`^qx-k3m9q2`），使其 `ref` 在改名后仍然有效；除此之外，插件只会为在「受阻于」中选中的事项写入块 ID。 |

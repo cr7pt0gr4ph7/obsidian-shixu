@@ -14,21 +14,21 @@ The plugin's options in Obsidian's settings tab: general behavior (language, def
 
 The tab is described by setting definitions, which Obsidian 1.13 and later render and search themselves; older versions get the same rows from a compatibility rendering. See [[decisions#Settings tab from setting definitions]].
 
-The tab itself holds "General", "Folders", "Status bar" and "Quirks & workarounds". "More settings", after "Folders", links to the pages with everything else ([[decisions#One page per settings area]]): "Accessibility", "Adding tasks", "Working with tasks", "Planning & focus", "Motivation", "Task groups", "Calendars", "Markdown settings", "External apps" and "History & backups".
+The tab itself holds "General", "Status bar" and "Quirks & workarounds". "More settings", after "General", links to the pages with everything else ([[decisions#One page per settings area]]): "Accessibility", "Folders & files", "History & backups", "Adding & editing tasks", "Planning, focus & motivation", "Task groups", "External apps" and "External calendars".
 
 - defines:: [[openspec:settings#Settings pages]]
 
-"Accessibility" repeats the settings of "Working with tasks" that can get in the way of screen readers or the keyboard; [[packages/plugin/src/settings/view.ts#QxSettingTab#interactionSetting]] builds them for both pages ([[decisions#Accessibility settings are shown twice]]).
+"Accessibility" repeats the settings of "Adding & editing tasks" that can get in the way of screen readers or the keyboard; [[packages/plugin/src/settings/view.ts#QxSettingTab#interactionSetting]] builds them for both pages ([[decisions#Accessibility settings are shown twice]]).
 
 - defines:: [[openspec:settings#Accessibility page]]
 
-"Working with tasks" ends with "Date chips": those of "New task" and of the task details, chosen separately from one set ([[packages/plugin/src/dateChips.ts#DATE_CHIPS]]). `newTaskDateChips` and `detailDateChips` hold the names of the chosen ones; without a saved value each dialog shows its default chips.
+"Date chips", on the page "Adding & editing tasks" after "From links and notes", holds the chips of "New task" and of the task details, chosen separately from one set ([[packages/plugin/src/dateChips.ts#DATE_CHIPS]]). `newTaskDateChips` and `detailDateChips` hold the names of the chosen ones; without a saved value each dialog shows its default chips.
 
 "Week starts on" (`weekStartsOn`, the English name of a weekday, Monday by default) is the first day of the week in template expressions only ([[packages/task-templates/src/expressions.ts#evaluateTemplateExpression]]). Boards and statistics count weeks from Monday.
 
-"Swipe actions", first on "Working with tasks" (`swipeActions`, on by default, also for settings saved before it existed) turns [[view#Phone layout#Row swipes]] on or off; open views follow at once, since the change triggers the store's update.
+"Swipe actions", first under "Task rows" (`swipeActions`, on by default, also for settings saved before it existed) turns [[view#Phone layout#Row swipes]] on or off; open views follow at once, since the change triggers the store's update.
 
-"Folders" holds the task, memo, goal and template folder. "Template folder" must differ from the task, memo and goal folders; a clash is refused with a notice. See [[data-model#Template#Template folder]].
+"Folders", first on the page "Folders & files", holds the task, memo, goal and template folder; the link to the page shows all four, one per line. "Template folder" must differ from the task, memo and goal folders; a clash is refused with a notice. See [[data-model#Template#Template folder]].
 
 Every change is saved at once. Changing a folder re-reads the lists from the new place; changing the Markdown format re-reads them without rewriting any file. See [[decisions#Settings never rewrite list files]].
 
@@ -51,7 +51,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 
 - defines:: [[openspec:settings#Usage hint settings]]
 
-Right before "Usage hints", "One-time questions" opens a page of the one-time dialogs, showing "None yet" or how many were answered ([[decisions#One-time dialogs on their own page]]). On the page "Adding tasks", "From links and notes", after "Quick add keywords", holds "List for tasks from outside" ([[task-lifecycle#Task lifecycle#Creating a task#List for tasks from outside]]), "Add tasks from links without asking" and "Replace selection with link", the toggles both off; the dialog's toggle changes the latter.
+Right before "Usage hints", "One-time questions" opens a page of the one-time dialogs, showing "None yet" or how many were answered ([[decisions#One-time dialogs on their own page]]). On the page "Adding & editing tasks", "From links and notes", after "Quick add keywords", holds "List for tasks from outside" ([[task-lifecycle#Task lifecycle#Creating a task#List for tasks from outside]]), "Add tasks from links without asking" and "Replace selection with link", the toggles both off; the dialog's toggle changes the latter.
 
 - defines:: [[openspec:settings#Capture settings]]
 - defines:: [[openspec:settings#One-time questions page]]
@@ -63,7 +63,7 @@ The description of "Date emoji" says that the date is the day a task is planned 
 - defines:: [[openspec:settings#Deadline warning setting]]
 - defines:: [[openspec:settings#Date emoji hint for deadlines]]
 
-The page "Markdown settings" starts with the links "Task statuses" and "Field names". The latter opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields" (including blocked-by, waiting and since, see [[data-model#Blocker]] and [[data-model#Waiting for a person]]), the goal field, goal property names and state words under "Goals", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. "Markdown settings" itself holds two groups: "Task lines" with how a line is written (the date emoji, emoji shorthands, the space after date emojis, "Subtask indentation" and "Add creation date to new tasks") and "List files" with what is kept in frontmatter ("Store list appearance in frontmatter" and "Write list figures to frontmatter" with its buttons).
+On the page "Folders & files", the group "Markdown format" after "Folders" holds the links "Task statuses" and "Field names". The latter opens a page of its own like Obsidian's "Excluded files": the field names under "Task fields" (including blocked-by, waiting and since, see [[data-model#Blocker]] and [[data-model#Waiting for a person]]), the goal field, goal property names and state words under "Goals", the list property names under "List properties" and "Reset to defaults". The link shows "Default" or the number of custom names. Two more groups follow on "Folders & files" itself: "Task lines" with how a line is written (the date emoji, emoji shorthands, the space after date emojis, "Subtask indentation" and "Add creation date to new tasks") and "List files" with what is kept in frontmatter ("Store list appearance in frontmatter" and "Write list figures to frontmatter" with its buttons).
 
 Above "Field names", the link "Task statuses" opens a page with one row per status, in their order: its symbol and label, how many tasks use it, and inputs for the label, the ID, the boxes (a space shown as `␣`), the type and the symbol (an icon name, pasted SVG, or an SVG file loaded with the upload button), with buttons to move it up or down and to delete it. To do, Completed and Failed keep their ID and type and cannot be deleted. An empty or repeated ID, no boxes, a box of more than one character and a box of another status are refused with a notice, and the input gets its old value back ([[packages/task-parser/src/statuses.ts#statusProblem]]). SVG is sanitized before it is saved and again before it is shown ([[packages/plugin/src/statuses.ts#sanitizeSvg]]). Labels left empty follow the interface language.
 
@@ -77,7 +77,7 @@ The symbol before a status's name looks like the circle of a task row in the acc
 
 Descriptions show literal syntax as code, such as `[name::yes]`, `📅 2026-12-09`, `icon: star` or a field's default name. The locale strings mark it with `<code>`; only settings descriptions may contain it, and `<b>` and `<br>` for descriptions with several parts. The tab renders them through [[architecture#Utilities#HTML fragments]] with interpolated values escaped.
 
-The page "Working with tasks" holds how the view reacts to input, in the groups "Task rows", "Keyboard", "Drag and drop" and "Batch mode", and the date chips:
+The page "Adding & editing tasks" ends with how the view reacts to input, in the groups "Task rows", "Keyboard", "Drag and drop" and "Batch mode":
 
 - "Open details by double-click" ("Off" by default) chooses where a click on a task row only selects the task (see [[decisions#Selecting without opening the details]]).
 - "Edit titles by double-click" ("On" by default) chooses where a double-click edits a title in its row, for which a single click on the title waits a moment; elsewhere every click opens the details at once (see [[decisions#Title clicks wait for a double-click]]).
@@ -91,19 +91,19 @@ Except for the toggles and "Batch selection" they are `PlatformChoice` selectors
 
 The batch click is a `PlatformChoice` ([[packages/ui-obsidian/src/platform.ts#PlatformChoice]]): "On", "Desktop only" (the default, since phones have no Ctrl key to add single tasks), "Mobile only" or "Off". "Mobile" means Obsidian's mobile app (`Platform.isMobile`), not a narrow window, as a narrow desktop window still has a keyboard. The setting used to be a toggle: [[packages/plugin/src/settings/index.ts#toPlatformChoice]] reads a saved `true` as "On" and `false` as "Off" when the plugin loads. Since the plugin saves every setting, existing installs keep "Off" on purpose: the new default only reaches installs without a saved value, so nobody's click behavior changes on update.
 
-"Focus", at the end of the page "Planning & focus", holds the default mode, the focus length, the short and long break, how many countdowns come before a long break, starting breaks automatically, the sound, and on desktop the system notification and the status bar item, then the focus log file. Numbers are checked against their ranges when their input is left; changes apply to the next session.
+"Focus", on the page "Planning, focus & motivation", holds the default mode, the focus length, the short and long break, how many countdowns come before a long break, starting breaks automatically, the sound, and on desktop the system notification and the status bar item, then the focus log file. Numbers are checked against their ranges when their input is left; changes apply to the next session.
 
 "What now?", on the same page before "Focus", holds "Manual order" ("Only as a tie-breaker" by default, or "Always first"; see [[decisions#Manual order as a setting]]) and the list "Duration tags": rows of a tag, with tag suggestions, and its minutes from 1 to 480, which can be added with the button beside "Duration tags" and moved and deleted like the grouping rules. A row whose tag is not a tag, is repeated or has minutes out of range is marked and not used ([[packages/task-views/src/whatNow.ts#durationTagProblem]]). The skips of [[data-model#Skip]] are also in `data.json` but not in the tab. Changes redraw an open view; a change of the manual order makes an open screen pick its task again.
 
 - defines:: [[openspec:settings#What now settings]]
 
-The page "Motivation" holds optional encouragement in the view: "Daily goal" (off, or 1 to 10 tasks a day), 'Show "Day complete"' (on) and "Mark goals as neglected after", then under "Streak" "Rest days" (one toggle per weekday, Monday to Sunday), "Day-off tag" (empty), "Allow one missed day a week" (off) and "Evening streak reminder" (on). The figures they steer are always derived from the lists with the current settings, also for past days, so nothing else is stored. The day-off tag is saved without `#` and must be a tag by [[constraints#Obsidian tag syntax]]; a value that is not is refused with a notice. Changes redraw an open view and rewrite no list file. A saved daily goal that is not a whole number from 1 to 10 is read as off ([[packages/plugin/src/settings/index.ts#toDailyGoal]]).
+"Goals", after "Focus" on the page "Planning, focus & motivation", holds optional encouragement in the view: "Daily goal" (off, or 1 to 10 tasks a day), 'Show "Day complete"' (on) and "Mark goals as neglected after". "Streak" ends the page with "Rest days" (one toggle per weekday, Monday to Sunday), "Day-off tag" (empty), "Allow one missed day a week" (off) and "Evening streak reminder" (on). The figures they steer are always derived from the lists with the current settings, also for past days, so nothing else is stored. The day-off tag is saved without `#` and must be a tag by [[constraints#Obsidian tag syntax]]; a value that is not is refused with a notice. Changes redraw an open view and rewrite no list file. A saved daily goal that is not a whole number from 1 to 10 is read as off ([[packages/plugin/src/settings/index.ts#toDailyGoal]]).
 
 "Quirks & workarounds", before the help, holds toggles for the plugin's workarounds of Obsidian behavior, so a user can turn one off if it misbehaves with their Obsidian version or theme. Its one entry, "Keep suggestion popups in place", chooses the devices where [[view#Suggestion popups]] keep their place; elsewhere Obsidian places them. It is a `PlatformChoice` like the batch click setting, "On" by default. The plugin hands it to [[packages/ui-obsidian/src/suggest/placement.ts#setStableSuggestPopups]] when it loads and when the setting changes, and every placement checks it against `Platform.isMobile`.
 
 ### Day planning
 
-The page "Planning & focus" starts with "Day planning", which holds the settings of "Fit my day" ([[view#The Quiet Tasks view#Section#Planning boards#Fit my day]]): "Working hours" (`09:00-12:30, 14:00-18:00`), "Task length" (30 minutes) and "Break between tasks" (10 minutes).
+The page "Planning, focus & motivation" starts with "Day planning", which holds the settings of "Fit my day" ([[view#The Quiet Tasks view#Section#Planning boards#Fit my day]]): "Working hours" (`09:00-12:30, 14:00-18:00`), "Task length" (30 minutes) and "Break between tasks" (10 minutes).
 
 Each is a text input committed when it is left. [[packages/plugin/src/features/planning/planning.ts#parseWorkingHours]] accepts periods `H:MM-HH:MM` separated by commas that end after they start and do not overlap, and the input shows them normalized; an invalid value or a number out of range is refused with a notice and the previous value restored, and empty means the default. A saved value that is invalid anyway (an edited `data.json`) falls back to the default when used. Changing them changes no file ([[decisions#Settings never rewrite list files]]).
 
@@ -138,7 +138,7 @@ A name must not contain `:` or a line break, start with `#` or `-`, or equal ano
 
 ### Storing the list appearance
 
-The toggle "Store list appearance in frontmatter", first under "List files" on the page "Markdown settings", off by default. It decides whether list appearance lives in the list files or in the settings only.
+The toggle "Store list appearance in frontmatter", first under "List files" on the page "Folders & files", off by default. It decides whether list appearance lives in the list files or in the settings only.
 
 That covers colors, icons, layouts and groupings; the setting's description names all four. Switching it rewrites no file and moves no value. It does not cover the list defaults for new tasks, which always live in the list file; its description says so. See [[decisions#List appearance in the frontmatter]] and [[decisions#List defaults in the frontmatter]].
 
@@ -160,9 +160,9 @@ The match field suggests the tasks' tags and their parent tags while typing. Rul
 
 - defines:: [[openspec:settings#Grouping rule settings]]
 
-### Calendars
+### External calendars
 
-The settings page "Calendars", whose link shows how many there are: a row per [[data-model#Calendar feed]] with status, name, host or path, "Change", color and "Enabled", then "Refresh calendars" and the "Keep addresses out of the settings file" toggle.
+The settings page "External calendars", whose link shows how many there are: a row per [[data-model#Calendar feed]] with status, name, host or path, "Change", color and "Enabled", then "Refresh calendars" and the "Keep addresses out of the settings file" toggle.
 
 "Add calendar" opens a dialog that checks the source and suggests vault `.ics` files.
 

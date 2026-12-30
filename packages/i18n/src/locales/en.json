@@ -329,7 +329,7 @@
           "Or type them into the title, e.g. \"tomorrow 3pm Submit proposal #project important\"",
           "Dates and times: tomorrow, next friday, 12/9, 2026-12-09, 15:30, 3pm; repeats: daily, every 2 weeks; deadlines: due friday",
           "Priority: important, urgent; estimates: est 2h; waiting: waiting for Alice; blockers: blocked by [[Task title]]; links: link: [[Note]]",
-          "Choose the recognized languages under \"Adding tasks\" in the settings"
+          "Choose the recognized languages under \"Adding & editing tasks\" in the settings"
         ]
       },
       {
@@ -525,12 +525,13 @@
     "taskFormatDesc": "How the plugin writes tasks. A list changes only when the plugin next saves it, and tasks written in another of these forms are still recognized.",
     "taskFormatHeading": "Task lines",
     "listFilesHeading": "List files",
-    "markdownPageDesc": "How tasks and lists are written to your files: field names, statuses, emojis and indentation.",
-    "addingTasksPage": "Adding tasks",
-    "addingTasksPageDesc": "Keywords for quick add, and adding tasks from links and notes.",
-    "planningPage": "Planning & focus",
-    "planningPageDesc": "Working hours for \"Fit my day\", suggestions of \"What now?\" and the focus timer.",
-    "motivationPageDesc": "Daily goal, streaks and other optional encouragement in the view.",
+    "markdownFormatHeading": "Markdown format",
+    "filesPage": "Folders & files",
+    "filesPageDesc": "Where your files are kept, and how tasks and lists are written to them.",
+    "tasksPage": "Adding & editing tasks",
+    "tasksPageDesc": "Quick add keywords, links and notes, date chips, swipes, clicks, keys, dragging and batch mode.",
+    "planningPage": "Planning, focus & motivation",
+    "planningPageDesc": "Working hours, suggestions of \"What now?\", focus timer, daily goal and streaks.",
     "groupsPageDesc": "Headers that show tasks with the same tag together.",
     "calendarsPageDesc": "Show events from your calendars next to your tasks.",
     "externalAppsPageDesc": "Show and add tasks in your browser, mail app and other programs.",
@@ -560,8 +561,6 @@
     "doubleClickOpensDetailsNote": "The details then take a double-click or Enter instead of a click.",
     "doubleClickEditsTitle": "Edit titles by double-click",
     "doubleClickEditsTitleDesc": "Edits the title in its row. A single click then opens the details after a short wait; taps on a touchscreen open them at once.",
-    "customizations": "Working with tasks",
-    "customizationsDesc": "Swipes, clicks, keys, dragging, batch mode and date chips.",
     "accessibilityPage": "Accessibility",
     "accessibilityPageDesc": "Settings that can get in the way of screen readers or of using the keyboard alone. Each is also on the page of its area.",
     "keyboardHeading": "Keyboard",
@@ -617,7 +616,6 @@
     "fieldYes": "Word for yes",
     "fieldYesDesc": "Written in the important, urgent, shelved and proposed time fields. <code>true</code>, <code>yes</code>, <code>1</code> and <code>是</code> are always read.",
     "fieldsDesc": "Renaming changes no file by itself: the plugin writes the new name when it next saves a task or property. <br>Values under a custom name you replaced are no longer read. The English and Chinese defaults always are, except for list properties.",
-    "fieldsHeading": "Markdown settings",
     "fieldsReset": "Reset field names to defaults",
     "fieldsResetButton": "Reset to defaults",
     "fieldsResetConfirm": "Reset the Markdown field names to their defaults ({{names}})? Task lines that still use a custom field name will lose those flags.",
@@ -792,7 +790,6 @@
     "focusLogFile": "Focus log file",
     "focusLogFileDesc": "Each session is added here as one line, e.g. <code>- 2026-12-19 09:30 25m [[Work]] Write report</code>. Statistics read only this file; changing it doesn't move the old one.",
     "focusRangeInvalid": "Enter a whole number from {{min}} to {{max}}",
-    "motivation": "Motivation",
     "motivationDesc": "Optional encouragement, worked out from your task lists.",
     "showDayComplete": "Show \"Day complete\"",
     "showDayCompleteDesc": "A line in \"My day\" once every task of today is done, e.g. \"Day complete · 7 done\".",
@@ -1917,7 +1914,7 @@
     "pull": "Pull something from Unscheduled"
   },
   "calendar": {
-    "heading": "Calendars",
+    "heading": "External calendars",
     "headingDesc": "Shows events of .ics calendars on \"My day\", \"My week\", \"My month\" and \"Schedule\", from an address (Google, Outlook, iCloud and others can share one) or a file in the vault. Events are read-only and never counted as tasks.",
     "secrets": "Keep addresses out of the settings file",
     "secretsDesc": "Anyone with its address can usually read a calendar, and the settings file may be synced or committed with the vault. When on, addresses are kept in Obsidian's secret storage and have to be entered once on each device.",
