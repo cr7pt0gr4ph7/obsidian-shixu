@@ -30,4 +30,4 @@ jobs:
       - uses: actions/checkout@v7
       - uses: Volland/typedgraph/action/check@v1
         with:
-          version: '0.40.0'
+          version: '0.47.0'
