@@ -427,7 +427,7 @@ describe("settings", () => {
     it("starts Planning, focus & motivation with the working hours, the task length and the break", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Planning, focus & motivation");
-      expect(t.headings()).toEqual(["Planning, focus & motivation", "Reminders", "Day planning", "What now?", "Focus timer", "Goals", "Streak"]);
+      expect(t.headings()).toEqual(["Planning, focus & motivation", "Reminders", "Day planning", "What now?", "Focus timer", "Goals", "Streak", "Status bar"]);
       expect(section(t.el, "Day planning")).toEqual(["Working hours", "Default task length in minutes", "Break duration between tasks in minutes"]);
       expect(t.input("Working hours").value).toBe("09:00-12:30, 14:00-18:00");
       expect(t.input("Default task length in minutes").value).toBe("30");
@@ -1952,7 +1952,6 @@ describe("settings", () => {
       expect(defs.map((d) => `${d.type}:${d.heading ?? ""}`)).toEqual([
         "group:General",
         "group:More settings",
-        "group:Status bar",
         "group:Quirks & workarounds",
         "group:Help & quick syntax",
       ]);
@@ -2397,10 +2396,10 @@ describe("settings", () => {
     });
   });
   describe("status bar", () => {
-    // @tg: verifies:: [[openspec:settings#Status bar settings#Group in the settings tab]]
+    // @tg: verifies:: [[openspec:settings#Status bar settings#Group on the page]]
     it("offers the status bar toggle, on, and the click action, Today panel or My day", async () => {
       const h = await setup({ files: { Home: "" }, rawData: { folder: "Projects/Tasks", memoFolder: "Projects/Memos" } });
-      const t = settingsTab(h);
+      const t = settingsTab(h, "Planning, focus & motivation");
       expect(section(t.el, "Status bar")).toEqual(["Show today's progress", "Clicking the status bar item opens"]);
       expect(t.toggle("Show today's progress").checked).toBe(true);
       const select = t.select("Clicking the status bar item opens");
@@ -2425,7 +2424,7 @@ describe("settings", () => {
       Platform.isMobile = true;
       try {
         const h = await setup({ files: { Home: "" } });
-        const t = settingsTab(h);
+        const t = settingsTab(h, "Planning, focus & motivation");
         expect(t.el.textContent).toContain("Phones and tablets have no status bar");
         expect(t.toggle("Show today's progress").disabled).toBe(true);
         expect(t.select("Clicking the status bar item opens").disabled).toBe(true);

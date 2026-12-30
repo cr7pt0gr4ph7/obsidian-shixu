@@ -534,7 +534,7 @@
     "tasksPage": "Adding & editing tasks",
     "tasksPageDesc": "Links and notes, date chips, swipes, clicks, keys, dragging and batch mode.",
     "planningPage": "Planning, focus & motivation",
-    "planningPageDesc": "Deadline warnings, working hours, suggestions of \"What now?\", focus timer, daily goal and streaks.",
+    "planningPageDesc": "Deadline warnings, working hours, suggestions of \"What now?\", focus timer, daily goal, streaks and status bar.",
     "groupsPageDesc": "Headers that show tasks with the same tag together.",
     "calendarsPageDesc": "Show events from your calendars next to your tasks.",
     "calendarRefreshEvery": "Happens by itself when Obsidian starts and every <b>{{interval}}</b> while the view is open.",

@@ -34,7 +34,7 @@ sort order SHALL NOT be offered here, since the view's header offers it (see mai
 
 ### Requirement: Settings pages
 
-The settings tab SHALL show "General", "Status bar" and "Quirks & workarounds" itself and hold the
+The settings tab SHALL show "General" and "Quirks & workarounds" itself and hold the
 settings of each other area on a page of its own, linked from the group "More settings" after "General". A link SHALL show the name of the page and one line on
 what it holds. A page SHALL open in place of the tab and offer a way back, one page at a time where a page is linked from
 another page. A page with one group SHALL NOT repeat its name as the group's heading. Adding, moving or deleting an entry of a list, and any other change that
@@ -45,7 +45,7 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 - "Folders & files" (see "Folder settings", "Goal folder setting", "Template folder setting", "Special files", "Focus log file setting", "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page"), whose link shows the folders
 - "History & backups" (see "History settings" and "Settings backups"), whose link shows how long deleted tasks and the activity log are kept and how many backups of the settings file, one per line
 - "Adding & editing tasks" (see "Capture settings", "Date chip settings" and "Working with tasks")
-- "Planning, focus & motivation" (see "Deadline warning setting", "Day planning settings", "What now settings", "Focus settings", "Focus log file setting", "Motivation settings", "Daily goal setting", "Neglected goals setting" and "Streak settings")
+- "Planning, focus & motivation" (see "Deadline warning setting", "Day planning settings", "What now settings", "Focus settings", "Focus log file setting", "Motivation settings", "Daily goal setting", "Neglected goals setting", "Streak settings" and "Status bar settings")
 - "Task groups" (see "Grouping rule settings")
 - "External apps" on computers (see "External apps settings"), whose link shows "On" or "Off" and below it how many apps are connected
 - "External calendars" (see calendar-events "Calendar feeds"), whose link shows how many calendars there are
@@ -989,15 +989,15 @@ be replaced by a backup.
 
 ### Requirement: Status bar settings
 
-The settings tab SHALL offer a group "Status bar" with
+The page "Planning, focus & motivation" SHALL end with the group "Status bar" with
 "Show today's progress" (a toggle, on by default) and "Clicking the status bar item opens" (a dropdown with "Today
 panel", the default, and "My day"). Both SHALL be saved immediately and take effect without a
 restart. On phones, which have no status bar, the group SHALL say so and both settings SHALL be
 disabled. The day span chosen in the Today panel SHALL be saved as a view preference of its own.
 
-#### Scenario: Group in the settings tab
-- **WHEN** the user opens the plugin's settings tab on the desktop
-- **THEN** "Status bar" offers the toggle "Show today's progress", turned on, and the dropdown "Clicking the status bar item opens" with "Today panel" selected and "My day" as the other choice
+#### Scenario: Group on the page
+- **WHEN** the user opens "Planning, focus & motivation" in the plugin's settings on the desktop
+- **THEN** "Status bar" comes last and offers the toggle "Show today's progress", turned on, and the dropdown "Clicking the status bar item opens" with "Today panel" selected and "My day" as the other choice
 
 #### Scenario: Click action saved
 - **WHEN** the user sets "Clicking the status bar item opens" to "My day" and restarts Obsidian
@@ -1009,7 +1009,7 @@ disabled. The day span chosen in the Today panel SHALL be saved as a view prefer
 - **THEN** the Today panel shows 3 days
 
 #### Scenario: Phones
-- **WHEN** the user opens the plugin's settings tab on a phone
+- **WHEN** the user opens "Planning, focus & motivation" in the plugin's settings on a phone
 - **THEN** both settings are disabled and a note says that phones have no status bar
 
 ### Requirement: Usage hint settings
@@ -1314,7 +1314,7 @@ opened. Any number of chips, also none, MAY be chosen; unknown saved names SHALL
 
 ### Requirement: Streak settings
 
-The page "Planning, focus & motivation" SHALL end with the group "Streak", with a description of what a streak is. It offers, each with a
+The page "Planning, focus & motivation" SHALL have, after "Goals", the group "Streak", with a description of what a streak is. It offers, each with a
 description: "Rest days", a link to a page with one toggle per weekday from Monday to Sunday (none chosen by default); "Day-off tag", a text field (empty by default)
 with tag suggestions as for a grouping rule's "Match"; "Allow one missed day a week" (off by default); and "Evening streak reminder" (on by default).
 The link "Rest days" SHALL show the names of the chosen weekdays, or "None", and its page SHALL start with the link's

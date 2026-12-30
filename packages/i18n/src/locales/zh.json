@@ -518,7 +518,7 @@
     "tasksPage": "新建与编辑事项",
     "tasksPageDesc": "从链接和笔记添加事项、日期按钮、滑动、点击、按键、拖放和批量模式。",
     "planningPage": "规划、专注与激励",
-    "planningPageDesc": "截止日期提醒、「安排今天」的工作时间、「现在做什么？」的建议、专注计时器、每日目标和连续记录。",
+    "planningPageDesc": "截止日期提醒、「安排今天」的工作时间、「现在做什么？」的建议、专注计时器、每日目标、连续记录和状态栏。",
     "groupsPageDesc": "把带有相同标签的事项归在同一个标题下。",
     "calendarsPageDesc": "在事项旁显示日历中的日程。",
     "calendarRefreshEvery": "Obsidian 启动时以及视图打开期间每 <b>{{interval}}</b>会自动刷新。",

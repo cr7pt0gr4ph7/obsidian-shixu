@@ -914,7 +914,7 @@ The two Obsidian lines show the grouping rules differently (drag handle against 
 
 The settings tab keeps the general settings and links to a page for each other area under "More settings", because one tab with every setting took many screens to scroll through.
 
-[[packages/plugin/src/settings/view.ts#QxSettingTab]] builds the links in `pageLinks`; after "Accessibility" come the pages on where and how data is kept, then those on working with tasks, then those on other programs, an order asked for by the user. "General", "Status bar" and "Quirks & workarounds" stay on the tab; the link "Folders & files" shows the folders, so they can still be read there. Each page has a fixed `id`, so it stays open when a list on it changes and the definitions are read again. Rows of an open page are looked up through the window's document or kept when they are drawn, never through the tab's `containerEl`.
+[[packages/plugin/src/settings/view.ts#QxSettingTab]] builds the links in `pageLinks`; after "Accessibility" come the pages on where and how data is kept, then those on working with tasks, then those on other programs, an order asked for by the user. "General" and "Quirks & workarounds" stay on the tab; the link "Folders & files" shows the folders, so they can still be read there. Each page has a fixed `id`, so it stays open when a list on it changes and the definitions are read again. Rows of an open page are looked up through the window's document or kept when they are drawn, never through the tab's `containerEl`.
 
 <option outcome="rejected">
 

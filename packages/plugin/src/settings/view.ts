@@ -389,7 +389,6 @@ export class QxSettingTab extends PluginSettingTab {
         ],
       },
       this.pageLinks(),
-      this.todayDefinitions(),
       this.quirkDefinitions(),
       {
         type: "group",
@@ -461,7 +460,7 @@ export class QxSettingTab extends PluginSettingTab {
           id: "planning",
           name: tr("settings.planningPage"),
           desc: tr("settings.planningPageDesc"),
-          items: [this.reminderDefinitions(), this.dayPlanningDefinitions(), ...this.whatNowDefinitions(), this.focusDefinitions(), ...this.motivationDefinitions()],
+          items: [this.reminderDefinitions(), this.dayPlanningDefinitions(), ...this.whatNowDefinitions(), this.focusDefinitions(), ...this.motivationDefinitions(), this.statusBarDefinitions()],
         },
         {
           type: "page",
@@ -1240,9 +1239,9 @@ export class QxSettingTab extends PluginSettingTab {
     });
   }
 
-  /** The status bar item; phones have no status bar, so there the group says so and both settings are disabled */
+  /** "Status bar", last on its page: the status bar item; phones have no status bar, so there the group says so and both settings are disabled */
   // @tg: implements:: [[openspec:settings#Status bar settings]]
-  private todayDefinitions(): SettingDefinitionGroup {
+  private statusBarDefinitions(): SettingDefinitionGroup {
     const mobile = Platform.isMobile;
     return {
       type: "group",
