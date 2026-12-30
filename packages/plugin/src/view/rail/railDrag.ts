@@ -8,6 +8,11 @@ import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
 import { dropOnDay, dropTasks } from "#obsidian-plugin/view/task/cardDrops";
 import { listeners, TASK } from "#obsidian-plugin/view/task/dragBase";
 
+/** Drag data: the name of a dragged context */
+export const CONTEXT = "text/qx-context";
+/** Drag data: the name of a dragged entry of "My favorites" */
+export const FAVORITE = { list: "text/qx-fav-list", tag: "text/qx-fav-tag" } as const;
+
 /** A sidebar entry that takes dropped tasks: tinted as a list is while a task is dragged over it. The marks of the board's targets are not its own, so it removes its mark itself */
 function railDropZone(ctx: QxViewContext, drop: (taskId: string, group: string[] | null) => void): Attachment<HTMLElement> {
   return listeners((el, on) => {
@@ -58,7 +63,7 @@ let dragged: { kind: "list" | "tag"; name: string } | null = null;
 // @tg: implements:: [[openspec:sidebar#Reordering favorites]]
 export function favoriteDrag(ctx: QxViewContext, kind: "list" | "tag", name: string): Attachment<HTMLElement> | undefined {
   if (isCoarsePointer()) return undefined;
-  const type = `text/qx-fav-${kind}`;
+  const type = FAVORITE[kind];
   return listeners((el, on) => {
     const unmark = () => el.classList.remove("is-drop-before", "is-drop-after");
     el.draggable = true;
