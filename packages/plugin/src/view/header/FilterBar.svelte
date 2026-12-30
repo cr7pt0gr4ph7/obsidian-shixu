@@ -47,6 +47,14 @@
     items.push({ key: "unassigned", label: tr("view.unassigned"), choice: { kind: "unassigned" }, active: choice?.kind === "unassigned" });
     return items;
   });
+  // The chosen context or "Unassigned" by name, for the pill that clears it; null where "All" shows its context pills
+  // @tg: implements:: [[openspec:contexts#Pill of the chosen context]]
+  const chosenContext = $derived.by(() => {
+    void ctx.rev;
+    if (ctx.section === "all" && !matrix) return null;
+    const choice = ctx.activeChoice();
+    return choice && (choice.kind === "context" ? choice.name : tr("view.unassigned"));
+  });
   // Active filters without a tag pill of their own in the list boards' bar
   const extraFilters = $derived(
     ctx.filters.filter((f) => f.kind !== "tag" || f.negated || !tags.some((item) => item.tag === f.value))
@@ -107,7 +115,7 @@
 </script>
 
 {#if matrix}
-  <div class="qx-filterbar qx-quad-filterbar">{@render clearAllButton()}<QuadFilterBar {ctx} />{#if matrixExtra.length}<span class="qx-filter-sep"></span>{@render filterPills(matrixExtra)}{/if}</div>
+  <div class="qx-filterbar qx-quad-filterbar">{@render clearAllButton()}<QuadFilterBar {ctx} />{#if matrixExtra.length || chosenContext !== null}<span class="qx-filter-sep"></span>{@render contextPill()}{@render filterPills(matrixExtra)}{/if}</div>
 {:else if ctx.section === "all" || ctx.section === "single-list"}
   <!-- Quick filter pills of the list boards, followed by pills for the most used tags -->
   <div class="qx-filterbar">
@@ -141,22 +149,30 @@
         </button>
       {/each}
     {/if}
-    {#if extraFilters.length}
+    {#if extraFilters.length || chosenContext !== null}
       <span class="qx-filter-sep"></span>
+      {@render contextPill()}
       {@render filterPills(extraFilters)}
     {/if}
   </div>
-{:else if ctx.section === "stats" ? ctx.filters.length : ctx.section !== "memos" && ctx.section !== "goals" && !isHistorySection(ctx.section) && (ctx.query || ctx.filters.length)}
-  <!-- Removable pills for the active filters and search query, shown on boards without their own filter bar
-       ("Statistics" applies the tag, list and goal filters but not the search) -->
+{:else if ctx.section === "stats" ? ctx.filters.length || chosenContext !== null : ctx.section !== "memos" && ctx.section !== "goals" && !isHistorySection(ctx.section) && (ctx.query || ctx.filters.length || chosenContext !== null)}
+  <!-- Removable pills for the chosen context, the active filters and the search query, shown on boards without their own
+       filter bar ("Statistics" applies the context and the tag, list and goal filters but not the search) -->
   <div class="qx-filterbar">
     {@render clearAllButton()}
+    {@render contextPill()}
     {@render filterPills(ctx.filters)}
     {#if ctx.query && ctx.section !== "stats"}
       <button class="qx-filter-pill is-active" {@attach tooltip(tr("view.removeFilterTip", { filter: ctx.query }))} onclick={clearQuery}>{tr("view.queryPill", { query: ctx.query })}</button>
     {/if}
   </div>
 {/if}
+
+{#snippet contextPill()}
+  {#if chosenContext !== null}
+    <button class="qx-filter-pill qx-filter-context is-active" {@attach tooltip(tr("view.clearContext"))} onclick={() => void ctx.setActiveContext(null)}>{chosenContext} ×</button>
+  {/if}
+{/snippet}
 
 {#snippet filterPills(list: ViewFilter[])}
   <!-- Goal pills after the tag and list pills -->

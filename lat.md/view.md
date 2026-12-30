@@ -322,6 +322,8 @@ While contexts exist, the group ends with "Unassigned", chosen like a context, f
 
 The filter bar of "All" repeats the choice: after its tag pills come a pill per context and one for "Unassigned" (`packages/plugin/src/view/header/FilterBar.svelte`), so the context can be switched without the sidebar, which phones hide in a drawer.
 
+Every other filter bar shows the choice as one removable pill (`Work ×`) before the filter pills, so a board narrowed by a context says so; clicking it clears the choice. "Memos", "Goals" and "Activity" are not narrowed and show none.
+
 An entry's tooltip lists the context's tags, marking those that include their sub-tags ([[packages/task-views/src/contexts.ts#contextTagsLabel]]); "Unassigned" explains itself in its tooltip. Its `inbox` icon is drawn like a context icon, in the neutral slate color, but opens nothing.
 
 A sort button before the heading's `+` cycles the order between manual, by name and by open task count ([[packages/task-views/src/contexts.ts#sortContexts]], saved as `contextSort`); the sidebar and the pills of "All" both use [[packages/plugin/src/view/context.svelte.ts#QxViewContext#orderedContexts]]. In the manual order, contexts are reordered by dragging their entries; a dropped context takes the place of the one it lands on ([[packages/task-views/src/contexts.ts#moveContext]]), as a dragged list does, and the line marking the spot is drawn on the side it will land on. "Move up" and "Move down" in the entry's menu do the same, also on touch devices. "Unassigned" stays last.
@@ -344,6 +346,7 @@ Contexts are created and edited in a dialog (`packages/plugin/src/view/modals/Co
 - defines:: [[openspec:contexts#Context menu]]
 - defines:: [[openspec:contexts#Unassigned tasks]]
 - defines:: [[openspec:contexts#Context pills in All]]
+- defines:: [[openspec:contexts#Pill of the chosen context]]
 - defines:: [[openspec:contexts#Reorder contexts]]
 - defines:: [[openspec:contexts#Context sort order]]
 

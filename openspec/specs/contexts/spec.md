@@ -282,7 +282,8 @@ While at least one context exists, the filter bar of "All" SHALL end with a sepa
 one pill per context, in the order of "My contexts", and a pill "Unassigned". Clicking a pill SHALL
 choose that context or "Unassigned" exactly like its sidebar entry, and clicking the chosen pill
 again SHALL clear the choice. The chosen pill SHALL be shown active. The pills SHALL NOT appear in
-a single list or on other boards, and "Remove all filters" SHALL leave the choice alone.
+the Matrix layout of "All", in a single list or on other boards, which show only
+the pill of the chosen context (see below), and "Remove all filters" SHALL leave the choice alone.
 
 #### Scenario: Pills after the tags
 - **GIVEN** the contexts `Work` and `Home`, in that order
@@ -300,8 +301,45 @@ a single list or on other boards, and "Remove all filters" SHALL leave the choic
 - **THEN** nothing is chosen
 
 #### Scenario: No pills without contexts or outside All
-- **GIVEN** no context is defined, or a single list is shown
+- **GIVEN** no context is defined, or a single list is shown while nothing is chosen
 - **THEN** the filter bar shows no context pills
+
+### Requirement: Pill of the chosen context
+
+While a context or "Unassigned" is chosen, every filter bar without the context pills of "All" SHALL show
+the choice as a removable pill, `Work ×` or `Unassigned ×`, before the pills of the tag, list and goal filters: on the
+boards whose bar shows only the active filters (such as "My day" and "My week"), whose bar SHALL then be shown even
+without another filter, in "Statistics", in a single list and in the matrix. The pill SHALL have the tooltip
+"Show all tasks (clear context)", and clicking it SHALL clear only the choice. "Memos", "Goals" and
+"Activity", which the context does not narrow, SHALL NOT show it.
+
+#### Scenario: Pill on a planning board
+- **GIVEN** the context `Work` with the tag `work` is chosen, and the tasks `- [ ] a #work` and `- [ ] b` are due today
+- **WHEN** "My day" is shown
+- **THEN** the filter bar shows the pill `Work ×`, and only `a` is shown
+- **WHEN** the user clicks the pill
+- **THEN** nothing is chosen, `a` and `b` are shown and the filter bar is hidden
+
+#### Scenario: Pill next to other filters
+- **GIVEN** `Work` is chosen and "My week" is filtered to `#urgent`
+- **THEN** the filter bar shows the pills `Work ×` and `#urgent ×`, in that order
+- **WHEN** the user clicks `Work ×`
+- **THEN** only the filter `#urgent` stays active
+
+#### Scenario: Pill for Unassigned
+- **GIVEN** "Unassigned" is chosen
+- **WHEN** "My month" is shown
+- **THEN** the filter bar shows the pill `Unassigned ×`
+
+#### Scenario: Pill in a single list, the matrix and Statistics
+- **GIVEN** `Work` is chosen
+- **WHEN** a single list, "Matrix", the Matrix layout of "All" or "Statistics" is shown
+- **THEN** the filter bar shows the pill `Work ×` once, and no pill for another context
+
+#### Scenario: No pill on boards the context does not narrow
+- **GIVEN** `Work` is chosen
+- **WHEN** "Memos", "Goals" or "Activity" is shown
+- **THEN** no pill for the context is shown
 
 ### Requirement: Chosen context narrows every board
 
