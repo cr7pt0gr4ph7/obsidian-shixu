@@ -2685,6 +2685,24 @@ A single Tab stop for all rows (roving tabindex): shorter to tab past, but the e
 
 - motivated_by:: [[decisions#Menu button for every context menu]]
 
+## Holding a drag toggles a sidebar group once
+
+A drag held over a group's heading in the sidebar toggles the group as a click does, and the state stays after the drag. It toggles once until the pointer has left the group. Asked for by the user.
+
+Expanding takes 0.7 seconds and collapsing 1.5 seconds, as the pointer rests on the heading of an expanded group more often without meaning it. Only the heading counts: over the entries, a list would disappear while the user aims at it. The heading and the entries are one group for "left the group", so going from the heading to the entries and back collapses nothing. When a group collapses at the end of a scrolled sidebar, another heading can slide under the resting pointer; it is ignored until the pointer moves.
+
+<option outcome="rejected">
+
+Restore every group when the drag ends: the first idea, dropped by the user when the details were settled. A group opened for a drop is often needed for the next one too.
+
+</option>
+
+<option outcome="rejected">
+
+Let every group react to every drag: "My contexts" would open for a task, though none of its entries takes one.
+
+</option>
+
 ## Sidebar hidden only by command
 
 The desktop sidebar can be hidden only by the command "Toggle sidebar"; no button is added. While it is hidden, a narrow handle at the view's left edge shows it again, and the choice is saved.

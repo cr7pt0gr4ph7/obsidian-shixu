@@ -12,6 +12,7 @@
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { moveContext } from "@quiet-tasks/task-views/contexts";
   import { openContextDialog, openContextMenu } from "./menus";
+  import { CONTEXT } from "./railDrag";
   import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
 
   let {
@@ -38,21 +39,20 @@
   } = $props();
 
   const uid = $props.id();
-  const DRAG_TYPE = "text/qx-context";
   let dragging = $state(false);
   /** Where a dragged entry would land: before this entry (moved up) or after it (moved down) */
   let dropSide = $state<"before" | "after" | null>(null);
 
   function ondragstart(ev: DragEvent) {
     if (!draggable) return;
-    ev.dataTransfer?.setData(DRAG_TYPE, name);
+    ev.dataTransfer?.setData(CONTEXT, name);
     if (ev.dataTransfer) ev.dataTransfer.effectAllowed = "move";
     dragFrom = index;
     dragging = true;
   }
 
   function ondragover(ev: DragEvent) {
-    if (!draggable || !ev.dataTransfer?.types.includes(DRAG_TYPE) || dragFrom === null || dragFrom === index) return;
+    if (!draggable || !ev.dataTransfer?.types.includes(CONTEXT) || dragFrom === null || dragFrom === index) return;
     ev.preventDefault();
     ev.dataTransfer.dropEffect = "move";
     dropSide = dragFrom > index ? "before" : "after";
@@ -61,7 +61,7 @@
   // @tg: implements:: [[openspec:contexts#Reorder contexts]]
   async function ondrop(ev: DragEvent) {
     dropSide = null;
-    const from = ev.dataTransfer?.getData(DRAG_TYPE);
+    const from = ev.dataTransfer?.getData(CONTEXT);
     if (!draggable || !from || from === name) return;
     ev.preventDefault();
     moveContext(ctx.store.getSettings(), from, name);

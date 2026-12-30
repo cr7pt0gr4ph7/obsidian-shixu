@@ -289,6 +289,8 @@ In tree display a parent path that no task uses as a tag is a group row with the
 
 Lists in the sidebar are drop targets for tasks and, in the manual order, can be dragged to reorder. Tags and "My day" take tasks too, and the entries of "My favorites" have an order of their own, changed by dragging them (`packages/plugin/src/view/rail/railDrag.ts`). A dropped list takes the place of the one under the pointer, so it lands after it when moved down; [[packages/plugin/src/view/task/dragDrop.ts#listDropSide]] tells which side the line goes on, for the entries here and for the sections and columns of "All". On phones the sidebar becomes a drawer.
 
+A drag held over the heading of a group expands or collapses the group, if an entry of it could take the drag. One listener on the sidebar does this for all groups ([[packages/plugin/src/view/rail/holdToggle.ts#holdToggle]]); see [[decisions#Holding a drag toggles a sidebar group once]].
+
 "My lists" and "Tags" each have a sort button after the tree display button (`packages/plugin/src/view/rail/RailSortButton.svelte`, shared with "My contexts"). "My lists" cycles manual, by name and by open task count, like the contexts; "Tags" has no manual order and switches between by name and by count. All three go through [[packages/task-views/src/sidebarSort.ts#sortItems]]: ties keep the manual order, or go by name for tags. In tree display lists stay before folders and tags before groups, and each part is sorted: folders and groups by their own name, or by the open tasks below them. A folder simply adds up its lists, since a task is in one list only; a tag group counts the distinct tasks with any tag below it ([[packages/task-store/src/store.ts#TaskStore#openTasksByTag]]), so a task tagged `#area/x #area/y` counts once for `area`.
 
 A right-click or long press on the heading of "My contexts", "My lists" or "Tags" opens a menu ([[packages/plugin/src/view/rail/menus.ts#openRailGroupMenu]]) with "New context" or "New list", all sort orders below the header "Sort mode", and "View as tree". Buttons and menu share [[packages/plugin/src/view/rail/rail.ts#setRailSort]] and [[packages/plugin/src/view/rail/rail.ts#toggleRailTree]]. See [[decisions#Heading menus beside the heading buttons]].
@@ -313,6 +315,7 @@ Every row puts its icon in a slot of the list icons' width (17px), whether a sec
 - defines:: [[openspec:sidebar#List and tag sort order]]
 - defines:: [[openspec:sidebar#Group heading menus]]
 - defines:: [[openspec:sidebar#Collapsible groups]]
+- defines:: [[openspec:sidebar#Expanding groups while dragging]]
 - defines:: [[openspec:sidebar#Hiding the sidebar]]
 - defines:: [[openspec:sidebar#Opened list in sight]]
 - defines:: [[openspec:sidebar#Sidebar by keyboard]]

@@ -453,6 +453,52 @@ state SHALL be saved in the settings.
 - **WHEN** the user clicks the "My favorites" heading
 - **THEN** the favorites are hidden
 
+### Requirement: Expanding groups while dragging
+
+Holding a drag over the heading of a collapsed group for 0.7 seconds SHALL expand the group, and holding it over the
+heading of an expanded group for 1.5 seconds SHALL collapse it. Holding a drag over the entries of a group SHALL NOT
+collapse it. A group SHALL change at most once until the pointer has left its heading and entries. The new state SHALL be
+saved as after a click on the heading, and SHALL stay when the pointer leaves the group and when the drag ends.
+
+Only a group with entries that can take what is dragged SHALL react: "My favorites", "My lists" and "Tags" to tasks ("My
+lists" not to a single subtask, "My favorites" to it only with a pinned tag), "My lists" in the manual order to a list,
+"My favorites" to one of its entries, and "My contexts" to a context.
+
+#### Scenario: Expand by holding a task
+- **GIVEN** "My lists" is collapsed
+- **WHEN** the user drags a task over the "My lists" heading and holds it there for 0.7 seconds
+- **THEN** the lists are shown, and the task can be dropped on one of them
+
+#### Scenario: Passing over a heading
+- **GIVEN** "My lists" is collapsed
+- **WHEN** the user drags a task over the "My lists" heading and leaves it before 0.7 seconds have passed
+- **THEN** "My lists" stays collapsed
+
+#### Scenario: Collapse by holding a task
+- **GIVEN** "My lists" is expanded
+- **WHEN** the user holds a dragged task over the "My lists" heading for 1.5 seconds
+- **THEN** the lists are hidden
+
+#### Scenario: One change per visit
+- **GIVEN** holding a dragged task over the "My lists" heading has just expanded the group
+- **WHEN** the user goes on holding it there, or moves it over the lists and back to the heading
+- **THEN** "My lists" stays expanded; it collapses only if the pointer leaves the group, comes back and is held over the heading for 1.5 seconds
+
+#### Scenario: Holding over the entries
+- **GIVEN** "My lists" is expanded
+- **WHEN** the user holds a dragged task over one of the lists for longer than 1.5 seconds
+- **THEN** "My lists" stays expanded
+
+#### Scenario: State after the drag
+- **GIVEN** "Tags" is collapsed and "My lists" is expanded
+- **WHEN** one drag held over both headings has expanded "Tags" and collapsed "My lists", and ends with a drop or is cancelled
+- **THEN** "Tags" stays expanded and "My lists" collapsed, also after restarting Obsidian
+
+#### Scenario: Groups that can't take the drag
+- **GIVEN** all groups are collapsed
+- **WHEN** the user holds a dragged task over the "My contexts" heading, or a dragged subtask over the "My lists" heading
+- **THEN** the group stays collapsed
+
 ### Requirement: Sidebar by keyboard
 
 Every visible entry of the sidebar SHALL take the keyboard focus: the sections, the headings of the
