@@ -1338,10 +1338,12 @@
   user-select: none;
   font-size: 12.5px;
   font-weight: 600;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition: box-shadow 0.12s ease;
 }
+@media (hover: hover) {
 .qx-hm-cell:not(.is-blank):hover {
-  transform: scale(1.06);
+    background-image: linear-gradient(color-mix(in srgb, var(--qx-title-ink) 10%, transparent) 0 0);
+  }
 }
 .qx-hm-cell.is-blank {
   background: transparent;
