@@ -25,7 +25,7 @@ The [[import]] tool is a Node script rather than a view, so `packages/plugin/tes
 
 Each package keeps its own config and `test` script, so `pnpm -C packages/<name> test` still works. The working directory is the root in one run and the package in the other: a test that reads a file starts from `import.meta.dirname`.
 
-The UI tests take most of the time, about 80 ms each, because every test boots the plugin and mounts the whole view. The stylesheet is imported through Vite, which compiles it once per run; Sass took about a second in every file that needed it.
+The UI tests take most of the time, about 80 ms each, because every test boots the plugin and mounts the whole view. The stylesheet is imported through Vite, which compiles it at most once per run; Sass took about a second in every file that needed it. How it is cached between runs: [[testing#Testing#Stylesheet cache between test runs]].
 
 <option outcome="rejected">
 
@@ -36,6 +36,34 @@ Svelte's production build in tests: about 6% faster, but it drops the errors Sve
 <option outcome="rejected">
 
 `isolate: false` or worker threads: no faster when measured, and test files could then affect each other.
+
+</option>
+
+## Stylesheet cache between test runs
+
+A change to any SCSS partial makes the next test run compile the stylesheet again, while every other module still comes from Vitest's cache on disk.
+
+- motivated_by:: [[testing#Testing#One test run for all packages]]
+
+Vitest keeps transformed modules in `node_modules/.vitest-cache` and finds them by the content of the module's own file. `main.scss` only loads partials, so after a change to one of them the tests kept getting the old styles, until the cache was deleted. A small plugin in `packages/plugin/vitest.config.mts` therefore adds a hash of all `.scss` files in `packages/plugin/src/styles/` to the key of the stylesheet (`defineCacheKeyGenerator`).
+
+Watch mode always compiles the stylesheet at its start: Vite only learns which partials to watch by compiling it, so with a cached one a changed partial would not run the tests again.
+
+<option outcome="chosen">
+
+A hash of every `.scss` file in the folder. It needs no knowledge of which partial loads which; a change to an unused partial costs one needless compilation.
+
+</option>
+
+<option outcome="rejected">
+
+Leaving the stylesheet out of the cache in every run (the generator returns `false`): always right too, but Sass then runs in every test run.
+
+</option>
+
+<option outcome="rejected">
+
+`fsModuleCache: false`: every run would transform all modules again, about 7 instead of 2 seconds for a single UI test.
 
 </option>
 
