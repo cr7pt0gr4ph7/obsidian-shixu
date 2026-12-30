@@ -221,19 +221,24 @@ const { files } = Astro.props.t;
     .compare {
       grid-auto-flow: column;
       grid-template-rows: repeat(5, auto);
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: 48px;
       align-items: center;
     }
     .second {
       padding-top: 0;
     }
-    /* Room for two lines, so that the page stays in place when a completed task gets its date */
     .line {
-      display: grid;
-      align-items: center;
-      min-height: 94px;
       padding: 16px 0;
+    }
+    /* A line that gets too long fades out in the gap between the columns, so that its row keeps its height */
+    .line > div {
+      margin-right: -24px;
+      margin-left: -6px;
+      padding-left: 6px;
+      overflow: hidden;
+      white-space: nowrap;
+      mask-image: linear-gradient(to left, transparent, #000 48px);
     }
   }
 </style>
