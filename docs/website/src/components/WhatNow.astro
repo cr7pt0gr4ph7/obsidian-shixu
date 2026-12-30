@@ -1,8 +1,7 @@
 ---
-import { Image } from "astro:assets";
-import picture from "../assets/what-now.png";
 import type { Texts } from "../i18n";
 import Item from "./Item.astro";
+import Screen from "./Screen.astro";
 
 interface Props {
   t: Texts;
@@ -13,7 +12,7 @@ const { whatNow } = Astro.props.t;
 <section class="on-dusk pad section">
   <div class="wrap">
     <div class="cols main">
-      <Image src={picture} alt={whatNow.picture} widths={[480, 800, 1340]} sizes="(min-width: 1290px) 544px, (min-width: 980px) 43vw, 90vw" />
+      <div class="picture"><Screen name="what-now" alt={whatNow.picture} /></div>
       <div class="words">
         <div>
           <p class="showcase">{whatNow.label}</p>
@@ -53,8 +52,8 @@ const { whatNow } = Astro.props.t;
     --gap: 40px 72px;
     align-items: center;
   }
-  img {
-    width: 100%;
+  .picture {
+    overflow: hidden;
     border-radius: 16px;
   }
   .words {

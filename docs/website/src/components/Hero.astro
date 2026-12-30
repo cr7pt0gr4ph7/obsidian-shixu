@@ -1,9 +1,8 @@
 ---
-import { Image } from "astro:assets";
-import day from "../assets/my-day.png";
 import type { Texts } from "../i18n";
 import { LINKS } from "../links";
 import Logo from "./Logo.astro";
+import Screen from "./Screen.astro";
 
 interface Props {
   t: Texts;
@@ -30,7 +29,7 @@ const { t } = Astro.props;
       </div>
     </div>
     <div class="picture">
-      <Image src={day} alt={t.hero.picture} widths={[480, 800, 1040, 1600, 2080]} sizes="(min-width: 1160px) 1040px, 90vw" loading="eager" fetchpriority="high" />
+      <div class="window"><Screen name="my-day" alt={t.hero.picture} /></div>
     </div>
   </div>
 </header>
@@ -116,13 +115,12 @@ const { t } = Astro.props;
     background: var(--dusk-circle);
     transform: translateX(-50%);
   }
-  .picture img {
+  .window {
     position: relative;
     z-index: 1;
-    width: 100%;
+    overflow: hidden;
     max-width: 1040px;
     margin-inline: auto;
     border-radius: 14px 14px 0 0;
-    background: #fff;
   }
 </style>

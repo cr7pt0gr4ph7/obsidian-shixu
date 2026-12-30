@@ -1556,6 +1556,32 @@ The packages of the site are in the shared lockfile, so updating one makes `pnpm
 
 </consequence>
 
+## Website screens rendered by the plugin
+
+The views on the website are static HTML and CSS that the plugin's own components render from the example vault, instead of screenshots. Asked for by the user.
+
+- motivated_by:: [[decisions#Website as a package of the workspace]] {note: "the site and the plugin share one workspace"}
+
+They stay sharp at every size, react to the pointer with the plugin's own hover styles, and follow the plugin's look by running one command again. The result is committed, so building the site needs no plugin.
+
+<option outcome="rejected">
+
+The Svelte components in the Astro page: they need the store, the settings and Obsidian's API, and would ship all of that to show a view nobody operates.
+
+</option>
+
+<option outcome="rejected">
+
+SVG: its text can't wrap or use the plugin's stylesheet, and HTML inside of it is drawn wrongly by Safari.
+
+</option>
+
+<consequence kind="bad">
+
+A change to the plugin's look reaches the website only when someone runs `pnpm website:screens`.
+
+</consequence>
+
 ## Tooltips from aria-label
 
 Controls in the view get their tooltip text as an `aria-label` attribute instead of a `title` attribute.

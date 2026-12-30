@@ -1,0 +1,107 @@
+/* Obsidian's font. Only its Latin letters: other signs come from the visitor's own fonts, as they are few. */
+@font-face {
+  font-family: "Inter Variable";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+/* What Obsidian itself brings to the plugin's views, in its light theme: the values its variables have there and the
+   look of a plain button, field, checkbox and icon. Written for these pictures, see "Screens" in the README. */
+.screen {
+  --background-primary: #fff;
+  --background-primary-alt: #fafafa;
+  --background-secondary: #f6f6f6;
+  --background-modifier-border: #e4e4e4;
+  --background-modifier-hover: rgb(0 0 0 / 0.067);
+  --text-normal: #222;
+  --text-muted: #5c5c5c;
+  --text-faint: #ababab;
+  --text-accent: #0071e3;
+  --text-on-accent: #fff;
+  --text-error: #e93147;
+  --text-warning: #ec7500;
+  --interactive-accent: #0071e3;
+  --color-green: #08b94e;
+  --color-orange: #ec7500;
+  --checkbox-size: 16px;
+  --checkbox-marker-color: #fff;
+  --font-monospace: var(--mono);
+  --font-ui-smaller: 12px;
+  --font-ui-small: 13px;
+  --line-height-tight: 1.3;
+  --radius-s: 4px;
+  --scrollbar-width: 0px;
+  --size-2-2: 4px;
+  --size-4-1: 4px;
+  --size-4-2: 8px;
+  --shadow-s: 0 1px 2px rgb(0 0 0 / 0.028), 0 3.4px 6.7px rgb(0 0 0 / 0.042), 0 15px 30px rgb(0 0 0 / 0.07);
+  --shadow-l: 0 1.8px 7.3px rgb(0 0 0 / 0.071), 0 6.3px 24.7px rgb(0 0 0 / 0.112), 0 15px 30px rgb(0 0 0 / 0.1);
+  color: var(--text-normal);
+  font: 400 15px/1.3 "Inter Variable", system-ui, sans-serif;
+  letter-spacing: normal;
+  text-align: start;
+}
+
+.screen .view-content {
+  padding: 12px 12px 0;
+}
+
+.screen button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  margin: 0;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font: 400 13px/normal "Inter Variable", system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+.screen input {
+  height: 30px;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 5px;
+  background: var(--background-primary);
+  color: var(--text-normal);
+  font: 400 13px/normal "Inter Variable", system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.screen input[type="checkbox"] {
+  appearance: none;
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  margin: 0 6px 0 0;
+  padding: 0;
+  border-color: var(--text-faint);
+  border-radius: 4px;
+}
+
+.screen svg {
+  display: inline;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* What the plugin scrolls is cut off instead, so that the wheel always moves the page */
+.screen :is(.qx-rail, .qx-board, .qx-quad-body, .qx-wn-scroll) {
+  overflow: hidden !important;
+  scrollbar-gutter: auto !important;
+}
+
+/* The plugin skips rows out of sight; here their text would fade in while the page is scrolled */
+.screen .qx-task-line {
+  content-visibility: visible !important;
+}

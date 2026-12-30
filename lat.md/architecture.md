@@ -349,11 +349,11 @@ The site at `https://quiet-tasks.md` is an Astro project in `docs/website/`: one
 
 [[docs/website/src/quickAdd.ts#readQuickAdd]] reads and writes the visitor's text with the plugin's own `packages/task-parser`, also for the line of a task checked off in the box, so the box can't promise something the plugin doesn't do. In `src/components/Files.astro`, a click on a task checks it off and changes its line in the file, and a field and the detail made from it light up together; its rows are fixed texts, not read by the parser. The texts are in `src/i18n/`, one file per language, the addresses in `src/links.ts`. [[docs/website/src/logo.ts#logoSvg]] draws the logo for the page, the favicon and the picture that apps show with a link. Fonts are served from the site itself: opening the page contacts no other server.
 
-`docs/website/example-vault/` is the vault with made-up tasks that the pictures in `src/assets/` show. `docs/website/README.md` says how to open it, and how to add a language.
+`docs/website/example-vault/` is a vault with made-up tasks. `pnpm website:screens` opens it with the plugin's own components in the setup of the UI tests, and writes the HTML and the rules of the stylesheet that apply to it to `src/screens/`: these are the views on the page, which `src/components/Screen.astro` scales to their place. The code is in `packages/plugin/test/website/`. `docs/website/README.md` says how to open it, and how to add a language.
 
 The root `build` and `check` leave the site out: its scripts have other names than the ones they run. `.github/workflows/website.yml` builds it on pull requests that touch it or the parser, and publishes it to GitHub Pages when they reach `v2`.
 
-Realizes: [[decisions#Website as a package of the workspace]].
+Realizes: [[decisions#Website as a package of the workspace]], [[decisions#Website screens rendered by the plugin]].
 
 ### Interface packages
 
