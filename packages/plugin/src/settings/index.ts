@@ -56,7 +56,7 @@ export function validNeglectDays(value: unknown): number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 365 ? value : 14;
 }
 
-/** A saved "Warn before a deadline" value: a whole number of days from 0 to 30, else the default */
+/** A saved "Warn N days before deadline" value: a whole number of days from 0 to 30, else the default */
 // @tg: implements:: [[openspec:settings#Deadline warning setting]]
 export function validDeadlineWarnDays(value: unknown): number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= 30 ? value : 2;

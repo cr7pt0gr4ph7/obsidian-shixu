@@ -384,12 +384,6 @@ export class QxSettingTab extends PluginSettingTab {
             desc: tr("settings.autoPostponeDesc"),
             control: { type: "toggle", key: "autoPostpone" },
           },
-          {
-            id: "deadlineWarnDays",
-            name: tr("settings.deadlineWarnDays"),
-            desc: tr("settings.deadlineWarnDaysDesc"),
-            render: (setting) => this.addDaysField(setting, "deadlineWarnDays", 30, "qx-deadline-warn-days"),
-          },
           this.dialogsPage(),
           this.hintDefinition(),
         ],
@@ -467,7 +461,7 @@ export class QxSettingTab extends PluginSettingTab {
           id: "planning",
           name: tr("settings.planningPage"),
           desc: tr("settings.planningPageDesc"),
-          items: [this.dayPlanningDefinitions(), ...this.whatNowDefinitions(), this.focusDefinitions(), ...this.motivationDefinitions()],
+          items: [this.reminderDefinitions(), this.dayPlanningDefinitions(), ...this.whatNowDefinitions(), this.focusDefinitions(), ...this.motivationDefinitions()],
         },
         {
           type: "page",
@@ -1183,7 +1177,7 @@ export class QxSettingTab extends PluginSettingTab {
 
   /**
    * A field for a whole number of days from 0 to `max`, saved on leaving it; other input is reset with a notice
-   * ("Warn before a deadline", "Mark goals as neglected after N days")
+   * ("Warn N days before deadline", "Mark goals as neglected after N days")
    */
   // @tg: implements:: [[openspec:settings#Deadline warning setting]]
   // @tg: implements:: [[openspec:settings#Neglected goals setting]]
@@ -1269,6 +1263,23 @@ export class QxSettingTab extends PluginSettingTab {
             options: { panel: tr("settings.statusBarClickPanel"), day: tr("settings.statusBarClickDay") },
             disabled: mobile,
           },
+        },
+      ],
+    };
+  }
+
+  /** "Reminders", first on its page: from how many days before it a deadline is highlighted */
+  // @tg: implements:: [[openspec:settings#Deadline warning setting]]
+  private reminderDefinitions(): SettingDefinitionGroup {
+    return {
+      type: "group",
+      heading: tr("settings.remindersHeading"),
+      items: [
+        {
+          id: "deadlineWarnDays",
+          name: tr("settings.deadlineWarnDays"),
+          desc: tr("settings.deadlineWarnDaysDesc"),
+          render: (setting) => this.addDaysField(setting, "deadlineWarnDays", 30, "qx-deadline-warn-days"),
         },
       ],
     };

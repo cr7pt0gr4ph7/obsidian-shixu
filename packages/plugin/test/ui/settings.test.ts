@@ -107,7 +107,6 @@ describe("settings", () => {
         "Default view",
         "Week starts on",
         "Move overdue tasks to today",
-        "Warn before a deadline",
         "One-time questions",
         "Usage hints",
       ]);
@@ -428,7 +427,7 @@ describe("settings", () => {
     it("starts Planning, focus & motivation with the working hours, the task length and the break", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Planning, focus & motivation");
-      expect(t.headings()).toEqual(["Planning, focus & motivation", "Day planning", "What now?", "Focus timer", "Goals", "Streak"]);
+      expect(t.headings()).toEqual(["Planning, focus & motivation", "Reminders", "Day planning", "What now?", "Focus timer", "Goals", "Streak"]);
       expect(section(t.el, "Day planning")).toEqual(["Working hours", "Default task length in minutes", "Break duration between tasks in minutes"]);
       expect(t.input("Working hours").value).toBe("09:00-12:30, 14:00-18:00");
       expect(t.input("Default task length in minutes").value).toBe("30");
@@ -2768,9 +2767,9 @@ describe("deadline settings", () => {
   // @tg: verifies:: [[openspec:settings#Deadline warning setting#Default]]
   it("warns 2 days before a deadline in a new installation", async () => {
     const h = await setup({ files: {}, rawData: undefined, open: false });
-    const t = settingsTab(h);
-    expect(t.input("Warn before a deadline").value).toBe("2");
-    expect(section(t.el, "General")).toContain("Warn before a deadline");
+    const t = settingsTab(h, "Planning, focus & motivation");
+    expect(t.input("Warn N days before deadline").value).toBe("2");
+    expect(section(t.el, "Reminders")).toEqual(["Warn N days before deadline"]);
   });
 
   // @tg: verifies:: [[openspec:settings#Deadline warning setting#Change the warning]]
@@ -2778,8 +2777,8 @@ describe("deadline settings", () => {
     const h = await setup({ files: { Home: "- [ ] Report 📅 2026-12-05 🗓️ 2026-12-10" }, settings: { defaultSection: "all" } });
     const mark = () => h.$(".qx-meta-deadline", h.row("Report"))!;
     expect(mark().classList).not.toContain("is-warn");
-    const t = settingsTab(h);
-    await h.change(t.input("Warn before a deadline"), "5");
+    const t = settingsTab(h, "Planning, focus & motivation");
+    await h.change(t.input("Warn N days before deadline"), "5");
     expect(h.saved.deadlineWarnDays).toBe(5);
     expect(mark().classList).toContain("is-warn");
   });
@@ -2787,10 +2786,10 @@ describe("deadline settings", () => {
   // @tg: verifies:: [[openspec:settings#Deadline warning setting#Invalid input]]
   it("resets input that is not a whole number from 0 to 30 with a notice", async () => {
     const h = await setup({ files: { Home: "" } });
-    const t = settingsTab(h);
+    const t = settingsTab(h, "Planning, focus & motivation");
     for (const v of ["-1", "abc", "31", "1.5"]) {
-      await h.change(t.input("Warn before a deadline"), v);
-      expect(t.input("Warn before a deadline").value).toBe("2");
+      await h.change(t.input("Warn N days before deadline"), v);
+      expect(t.input("Warn N days before deadline").value).toBe("2");
       expect(h.notices.at(-1)).toBe("Enter a whole number of days from 0 to 30");
       h.notices.length = 0;
     }

@@ -4685,7 +4685,7 @@ Moving the date to the completion date on completing: one place without a new ru
 
 The deadline appears as a mark in the task's row ("Due Fri", "Overdue 3 days"), highlighted a settable number of days before it; the task appears once, on its date, with no second entry on the deadline's day.
 
-The warning period is "Warn before a deadline" (2 days, 0 turns it off). A date after the deadline is highlighted too, since the plan already misses it. [[packages/plugin/src/view/task/row.ts#deadlineMark]] computes the mark.
+The warning period is "Warn N days before deadline" (2 days, 0 turns it off). A date after the deadline is highlighted too, since the plan already misses it. [[packages/plugin/src/view/task/row.ts#deadlineMark]] computes the mark.
 
 <option outcome="chosen">
 

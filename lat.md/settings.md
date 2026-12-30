@@ -61,7 +61,7 @@ Right before "Usage hints", "One-time questions" opens a page of the one-time di
 - defines:: [[openspec:settings#Capture settings]]
 - defines:: [[openspec:settings#One-time questions page]]
 
-"Warn before a deadline", after "Move overdue tasks to today", is the number of days before a [[data-model#Task dates#Deadline]] from which its row mark is highlighted: 2 by default, 0 turns the warning off. Only whole numbers from 0 to 30 are saved; other input is reset with a notice ([[packages/plugin/src/settings/index.ts#validDeadlineWarnDays]] checks a loaded value). A change redraws an open view.
+"Warn N days before deadline", in "Reminders", the first group of the page "Planning, focus & motivation", is the number of days before a [[data-model#Task dates#Deadline]] from which its row mark is highlighted: 2 by default, 0 turns the warning off. Only whole numbers from 0 to 30 are saved; other input is reset with a notice ([[packages/plugin/src/settings/index.ts#validDeadlineWarnDays]] checks a loaded value). A change redraws an open view.
 
 The description of "Date emoji" says that the date is the day a task is planned for, that the deadline is always `🗓️`, and that with `📅` the Tasks plugin reads both as its due date, so `⏳` is the choice for vaults that also use it (the exception under [[constraints#Tasks plugin task format]]).
 
@@ -110,7 +110,7 @@ The batch click is a `PlatformChoice` ([[packages/ui-obsidian/src/platform.ts#Pl
 
 ### Day planning
 
-The page "Planning, focus & motivation" starts with "Day planning", which holds the settings of "Fit my day" ([[view#The Quiet Tasks view#Section#Planning boards#Fit my day]]): "Working hours" (`09:00-12:30, 14:00-18:00`), "Default task length in minutes" (30) and "Break duration between tasks in minutes" (10).
+"Day planning", after "Reminders", holds the settings of "Fit my day" ([[view#The Quiet Tasks view#Section#Planning boards#Fit my day]]): "Working hours" (`09:00-12:30, 14:00-18:00`), "Default task length in minutes" (30) and "Break duration between tasks in minutes" (10).
 
 Each is a text input committed when it is left. [[packages/plugin/src/features/planning/planning.ts#parseWorkingHours]] accepts periods `H:MM-HH:MM` separated by commas that end after they start and do not overlap, and the input shows them normalized; an invalid value or a number out of range is refused with a notice and the previous value restored, and empty means the default. A saved value that is invalid anyway (an edited `data.json`) falls back to the default when used. Changing them changes no file ([[decisions#Settings never rewrite list files]]).
 

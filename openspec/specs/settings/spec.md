@@ -13,7 +13,7 @@ interface language.
 The settings tab SHALL offer under "General", in this order: "Language" (the interface language, see localization),
 "Quick add languages" (see "Quick add settings and help"),
 "Default view" (the section shown when the view opens), "Week starts on" (see "Week start setting"),
-"Move overdue tasks to today" (on by default), "Warn before a deadline" (see "Deadline warning setting"), "One-time questions" (see "One-time questions page") and "Usage hints" (see "Usage hint settings"). Changes SHALL be saved immediately. The
+"Move overdue tasks to today" (on by default), "One-time questions" (see "One-time questions page") and "Usage hints" (see "Usage hint settings"). Changes SHALL be saved immediately. The
 sort order SHALL NOT be offered here, since the view's header offers it (see main-view, "Sort mode").
 
 #### Scenario: Change the default view
@@ -22,7 +22,7 @@ sort order SHALL NOT be offered here, since the view's header offers it (see mai
 
 #### Scenario: General section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** "General" offers "Language", "Quick add languages", "Default view", "Week starts on", "Move overdue tasks to today", "Warn before a deadline", "One-time questions" and "Usage hints"
+- **THEN** "General" offers "Language", "Quick add languages", "Default view", "Week starts on", "Move overdue tasks to today", "One-time questions" and "Usage hints"
 
 #### Scenario: Toggle defaults
 - **GIVEN** a new installation
@@ -45,7 +45,7 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 - "Folders & files" (see "Folder settings", "Goal folder setting", "Template folder setting", "Special files", "Focus log file setting", "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page"), whose link shows the folders
 - "History & backups" (see "History settings" and "Settings backups"), whose link shows how long deleted tasks and the activity log are kept and how many backups of the settings file, one per line
 - "Adding & editing tasks" (see "Capture settings", "Date chip settings" and "Working with tasks")
-- "Planning, focus & motivation" (see "Day planning settings", "What now settings", "Focus settings", "Focus log file setting", "Motivation settings", "Daily goal setting", "Neglected goals setting" and "Streak settings")
+- "Planning, focus & motivation" (see "Deadline warning setting", "Day planning settings", "What now settings", "Focus settings", "Focus log file setting", "Motivation settings", "Daily goal setting", "Neglected goals setting" and "Streak settings")
 - "Task groups" (see "Grouping rule settings")
 - "External apps" on computers (see "External apps settings"), whose link shows "On" or "Off" and below it how many apps are connected
 - "External calendars" (see calendar-events "Calendar feeds"), whose link shows how many calendars there are
@@ -133,7 +133,7 @@ does not know SHALL be treated like an unset "Default view".
 
 ### Requirement: Day planning settings
 
-The page "Planning, focus & motivation" SHALL start with the group "Day planning": "Working hours" (one or
+The page "Planning, focus & motivation" SHALL have, after "Reminders", the group "Day planning": "Working hours" (one or
 more periods `HH:MM-HH:MM` separated by commas, default `09:00-12:30, 14:00-18:00`),
 "Default task length in minutes" (5 to 240, default 30) and "Break duration between tasks in minutes" (0 to 60, default 10).
 A value SHALL be committed when its input is left. Working hours that are not periods of this form,
@@ -143,7 +143,7 @@ these settings SHALL NOT change any list file.
 
 #### Scenario: Day planning section
 - **WHEN** the user opens "Planning, focus & motivation" in the plugin's settings on a new installation
-- **THEN** "Day planning" comes first and offers "Working hours" with `09:00-12:30, 14:00-18:00`, "Default task length in minutes" with 30 and "Break duration between tasks in minutes" with 10
+- **THEN** "Day planning" comes after "Reminders" and offers "Working hours" with `09:00-12:30, 14:00-18:00`, "Default task length in minutes" with 30 and "Break duration between tasks in minutes" with 10
 
 #### Scenario: Change the working hours
 - **WHEN** the user sets "Working hours" to `8:00-16:00` and leaves the input
@@ -1389,19 +1389,19 @@ open view; a saved value that is not a whole number from 1 to 10 SHALL be read a
 
 ### Requirement: Deadline warning setting
 
-"General" SHALL offer, after "Move overdue tasks to today", the number setting "Warn before a
-deadline" with the description "Highlight a task's deadline this many days before it. 0 turns the
+The page "Planning, focus & motivation" SHALL start with the group "Reminders", which SHALL offer the number setting
+"Warn N days before deadline" with the description "Highlight a task's deadline this many days before it. 0 turns the
 warning off." It SHALL accept whole numbers from 0 to 30, default 2; other input SHALL be reset to the previous
 value with the notice "Enter a whole number of days from 0 to 30".
 A change SHALL be saved immediately and update an open view.
 
 #### Scenario: Default
 - **GIVEN** a new installation
-- **THEN** "Warn before a deadline" is 2
+- **THEN** "Reminders" comes first on the page "Planning, focus & motivation" and "Warn N days before deadline" is 2
 
 #### Scenario: Change the warning
 - **GIVEN** today is 2026-12-05 and the task `- [ ] Report 📅 2026-12-05 🗓️ 2026-12-10` is shown
-- **WHEN** the user sets "Warn before a deadline" to 5
+- **WHEN** the user sets "Warn N days before deadline" to 5
 - **THEN** the task's deadline mark is highlighted as a warning in the open view
 
 #### Scenario: Invalid input

@@ -71,7 +71,7 @@ Assign both a **start date (`🛫`)** and a **date (`📅`)** to any task. Quiet
 
 ### 🗓️ Dates and Deadlines
 
-The date (`📅`) is the day you plan to work on a task; it moves when you reschedule the task or when it is postponed automatically. The **deadline (`🗓️`)** is the day the task must be done by, and only you change it. A row marks the deadline ("Due Fri") and highlights it as it comes near (**Settings → General → Warn before a deadline**). A task with only a deadline appears on that day in the planning views.
+The date (`📅`) is the day you plan to work on a task; it moves when you reschedule the task or when it is postponed automatically. The **deadline (`🗓️`)** is the day the task must be done by, and only you change it. A row marks the deadline ("Due Fri") and highlights it as it comes near (**Settings → Planning, focus & motivation → Warn N days before deadline**). A task with only a deadline appears on that day in the planning views.
 
 ### 🌱 Gentle Motivation (no points, no badges)
 
