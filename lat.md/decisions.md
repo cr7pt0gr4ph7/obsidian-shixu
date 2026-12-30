@@ -1310,6 +1310,26 @@ Fixed breakpoints in CSS: the header's width depends on the section, the list's 
 - motivated_by:: [[decisions#Header and sidebar switch separately]] {weight: primary}
 - motivated_by:: [[view#Phone layout]]
 
+## Focused search box replaces the row toggles
+
+Where the header has no room for the wider focused search box, the row toggles next to it are hidden while it is focused, and the box fills their place. With enough room it just gets wider.
+
+[[packages/plugin/src/view/header/fit.ts#fitLayout]] only marks the header as tight, from the same widths as the collapse steps; the focus itself is handled in CSS. The controls left and right of the box and the toggles stay where they are, so a click on them while the box is focused still hits them. The breakpoints are always measured with the narrow box, so the focus never changes the collapse step.
+
+<option outcome="rejected">
+
+Counting the wider box in the breakpoints: the header would collapse its labels in panes where it fits, for the few moments the box is focused.
+
+</option>
+
+<option outcome="rejected">
+
+Taking the next collapse step while the box is focused: buttons on the left would change and move with every focus.
+
+</option>
+
+- motivated_by:: [[decisions#Header steps at measured breakpoints]]
+
 ## Row visibility toggles as icon buttons
 
 "Hide completed" is an icon button next to three more, for tags, lists and dates, instead of a labelled switch; these three are one setting each for all boards, not remembered per section group like "Hide completed".

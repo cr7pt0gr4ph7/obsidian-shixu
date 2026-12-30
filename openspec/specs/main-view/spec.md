@@ -272,6 +272,26 @@ their tooltip.
 - **WHEN** the user drags the sidebar's border, narrowing or widening the header
 - **THEN** the header takes or drops collapse steps for the width it has with the sidebar's new width while the border is dragged and after it is released, never wrapping onto a second line
 
+### Requirement: Focused search box
+
+Outside the phone header the search box SHALL be wider while it is focused. Where the header has no
+room for the wider box on its line, the "Hide completed", tags, lists, dates and events buttons
+SHALL be hidden while the box is focused and the box SHALL take their place, up to all the room left on
+the line. They SHALL come back when it loses the focus. Focusing the box SHALL NOT move a control to a
+second line or change the header's collapse step (see "Header stays on one line").
+
+#### Scenario: Room for the wider box
+- **GIVEN** the header of "My day" has room for the wider search box
+- **WHEN** the user focuses the search box
+- **THEN** it gets wider and all buttons of the header stay
+
+#### Scenario: No room for the wider box
+- **GIVEN** the header of "My day" fits on its line, but not with the wider search box
+- **WHEN** the user focuses the search box
+- **THEN** the "Hide completed", tags, lists, dates and events buttons are hidden, the search box takes their place, and the header stays on one line
+- **WHEN** the search box loses the focus
+- **THEN** the buttons are shown again and the box is as wide as before
+
 ### Requirement: Sort mode
 
 The sort button SHALL cycle through "Priority first" (open tasks first, then important+urgent,

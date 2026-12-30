@@ -4,7 +4,7 @@ import { flushSync } from "svelte";
 import { beforeEach, describe, expect, it } from "vitest";
 import { setLang } from "@quiet-tasks/i18n";
 import Header from "#obsidian-plugin/view/header/Header.svelte";
-import { applyHeaderLevel, currentRailWidth, fitLayout, HEADER_COMPACT_CLASSES, HEADER_MEASURE_CLASS, headerLevel, measureHeader } from "#obsidian-plugin/view/header/fit";
+import { applyHeaderLevel, currentRailWidth, fitLayout, HEADER_COMPACT_CLASSES, HEADER_MEASURE_CLASS, headerLevel, measureHeader, SEARCH_GROWTH, SEARCH_TIGHT_CLASS } from "#obsidian-plugin/view/header/fit";
 import { makeContext } from "./context";
 
 /**
@@ -106,7 +106,7 @@ describe("fitLayout", () => {
     expect(root.classList).not.toContain("qx-rail-drawer");
     // ... and beside a header that fits with the ⋯ step
     expect(fitLayout(root, header, BREAKPOINTS, 196, false)).toEqual({ level: 3, drawer: false });
-    expect([...header.classList]).toEqual([...STEPS, "qx-cmp-more"]);
+    expect([...header.classList].filter((c) => c !== SEARCH_TIGHT_CLASS)).toEqual([...STEPS, "qx-cmp-more"]);
   });
 
   // @tg: verifies:: [[openspec:mobile#Phone layout#Sidebar beside a header that fits]]
@@ -150,6 +150,22 @@ describe("fitLayout", () => {
     const root = fakeRoot(732, header, 16);
     expect(fitLayout(root, header, [560, 560, 560, 560], 150, false)).toEqual({ level: 4, drawer: true });
     expect(fitLayout(root, header, [550, 550, 550, 550], 150, false)).toEqual({ level: 0, drawer: false });
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Focused search box#No room for the wider box]]
+  it("marks a header without room for the focused search box, at every step but the phone header", () => {
+    const header = fakeHeader(1000, []);
+    const tight = (width: number) => {
+      const { level } = fitLayout(fakeRoot(width, header), header, BREAKPOINTS, 0, false);
+      return [level, header.classList.contains(SEARCH_TIGHT_CLASS)];
+    };
+    expect(tight(1000 + SEARCH_GROWTH)).toEqual([0, false]);
+    expect(tight(1000 + SEARCH_GROWTH - 1)).toEqual([0, true]);
+    expect(tight(1000)).toEqual([0, true]);
+    expect(tight(950 + SEARCH_GROWTH)).toEqual([1, false]);
+    expect(tight(950)).toEqual([1, true]);
+    expect(tight(800)).toEqual([3, true]);
+    expect(tight(790)).toEqual([4, false]);
   });
 });
 
