@@ -9,7 +9,11 @@
     "check": "npm run check --workspaces --if-present --",
     "build": "npm run build --workspaces --if-present --",
     "dev": "npm run dev --workspace packages/plugin --",
-    "test": "npm run test --workspaces --if-present --",
+    "test": "vitest run",
+    "test:affected": "node tools/affected-tests.mjs",
     "test:watch": "npm run test:watch --workspace packages/plugin --"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
   }
 }

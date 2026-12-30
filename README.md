@@ -446,7 +446,7 @@ Inside a package, imports of files in other folders start with a `#` and the pac
 
 `npm run build` type-checks and bundles `main.js` and compiles the stylesheet `styles.css` from the [Sass](https://sass-lang.com/) partials in `packages/plugin/src/styles/` (one partial per UI component, imported in cascade order by `packages/plugin/src/styles/main.scss`). `npm run dev` rebuilds both on every change. Edit the `.scss` files, not the generated `styles.css`. The output goes to `packages/plugin/`, together with a copy of `manifest.json`, so that folder can be linked or copied into a vault as `.obsidian/plugins/quiet-tasks`.
 
-`npm test` runs the unit and UI tests; to run only some tests of a package, name the package and a path in it, for example `npm test -w packages/task-parser -- test/quick-add`.
+`npm test` runs the unit and UI tests; to run only some tests of a package, name the package and a path in it, for example `npm test -w packages/task-parser -- test/quick-add`. `npm run test:affected` runs only the tests that the changes since `origin/v2` are likely to break.
 
 ### 🤖 Claude Credentials for the `v2-staging` Branch
 

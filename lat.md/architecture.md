@@ -359,7 +359,7 @@ Realizes: [[decisions#Controls in a package without dependencies]], [[decisions#
 
 Vitest unit tests in `packages/plugin/test/` for the store, parsers and settings, and UI tests against a fake Obsidian in its `ui/` folder, one file per capability. See [[testing]].
 
-The other packages have their own unit tests in their `test/` folder.
+The other packages have their own unit tests in their `test/` folder. `npm test` runs all of them at once, `npm run test:affected` those a change is likely to break: [[testing#Affected tests]].
 
 A unit test is in the same folder below `packages/plugin/test/` as its module below `packages/plugin/src/`, so the tests of `packages/plugin/src/features/capture/` are in `packages/plugin/test/features/capture/`.
 

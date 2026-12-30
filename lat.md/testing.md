@@ -19,6 +19,48 @@ The phone layout is pure CSS, so `setup({ width })` loads the compiled styleshee
 
 The [[import]] tool is a Node script rather than a view, so `packages/plugin/test/ui/import.test.ts` runs it on a temporary export directory and vault and reads its output and the files it writes.
 
+## One test run for all packages
+
+`npm test` in the root runs the tests of all packages in one Vitest (`projects` in `vitest.config.mts`), so the small packages share the cores instead of running one after the other.
+
+Each package keeps its own config and `test` script, so `npm test -w packages/<name>` still works. The working directory is the root in one run and the package in the other: a test that reads a file starts from `import.meta.dirname`.
+
+The UI tests take most of the time, about 80 ms each, because every test boots the plugin and mounts the whole view. The stylesheet is imported through Vite, which compiles it once per run; Sass took about a second in every file that needed it.
+
+<option outcome="rejected">
+
+Svelte's production build in tests: about 6% faster, but it drops the errors Svelte reports only in development.
+
+</option>
+
+<option outcome="rejected">
+
+`isolate: false` or worker threads: no faster when measured, and test files could then affect each other.
+
+</option>
+
+## Affected tests
+
+`npm run test:affected` runs only the tests a branch's changes are likely to break. Coding agents use it before a commit; the full suite runs in the Build workflow on every push.
+
+- motivated_by:: [[testing#UI tests against a fake Obsidian]]
+
+`tools/affected-tests.mjs` compares the working tree with the merge base with `origin/v2`. For a changed source file it runs the tests of its package and of the packages that depend on it, which are quick, and of the plugin's UI tests those that verify a requirement the file implements, by the `@tg:` comments. A file without such comments counts as the nearest files that import it. A changed test runs itself; changed configuration or the UI harness runs everything they reach.
+
+The selection is a guess: a shared file can break a requirement it doesn't name. In 77 earlier commits, the changed source files led to 88% of the UI test files that the commit had to edit, with a median of 21% of all UI test files selected. A missing `implements::` or `verifies::` comment makes it worse.
+
+<option outcome="rejected">
+
+Vitest's `--changed` and `related`: every UI test imports the whole plugin, so they select 69 to 97 of the plugin's 97 test files for a change to one source file.
+
+</option>
+
+<option outcome="rejected">
+
+`tg impact --tests` reads the same comments, but takes one and a half to two minutes per call in this repository.
+
+</option>
+
 ## File change fixtures
 
 How the store rewrites list files is tested with data files: each fixture in `packages/plugin/test/file-changes/fixtures/` holds the list files before, a list of changes and the files after.

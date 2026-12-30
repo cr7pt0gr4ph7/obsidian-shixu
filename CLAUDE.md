@@ -149,3 +149,15 @@ status: deferred
 - When the user says an open change is deferred, add `status: deferred` to the frontmatter of its `proposal.md` (create the frontmatter if the file has none). Only the user defers a change; never mark one as deferred on your own.
 - Before working on any change in `openspec/changes/`, read the frontmatter of its `proposal.md`. Do not implement a deferred change: no code, tests, spec merges or archiving for it, even when its tasks look ready or another task touches the same area. Writing or refining its proposal, design, specs and tasks is still fine.
 - A deferred change stays deferred until the user says to go ahead with it. Then remove the `status: deferred` line (and the frontmatter, if nothing else is left in it) and implement the change as usual.
+
+# Running tests
+
+The full suite takes minutes. Run the smallest set that answers your question:
+
+1. **While you work on something**, run only its test file: `npm test -w packages/plugin -- test/ui/sidebar.test.ts`, with `-t "<name>"` for one test.
+2. **Before you commit**, run `npm run test:affected` once. It picks the tests by the files changed since the merge base with `origin/v2`; `-- --since HEAD` looks only at uncommitted changes, `-- --list` only prints the selection.
+3. **The full suite** (`npm test`) runs in the Build workflow on every push, so don't run it locally as a routine. Do run it when the selection can't be trusted: a refactoring across packages, new dependencies, a change to the test harness, or when the user asks.
+
+- After a push, check the Build workflow's result before you call the work done. If it failed in a test that `test:affected` left out, run that test locally, and add the missing `@tg: implements::` or `@tg: verifies::` comment if that is why it was left out.
+- When you report test results, say which tests ran: "affected tests pass" is not "all tests pass".
+- Write long output to a file and search it there, instead of running the tests again to see another part of it.

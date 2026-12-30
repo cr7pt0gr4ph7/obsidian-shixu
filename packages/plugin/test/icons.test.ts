@@ -9,6 +9,8 @@ import { SECTIONS } from "#obsidian-plugin/view/sections";
 import { DEFAULT_TASK_STATUSES } from "#obsidian-plugin/statuses";
 import { AREA_ICONS } from "#obsidian-plugin/view/task/statusMenu";
 
+const SRC = join(import.meta.dirname, "../src");
+
 afterEach(() => iconRegistry.clear());
 
 describe("registering bundled icons", () => {
@@ -51,7 +53,7 @@ describe("iconSvg", () => {
 });
 
 /** String literals in the icon arguments and icon fields of every source file of the plugin and its controls */
-function iconNamesInSources(dirs = ["src", "../ui-controls/src"]): Map<string, string> {
+function iconNamesInSources(dirs = [SRC, join(SRC, "../../ui-controls/src")]): Map<string, string> {
   const found = new Map<string, string>();
   const patterns = [
     // setIcon(el, "x"), .setIcon("x"), {@attach icon(a ? "x" : "y")}, addRibbonIcon("x", …)
@@ -69,7 +71,7 @@ function iconNamesInSources(dirs = ["src", "../ui-controls/src"]): Map<string, s
     for (const f of readdirSync(d)) {
       const p = join(d, f);
       if (statSync(p).isDirectory()) walk(p);
-      else if (/\.(ts|svelte)$/.test(f) && p !== join("src", "icons.ts")) {
+      else if (/\.(ts|svelte)$/.test(f) && p !== join(SRC, "icons.ts")) {
         const text = readFileSync(p, "utf8");
         for (const re of patterns)
           for (const m of text.matchAll(re))
