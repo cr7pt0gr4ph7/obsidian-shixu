@@ -229,7 +229,7 @@
   function openTagMenu(ev: MouseEvent, tag: string) {
     ev.preventDefault();
     ev.stopPropagation();
-    openTagChipMenu(ctx, ev, task, tag);
+    openTagChipMenu(ctx, ev, tag, task);
   }
 
   // @tg: implements:: [[openspec:task-rows#Row actions]] {reviewed: "fp:60624bb9ea8c"}
@@ -523,7 +523,7 @@
               onmousedown={filters ? onFilterMouseDown : undefined}
               onclick={filters ? (ev) => filterBy(ev, "tag", tg) : undefined}
               oncontextmenu={(ev) => openTagMenu(ev, tg)}
-              {@attach longPress((pos) => openTagChipMenu(ctx, pos, task, tg))}>#{tg}</span
+              {@attach longPress((pos) => openTagChipMenu(ctx, pos, tg, task))}>#{tg}</span
             >{/each}{@render goalChipList()}{#if showList}<span
               class="qx-task-list"
               class:is-static={!filters}

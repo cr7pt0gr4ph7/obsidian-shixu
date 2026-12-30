@@ -734,6 +734,28 @@ negated, and SHALL keep the filter. Its "Add task" SHALL open the "New task" dia
 - **WHEN** the user right-clicks the pill `Work ×`
 - **THEN** no menu opens
 
+### Requirement: Tag pill menu
+
+A right-click on a tag pill in the filter bar, or a long-press on a touch device, SHALL open a menu about that tag and SHALL
+keep the filters as they are. This covers the pills of active tag filters, negated ones included, and the pills of the most
+used tags in the list boards, active or not. The menu SHALL hold, in this order: the full name of the tag with its `#`, as a
+label; a separator; the label "Modify filter" with "Show tasks with this tag" and "Hide tasks with this tag", which work as in
+the menu of a tag in a task row (see task-rows "Tag menu").
+
+#### Scenario: Entries of the tag pill menu
+- **GIVEN** "My day" is filtered to `-#x`
+- **WHEN** the user right-clicks the pill `-#x ×`
+- **THEN** a menu opens with the label `#x`, the label "Modify filter", "Show tasks with this tag" and "Hide tasks with this tag", the last one checked, and the filter stays active
+
+#### Scenario: Hide a most used tag
+- **GIVEN** "All" is shown, filtered to the list `Work`
+- **WHEN** the user chooses "Hide tasks with this tag" in the menu of the tag pill `#x`
+- **THEN** the filters `Work` and `-#x` are active
+
+#### Scenario: Long-press on a tag pill
+- **WHEN** the user holds a finger on the pill `#x ×` for 500 ms on a touch device
+- **THEN** the menu of the tag opens, and the filter stays active
+
 ### Requirement: Nothing matches the search or filters
 
 While a search, a tag, list, goal or quick filter, a filter of the matrix or a chosen context narrows
@@ -1322,7 +1344,7 @@ mouse button. The button MAY be shown only on hover or focus where the item is o
 entries, task rows, timed tasks, memos). A header MAY go without one when every entry of its menu is also a visible
 button next to it, as on the headings of the sidebar groups (see sidebar "Group heading menus"). The list name and the tags in a task
 row MAY go without one too (see task-rows "List name menu" and "Tag menu"): the row's `⋯` opens the task menu. So MAY the pills of
-list filters in the filter bar (see "List pill menu").
+lists and tags in the filter bar (see "List pill menu" and "Tag pill menu").
 The buttons of the header SHALL go without one (see "Header mode menus" and "Header button menus").
 The headers of all cards with a menu (see "Card menus") SHALL show a `⋯` button; the narrow day headings of the
 timeline show theirs on hover or focus. On phones, where long-press is the gesture, row buttons MAY be hidden.
