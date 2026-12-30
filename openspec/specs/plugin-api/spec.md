@@ -197,7 +197,7 @@ error (`invalid`).
 ### Requirement: Querying tasks
 
 `tasks(query?)` SHALL return a promise of the tasks that match every filter given in `query`: `list`
-(a list name), `tag` (a tag of the task itself, with or without `#`), `status` (a status ID or `"any"`), `statusType` (a status type as in "Task objects";
+(a list name), `tag` (a tag of the task itself, with or without `#`, ignoring case), `status` (a status ID or `"any"`), `statusType` (a status type as in "Task objects";
 without `status` and `statusType`, the tasks that count as open), `date` (`"today"`, `"tomorrow"`, a `YYYY-MM-DD` date or
 `{ from, to }`: tasks whose date, or range from start date to date, covers a day of it; for a deadline-only task,
 its deadline, and for a completed or failed task without any of these dates, its completion date), `unscheduled` (`true`: tasks with neither date, start date nor deadline), `important`, `urgent` and `shelved`
@@ -213,6 +213,11 @@ does not exist SHALL be an error (`unknown-list`).
 - **THEN** the result holds only `A`
 - **WHEN** it awaits `api.tasks({ status: "any" })`
 - **THEN** the result holds `A`, `B` and `C` in this order
+
+#### Scenario: Tag in another case
+- **GIVEN** the open tasks `A #Phone` and `B #phone`
+- **WHEN** a script awaits `api.tasks({ tag: "phone" })`
+- **THEN** the result holds `A` and `B`
 
 #### Scenario: Today's tasks
 - **GIVEN** today is 2026-12-05, `A` is dated 2026-12-05, `B` is dated 2026-12-06 and `C` starts on 2026-12-04 and is dated 2026-12-06

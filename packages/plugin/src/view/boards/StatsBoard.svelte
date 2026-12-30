@@ -36,7 +36,7 @@
   // @tg: implements:: [[openspec:statistics-and-reports#Focused time in statistics]]
   const focus = $derived.by(() => {
     void ctx.rev;
-    return computeFocusStats(ctx.store.focusEntries);
+    return computeFocusStats(ctx.store.focusEntries, undefined, ctx.store.lists);
   });
 </script>
 

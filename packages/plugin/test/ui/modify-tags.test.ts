@@ -19,6 +19,19 @@ async function open(h: Harness, title: string) {
 }
 
 describe("modify tags dialog", () => {
+  // @tg: verifies:: [[openspec:task-detail#Tags, goals, blockers and people of several tasks#Tag in different cases on several tasks]]
+  it("shows a tag in different cases once and removes every spelling", async () => {
+    const h = await setup({ files: { Home: "- [ ] a #Work\n- [ ] b #work\n- [ ] c #work" }, settings: ALL });
+    await h.click(h.button("Batch"));
+    for (const t of ["a", "b"]) await h.click(line(h.row(t)));
+    await open(h, "a");
+    expect(labels(h)).toEqual(["#work"]);
+    expect(h.$(".qx-batch-pill-count", pill(h, "#work"))).toBeNull();
+    await act(h, "#work", 'Remove "#work" from every task');
+    await h.click(applyButton(h));
+    expect(h.lines("Home")).toEqual(["- [ ] a", "- [ ] b", "- [ ] c #work"]);
+  });
+
   // @tg: verifies:: [[openspec:task-detail#Modify tags dialog#Add and remove tags of a task]]
   it("shows the tags of a task and changes them in one undo step", async () => {
     const h = await setup({ files: { Home: "- [ ] a #home #old\n- [ ] b #work" }, settings: ALL });

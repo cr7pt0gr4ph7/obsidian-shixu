@@ -6671,3 +6671,19 @@ The user asked for these two places, where tags meant for other tools or for gro
 A tag is hidden alone or with the tags nested below it, chosen per tag as in a context ("Include sub-tags").
 
 - motivated_by:: [[view#Sidebar]]
+
+## Most used spelling of a tag
+
+Tags that differ only in case are one tag. The sidebar, filters, statistics and suggestions show it in the spelling the tasks use most; a task keeps its own spelling.
+
+- motivated_by:: [[constraints#Obsidian tag syntax]] {weight: primary}
+
+The rule is the one Obsidian uses for its tag pane (seen in the code of 1.15.1): the most frequent spelling, the first on a tie, decided for each path of a nested tag. Only the tags in the task lists are counted, so the spelling follows what the user sees in Quiet Tasks and can differ from the tag pane. The user chose this over the tag pane's spelling.
+
+Notes are never rewritten to one spelling. Pinned tags stay in the settings as they were saved and are compared without case, so nothing has to be migrated.
+
+<option outcome="rejected">
+
+The tag pane's spelling from `metadataCache.getTags()`: both would always agree, but the method is not documented, and tags in unrelated notes would decide how the tags of tasks look.
+
+</option>

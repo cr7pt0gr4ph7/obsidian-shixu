@@ -1,4 +1,5 @@
 // The menu of a tag in a task row and of a tag's pill in the filter bar: the tag filter and, in a row, removing the tag from the task
+import { sameTag } from "@quiet-tasks/task-parser/text/tags";
 import { Menu } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
@@ -24,7 +25,7 @@ export function openTagChipMenu(ctx: TaskHost, at: MouseEvent | { x: number; y: 
         .onClick(() => {
           // As the task is now, not as it was when the menu opened
           const now = ctx.store.find(t.id)?.task;
-          if (now) void ctx.store.update(t.id, { tags: now.tags.filter((x) => x !== tag) });
+          if (now) void ctx.store.update(t.id, { tags: now.tags.filter((x) => !sameTag(x, tag)) });
         })
     );
   }

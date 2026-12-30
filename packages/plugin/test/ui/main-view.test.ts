@@ -984,6 +984,17 @@ describe("main view", () => {
       expect(h.titles().sort()).toEqual(["a", "c"]);
     });
 
+    // @tg: verifies:: [[openspec:sidebar#Tags in different cases#Filter by a tag in different cases]]
+    it("filters by a tag whatever its case", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #Work\n- [ ] b #work\n- [ ] c #work\n- [ ] d" }, settings: { defaultSection: "all" } });
+      await h.click(h.$(".qx-task-tag", h.row("a"))!);
+      expect(h.titles()).toEqual(["a", "b", "c"]);
+      expect(h.ctx.activeTag).toBe("work");
+      await h.click(h.railItem("work"));
+      expect(h.ctx.activeTag).toBeNull();
+      expect(h.titles()).toEqual(["a", "b", "c", "d"]);
+    });
+
     // @tg: verifies:: [[openspec:main-view#Tag filter#Click the same tag again]]
     it("clears the tag filter when the same tag is clicked again in the sidebar", async () => {
       const h = await setup({ files: { Home: "- [ ] a #project\n- [ ] b" }, settings: { defaultSection: "all" } });

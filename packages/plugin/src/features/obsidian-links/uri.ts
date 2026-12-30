@@ -2,6 +2,7 @@
 // for phone shortcuts, launchers and bookmarklets. The parameters mirror the plugin API's `open()` and `addTask()`.
 // Any app or web page can open such a link, so a link only adds a task without the "New task" dialog when the user
 // turned that on, and the first adding link asks.
+import { sameTag } from "@quiet-tasks/task-parser/text/tags";
 import { Notice, type App } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import { linkFromText } from "@quiet-tasks/task-parser/text/links";
@@ -85,7 +86,7 @@ async function openFromLink(host: LinkHost, params: Record<string, string | unde
   }
   if (params.tag !== undefined) {
     const tag = params.tag.replace(/^#+/, "").trim();
-    const known = store.allTags().find((t) => t.tag.toLowerCase() === tag.toLowerCase());
+    const known = store.allTags().find((t) => sameTag(t.tag, tag));
     if (!known) return cant(tr("links.uri.unknownTag", { name: params.tag }));
     target.tag = known.tag;
   }

@@ -1050,6 +1050,14 @@ describe("task detail", () => {
       expect(h.lines("Home")).toEqual(["- [ ] a #work"]);
       expect(tagPills(h)).toEqual(["#work"]);
     });
+
+    // @tg: verifies:: [[openspec:task-detail#Tags in the drawer#Existing tag in another case]]
+    it("ignores a tag the task already has in another case", async () => {
+      const h = await setup({ files: { Home: "- [ ] a #Work" }, settings: ALL });
+      await open(h, "a");
+      await enterTag(h, "work");
+      expect(h.lines("Home")).toEqual(["- [ ] a #Work"]);
+    });
   });
 
   describe("tag suggestions", () => {

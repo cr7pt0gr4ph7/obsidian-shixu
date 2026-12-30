@@ -58,6 +58,7 @@ export class TagSuggest extends PickerSuggest<string> {
   private candidates(): string[] {
     const tags = this.store.allTags().map((t) => t.tag);
     if (!this.opts.parents) return tags;
+    const spellings = this.store.tagSpellings();
     const seen = new Set(tags.map((t) => t.toLowerCase()));
     const out: string[] = [];
     for (const tag of tags) {
@@ -66,7 +67,7 @@ export class TagSuggest extends PickerSuggest<string> {
         const parent = parts.slice(0, i).join("/");
         if (!parent || seen.has(parent.toLowerCase())) continue;
         seen.add(parent.toLowerCase());
-        out.push(parent);
+        out.push(spellings.get(parent.toLowerCase()) ?? parent);
       }
       out.push(tag);
     }

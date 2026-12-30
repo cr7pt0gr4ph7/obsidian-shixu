@@ -113,6 +113,14 @@ describe("computeStats", () => {
   });
 });
 
+describe("tags in different cases", () => {
+  // @tg: verifies:: [[openspec:statistics-and-reports#Completed by tags and weekdays#Top tags in different cases]]
+  it("counts them as one tag in the most used spelling", () => {
+    const store = makeStore({ Home: "- [x] a #X ✅ 2026-12-01\n- [x] b #x ✅ 2026-12-01\n- [x] c #x ✅ 2026-12-02" });
+    expect(computeStats(store, { now: NOW, period: periodContaining("month", NOW) }).tags).toEqual([{ tag: "x", count: 3, width: 100 }]);
+  });
+});
+
 describe("periods", () => {
   it.each([
     ["week", "2026-12-18", "2026-12-14", "2026-12-20", "2026-12-14 ~ 2026-12-20"],

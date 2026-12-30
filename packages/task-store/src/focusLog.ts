@@ -1,6 +1,7 @@
 // The focus log: a Markdown file with one list line per recorded focus session,
 // `- 2026-12-19 09:30 25m [[Work]] Write report [tags::client]`. The plugin only appends to it; statistics and
 // reports read it leniently, so lines the user adds by hand count too and lines it cannot read are ignored.
+import { mergeTags } from "@quiet-tasks/task-parser/text/tags";
 import { fmtDate, fmtTime, normDate } from "@quiet-tasks/utilities/dates";
 import { formatDuration, parseDuration } from "@quiet-tasks/utilities/duration";
 
@@ -36,7 +37,7 @@ export interface FocusLogRecord {
 export function formatFocusLogLine(r: FocusLogRecord): string {
   const d = new Date(r.startedAt);
   const title = r.parentTitle ? `${r.parentTitle} › ${r.title}` : r.title;
-  const tags = [...new Set(r.tags)].filter(Boolean);
+  const tags = mergeTags([], r.tags).filter(Boolean);
   const tail = tags.length ? ` [tags::${tags.join(", ")}]` : "";
   return `- ${fmtDate(d)} ${fmtTime(d)} ${formatDuration(r.minutes)} [[${r.list}]] ${title}`.trimEnd() + tail;
 }

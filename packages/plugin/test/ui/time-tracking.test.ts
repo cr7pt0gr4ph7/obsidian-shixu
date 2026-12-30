@@ -563,6 +563,13 @@ describe("focused time in statistics and reports", () => {
     expect(rows(card(h)!.querySelector(".qx-focus-by-tag"))).toEqual(["No tag 1h", "#client 25m", "#deep 25m"]);
   });
 
+  // @tg: verifies:: [[openspec:statistics-and-reports#Focused time in statistics#Focused time of a tag in different cases]]
+  it("adds up a tag in different cases in the spelling of the tasks", async () => {
+    const log = "# Focus log\n\n- 2026-12-19 09:00 25m [[Work]] a [tags::Client]\n- 2026-12-18 10:00 30m [[Work]] b [tags::client]\n";
+    const h = await boot({ Work: "- [ ] a #Client", [LOG]: log }, { ...SAT, settings: STATS });
+    expect(rows(card(h)!.querySelector(".qx-focus-by-tag"))).toEqual(["#Client 55m"]);
+  });
+
   // @tg: verifies:: [[openspec:statistics-and-reports#Focused time in statistics#No sessions yet]]
   it("shows no card without a focus log", async () => {
     const h = await boot({ Work: "- [ ] a" }, { ...SAT, settings: STATS });
