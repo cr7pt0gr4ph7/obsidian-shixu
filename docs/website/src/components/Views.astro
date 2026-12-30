@@ -15,7 +15,10 @@ const { views } = Astro.props.t;
 
 <section class="pad section" id="views">
   <div class="wrap views">
-    <h2 class="h2">{views.title}</h2>
+    <div>
+      <p class="showcase">{views.label}</p>
+      <h2 class="h2">{views.title}</h2>
+    </div>
     <div class="list">
       <div class="words">
         <h3 class="h3-big">{views.list.title}</h3>
@@ -63,6 +66,9 @@ const { views } = Astro.props.t;
     display: flex;
     flex-direction: column;
     gap: clamp(40px, 5vw, 64px);
+  }
+  .showcase {
+    margin-bottom: 14px;
   }
   .text {
     font-size: 18px;

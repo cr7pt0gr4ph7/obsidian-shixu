@@ -1,5 +1,5 @@
 ---
-// The round checkbox of a task
+// The round checkbox of a task. The check is always in it, so that a script can turn it on with the class `done`
 interface Props {
   done?: boolean;
 }
@@ -8,13 +8,16 @@ const { done = false } = Astro.props;
 
 <svg class:list={{ done }} aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.2">
   <circle cx="12" cy="12" r="9.5"></circle>
-  {done && <path d="M7.8 12.4l2.8 2.8 5.6-6" stroke-linecap="round" stroke-linejoin="round" />}
+  <path d="M7.8 12.4l2.8 2.8 5.6-6" stroke-linecap="round" stroke-linejoin="round"></path>
 </svg>
 
 <style>
   svg {
     flex: none;
     stroke: var(--soft);
+  }
+  path {
+    stroke: none;
   }
   .done circle {
     fill: var(--ink);

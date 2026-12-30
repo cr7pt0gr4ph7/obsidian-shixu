@@ -1,7 +1,8 @@
 # Website
 
-The source of [quiet-tasks.md](https://quiet-tasks.md): one page, built with [Astro](https://astro.build) as plain HTML. The only
-script on it runs the box "Type it the way you would say it", which uses the plugin's own parser from `packages/task-parser`.
+The source of [quiet-tasks.md](https://quiet-tasks.md): one page, built with [Astro](https://astro.build) as plain HTML. Two
+small scripts run on it: the box "Type it the way you would say it", which uses the plugin's own parser from `packages/task-parser`,
+and the tasks next to their file, which can be checked off.
 
 ```bash
 pnpm install

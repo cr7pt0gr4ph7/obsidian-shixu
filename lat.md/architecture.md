@@ -345,9 +345,9 @@ Realizes: [[decisions#One pnpm workspace for all packages]], [[decisions#Build s
 
 ### Website
 
-The site at `https://quiet-tasks.md` is an Astro project in `docs/website/`: one page of plain HTML, with a script only for the box that shows quick add.
+The site at `https://quiet-tasks.md` is an Astro project in `docs/website/`: one page of plain HTML, with small scripts for two demos: the quick add box, and tasks next to their Markdown.
 
-[[docs/website/src/quickAdd.ts#readQuickAdd]] reads and writes the visitor's text with the plugin's own `packages/task-parser`, so the box can't promise something the plugin doesn't do. The texts are in `src/i18n/`, one file per language, the addresses in `src/links.ts`. [[docs/website/src/logo.ts#logoSvg]] draws the logo for the page, the favicon and the picture that apps show with a link. Fonts are served from the site itself: opening the page contacts no other server.
+[[docs/website/src/quickAdd.ts#readQuickAdd]] reads and writes the visitor's text with the plugin's own `packages/task-parser`, also for the line of a task checked off in the box, so the box can't promise something the plugin doesn't do. In `src/components/Files.astro`, a click on a task checks it off and changes its line in the file, and a field and the detail made from it light up together; its rows are fixed texts, not read by the parser. The texts are in `src/i18n/`, one file per language, the addresses in `src/links.ts`. [[docs/website/src/logo.ts#logoSvg]] draws the logo for the page, the favicon and the picture that apps show with a link. Fonts are served from the site itself: opening the page contacts no other server.
 
 `docs/website/example-vault/` is the vault with made-up tasks that the pictures in `src/assets/` show. `docs/website/README.md` says how to open it, and how to add a language.
 
