@@ -6,6 +6,7 @@ import { SvelteModal } from "@quiet-tasks/ui-obsidian/modals/svelteModal";
 
 /** "Edit list" dialog: the list's name, its icon and theme color with a live preview, its goals and its defaults for new tasks */
 // @tg: implements:: [[openspec:task-lists#List appearance dialog]]
+// @tg: implements:: [[openspec:task-lists#List defaults in the list dialog]]
 export class ListAppearanceModal extends SvelteModal {
   /** `rename` gives the list another name and returns the one it has now, or null if it was refused */
   constructor(app: App, private store: TaskStore, private listName: string, private rename: (to: string) => Promise<string | null>) {
