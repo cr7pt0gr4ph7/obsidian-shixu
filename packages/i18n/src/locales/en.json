@@ -383,6 +383,7 @@
   "icon": {
     "authorities": "Authorities",
     "award": "Achievements",
+    "badminton": "Badminton",
     "ballSports": "Ball sports",
     "boating": "Boating",
     "bookOpen": "Study",
@@ -390,7 +391,6 @@
     "car": "Car",
     "children": "Children",
     "clothes": "Clothes",
-    "coding": "Coding",
     "coffee": "Life",
     "compass": "Explore",
     "creative": "Creative",

@@ -370,6 +370,7 @@
   "icon": {
     "authorities": "政务",
     "award": "成就",
+    "badminton": "羽毛球",
     "ballSports": "球类",
     "boating": "船",
     "bookOpen": "学习",
@@ -377,7 +378,6 @@
     "car": "汽车",
     "children": "孩子",
     "clothes": "衣物",
-    "coding": "编程",
     "coffee": "生活",
     "compass": "探索",
     "creative": "创意",

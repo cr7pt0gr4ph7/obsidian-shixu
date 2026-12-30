@@ -650,6 +650,8 @@ The arrow keys choose while they move, like in the date pills of the same dialog
 
 Swipes over the icons turn the page too. They follow the rules of the swipes on task rows, including the guard at the screen edges, but not the "Swipe actions" setting: turning a page changes no task. See [[packages/plugin/src/view/modals/palette.ts#pageSwipes]].
 
+The last three rows are mixed on purpose, not sorted by theme: dense and light icons alternate, and similar shapes don't touch. Asked for by the user. If a list name has keywords of several new icons, the one that comes first in the palette counts.
+
 The new icons are also defaults for keywords in list names, checked after the older keywords, so only lists that showed the folder change. Their English keywords count only as whole words: short ones like "car" and "art" are in many others.
 
 <option outcome="rejected">
