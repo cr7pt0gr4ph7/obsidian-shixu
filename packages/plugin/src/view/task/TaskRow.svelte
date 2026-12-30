@@ -222,7 +222,7 @@
   function openListMenu(ev: MouseEvent) {
     ev.preventDefault();
     ev.stopPropagation();
-    openListNameMenu(ctx, ev, task, list, contextDate);
+    openListNameMenu(ctx, ev, list, { task, contextDate });
   }
 
   // @tg: implements:: [[openspec:task-rows#Tag menu]]
@@ -533,7 +533,7 @@
               onmousedown={filters ? onFilterMouseDown : undefined}
               onclick={filters ? (ev) => filterBy(ev, "list", list.name) : undefined}
               oncontextmenu={openListMenu}
-              {@attach longPress((pos) => openListNameMenu(ctx, pos, task, list, contextDate))}>{list.name}</span
+              {@attach longPress((pos) => openListNameMenu(ctx, pos, list, { task, contextDate }))}>{list.name}</span
             >{/if}{#if meta.repeat}<span class="qx-meta-rep">{meta.repeat}</span>{/if}{#if meta.date}<span class={meta.date.cls}
               >{meta.date.text}</span
             >{/if}{#if meta.deadline}<span

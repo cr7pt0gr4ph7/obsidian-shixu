@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { css, GOALS, MEMOS, setup, settle, text, type Harness } from "./harness";
 import { DEFAULT_DELETED, deletedFile, flush, openSection, shownHistoryView } from "./history";
 import { expectFailure } from "../expect-failure";
-import { Platform } from "obsidian";
+import { Menu, Platform } from "obsidian";
 
 /** Another tab (e.g. a note) becomes active: the Quiet Tasks view is now a background tab */
 const activateOther = (h: Harness) => h.app.workspace.setActiveLeaf(h.app.workspace.getLeaf("tab"));
@@ -1330,6 +1330,67 @@ describe("main view", () => {
       await h.click(h.byText(".qx-filterbar .qx-filter-pill", "Work ×"));
       expect(h.ctx.filters).toEqual([]);
       expect(h.titles()).toEqual(["a", "c"]);
+    });
+  });
+
+  describe("list pill menu", () => {
+    const x = { kind: "tag", value: "x", negated: false } as const;
+    const work = (negated = false) => ({ kind: "list", value: "Work", negated }) as const;
+    const files = { Home: "- [ ] a #x 📅 2026-12-05", Work: "- [ ] c #x 📅 2026-12-05" };
+    const pill = (h: Awaited<ReturnType<typeof setup>>, label: string) => h.byText(".qx-filterbar .qx-filter-pill", label);
+
+    // @tg: verifies:: [[openspec:main-view#List pill menu#Entries of the list pill menu]]
+    it.each(["day", "all", "matrix"])("opens the menu of the list name on a right-click in %s", async (defaultSection) => {
+      const h = await setup({ files, settings: { defaultSection } });
+      h.ctx.filters = [work()];
+      await settle();
+      await h.contextmenu(pill(h, "Work ×"));
+      expect(h.menu.layout()).toEqual(["Work", "Add task", "---", "Modify filter", "Show tasks from this list", "Hide tasks from this list", "---", "Edit list", "Open list", "Open file"]);
+      expect(h.menuItem("Show tasks from this list").checked).toBe(true);
+      expect(h.ctx.filters).toEqual([work()]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List pill menu#Turn a list filter around]]
+    it("turns a negative filter around and keeps the others", async () => {
+      const h = await setup({ files });
+      h.ctx.filters = [x, work(true)];
+      await settle();
+      await h.contextmenu(pill(h, "-Work ×"));
+      expect(h.menuItem("Hide tasks from this list").checked).toBe(true);
+      await h.chooseMenu("Show tasks from this list");
+      expect(h.ctx.filters).toEqual([x, work()]);
+      expect(h.titles()).toEqual(["c"]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List pill menu#Add task from a list pill]]
+    it("prefills the list and what the board presets", async () => {
+      const h = await setup({ files });
+      h.ctx.filters = [work(true)];
+      await settle();
+      await h.contextmenu(pill(h, "-Work ×"));
+      await h.chooseMenu("Add task");
+      expect((h.modal as unknown as { opts: Record<string, unknown> }).opts).toMatchObject({ defaultList: "Work", dateStr: "2026-12-05" });
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List pill menu#Long-press on a list pill]]
+    it("opens on a long-press and keeps the filter", async () => {
+      const h = await setup({ files, coarse: true });
+      h.ctx.filters = [work()];
+      await settle();
+      pill(h, "Work ×").dispatchEvent(Object.assign(new Event("touchstart", { bubbles: true }), { touches: [{ clientX: 10, clientY: 10 }] }));
+      await vi.advanceTimersByTimeAsync(600);
+      expect(h.menu.titles().slice(0, 2)).toEqual(["Work", "Add task"]);
+      expect(h.ctx.filters).toEqual([work()]);
+    });
+
+    // @tg: verifies:: [[openspec:main-view#List pill menu#Pill of a missing list]]
+    it("opens no menu for a missing list or another kind of filter", async () => {
+      const h = await setup({ files });
+      h.ctx.filters = [x, { ...work(), value: "Gone" }];
+      await settle();
+      await h.contextmenu(pill(h, "Gone ×"));
+      await h.contextmenu(pill(h, "#x ×"));
+      expect(Menu.last).toBeNull();
     });
   });
 

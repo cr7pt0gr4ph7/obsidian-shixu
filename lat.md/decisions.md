@@ -739,6 +739,8 @@ Tags have a menu of the same kind, with the filter entries and "Remove tag". In 
 
 The Today panel has no filters, so its menu leaves them out, and "Open list" goes to the Quiet Tasks view.
 
+The pill of a list filter in the filter bar opens the same menu, so a list has one menu wherever its name stands for the filter. It keeps all entries, "Show" and "Hide" included: they turn the filter around without going back to a row. The pill has no `⋯` either, since a click on it already removes the filter and the bar has little room. The list selector of the matrix keeps the browser's own behavior: it is a form control, and its value is not one of the filters the menu checks.
+
 <consequence kind="bad">
 
 A right-click that hits the list name or a tag no longer opens the task menu. The rest of the row and its `⋯` button still do.
