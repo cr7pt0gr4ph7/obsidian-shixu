@@ -137,9 +137,12 @@
   user-select: none;
   font-size: 12.5px;
   font-weight: 600;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
-  &:not(.is-blank):hover {
-    transform: scale(1.06);
+  transition: box-shadow 0.12s ease;
+  // A tint over the day's shade. Growing the cell instead redraws its number at another size and place
+  @media (hover: hover) {
+    &:not(.is-blank):hover {
+      background-image: linear-gradient(color-mix(in srgb, var(--qx-title-ink) 10%, transparent) 0 0);
+    }
   }
   &.is-blank {
     background: transparent;

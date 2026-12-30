@@ -120,6 +120,8 @@ Which task shows on which day follows one rule for all of them, including multi-
 
 Each board keeps the day, week or month it was moved to and its own collapsed day cards; "My day" can collapse the cards after the first, "My week" all seven.
 
+In the heatmap of "My month", the day under the pointer gets a tint over its shade. It does not grow: its number would change size and place, and the selected day's ring would touch the next day.
+
 "Schedule" also lists the shelved tasks of its day, with the shelf icon ([[decisions#Shelved tasks stay in Schedule]]). Its line at the current minute and that of the timeline share one style: in front of the tasks and half transparent, so it is seen across a task without hiding its title.
 
 The timed tasks of "Schedule" act like the events of the timeline: task menu on right-click, long-press and their `⋯` button, a mark on the selected one, and ↑ / ↓ step through the untimed rows and then the events (`navigableTasks` in [[packages/plugin/src/view/keyboard.ts]]).
