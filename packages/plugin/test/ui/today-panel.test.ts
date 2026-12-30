@@ -336,7 +336,7 @@ describe("today panel", () => {
       const h = await panel({ files: { Home: "", Work: "- [ ] a 📅 2026-12-21" } });
       const name = h.row("a", h.panelRoot).querySelector(".qx-task-list")!;
       await h.contextmenu(name);
-      expect(h.menu.layout()).toEqual(["Work", "Add task", "---", "Edit list", "Open file", "Open list"]);
+      expect(h.menu.layout()).toEqual(["Work", "Add task", "---", "Edit list", "Open list", "Open file"]);
       await h.chooseMenu("Open list");
       await settle();
       expect(mainViewOpen(h)).toBe(true);

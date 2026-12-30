@@ -21,7 +21,7 @@ export function openListNameMenu(ctx: TaskHost, at: MouseEvent | { x: number; y:
   addFilterItems(ctx, menu, "list", list.name);
   menu.addSeparator();
   menu.addItem((m) => m.setTitle(tr("view.editList")).setIcon("pencil").onClick(() => ctx.editList(list.name)));
-  menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => ctx.openFile(list.path)));
   menu.addItem((m) => m.setTitle(tr("view.openList")).setIcon("list").onClick(() => ctx.showList(list.name)));
+  menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => ctx.openFile(list.path)));
   showMenu(menu, at);
 }
