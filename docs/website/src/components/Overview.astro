@@ -1,6 +1,7 @@
 ---
 import type { Texts } from "../i18n";
 import { LINKS } from "../links";
+import GitHubMark from "./GitHubMark.astro";
 import Point from "./Point.astro";
 
 interface Props {
@@ -15,7 +16,7 @@ const { overview } = Astro.props.t;
       <h2 class="h2">{overview.title}</h2>
       <div class="intro">
         <p class="text text-large">{overview.text}</p>
-        <a class="link" href={LINKS.repository}>{overview.link}</a>
+        <a class="link" href={LINKS.repository}><GitHubMark />{overview.link}</a>
       </div>
     </div>
     <div class="cols points">
