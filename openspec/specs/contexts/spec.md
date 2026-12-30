@@ -116,7 +116,8 @@ Escape SHALL cancel.
 ### Requirement: Context color and icon
 
 Each context SHALL have a color and an icon, chosen from the same theme colors, custom color and
-icons as a list's in "Edit list". The context dialog SHALL show the color and icon picker
+icons as a list's in "Edit list", with the same pages and keys (see task-lists "Pages of icons" and
+"Keyboard in the color and icon palettes"). The context dialog SHALL show the color and icon picker
 between the name and the tags. A new context SHALL start with the first theme color no other
 context has and the `layers` icon. The sidebar entry SHALL show the icon in the context's color;
 clicking the icon SHALL open "Edit context" without choosing the context.

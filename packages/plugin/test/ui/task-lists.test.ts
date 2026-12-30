@@ -527,8 +527,8 @@ describe("task lists", () => {
     });
 
     // @tg: verifies:: [[openspec:task-lists#List color and icon]]
-    // @tg: verifies:: [[openspec:task-lists#List color and icon#Sixteen icons]]
-    it("offers 12 colors and 16 icons, assigns and saves colors for lists without one, cycling when all are used", async () => {
+    // @tg: verifies:: [[openspec:task-lists#List color and icon#Colors and icons offered]]
+    it("offers 12 colors and 48 icons on three pages, assigns and saves colors for lists without one, cycling when all are used", async () => {
       const colors = ["blue", "green", "purple", "orange", "teal", "rose", "indigo", "amber", "pink", "sky", "emerald", "slate"];
       const files = Object.fromEntries(colors.map((_, i) => [`L${String(i).padStart(2, "0")}`, ""]));
       const h = await setup({ files: { ...files, Z: "" }, settings: ALL });
@@ -539,7 +539,14 @@ describe("task lists", () => {
       await h.contextmenu(railEntry(h, "Z"));
       await h.chooseMenu("Edit list");
       expect(h.modal.contentEl.querySelectorAll(".qx-appear-swatch:not(.qx-appear-custom)")).toHaveLength(12);
-      expect(h.modal.contentEl.querySelectorAll(".qx-appear-icon-btn")).toHaveLength(16);
+      const ids = new Set<string>();
+      for (let page = 0; page < 3; page++) {
+        const icons = [...h.modal.contentEl.querySelectorAll<HTMLElement>(".qx-appear-icon-btn")];
+        expect(icons).toHaveLength(16);
+        for (const ic of icons) ids.add(ic.dataset.icon!);
+        await h.click(h.modal.contentEl.querySelector(".qx-appear-page[aria-label='More icons']")!);
+      }
+      expect(ids.size).toBe(48);
     });
 
     // @tg: verifies:: [[openspec:task-lists#List color and icon#Palette cycles]]
@@ -580,6 +587,15 @@ describe("task lists", () => {
     // @tg: verifies:: [[openspec:task-lists#Default list icon#Icons from English names]]
     it("derives icons from English and Chinese keywords", async () => {
       const names = { "Side project": "rocket", Work: "briefcase", Reading: "book-open", Family: "home", Investing: "trending-up", Hobbies: "flame", Misc: "folder", 学习: "book-open", 工作: "briefcase" };
+      const h = await setup({ files: Object.fromEntries(Object.keys(names).map((n) => [n, ""])), settings: ALL });
+      const got = Object.fromEntries(Object.keys(names).map((n) => [n, railEntry(h, n).querySelector(".qx-list-ic")!.getAttribute("data-icon")]));
+      expect(got).toEqual(names);
+    });
+
+    // @tg: verifies:: [[openspec:task-lists#Default list icon#Icons of the later pages from names]]
+    // @tg: verifies:: [[openspec:task-lists#Default list icon#Keyword inside a word]]
+    it("derives the icons of the later pages from whole words, after the older keywords", async () => {
+      const names = { "Travel 2027": "plane", Groceries: "shopping-cart", Car: "car-front", 音乐: "eighth-notes", "Work trip": "briefcase", Cards: "folder", Startup: "folder" };
       const h = await setup({ files: Object.fromEntries(Object.keys(names).map((n) => [n, ""])), settings: ALL });
       const got = Object.fromEntries(Object.keys(names).map((n) => [n, railEntry(h, n).querySelector(".qx-list-ic")!.getAttribute("data-icon")]));
       expect(got).toEqual(names);

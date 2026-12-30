@@ -12,7 +12,7 @@ All of it is plain Markdown in the user's vault; see [[decisions#Plain Markdown 
 
 A named collection of tasks, stored as one Markdown file in the task folder. Its name is the file path relative to that folder without `.md`, so `Work/Projects` is a list in a subfolder.
 
-A list also has a color (one of 12 theme colors or a custom hex color), an icon (one of 16), a position in the list order and possibly a favorite pin. Color and icon come from the list file's frontmatter if the user turned that on (see [[data-model#List#List appearance]]), otherwise from the plugin settings; order and pin are kept in the settings, keyed by the list's name, and follow the list when it is renamed in the plugin. A list without a color or icon from either source gets one automatically.
+A list also has a color (one of 12 theme colors or a custom hex color), an icon (one of 48), a position in the list order and possibly a favorite pin. Color and icon come from the list file's frontmatter if the user turned that on (see [[data-model#List#List appearance]]), otherwise from the plugin settings; order and pin are kept in the settings, keyed by the list's name, and follow the list when it is renamed in the plugin. A list without a color or icon from either source gets one automatically.
 
 When the vault has no list file at all, the plugin offers a placeholder "Inbox" whose file is only created with its first task.
 
@@ -35,6 +35,8 @@ A valid value in the file wins over one saved in the settings; color and icon ar
 - defines:: [[openspec:task-lists#List appearance in the frontmatter]]
 - defines:: [[openspec:task-lists#Writing the list appearance]]
 - defines:: [[openspec:task-lists#List appearance dialog]]
+- defines:: [[openspec:task-lists#Pages of icons]]
+- defines:: [[openspec:task-lists#Keyboard in the color and icon palettes]]
 - defines:: [[openspec:task-lists#Layout and grouping in the frontmatter]]
 - defines:: [[openspec:settings#Layout property names]]
 - defines:: [[openspec:settings#List property names]]
