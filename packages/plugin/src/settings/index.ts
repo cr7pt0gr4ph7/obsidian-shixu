@@ -7,6 +7,7 @@ import type { TaskViewSettings } from "@quiet-tasks/task-views/settings";
 import { DEFAULT_HINT_SETTINGS, type HintSettings } from "#obsidian-plugin/features/hints/state";
 import type { RailSort } from "@quiet-tasks/task-views/sidebarSort";
 import type { CalendarFeed } from "@quiet-tasks/calendar/feeds";
+import { DEFAULT_CALENDAR_REFRESH_INTERVAL, type CalendarRefreshInterval } from "#obsidian-plugin/calendar/refreshInterval";
 import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } from "#obsidian-plugin/features/planning/planning";
 import type { Retention } from "@quiet-tasks/task-store/history/file";
 import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, type DateChip } from "#obsidian-plugin/dateChips";
@@ -198,6 +199,8 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   streakReminder: boolean;
   /** Calendar feeds whose events the planning boards show (page "External calendars") */
   calendarFeeds: CalendarFeed[];
+  /** When the feeds are refreshed without the user asking for it */
+  calendarRefreshInterval: CalendarRefreshInterval;
   /** Keep feed addresses in Obsidian's secret storage instead of this settings file */
   storeFeedUrlsAsSecrets: boolean;
   /** Number of backups kept of this settings file (1 to 9); 0 for none */
@@ -405,6 +408,7 @@ export const DEFAULT_SETTINGS: QxSettings = {
   keepActivityLog: "30",
   activityLogFile: "",
   calendarFeeds: [],
+  calendarRefreshInterval: DEFAULT_CALENDAR_REFRESH_INTERVAL,
   storeFeedUrlsAsSecrets: false,
   settingsBackups: DEFAULT_SETTINGS_BACKUPS,
   showEvents: true,

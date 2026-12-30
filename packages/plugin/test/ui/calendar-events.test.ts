@@ -344,6 +344,96 @@ describe("calendar events", () => {
       expect(requestUrlMock.calls).toEqual([URL]);
     });
 
+    const INTERVAL = "Refresh interval";
+    const hidden = async (h: Harness) => {
+      for (const state of ["hidden", "visible"]) {
+        Object.defineProperty(document, "visibilityState", { configurable: true, get: () => state });
+        document.dispatchEvent(new Event("visibilitychange"));
+      }
+      await settle();
+    };
+
+    // @tg: verifies:: [[openspec:calendar-events#Refresh interval#Description follows the interval]]
+    it.each(["1.12.0", "1.13.0"])("offers the interval, which the description of Refresh calendars names, in Obsidian %s", async (version) => {
+      apiVersion.current = version;
+      const h = await withFeed();
+      const t = settingsTab(h, version === "1.13.0" ? openNativePage(h, "calendars") : undefined);
+      const desc = () => t.setting("Refresh calendars").querySelector(".setting-item-description")!;
+      const select = () => t.setting(INTERVAL).querySelector("select")!;
+      expect([...select().options].map((o) => o.text)).toEqual(["Manual", "At startup", "30 seconds", "1 min", "5 min", "15 min", "30 min", "1 hour", "2 hours", "3 hours", "6 hours", "12 hours", "24 hours"]);
+      expect(select().value).toBe("30m");
+      expect(text(desc())).toBe("Happens by itself when Obsidian starts and every 30 min while the view is open.");
+      expect(text(desc().querySelector("b"))).toBe("30 min");
+      await h.change(select(), "2h");
+      expect(h.saved.calendarRefreshInterval).toBe("2h");
+      expect(text(desc())).toContain("every 2 hours while");
+      expect(text(desc().querySelector("b"))).toBe("2 hours");
+      await h.change(select(), "startup");
+      expect(text(desc())).toBe("Happens by itself only when Obsidian starts.");
+      await h.change(select(), "manual");
+      expect(text(desc())).toBe("Never happens by itself.");
+    });
+
+    // @tg: verifies:: [[openspec:calendar-events#Refresh interval#Every 30 seconds]]
+    it("refreshes every 30 seconds, but not while a refresh is still running", async () => {
+      let answer: (() => void) | null = null;
+      let slow = false;
+      const h = await withFeed({
+        settings: { calendarRefreshInterval: "30s" },
+        responses: { [URL]: () => (slow ? new Promise((r) => (answer = () => r({ status: 200, text: TEAM }))) : { status: 200, text: TEAM }) },
+      });
+      requestUrlMock.calls.length = 0;
+      await h.advance(20_000);
+      expect(requestUrlMock.calls).toEqual([]);
+      await h.advance(15_000);
+      expect(requestUrlMock.calls).toHaveLength(1);
+      await h.advance(60_000);
+      expect(requestUrlMock.calls).toHaveLength(3);
+      slow = true;
+      await h.advance(90_000);
+      expect(requestUrlMock.calls).toHaveLength(4);
+      slow = false;
+      answer!();
+      await h.advance(5_000);
+      expect(requestUrlMock.calls).toHaveLength(5);
+    });
+
+    // @tg: verifies:: [[openspec:calendar-events#Refresh interval#Only at startup]]
+    it("refreshes only once with At startup", async () => {
+      const h = await withFeed({ settings: { calendarRefreshInterval: "startup" } });
+      expect(requestUrlMock.calls).toEqual([URL]);
+      await h.advance(3 * 60 * 60 * 1000);
+      await hidden(h);
+      expect(requestUrlMock.calls).toEqual([URL]);
+    });
+
+    // @tg: verifies:: [[openspec:calendar-events#Refresh interval#Manual]]
+    it("refreshes only when asked with Manual, and shows the events of the last refresh", async () => {
+      const h = await withFeed();
+      await h.change(settingsTab(h).setting(INTERVAL).querySelector("select")!, "manual");
+      requestUrlMock.calls.length = 0;
+      await h.restart();
+      await settle();
+      await h.advance(3 * 60 * 60 * 1000);
+      await hidden(h);
+      expect(requestUrlMock.calls).toEqual([]);
+      await show(h, "Schedule");
+      expect(eventTitles(h)).toContain("Standup");
+      await h.click(settingsTab(h).setting("Refresh calendars").querySelector("button")!);
+      expect(requestUrlMock.calls).toEqual([URL]);
+    });
+
+    it("applies a changed interval at once, and reads an unknown saved one as 30 min", async () => {
+      const h = await withFeed({ settings: { calendarRefreshInterval: "7m" as never } });
+      expect(h.settings.calendarRefreshInterval).toBe("30m");
+      requestUrlMock.calls.length = 0;
+      await h.advance(6 * 60 * 1000);
+      expect(requestUrlMock.calls).toEqual([]);
+      await h.change(settingsTab(h).setting(INTERVAL).querySelector("select")!, "5m");
+      await h.advance(5_000);
+      expect(requestUrlMock.calls).toEqual([URL]);
+    });
+
     // @tg: verifies:: [[openspec:calendar-events#Refreshing feeds#Board shown first]]
     it("shows the tasks at once and the events when they are ready", async () => {
       let answer!: () => void;

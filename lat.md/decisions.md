@@ -5279,10 +5279,12 @@ ical.js treats an unregistered zone as floating, so the plugin converts named zo
 
 ## Refresh without background work
 
-Feeds refresh at start, every 30 minutes while a Quiet Tasks view is open, when the window becomes visible after more than 30 minutes, by command and when a vault `.ics` file changes; only a refresh the user asked for shows a notice.
+Feeds refresh at start, at the chosen interval while a Quiet Tasks view is open or on return to the window, by command and when a vault `.ics` file changes; only a refresh the user asked for shows a notice.
 
 - motivated_by:: [[constraints#No background execution on phones]] {weight: primary}
 - motivated_by:: [[constraints#Obsidian notices are short-lived]] {weight: secondary}
+
+The interval is a setting since 2026-12-30, asked for by the user: 30 minutes by default, 30 seconds to 24 hours, or no refresh except at start or by hand. A check every 5 seconds compares the age of the last refresh with the setting, so a changed or synced setting needs no new timer, and no refresh starts while a slow one is running. Vault files are read on every change with any choice, since that needs no network.
 
 ## Swipes follow the pointer, not the width
 

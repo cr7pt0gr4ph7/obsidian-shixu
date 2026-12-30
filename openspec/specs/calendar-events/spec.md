@@ -11,7 +11,7 @@ Defines the calendar feeds a user adds in the settings (iCalendar addresses or `
 The settings SHALL have the page "External calendars", with a description. Its link SHALL show how many
 calendars there are, also without any ("0 calendars"). The page SHALL list the calendar feeds, one row per feed, with a "Name", a "Source", a color, an "Enabled" toggle
 and a control to delete the feed. The page's description SHALL have a button "Add calendar"; the feeds SHALL follow it in the
-same box, and after them "Refresh calendars" and "Keep addresses out of the settings file". A feed's color SHALL be chosen with
+same box, and after them "Refresh calendars", "Refresh interval" and "Keep addresses out of the settings file". A feed's color SHALL be chosen with
 the same color picker as a list's color; a new feed SHALL get a color no other feed uses. The description
 SHALL say what a feed is; without feeds, the list SHALL say that there are none. Changes SHALL be saved immediately and SHALL update an
 open view. Deleting a feed SHALL ask for confirmation and SHALL remove its events and its cache.
@@ -76,8 +76,8 @@ still be saved.
 
 ### Requirement: Refreshing feeds
 
-The plugin SHALL refresh every enabled feed when it starts, every 30 minutes while a Quiet Tasks view is
-open, when the window becomes visible again and the last refresh is more than 30 minutes old, and
+The plugin SHALL refresh every enabled feed when it starts, at the refresh interval while a Quiet Tasks view is
+open, when the window becomes visible again and the last refresh is older than the interval (see "Refresh interval"), and
 when the user runs the command "Refresh calendars" or clicks "Refresh" on the settings page "External calendars".
 A feed from a vault file SHALL be read again when the file changes. A refresh SHALL NOT delay the
 first display of a board.
@@ -93,13 +93,51 @@ first display of a board.
 - **THEN** the event appears without a manual refresh
 
 #### Scenario: Back after a pause
-- **GIVEN** the feeds were refreshed 45 minutes ago and Obsidian was in the background since
+- **GIVEN** "Refresh interval" is "30 min", and the feeds were refreshed 45 minutes ago and Obsidian was in the background since
 - **WHEN** the user returns to Obsidian with the Quiet Tasks view open
 - **THEN** the feeds are refreshed
 
 #### Scenario: Board shown first
 - **WHEN** the Quiet Tasks view opens on "My day" while feeds are being fetched
 - **THEN** the tasks are shown at once, and the events appear when they are ready
+
+### Requirement: Refresh interval
+
+The settings page "External calendars" SHALL offer "Refresh interval" below "Refresh calendars", with the choices "Manual",
+"At startup", "30 seconds", "1 min", "5 min", "15 min", "30 min" (the default), "1 hour", "2 hours", "3 hours", "6 hours",
+"12 hours" and "24 hours". With "Manual" the plugin SHALL refresh the feeds only when the user asks for it, with "At startup"
+also when it starts, and with a time also at this interval while a Quiet Tasks view is open. A refresh SHALL NOT start
+at the interval while another is still running. A changed interval SHALL apply at once. Whatever the choice, a new feed
+SHALL be checked (see "Checking a new feed") and a feed from a vault file SHALL be read again when the file changes. A saved
+value that is none of the choices SHALL be read as "30 min".
+
+The description of "Refresh calendars" SHALL say when the feeds are refreshed with the chosen interval, with a time in bold,
+and SHALL follow a change at once.
+
+#### Scenario: Description follows the interval
+- **GIVEN** a new installation
+- **THEN** "Refresh calendars" says "Happens by itself when Obsidian starts and every **30 min** while the view is open."
+- **WHEN** the user sets "Refresh interval" to "2 hours"
+- **THEN** it says "every **2 hours**" instead
+- **WHEN** the user sets it to "At startup"
+- **THEN** it says "Happens by itself only when Obsidian starts."
+
+#### Scenario: Every 30 seconds
+- **GIVEN** "Refresh interval" is "30 seconds" and the Quiet Tasks view is open
+- **WHEN** 30 seconds have passed since the last refresh
+- **THEN** the feeds are refreshed
+
+#### Scenario: Only at startup
+- **GIVEN** "Refresh interval" is "At startup"
+- **WHEN** Obsidian starts and stays open for a day
+- **THEN** the feeds are refreshed once
+
+#### Scenario: Manual
+- **GIVEN** "Refresh interval" is "Manual"
+- **WHEN** Obsidian starts, stays open for a day and is brought back from the background
+- **THEN** no feed is refreshed, and the boards show the events of the last refresh
+- **WHEN** the user clicks "Refresh"
+- **THEN** the feeds are refreshed
 
 ### Requirement: Event cache
 

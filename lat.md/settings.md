@@ -166,14 +166,17 @@ The match field suggests the tasks' tags and their parent tags while typing. Rul
 
 ### External calendars
 
-The settings page "External calendars", whose link shows how many there are: a row per [[data-model#Calendar feed]] with status, name, host or path, "Change", color and "Enabled", then "Refresh calendars" and the "Keep addresses out of the settings file" toggle.
+The settings page "External calendars", whose link shows how many there are: a row per [[data-model#Calendar feed]] with its status and controls, then "Refresh calendars", "Refresh interval" and the "Keep addresses out of the settings file" toggle.
 
-"Add calendar" opens a dialog that checks the source and suggests vault `.ics` files.
+"Refresh interval" (`calendarRefreshInterval`, "30 min" by default) chooses when feeds refresh by themselves: never ("Manual"), "At startup", or also every 30 seconds to 24 hours ([[packages/plugin/src/calendar/refreshInterval.ts#CALENDAR_REFRESH_INTERVALS]]). The description of "Refresh calendars" names the choice, so a change draws the page again. See [[decisions#Refresh without background work]].
+
+A row shows the calendar's status, name, host or path, "Change", color and "Enabled". "Add calendar" opens a dialog that checks the source and suggests vault `.ics` files.
 
 A new or changed source is fetched once and the row shows "42 events · Updated 10:00" or the error; an address the device has no secret for reads "Enter the address on this device". Deleting a feed asks first and removes its secret and its cache file. Code: `calendarDefinitions` in [[packages/plugin/src/settings/view.ts#QxSettingTab]], the dialog [[packages/plugin/src/view/modals/calendarFeed.ts#CalendarFeedModal]].
 
 - defines:: [[openspec:calendar-events#Calendar feeds]]
 - defines:: [[openspec:calendar-events#Checking a new feed]]
+- defines:: [[openspec:calendar-events#Refresh interval]]
 - defines:: [[openspec:calendar-events#Feed URLs as secrets]]
 - defines:: [[openspec:calendar-events#Feed URLs stay private]]
 

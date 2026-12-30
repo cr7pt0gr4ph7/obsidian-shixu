@@ -35,6 +35,7 @@ import { groupDescription, renderSettingPages } from "./compat";
 import { dateChipPages } from "./chips";
 import { setStableSuggestPopups } from "@quiet-tasks/ui-obsidian/suggest/placement";
 import { html } from "#obsidian-plugin/utilities/html-fragments";
+import { CALENDAR_REFRESH_INTERVALS, refreshIntervalLabel, refreshIntervalMs } from "#obsidian-plugin/calendar/refreshInterval";
 import { tabIndentsHere } from "#obsidian-plugin/view/inlineKeys";
 import {
   BREAK_MINUTES_RANGE,
@@ -168,6 +169,8 @@ export class QxSettingTab extends PluginSettingTab {
     whatNowManualOrder: () => this.plugin.store.trigger("update"),
     // Open views attach or drop their row swipes when they see the change (see `Body.svelte`)
     swipeActions: () => this.plugin.store.trigger("update"),
+    // The description of "Refresh calendars" names the interval
+    calendarRefreshInterval: () => this.refresh(),
     // The usage hint about it is not needed any more
     tabIndents: () => this.plugin.hints.events.trigger("keys.tabIndents", { on: tabIndentsHere(this.plugin.settings) }),
   };
@@ -1946,6 +1949,12 @@ export class QxSettingTab extends PluginSettingTab {
       },
     });
 
+    const interval = this.plugin.settings.calendarRefreshInterval;
+    const refreshDesc =
+      refreshIntervalMs(interval) !== null
+        ? trHtml("settings.calendarRefreshEvery", { interval: refreshIntervalLabel(interval) })
+        : trHtml(interval === "manual" ? "settings.calendarRefreshManual" : "settings.calendarRefreshStartup");
+
     return [
       {
         type: "group",
@@ -1988,7 +1997,7 @@ export class QxSettingTab extends PluginSettingTab {
           {
             id: "refreshCalendars",
             name: tr("calendar.refreshName"),
-            desc: tr("calendar.refreshDesc"),
+            desc: refreshDesc,
             render: (setting) =>
               void setting.addButton((button) =>
                 button
@@ -1996,6 +2005,16 @@ export class QxSettingTab extends PluginSettingTab {
                   .setIcon("refresh-cw")
                   .onClick(() => void this.plugin.refreshCalendars(true))
               ),
+          },
+          {
+            name: tr("calendar.intervalName"),
+            desc: trHtml("settings.calendarIntervalDesc"),
+            control: {
+              type: "dropdown",
+              key: "calendarRefreshInterval",
+              defaultValue: DEFAULT_SETTINGS.calendarRefreshInterval,
+              options: Object.fromEntries(CALENDAR_REFRESH_INTERVALS.map((i) => [i, refreshIntervalLabel(i)])),
+            },
           },
           {
             id: "storeFeedUrlsAsSecrets",
