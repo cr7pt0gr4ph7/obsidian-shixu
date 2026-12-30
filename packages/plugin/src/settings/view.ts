@@ -364,6 +364,16 @@ export class QxSettingTab extends PluginSettingTab {
             },
           },
           {
+            name: tr("settings.weekStartsOn"),
+            desc: trHtml("settings.weekStartsOnDesc"),
+            control: {
+              type: "dropdown",
+              key: "weekStartsOn",
+              defaultValue: "monday",
+              options: Object.fromEntries(WEEKDAYS.map((day, i) => [day, tr("settings.weekdays", { returnObjects: true })[i]])),
+            },
+          },
+          {
             name: tr("settings.autoPostponeOverdueTasks"),
             desc: tr("settings.autoPostponeDesc"),
             control: { type: "toggle", key: "autoPostpone" },
@@ -373,16 +383,6 @@ export class QxSettingTab extends PluginSettingTab {
             name: tr("settings.deadlineWarnDays"),
             desc: tr("settings.deadlineWarnDaysDesc"),
             render: (setting) => this.addDaysField(setting, "deadlineWarnDays", 30, "qx-deadline-warn-days"),
-          },
-          {
-            name: tr("settings.weekStartsOn"),
-            desc: trHtml("settings.weekStartsOnDesc"),
-            control: {
-              type: "dropdown",
-              key: "weekStartsOn",
-              defaultValue: "monday",
-              options: Object.fromEntries(WEEKDAYS.map((day, i) => [day, tr("settings.weekdays", { returnObjects: true })[i]])),
-            },
           },
           this.dialogsPage(),
           this.hintDefinition(),

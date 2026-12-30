@@ -104,9 +104,9 @@ describe("settings", () => {
       expect(section(t.el, "General")).toEqual([
         "Language",
         "Default view",
+        "Week starts on",
         "Move overdue tasks to today",
         "Warn before a deadline",
-        "Week starts on",
         "One-time questions",
         "Usage hints",
       ]);

@@ -11,9 +11,8 @@ interface language.
 ### Requirement: General settings
 
 The settings tab SHALL offer under "General", in this order: "Language" (the interface language, see localization),
-"Default view" (the section shown when the view opens),
-"Move overdue tasks to today" (on by default), "Warn before a deadline" (see "Deadline warning setting"), "Week starts
-on" (see "Week start setting"), "One-time questions" (see "One-time questions page") and "Usage hints" (see "Usage hint settings"). Changes SHALL be saved immediately. The
+"Default view" (the section shown when the view opens), "Week starts on" (see "Week start setting"),
+"Move overdue tasks to today" (on by default), "Warn before a deadline" (see "Deadline warning setting"), "One-time questions" (see "One-time questions page") and "Usage hints" (see "Usage hint settings"). Changes SHALL be saved immediately. The
 sort order SHALL NOT be offered here, since the view's header offers it (see main-view, "Sort mode").
 
 #### Scenario: Change the default view
@@ -22,7 +21,7 @@ sort order SHALL NOT be offered here, since the view's header offers it (see mai
 
 #### Scenario: General section
 - **WHEN** the user opens the plugin's settings tab
-- **THEN** "General" offers "Language", "Default view", "Move overdue tasks to today", "Warn before a deadline", "Week starts on", "One-time questions" and "Usage hints"
+- **THEN** "General" offers "Language", "Default view", "Week starts on", "Move overdue tasks to today", "Warn before a deadline", "One-time questions" and "Usage hints"
 
 #### Scenario: Toggle defaults
 - **GIVEN** a new installation
@@ -68,7 +67,7 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 
 ### Requirement: Week start setting
 
-"General" SHALL offer, before "One-time questions", the selector "Week starts on" with the seven weekdays from Monday to Sunday;
+"General" SHALL offer, after "Default view", the selector "Week starts on" with the seven weekdays from Monday to Sunday;
 "Monday" is the default. The chosen day SHALL be the first day of the week for `startofweek` and `endofweek` in template
 expressions (see template-expressions "Start and end functions"). The description SHALL say that boards and statistics
 always show weeks from Monday to Sunday, which the setting does not change. A saved value that is no weekday SHALL be read
