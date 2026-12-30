@@ -149,10 +149,17 @@ export async function setTaskGrouping(ctx: QxViewContext, g: TaskGrouping) {
   ctx.render();
 }
 
-/** The "Groups" button: the next grouping of the task rows */
+/** The notice of the last click on "Groups": the next click replaces it, so quick clicks don't pile up notices */
+let groupingNotice: Notice | null = null;
+
+/** The "Groups" button: the next grouping of the task rows, named in a notice since the button looks the same in every mode */
 // @tg: implements:: [[openspec:list-boards#Groups button]]
+// @tg: implements:: [[decisions#Notice names the grouping after a click]]
 export async function cycleTaskGrouping(ctx: QxViewContext) {
-  await setTaskGrouping(ctx, TASK_GROUPINGS[(TASK_GROUPINGS.indexOf(ctx.taskGrouping()) + 1) % TASK_GROUPINGS.length]);
+  const next = TASK_GROUPINGS[(TASK_GROUPINGS.indexOf(ctx.taskGrouping()) + 1) % TASK_GROUPINGS.length];
+  await setTaskGrouping(ctx, next);
+  groupingNotice?.hide();
+  groupingNotice = new Notice(tr("view.switchedToGrouping", { mode: taskGroupingLabel(next) }));
 }
 
 /** The groupings of the task rows, ticked at the current one, with `separateNone` a separator after "No grouping": in the menu of the "Groups" button and in the phone's `⋯` menu */

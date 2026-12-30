@@ -459,7 +459,8 @@ The header SHALL show a "Groups" button in "All", single lists, "Unscheduled" an
 in the planning boards "My day", "My week" and "My month" (see the planning-boards spec), with
 Lucide's `group` icon in every mode. A click SHALL go to the next of the modes "No grouping", "Group by context", "Group
 by list" and "Group by grouping rules", and from the last back to the first. The button SHALL be shown as active unless
-"No grouping" is chosen, and its tooltip SHALL name the mode. Its menu (see main-view "Header mode menus") and the mobile
+"No grouping" is chosen, and its tooltip SHALL name the mode. After a click, a notice SHALL name the new mode, such as
+"Switched to 'No grouping'", and replace the notice of the click before; choosing a mode in a menu SHALL show no notice. Its menu (see main-view "Header mode menus") and the mobile
 "⋯" menu SHALL offer the four modes, each with an icon of its own and the current one ticked; the button's menu also has
 "Edit rules". The choice SHALL apply to all
 boards and be saved (`groupTasks`: `none`, `context`, `list` or `rules`); "No grouping" is the default. The on/off choice
@@ -473,6 +474,15 @@ saved by earlier versions SHALL be read as "Group by grouping rules" (on) or "No
 - **THEN** the header "Work" is shown above the task, also after a restart
 - **WHEN** the user clicks "Groups" once more
 - **THEN** no group headers are shown and the button is not shown as active
+
+#### Scenario: Notice after a click
+- **GIVEN** "Group by list" is chosen
+- **WHEN** the user clicks "Groups" twice
+- **THEN** the notice "Switched to 'Group by grouping rules'" is replaced by "Switched to 'No grouping'"
+
+#### Scenario: No notice from the menu
+- **WHEN** the user chooses "Group by list" in the menu of "Groups"
+- **THEN** the grouping changes without a notice
 
 #### Scenario: Choice of an earlier version
 - **GIVEN** the settings saved by an earlier version hold `groupTasks: true`

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/list-boards/spec.md
+import { Notice } from "obsidian";
 import { describe, expect, it } from "vitest";
 import type { Harness } from "./harness";
 import { setup, text } from "./harness";
@@ -698,6 +699,24 @@ describe("list boards", () => {
       expect(heads()).toEqual([]);
       expect(h.saved.groupTasks).toBe("none");
       expect(btn().classList.contains("is-active-btn")).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Groups button#Notice after a click]]
+    it("names the new grouping in a notice that replaces the one before", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: { ...ALL, groupTasks: "list" } });
+      await h.click(h.button("Groups"));
+      await h.click(h.button("Groups"));
+      expect(h.notices).toEqual(["Switched to 'Group by grouping rules'", "Switched to 'No grouping'"]);
+      expect(Notice.instances.map((n) => n.hidden)).toEqual([true, false]);
+    });
+
+    // @tg: verifies:: [[openspec:list-boards#Groups button#No notice from the menu]]
+    it("shows no notice for a grouping chosen in the menu", async () => {
+      const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
+      await h.contextmenu(h.button("Groups"));
+      await h.chooseMenu("Group by list");
+      expect(h.saved.groupTasks).toBe("list");
+      expect(h.notices).toEqual([]);
     });
 
     // @tg: verifies:: [[openspec:list-boards#Groups button#Choice of an earlier version]]
