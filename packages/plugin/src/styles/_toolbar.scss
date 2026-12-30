@@ -630,6 +630,24 @@
     flex-wrap: nowrap !important;
     width: max-content !important;
     max-width: none !important;
+    // As wide as without the focus. Not set as `width`, which would start its transition
+    .qx-search-wrap {
+      flex-shrink: 0;
+      max-width: 176px;
+    }
+  }
+  // No room for the wider search box (fitLayout()): while it is focused, it takes the place of the row toggles
+  // instead of pushing the right side of the header onto a second line
+  // @tg: implements:: [[openspec:main-view#Focused search box]]
+  &.qx-search-tight:not(.qx-header-measure) .qx-header-right:has(> .qx-search-wrap:focus-within) {
+    flex: 1 1 auto;
+    > .qx-search-wrap {
+      flex: 1 1 auto;
+      width: 176px;
+    }
+    > .qx-view-toggles {
+      display: none;
+    }
   }
   // "Hide completed", tags, lists and dates: icon buttons next to the search box
   .qx-view-toggles {

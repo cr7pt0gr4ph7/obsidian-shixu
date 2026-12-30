@@ -389,7 +389,10 @@ The header never wraps: it collapses controls step by step at breakpoints, the w
 
 The steps, in order: "Report", sort, "Groups", "Undo", "Batch" and "What now?" show only their icon; the day span buttons read "1", "3", "7"; `⋯` appears with the full overflow menu while everything but the search box, date navigation, day spans, layout switch, the "What now?" icon and `+` leaves the header; the header becomes the phone header (see [[view#Phone layout]]). Each step is a class on `.qx-header`, so the breakpoints are measured synchronously, with `.qx-header-measure` laying the header out on one line at its natural width; the short day span labels come from `data-short` in CSS so the buttons' text stays the full label.
 
+The breakpoints leave out that the search box gets wider while it is focused. When the chosen step has no room for that, `fitLayout` sets `qx-search-tight` on the header, and the focused box then takes the place of the row toggles instead of wrapping the header, see [[decisions#Focused search box replaces the row toggles]].
+
 - defines:: [[openspec:main-view#Header stays on one line]]
+- defines:: [[openspec:main-view#Focused search box]]
 
 ## Task row
 

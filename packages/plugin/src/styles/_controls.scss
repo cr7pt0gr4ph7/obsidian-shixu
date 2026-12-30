@@ -133,6 +133,7 @@
   &:focus-within {
     border-color: var(--qx-primary);
     background: var(--qx-card);
+    // The growth is SEARCH_GROWTH in src/view/header/fit.ts; a header without room for it is `.qx-search-tight`
     width: 224px;
   }
   @include phone {

@@ -30,10 +30,20 @@ export const NARROW_VIEW_CLASS = "qx-narrow-view";
 /** Class on `.qx-header` while `measureHeader()` lays it out on one line at its natural width */
 export const HEADER_MEASURE_CLASS = "qx-header-measure";
 
+/** How much wider the search box gets while it is focused: the difference of its two widths in _controls.scss */
+export const SEARCH_GROWTH = 48;
+
+/**
+ * Class on `.qx-header` while it fits on one line, but would not with `SEARCH_GROWTH` more: the focused search box
+ * then takes the place of the row toggles next to it instead of getting wider
+ */
+export const SEARCH_TIGHT_CLASS = "qx-search-tight";
+
 /**
  * The header's breakpoints: the width it needs on one line with no collapse step, with the first step, and so
  * on up to the last step before the phone header (which always fits). Measured with wrapping turned off, so
- * the header's own layout plays no part; measure again whenever its content changes, not when its width does.
+ * the header's own layout plays no part, and with the search box as wide as without the focus; measure again
+ * whenever its content changes, not when its width does.
  */
 export function measureHeader(el: HTMLElement): number[] {
   const kept = HEADER_COMPACT_CLASSES.filter((c) => el.classList.contains(c));
@@ -87,7 +97,10 @@ export function widthBesideRail(root: HTMLElement, railWidth: number): number {
  * is the phone header and the view is at most `PHONE_MAX_WIDTH` wide. In such a view the header is also the phone header
  * when the board would get less than `BOARD_MIN_WIDTH`: short headers ("Statistics") fit beside the sidebar when the board
  * no longer does, and only the phone header has the button that opens the drawer.
+ *
+ * Also sets `SEARCH_TIGHT_CLASS` on `header` when the chosen level leaves too little room for the focused search box.
  */
+// @tg: implements:: [[openspec:main-view#Focused search box]]
 // @tg: implements:: [[openspec:mobile#Phone layout]] {reviewed: "fp:e3b276ff24d1"}
 export function fitLayout(root: HTMLElement, header: HTMLElement, breakpoints: readonly number[], railWidth: number, phoneWindow: boolean): { level: number; drawer: boolean } {
   const width = widthBesideRail(root, railWidth);
@@ -95,6 +108,7 @@ export function fitLayout(root: HTMLElement, header: HTMLElement, breakpoints: r
   const level = phoneWindow || (narrow && width < BOARD_MIN_WIDTH) ? HEADER_COMPACT_CLASSES.length : headerLevel(breakpoints, width);
   const drawer = phoneWindow || (level === HEADER_COMPACT_CLASSES.length && narrow);
   applyHeaderLevel(header, level);
+  header.classList.toggle(SEARCH_TIGHT_CLASS, level < HEADER_COMPACT_CLASSES.length && width < breakpoints[level] + SEARCH_GROWTH);
   root.classList.toggle(RAIL_DRAWER_CLASS, drawer);
   markNarrowView(root);
   return { level, drawer };
