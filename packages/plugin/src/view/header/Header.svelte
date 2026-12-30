@@ -416,7 +416,7 @@
       {/if}
       {#if info.hasBatch}
         {@render iconBtn(
-          "qx-btn qx-collapsible" + (ctx.batchMode ? " is-active-btn" : ""),
+          "qx-btn qx-collapsible" + (ctx.batchMode ? " is-active-btn qx-exit-batch-btn" : ""),
           "check-square",
           ctx.batchMode ? tr("view.exitBatch") : tr("view.batch"),
           () => toggleBatchMode(ctx),

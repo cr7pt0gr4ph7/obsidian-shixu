@@ -6,14 +6,15 @@ export const PHONE_MAX_WIDTH = 760;
 
 /**
  * Classes set on `.qx-header`, one per collapse step, in the order they are applied:
- * 1. "Report", sort, "Groups", "Undo" and "Batch" buttons show only their icon,
+ * 1. "Report", sort, "Groups", "Undo" and "Batch" buttons show only their icon; "Exit batch" keeps its label,
  * 2. the day span buttons read "1", "3", "7",
- * 3. the `⋯` button appears and takes over everything but the search box, the date navigation, the day spans
+ * 3. "Exit batch" shows only its icon too; saves nothing outside batch mode, so it is never picked then,
+ * 4. the `⋯` button appears and takes over everything but the search box, the date navigation, the day spans
  *    and the layout switch,
- * 4. the phone header: a single row with menu, search and `⋯` buttons.
+ * 5. the phone header: a single row with menu, search and `⋯` buttons.
  * Step n keeps the classes of all steps before it.
  */
-export const HEADER_COMPACT_CLASSES = ["qx-cmp-btns", "qx-cmp-span", "qx-cmp-more", "qx-cmp-phone"] as const;
+export const HEADER_COMPACT_CLASSES = ["qx-cmp-btns", "qx-cmp-span", "qx-cmp-exit", "qx-cmp-more", "qx-cmp-phone"] as const;
 
 /** Class on `.qx-root` while the sidebar is a drawer */
 export const RAIL_DRAWER_CLASS = "qx-rail-drawer";

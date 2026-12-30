@@ -235,7 +235,8 @@ the search box SHALL lie over the board.
 
 Outside the phone layout the header SHALL stay on one line by collapsing controls, in this order,
 as far as needed: first the "Report", sort, "Groups", "Undo", "Batch" and "What now?" buttons show only their icon, then
-the day span buttons read "1", "3" and "7", then the `⋯` button appears with the full menu of
+the day span buttons read "1", "3" and "7", then in batch mode the "Exit batch" button, which keeps its label
+through the steps before, shows only its icon, then the `⋯` button appears with the full menu of
 mobile "Mobile overflow menu" while "Report", sort, "Batch", "Groups", the "Hide completed", tags,
 lists, dates and events buttons, "Completed only" and "Undo" leave the header and only the
 search box, the date navigation, the day span buttons, the layout switch, the icon-only "What now?"
@@ -252,8 +253,14 @@ their tooltip.
 - **GIVEN** "My day" is shown in a pane too narrow for the header even with icon-only "Report", sort, "Groups", "Undo" and "Batch" buttons
 - **THEN** the day span buttons read "1", "3" and "7"
 
+#### Scenario: Exit batch keeps its label
+- **GIVEN** "My day" is shown in batch mode, in a pane too narrow for the header's full labels
+- **THEN** "Exit batch" shows its icon and label, while "Report", the sort button, "Groups", "Undo" and "What now?" show only their icons
+- **WHEN** the pane becomes too narrow for that label even with the day span buttons reading "1", "3" and "7"
+- **THEN** "Exit batch" shows only its icon, with the tooltip "Exit batch (Esc)"
+
 #### Scenario: Menu button before the phone header
-- **GIVEN** "My day" is shown in a pane too narrow for the header even with the first two steps, but wide enough for its search box, date navigation and day spans
+- **GIVEN** "My day" is shown in a pane too narrow for the header even with icon-only buttons and short day spans, but wide enough for its search box, date navigation and day spans
 - **THEN** the header shows ‹, "Today", ›, the day span buttons, the search box, `⋯`, the "What now?" icon and `+`, and no "Report", sort, "Batch", "Groups", "Hide completed", tags, lists, dates, events or "Undo"
 - **WHEN** the user opens `⋯`
 - **THEN** it offers the same entries as on a phone, including the date navigation and the day spans

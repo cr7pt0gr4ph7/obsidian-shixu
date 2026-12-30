@@ -239,8 +239,8 @@ describe("main view", () => {
     it("shows ⋯ and keeps search, date navigation and day spans in the collapse step before the phone header", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1000 });
       await h.click(h.$(".qx-circle", h.row("a"))!);
-      // what fitLayout() sets when the header's third breakpoint doesn't fit but its fourth does (jsdom has no layout)
-      h.header.classList.add("qx-cmp-btns", "qx-cmp-span", "qx-cmp-more");
+      // what fitLayout() sets when the header's fourth breakpoint doesn't fit but its fifth does (jsdom has no layout)
+      h.header.classList.add("qx-cmp-btns", "qx-cmp-span", "qx-cmp-exit", "qx-cmp-more");
       const shown = (el: Element | null) => !!el && css(el).display !== "none";
       const navTexts = h.$$(".qx-nav > button", h.header).filter(shown).map((b) => text(b));
       expect(navTexts).toEqual(["‹", "Today", "›", "List"]);
@@ -295,6 +295,29 @@ describe("main view", () => {
         expect(css(h.$(".qx-btn-label", btn)!).display, sel).toBe("none");
       }
       expect(h.$(".qx-undo-btn", h.header)!.getAttribute("aria-label")).toBe("Undo (Ctrl+Z)");
+    });
+
+    // @tg: verifies:: [[openspec:main-view#Header stays on one line#Exit batch keeps its label]]
+    it("keeps the label of Exit batch until its own collapse step", async () => {
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1000 });
+      const button = (label: string) => h.$$(".qx-nav > button", h.header).find((b) => text(b) === label)!;
+      const labelled = (b: HTMLElement) => css(h.$(".qx-btn-label", b)!).display !== "none";
+      // what fitLayout() sets when a narrower breakpoint fits (jsdom has no layout)
+      h.header.classList.add("qx-cmp-btns", "qx-cmp-span");
+      expect(labelled(button("Batch"))).toBe(false);
+      await h.click(button("Batch"));
+      h.header.classList.add("qx-cmp-btns", "qx-cmp-span");
+      const exit = button("Exit batch");
+      expect(labelled(exit)).toBe(true);
+      expect(labelled(button("Groups"))).toBe(false);
+      h.header.classList.add("qx-cmp-exit");
+      expect(css(exit).display).not.toBe("none");
+      expect(labelled(exit)).toBe(false);
+      expect(exit.getAttribute("aria-label")).toBe("Exit batch (Esc)");
+      // "Batch" collapses with the others again
+      await h.click(exit);
+      h.header.classList.add("qx-cmp-btns");
+      expect(labelled(button("Batch"))).toBe(false);
     });
 
     // @tg: verifies:: [[openspec:main-view#Header]]

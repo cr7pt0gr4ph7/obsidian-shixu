@@ -135,7 +135,7 @@ describe("mobile", () => {
     it("shows the phone header and the drawer in a wide window when the header and sidebar are switched", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1000 });
       // what fitLayout() sets for a narrow view (jsdom has no layout to measure)
-      h.header.classList.add("qx-cmp-btns", "qx-cmp-span", "qx-cmp-more", "qx-cmp-phone");
+      h.header.classList.add("qx-cmp-btns", "qx-cmp-span", "qx-cmp-exit", "qx-cmp-more", "qx-cmp-phone");
       h.ctx.contentEl.classList.add("qx-rail-drawer");
       expect(css(h.header).flexWrap).toBe("nowrap");
       for (const sel of [".qx-mobile-menu-btn", ".qx-mobile-search-btn", ".qx-mobile-more-btn"]) expect(shown(h.$(sel, h.header))).toBe(true);
@@ -149,7 +149,7 @@ describe("mobile", () => {
     // @tg: verifies:: [[openspec:mobile#Phone layout#Phone header beside the sidebar]]
     it("keeps the sidebar and hides the menu button when only the header is switched", async () => {
       const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-05" }, width: 1000 });
-      h.header.classList.add("qx-cmp-btns", "qx-cmp-span", "qx-cmp-more", "qx-cmp-phone");
+      h.header.classList.add("qx-cmp-btns", "qx-cmp-span", "qx-cmp-exit", "qx-cmp-more", "qx-cmp-phone");
       expect(shown(h.$(".qx-mobile-search-btn", h.header))).toBe(true);
       expect(shown(h.$(".qx-mobile-menu-btn", h.header))).toBe(false);
       expect(css(h.$(".qx-rail")!).position).not.toBe("absolute");
@@ -184,7 +184,7 @@ describe("mobile", () => {
   describe("narrow view in a wide window", () => {
     /** What fitLayout() sets for a view 320 pixels wide (jsdom has no layout to measure) */
     function narrow(h: Harness) {
-      h.header.classList.add("qx-cmp-btns", "qx-cmp-span", "qx-cmp-more", "qx-cmp-phone");
+      h.header.classList.add("qx-cmp-btns", "qx-cmp-span", "qx-cmp-exit", "qx-cmp-more", "qx-cmp-phone");
       h.ctx.contentEl.classList.add("qx-rail-drawer");
       h.ctx.contentEl.parentElement!.classList.add("qx-narrow-view");
     }
