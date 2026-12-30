@@ -1449,6 +1449,36 @@ A committed manifest in the package and a second one at the root: two copies to 
 
 </option>
 
+## Build steps at the same time, with TypeScript 7
+
+`npm run build` runs one `tsc -b` for the plain packages, `svelte-check` for those with Svelte components and the bundlers at the same time, with the native compiler of TypeScript 7. A faster build was asked for by the user.
+
+- motivated_by:: [[decisions#One npm workspace for all packages]] {weight: primary, note: "every package was checked on its own, one after the other"}
+
+`tools/build.mjs` reads the scripts `check` and `bundle` of every package, so a new package needs no entry of its own. It starts the commands without npm. All packages whose `check` starts with `tsc -b` share one run, because two would write the same declarations. A failed check does not stop the bundlers, but the build still fails.
+
+With project references, `tsc -b` reads each package once and passes its declarations on to the packages that use it; it skips a package that has not changed. The packages still export their TypeScript source, so nothing has to be built before the editor, the tests or a bundler can use them. No package is published to npm.
+
+`svelte-check` reads Svelte files in TypeScript 7 through `@sveltejs/ts-content-mapper`, listed under `contentMappers` in the `tsconfig.json`. A package with it, or one whose tests import a component, has no `references`, so its check does not wait for `tsc -b`. The plugin has `"type": "module"` like the packages, because the mapper refuses components of a package with another module format.
+
+<option outcome="rejected">
+
+TypeScript 5 with project references and `svelte-check --incremental`: checking the plugin alone still takes over ten seconds without a cache, as in every CI run.
+
+</option>
+
+<consequence kind="risk">
+
+`svelte-check` calls its support for TypeScript 7 experimental.
+
+</consequence>
+
+<consequence kind="bad">
+
+TypeScript 7 no longer includes every `@types` package by itself, so each `tsconfig.json` names those it needs under `types`.
+
+</consequence>
+
 ## Apps outside Obsidian in packages/integrations
 
 The packages of apps for programs outside Obsidian, such as Chrome, Thunderbird and GNOME, are in `packages/integrations/`, apart from the plugin and the packages it is built from. Asked for by the user.
@@ -2081,7 +2111,7 @@ Aliases without the package's name, `#tasks/model`: shorter, but an import then 
 
 <option outcome="rejected">
 
-The form `#/tasks/model`: TypeScript 5 does not accept a subpath import that starts with `#/`.
+The form `#/tasks/model`: TypeScript 5, used at the time, does not accept a subpath import that starts with `#/`.
 
 </option>
 

@@ -6,8 +6,8 @@
     "packages/integrations/*"
   ],
   "scripts": {
-    "check": "npm run check --workspaces --if-present --",
-    "build": "npm run build --workspaces --if-present --",
+    "check": "node tools/build.mjs --check",
+    "build": "node tools/build.mjs",
     "dev": "npm run dev --workspace packages/plugin --",
     "test": "vitest run",
     "test:affected": "node tools/affected-tests.mjs",

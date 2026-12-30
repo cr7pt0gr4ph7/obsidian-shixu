@@ -2,6 +2,7 @@
   "name": "@quiet-tasks/obsidian-plugin",
   "version": "5.4.4",
   "private": true,
+  "type": "module",
   "repository": {
     "type": "git",
     "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
@@ -16,12 +17,14 @@
   },
   "scripts": {
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --output human",
-    "build": "npm run check && node esbuild.config.mjs production",
+    "build": "npm run check && npm run bundle",
+    "bundle": "node esbuild.config.mjs production",
     "dev": "node esbuild.config.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "devDependencies": {
+    "@sveltejs/ts-content-mapper": "^0.2.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@testing-library/svelte": "^5.4.2",
     "@types/node": "^22",
@@ -33,7 +36,7 @@
     "svelte": "^5.61.1",
     "svelte-check": "^4.8.1",
     "tslib": "^2",
-    "typescript": "^5",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2",
     "yaml": "^2.9.1"
   },

@@ -18,14 +18,14 @@
     "./conformance": "./src/conformance/suite.ts"
   },
   "scripts": {
-    "check": "tsc --noEmit",
+    "check": "tsc -b",
     "build": "npm run check",
     "test": "vitest run",
     "mock": "node src/mock/cli.ts"
   },
   "devDependencies": {
     "@types/node": "^22",
-    "typescript": "^5",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }
