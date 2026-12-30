@@ -42,7 +42,7 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 
 - "Accessibility" (see "Accessibility page")
 - "Folders & files" (see "Folder settings", "Goal folder setting", "Template folder setting", "Markdown field settings", "Markdown format settings", "Storing the list appearance", "List figures setting" and task-statuses "Task statuses page"), whose link shows the folders
-- "History & backups" (see "History settings" and "Settings backups")
+- "History & backups" (see "History settings" and "Settings backups"), whose link shows how long deleted tasks and the activity log are kept and how many backups of the settings file, one per line
 - "Adding & editing tasks" (see "Quick add settings and help", "Capture settings", "Date chip settings" and "Working with tasks")
 - "Planning, focus & motivation" (see "Day planning settings", "What now settings", "Focus settings", "Focus log file setting", "Motivation settings", "Daily goal setting", "Neglected goals setting" and "Streak settings")
 - "Task groups" (see "Grouping rule settings")
@@ -52,6 +52,12 @@ settings on the pages and lead to the page a setting is on. The pages are, in th
 #### Scenario: Links to the pages
 - **WHEN** the user opens the plugin's settings tab
 - **THEN** "More settings" after "General" links to the pages in this order, each link with a description
+
+#### Scenario: Link to History & backups
+- **GIVEN** "Keep deleted tasks" is "∞", "Keep activity log" is "30 days" and "Backups of the settings file" is 2
+- **THEN** the link shows "Keep deleted tasks forever", "Keep activity log for 30 days" and "Keep 2 backups of settings file"
+- **WHEN** the user sets all three to "Off"
+- **THEN** the link shows "Do not keep deleted tasks", "Do not keep an activity log" and "Do not backup the settings file"
 
 #### Scenario: Back through nested pages
 - **GIVEN** the user opened "Task statuses" from "Folders & files"

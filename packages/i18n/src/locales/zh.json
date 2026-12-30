@@ -521,6 +521,16 @@
     "externalAppsPageDesc": "在浏览器、邮件应用和其他程序中查看和添加事项。",
     "historyPage": "历史与备份",
     "historyPageDesc": "已删除事项和活动记录保留多久，以及设置文件的副本。",
+    "historySummary": {
+      "deletedForever": "永久保留已删除事项",
+      "deletedDays": "保留已删除事项 {{days}} 天",
+      "deletedOff": "不保留已删除事项",
+      "logForever": "永久保留活动记录",
+      "logDays": "保留活动记录 {{days}} 天",
+      "logOff": "不保留活动记录",
+      "backups_other": "保留 {{count}} 份设置文件备份",
+      "backupsOff": "不备份设置文件"
+    },
     "batchClickSelectsOnly": "单击只选中一条事项",
     "batchClickSelectsOnlyDesc": "与文件管理器一致：按住 Ctrl/Cmd 单击或点击复选框来添加、移除事项。关闭后，每次单击都会添加或移除。Shift+单击始终选择一个范围。",
     "batchSelectionScope": "批量选择范围",

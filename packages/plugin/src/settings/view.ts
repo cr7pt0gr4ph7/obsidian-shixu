@@ -47,7 +47,7 @@ import {
 } from "#obsidian-plugin/features/planning/planning";
 import { WEEKDAYS } from "@quiet-tasks/expression-parser";
 import type QxPlugin from "#obsidian-plugin/main";
-import { normalizeFilePath, type Retention } from "@quiet-tasks/task-store/history/file";
+import { normalizeFilePath, retentionDays, type Retention } from "@quiet-tasks/task-store/history/file";
 import { CalendarFeedModal } from "#obsidian-plugin/view/modals/calendarFeed";
 import { hostOf, newFeedId, nextFeedColor, secretName, sourceKind, type CalendarFeed } from "@quiet-tasks/calendar/feeds";
 import { fmtDate, fmtTime, today } from "@quiet-tasks/utilities/dates";
@@ -446,6 +446,7 @@ export class QxSettingTab extends PluginSettingTab {
           id: "history",
           name: tr("settings.historyPage"),
           desc: tr("settings.historyPageDesc"),
+          displayValue: () => this.historySummary(),
           items: [this.historyDefinitions(), this.backupDefinitions()],
         },
         {
@@ -2188,6 +2189,27 @@ export class QxSettingTab extends PluginSettingTab {
         ),
       ],
     };
+  }
+
+  /** How long deleted tasks and the activity log are kept and how many backups, one per line, for the link to "History & backups" */
+  // @tg: implements:: [[openspec:settings#Settings pages]]
+  private historySummary(): string {
+    const { keepDeletedTasks, keepActivityLog, settingsBackups } = this.plugin.settings;
+    const deletedDays = retentionDays(keepDeletedTasks);
+    const logDays = retentionDays(keepActivityLog);
+    return [
+      keepDeletedTasks === "off"
+        ? tr("settings.historySummary.deletedOff")
+        : deletedDays === null
+          ? tr("settings.historySummary.deletedForever")
+          : tr("settings.historySummary.deletedDays", { days: deletedDays }),
+      keepActivityLog === "off"
+        ? tr("settings.historySummary.logOff")
+        : logDays === null
+          ? tr("settings.historySummary.logForever")
+          : tr("settings.historySummary.logDays", { days: logDays }),
+      settingsBackups ? tr("settings.historySummary.backups", { count: settingsBackups }) : tr("settings.historySummary.backupsOff"),
+    ].join("\n");
   }
 
   /**

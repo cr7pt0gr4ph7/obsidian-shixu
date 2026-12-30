@@ -537,6 +537,17 @@
     "externalAppsPageDesc": "Show and add tasks in your browser, mail app and other programs.",
     "historyPage": "History & backups",
     "historyPageDesc": "How long deleted tasks and the activity log are kept, and copies of your settings.",
+    "historySummary": {
+      "deletedForever": "Keep deleted tasks forever",
+      "deletedDays": "Keep deleted tasks for {{days}} days",
+      "deletedOff": "Do not keep deleted tasks",
+      "logForever": "Keep activity log forever",
+      "logDays": "Keep activity log for {{days}} days",
+      "logOff": "Do not keep an activity log",
+      "backups_one": "Keep {{count}} backup of settings file",
+      "backups_other": "Keep {{count}} backups of settings file",
+      "backupsOff": "Do not backup the settings file"
+    },
     "batchClickSelectsOnly": "Click selects a single task",
     "batchClickSelectsOnlyDesc": "As in file managers: Ctrl/Cmd+click or the checkbox adds and removes tasks. When off, every click does. Shift+click selects a range either way.",
     "batchSelectionScope": "Batch selection",

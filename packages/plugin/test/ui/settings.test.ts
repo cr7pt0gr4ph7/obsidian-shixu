@@ -1884,6 +1884,23 @@ describe("settings", () => {
       for (const name of section(t.el, "More settings")) expect(text(t.setting(name).querySelector(".setting-item-description"))).not.toBe("");
     });
 
+    // @tg: verifies:: [[openspec:settings#Settings pages#Link to History & backups]]
+    it("shows on the link to History & backups what is kept", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { keepDeletedTasks: "forever", keepActivityLog: "30", settingsBackups: 2 } });
+      const value = () => settingsTab(h).setting("History & backups").querySelector(".qx-settings-page-value")!.textContent!.split("\n");
+      expect(value()).toEqual(["Keep deleted tasks forever", "Keep activity log for 30 days", "Keep 2 backups of settings file"]);
+      const page = settingsTab(h, "History & backups");
+      await h.change(page.select("Keep deleted tasks"), "7");
+      await h.change(page.select("Keep activity log"), "forever");
+      await h.change(page.select("Backups of the settings file"), "1");
+      expect(value()).toEqual(["Keep deleted tasks for 7 days", "Keep activity log forever", "Keep 1 backup of settings file"]);
+      const again = settingsTab(h, "History & backups");
+      await h.change(again.select("Keep deleted tasks"), "off");
+      await h.change(again.select("Keep activity log"), "off");
+      await h.change(again.select("Backups of the settings file"), "0");
+      expect(value()).toEqual(["Do not keep deleted tasks", "Do not keep an activity log", "Do not backup the settings file"]);
+    });
+
     // @tg: verifies:: [[openspec:settings#Settings pages#Back through nested pages]]
     it("leads from a page within a page back one page at a time, to the link of the page left", async () => {
       const h = await setup({ files: { Home: "" } });
