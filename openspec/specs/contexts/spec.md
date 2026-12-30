@@ -279,7 +279,8 @@ have no menu and no `⋯` button. Deleting the last context while
 ### Requirement: Context pills in All
 
 While at least one context exists, the filter bar of "All" SHALL end with a separator followed by
-one pill per context, in the order of "My contexts", and a pill "Unassigned". Clicking a pill SHALL
+one pill per context, in the order of "My contexts", and a pill "Unassigned", each with the icon
+`shapes` before its name. Clicking a pill SHALL
 choose that context or "Unassigned" exactly like its sidebar entry, and clicking the chosen pill
 again SHALL clear the choice. The chosen pill SHALL be shown active. The pills SHALL NOT appear in
 the Matrix layout of "All", in a single list or on other boards, which show only
@@ -288,7 +289,7 @@ the pill of the chosen context (see below), and "Remove all filters" SHALL leave
 #### Scenario: Pills after the tags
 - **GIVEN** the contexts `Work` and `Home`, in that order
 - **WHEN** the user shows "All"
-- **THEN** the filter bar ends with a separator and the pills `Work`, `Home` and `Unassigned`
+- **THEN** the filter bar ends with a separator and the pills `Work`, `Home` and `Unassigned`, each with the icon `shapes`
 
 #### Scenario: Choose a context from its pill
 - **GIVEN** the context `Work` with the tag `work`, and the tasks `- [ ] a #work` and `- [ ] b`
@@ -307,7 +308,7 @@ the pill of the chosen context (see below), and "Remove all filters" SHALL leave
 ### Requirement: Pill of the chosen context
 
 While a context or "Unassigned" is chosen, every filter bar without the context pills of "All" SHALL show
-the choice as a removable pill, `Work ×` or `Unassigned ×`, before the pills of the tag, list and goal filters: on the
+the choice as a removable pill with the icon `shapes`, `Work ×` or `Unassigned ×`, before the pills of the tag, list and goal filters: on the
 boards whose bar shows only the active filters (such as "My day" and "My week"), whose bar SHALL then be shown even
 without another filter, in "Statistics", in a single list and in the matrix. The pill SHALL have the tooltip
 "Show all tasks (clear context)", and clicking it SHALL clear only the choice. "Memos", "Goals" and

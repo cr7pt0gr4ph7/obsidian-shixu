@@ -13,7 +13,7 @@ describe("FilterBar", () => {
     ctx.section = "all";
     const { container } = render(FilterBar, { props: { ctx } });
     expect(pills(container).filter((p) => !p.classList.contains("qx-filter-tag"))).toHaveLength(11);
-    expect(pills(container).filter((p) => p.classList.contains("qx-filter-tag")).map((p) => p.textContent?.trim())).toEqual(["#work", "#home"]);
+    expect(pills(container).filter((p) => p.classList.contains("qx-filter-tag")).map((p) => p.textContent?.trim())).toEqual(["work", "home"]);
     expect(pills(container)[0].classList.contains("is-active")).toBe(true);
   });
 

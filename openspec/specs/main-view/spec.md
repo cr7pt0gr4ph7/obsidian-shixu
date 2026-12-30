@@ -670,18 +670,29 @@ read "Show only tasks not tagged with #tag" and "Show only tasks not from List".
 
 ### Requirement: Filter pills
 
-Every active tag and list filter SHALL be shown as a removable pill in the filter bar, `#tag ×` for a
-tag and `List ×` for a list (`-#tag ×` and `-List ×` when negated); clicking a pill SHALL remove only
-that filter. In the list boards the tag pills of the most used tags show their filters; pills for the
+Every active tag and list filter SHALL be shown as a removable pill in the filter bar, with an icon for
+what it filters by: `hash` in place of the `#` of a tag, and `folder-open` before the name of a list. A
+negated filter SHALL have a `-` before the icon. These specs write the pills as `#tag ×`, `List ×`,
+`-#tag ×` and `-List ×`. The pill of the search SHALL have the icon `search`. Clicking a pill SHALL
+remove only that filter. An active pill SHALL be colored by what it filters by: blue for a tag, amber for
+a list, purple for a context and teal for the search; a negated filter SHALL be red whatever it filters by. In the list boards the tag pills of the most used tags show their filters; pills for the
 other active filters SHALL follow them. In the matrix the tag selector shows the first tag filter; pills
 for the other active filters SHALL follow the matrix filters. On hover, a pill that removes a filter SHALL show the tooltip
-"Remove 'filter' filter", with the filter as the pill shows it or the search text.
+"Remove 'filter' filter", with the filter as text (`#tag`, `-List`) or the search text.
 
 #### Scenario: Pill per filter
 - **GIVEN** "My day" is shown and filtered to `#x` and the list `Work`
 - **THEN** the filter bar shows the pills `#x ×` and `Work ×`
 - **WHEN** the user clicks `Work ×`
 - **THEN** only the filter `#x` stays active
+
+#### Scenario: Icons of the pills
+- **GIVEN** "My day" is filtered to `-#x` and `Work`
+- **THEN** the first pill shows `-`, the icon `hash` and `x`, without a `#`, and the second the icon `folder-open` and `Work`
+
+#### Scenario: Colors of the pills
+- **GIVEN** the context `Office` is chosen, "My day" is filtered to `#x`, `Work` and `-Home`, and the search holds `report`
+- **THEN** the pill of `Office` is purple, `#x` blue, `Work` amber, `-Home` red and the search teal with the icon `search`
 
 #### Scenario: Pill tooltips
 - **GIVEN** the interface is English, "My day" is filtered to `-#x` and `Work`, and the search holds `report`

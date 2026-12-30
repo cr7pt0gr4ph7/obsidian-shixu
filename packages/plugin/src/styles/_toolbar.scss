@@ -215,9 +215,33 @@
     box-shadow: none;
     background-color: transparent;
   }
+  // Active pills are colored by what they filter by: lists amber, contexts purple, the search teal, all others blue
+  // @tg: implements:: [[decisions#Filter pills colored by type]]
   &.is-active:not(.clickable-icon) {
-    background-color: var(--qx-primary-soft);
-    color: var(--qx-primary);
+    background-color: var(--qx-pill-soft, var(--qx-primary-soft));
+    color: var(--qx-pill-ink, var(--qx-primary));
+  }
+  &.qx-filter-list {
+    --qx-pill-ink: #b45309;
+    --qx-pill-soft: rgba(245, 158, 11, 0.15);
+    .theme-dark & {
+      --qx-pill-ink: #fbbf24;
+    }
+  }
+  &.qx-filter-context {
+    --qx-pill-ink: #7c3aed;
+    --qx-pill-soft: rgba(139, 92, 246, 0.12);
+    .theme-dark & {
+      --qx-pill-ink: #a78bfa;
+      --qx-pill-soft: rgba(139, 92, 246, 0.2);
+    }
+  }
+  &.qx-filter-query {
+    --qx-pill-ink: #0f766e;
+    --qx-pill-soft: rgba(20, 184, 166, 0.13);
+    .theme-dark & {
+      --qx-pill-ink: #2dd4bf;
+    }
   }
   &.is-active.is-negated:not(.clickable-icon) {
     // A negative filter (`-#tag`, `-List`)
@@ -227,6 +251,20 @@
   &.qx-filter-reset:not(.clickable-icon) {
     background-color: rgba(239, 68, 68, 0.08);
     color: var(--qx-red);
+  }
+  // What the pill filters by: a tag, a list, a context or the search
+  .qx-filter-ic {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-right: 3px;
+    .svg-icon {
+      width: 12px;
+      height: 12px;
+    }
+  }
+  &.is-negated .qx-filter-ic {
+    // Room after the `-`
+    margin-left: 2px;
   }
 }
 

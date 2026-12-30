@@ -252,8 +252,8 @@ filter is added; "All" SHALL be highlighted only while neither a quick filter no
 
 ### Requirement: Tag pills
 
-After the quick filters, the list boards SHALL show pills for the 8 tags with the most open tasks;
-clicking a tag pill SHALL toggle the tag filter.
+After the quick filters, the list boards SHALL show pills for the 8 tags with the most open tasks, each
+with the icon `hash` in place of the `#`; clicking a tag pill SHALL toggle the tag filter.
 
 #### Scenario: Tag pill
 - **WHEN** the user clicks the pill `#work` twice

@@ -111,7 +111,7 @@ describe("search query", () => {
       expect(h.titles(h.$(".qx-day-card-body")!)).toEqual(["a", "b"]);
       await h.type(search(h), "title:a");
       expect(h.titles(h.$(".qx-day-card-body")!)).toEqual(["a"]);
-      expect(h.byText(".qx-filterbar .qx-filter-pill", "#x ×")).not.toBeNull();
+      expect(h.byText(".qx-filterbar .qx-filter-pill", "x ×")).not.toBeNull();
       expect(search(h).value).toBe("title:a");
       expect(h.ctx.filters).toEqual([{ kind: "tag", value: "x", negated: false }]);
     });
