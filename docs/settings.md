@@ -8,19 +8,24 @@ Open **Settings → Quiet Tasks** in Obsidian. The first page has the general se
 
 | Setting | What it does |
 | --- | --- |
-| **Language** | English, Chinese or the same as Obsidian. |
-| **Quick add languages** | The languages whose words are recognized while you type a task: English, Chinese and German. |
-| **Default view** | The view that opens first. It is My day until you change it. |
-| **Move overdue tasks to today** | Moves unfinished tasks to today when Obsidian starts and at midnight. Shelved, blocked, waiting and day-off tasks keep their date. |
-| **Usage hints** | Now and then shows a faster way to do what you just did. |
+| **Language** | The language of the menus, buttons and messages in Quiet Tasks. The words you can type for a new task have their own setting, **Quick add languages**.<br><br>Currently available: English, Chinese or the same as Obsidian. |
+| **Quick add languages** | The languages whose words are recognized while you type a task: English, Chinese and German.<br><br>[Learn more about Quick add syntax](quick-add.md) |
+| **Default view** | The view you see when you first open the Quiet Tasks tab, also when Obsidian starts with the tab still open.<br><br>Default: My day<br><br>[Learn more about available views](views.md) |
+| **Move overdue tasks to today** | Whether to move unfinished tasks to today when Obsidian starts and at midnight. Shelved, blocked, waiting and day-off tasks always keep their date. |
+| **Usage hints** | Whether to show small, contextual tips about faster ways to do things, like batch mode. Tips automatically trigger while using Quiet Tasks.<br><br>**Don't show again** on a tip turns off only that tip. **Reset hints** brings all tips back. |
 
 ## Folders & files
 
 | Setting | What it does |
 | --- | --- |
-| **Task folder** | Each Markdown file in it is a list. Default: `Projects/Tasks` |
-| **Goal folder** | Each Markdown file in it is a goal. Default: `Projects/Goals` |
-| **Memo folder** | Each Markdown file in it is a memo, and subfolders are categories. Default: `Projects/Memos` |
+| **Task folder** | The folder that contains your task lists. Each list corresponds to one Markdown file.<br><br>Default: `Projects/Tasks`<br><br>[Learn more about task lists](file-format.md#list-files) |
+| **Goal folder** | The folder that contains your goals. Each goal corresponds to one Markdown file.<br><br>Default: `Projects/Goals`<br><br>[Learn more about Goals](views.md#goals-and-memos) |
+| **Memo folder** | The folder that contains your memos. Each memo corresponds to one Markdown file, and subfolders are categories.<br><br>Default: `Projects/Memos`<br><br>[Learn more about Memos](views.md#goals-and-memos) |
+
+### Markdown format
+
+| Setting | What it does |
+| --- | --- |
 | **Date emoji** | `📅` or `⏳` for the day a task is planned for. Choose `⏳` if you also use the Tasks plugin. |
 | **Emoji shorthands** | Writes `⏫` instead of `[important::yes]`, and the same for the other fields. |
 | **Subtask indentation** | Like Obsidian, a tab, 2 spaces or 4 spaces. |
@@ -42,7 +47,7 @@ Open **Settings → Quiet Tasks** in Obsidian. The first page has the general se
 
 | Setting | What it does |
 | --- | --- |
-| **Warn N days before deadline** | When a deadline gets highlighted. Default: 2 days |
+| **Warn N days before deadline** | When a deadline gets highlighted.<br><br>Default: 2 days |
 | **Working hours** | One or more periods for [Fit my day](fit-my-day.md), such as `09:00-12:30, 14:00-18:00`. |
 | **Manual order**, **Duration tags** | How [What now?](what-now.md) picks a task and how long it thinks a task takes. |
 | **Focus timer** | Countdown or stopwatch, its length, breaks and sounds. |
@@ -52,9 +57,9 @@ Open **Settings → Quiet Tasks** in Obsidian. The first page has the general se
 
 | Setting | What it does |
 | --- | --- |
-| **Keep deleted tasks** | How long you can restore a deleted task. Default: 30 days |
-| **Keep activity log** | How long Activity shows changes. Default: 30 days |
-| **Backups of the settings file** | How many copies of `data.json` are kept, up to 9. Default: 2 |
+| **Keep deleted tasks** | How long you can restore a deleted task.<br><br>Default: 30 days |
+| **Keep activity log** | How long Activity shows changes.<br><br>Default: 30 days |
+| **Backups of the settings file** | How many copies of `data.json` are kept, up to 9.<br><br>Default: 2 |
 
 The backups hold your settings, not your tasks. If `data.json` is missing or damaged when the plugin starts, the newest readable copy is restored and a notice tells you.
 
