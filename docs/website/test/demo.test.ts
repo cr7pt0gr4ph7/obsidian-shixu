@@ -320,7 +320,8 @@ describe(`the demo in ${name}`, () => {
     }
     for (const name of ["Export the tasks as a ZIP file", "Reset"]) {
       const box = (await page.locator(".demo-bar").getByRole("button", { name }).boundingBox())!;
-      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+      // Firefox's sizes are off by tiny fractions
+      expect(Math.round(Math.min(box.width, box.height))).toBeGreaterThanOrEqual(44);
     }
     expect(await page.locator(".demo-bar p").innerText()).toContain("kept in this browser");
     expect(await page.getByRole("link", { name: "Back to the website" }).getAttribute("href")).toBe("/");
@@ -337,17 +338,18 @@ describe(`the demo in ${name}`, () => {
   });
 
   it("can be reset when it does not start with what is saved", async () => {
-    const page = await openDemo();
-    await add(page, "Try the demo");
-    await saved("Try the demo");
-    await context.route(/\/demo\/app-.*\.js$/, (route) => route.fulfill({ contentType: "text/javascript", body: "throw new Error('Broken')" }));
-    await page.reload();
+    const page = await open("/404.html");
+    await page.evaluate((key) => localStorage.setItem(key, "{}"), KEY);
+    // Not after the real script, which WebKit would take from its memory
+    const script = /\/demo\/app-.*\.js$/;
+    await context.route(script, (route) => route.fulfill({ contentType: "text/javascript", headers: { "Cache-Control": "no-store" }, body: "throw new Error('Broken')" }));
+    await page.goto(`${site}/demo/`);
     await page.getByText("your saved changes may be the cause").waitFor();
-    await context.unroute(/\/demo\/app-.*\.js$/);
+    await context.unroute(script);
     await page.locator(".demo-failed").getByRole("button", { name: "Reset" }).click();
     await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Delete changes" }).click()]);
     await task(page, EXAMPLE).waitFor();
-    expect(await page.getByText("Try the demo").count()).toBe(0);
+    expect(await note(page)).toBe("Changes are kept in this browser.");
   });
 
   it("says so when scripts are off", async () => {
