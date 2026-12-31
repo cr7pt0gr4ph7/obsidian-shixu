@@ -13,7 +13,7 @@ export const MIN_VISIBLE_MS = 500;
  * `delay`, and when they are all done. Consecutive writes of one operation (e.g. one file per affected list)
  * count as one stretch of activity: the count has to stay at zero until the next macrotask to end it.
  */
-// @tg: implements:: [[openspec:main-view#Progress indicator for slow saves]]
+// @tg: implements:: [[openspec:main-view#Progress indicator for slow saves]] {reviewed: "fp:ea2488d194f6"}
 export class WriteActivity {
   private pending = 0;
   private shown = false;

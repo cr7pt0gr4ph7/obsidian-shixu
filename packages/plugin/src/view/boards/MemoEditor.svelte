@@ -13,7 +13,7 @@
   import { freePath } from "@quiet-tasks/task-store/lists/undo";
   import { hostSupports } from "#obsidian-plugin/hostFeatures";
 
-  // @tg: implements:: [[openspec:memos#Editing memos]] {reviewed: "fp:96ac6b536ae9"}
+  // @tg: implements:: [[openspec:memos#Editing memos]] {reviewed: "fp:bc7bd68b6056"}
   let { ctx, file, categories }: { ctx: QxViewContext; file: TFile; categories: string[] } = $props();
 
   let content: string | null = $state(null);
@@ -50,7 +50,7 @@
     });
   });
 
-  // @tg: implements:: [[openspec:localization#Language-aware text measures]] {reviewed: "fp:96ac6b536ae9"}
+  // @tg: implements:: [[openspec:localization#Language-aware text measures]] {reviewed: "fp:bc7bd68b6056"}
   const count = $derived.by(() => {
     const txt = content ?? "";
     // Count characters for Chinese, words for other languages
@@ -144,13 +144,13 @@
     if (!(await renameMemo(ctx, file, input.value))) input.value = file.basename;
   }
 
-  // @tg: implements:: [[openspec:memos#Preview]] {reviewed: "fp:96ac6b536ae9"}
+  // @tg: implements:: [[openspec:memos#Preview]] {reviewed: "fp:bc7bd68b6056"}
   async function togglePreview() {
     await flushSave();
     ctx.memoPreview = !ctx.memoPreview;
   }
 
-  // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]]
+  // @tg: implements:: [[openspec:memos#Moving, opening and deleting memos]] {reviewed: "fp:bc7bd68b6056"}
   function move(ev: Event) {
     const category = (ev.currentTarget as HTMLSelectElement).value;
     if (category) void moveMemoTo(ctx, file, category);

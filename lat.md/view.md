@@ -848,7 +848,7 @@ See [[decisions#Tooltip placement by position]].
 
 An Obsidian notice "Saving changes to tasks…" with a spinner, shown while writes to list or memo files have been running for over a second, also when the view is closed.
 
-The task store counts its writes in a [[packages/shared/task-store/src/writeActivity.ts#WriteActivity]], which also covers memo actions (create, rename, move, delete) through `ctx.store.writes`. Memo auto-save while typing and settings saves are not counted, since nobody waits for them. The plugin turns the store's `"writing"` event into the notice with [[packages/plugin/src/savingNotice.ts#savingNotice]]: created with no timeout and closed when the writes are done, as a status region. See [[decisions#Saving indicator after one second]] and [[decisions#Saving indicator as an Obsidian notice]].
+The task store counts its writes in a [[packages/shared/task-store/src/writeActivity.ts#WriteActivity]], which also covers memo actions (create, rename, move, delete) through `ctx.store.writes`. Memo auto-save while typing and settings saves are not counted, since nobody waits for them. The web app does count memo auto-saves, as a save there can wait for a file in use. The plugin turns the store's `"writing"` event into the notice with [[packages/plugin/src/savingNotice.ts#savingNotice]]: created with no timeout and closed when the writes are done, as a status region. See [[decisions#Saving indicator after one second]] and [[decisions#Saving indicator as an Obsidian notice]].
 
 - defines:: [[openspec:main-view#Progress indicator for slow saves]]
 

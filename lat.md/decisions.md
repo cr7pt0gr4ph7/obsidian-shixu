@@ -362,7 +362,7 @@ A task change shows in the view at once; the store writes the list files in the 
 
 The store's in-memory lists are the cache between the files and the view. An operation changes them, queues the new text of each changed list and triggers `"update"` right away, so the view follows the click without waiting for the vault. One writer per file writes the newest queued text, so changes made during a write go out together in the next one. [[packages/shared/task-store/src/store.ts#TaskStore#persist]] queues, [[packages/shared/task-store/src/store.ts#TaskStore#whenSaved]] waits for the queue; re-reading the lists, undo, list renames and deletions wait for it first.
 
-Writes go through `vault.process`, which hands over the file's current text: if it differs from what the store last read or wrote, something else changed the file, and the store keeps that text instead of overwriting it. Then, or when the write fails, [[packages/shared/task-store/src/store.ts#TaskStore#rollBack]] re-reads that list (keeping task ids, also of tasks whose status went back), removes the list's unsaved changes from the undo steps (a step without snapshots left goes) and triggers `"save-failed"`, which the plugin shows as a notice. Lists of the same operation that were written stay written.
+Writes go through `vault.process`, which hands over the file's current text: if it differs from what the store last read or wrote, something else changed the file, and the store keeps that text instead of overwriting it. Then, or when the write fails, [[packages/shared/task-store/src/store.ts#TaskStore#rollBack]] re-reads that list (keeping task ids, also of tasks whose status went back), removes the list's unsaved changes from the undo steps (a step without snapshots left goes) and triggers `"save-failed"`, which the plugin shows as a notice. Lists of the same operation that were written stay written. The web app goes further in both: [[decisions#Outside changes end the undo steps of a file]] and [[decisions#Steps that are saved by half are taken back]].
 
 <option outcome="chosen">
 
@@ -7269,6 +7269,8 @@ A memo whose file was changed meanwhile is not lost: what was typed goes into a 
 When another program changes a file in the web app, the undo steps that hold this file are dropped, and so are older steps on the other files of those steps.
 
 - motivated_by:: [[decisions#Text replaces only the text it came from]] {weight: primary}
+- -contradicts:: [[openspec:task-operations#Undo]] {reason: "in the web app a step whose file another program changed is dropped instead of staying the next one to undo"}
+- -contradicts:: [[openspec:task-lists#Failed saves]] {reason: "in the web app a save that finds its file changed drops the list's older undo steps too, not only the unsaved ones"}
 
 Undoing would bring back a text without the other program's change. The vault tells the store also when it comes across such a change while it writes itself, such as links to a renamed note. Older steps on the other files go as well, because undoing them would take back only a part, such as one end of a task moved between two lists.
 
@@ -7279,6 +7281,7 @@ The change is also read when it comes right after the app's own write. In Obsidi
 If a step changes two lists and one of them can't be saved because another program changed it, the web app undoes the part that was saved and says so.
 
 - motivated_by:: [[decisions#Text replaces only the text it came from]] {weight: primary}
+- -contradicts:: [[openspec:task-lists#Failed saves]] {reason: "in the web app the other lists of the change do not stay as they were written"}
 
 Otherwise a task moved from one list to another could be missing in both. The store only reports the case, with the event `half-saved`. Inside Obsidian nothing reacts to it yet: the undo step is still there, and undoing brings the task back.
 

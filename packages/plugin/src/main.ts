@@ -138,7 +138,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     this.registerEvent(this.store.on("writing", (busy: boolean) => showSaving(busy)));
     this.register(() => showSaving(false));
     // A background save that failed or found its file changed: the store has undone the list's unsaved changes
-    // @tg: implements:: [[openspec:task-lists#Failed saves]] {reviewed: "fp:abd58840c1ea"}
+    // @tg: implements:: [[openspec:task-lists#Failed saves]] {reviewed: "fp:c0f0b7cc1dea"}
     this.registerEvent(
       this.store.on("save-failed", (list: string, conflict: boolean) => new Notice(tr(conflict ? "common.saveConflict" : "common.saveFailed", { list })))
     );
@@ -146,19 +146,19 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     // @tg: implements:: [[openspec:task-operations#Undo]]
     this.registerEvent(this.store.on("undo-failed", (label: string) => new Notice(tr("common.undoFailed", { label }))));
     // The deleted tasks file or the activity log could not be written; the change itself was made
-    // @tg: implements:: [[openspec:recently-deleted#Keeping deleted tasks]] {reviewed: "fp:abd58840c1ea"}
+    // @tg: implements:: [[openspec:recently-deleted#Keeping deleted tasks]] {reviewed: "fp:c0f0b7cc1dea"}
     this.registerEvent(this.store.on("keep-failed", () => new Notice(tr("history.notKept"))));
-    // @tg: implements:: [[openspec:activity-log#Logging changes]] {reviewed: "fp:abd58840c1ea"}
+    // @tg: implements:: [[openspec:activity-log#Logging changes]] {reviewed: "fp:c0f0b7cc1dea"}
     this.registerEvent(this.store.on("log-failed", () => new Notice(tr("history.logFailed"))));
 
-    // @tg: implements:: [[openspec:task-dependencies#Notice when a task is unblocked]] {reviewed: "fp:abd58840c1ea"}
+    // @tg: implements:: [[openspec:task-dependencies#Notice when a task is unblocked]] {reviewed: "fp:c0f0b7cc1dea"}
     this.registerEvent(
       this.store.on("unblocked", (titles: string[]) =>
         new Notice(titles.length === 1 ? tr("common.unblockedOne", { title: titles[0] }) : tr("common.unblockedMany", { count: titles.length }))
       )
     );
     // A note outside the lists that a blocker link leads into changed: its task may be completed or reopened now
-    // @tg: implements:: [[openspec:task-dependencies#Blockers and blocked tasks]] {reviewed: "fp:abd58840c1ea"}
+    // @tg: implements:: [[openspec:task-dependencies#Blockers and blocked tasks]] {reviewed: "fp:c0f0b7cc1dea"}
     const metadataCache = (this.app as { metadataCache?: { on?(name: "changed", cb: (file: TAbstractFile) => unknown): EventRef } }).metadataCache;
     if (metadataCache?.on) {
       this.registerEvent(
@@ -201,7 +201,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     this.ribbonEl = this.addRibbonIcon("calendar-check", tr("command.openTaskPanel"), () => {
       void this.activate();
     });
-    // @tg: implements:: [[openspec:main-view#Opening the view]] {reviewed: "fp:abd58840c1ea"}
+    // @tg: implements:: [[openspec:main-view#Opening the view]] {reviewed: "fp:c0f0b7cc1dea"}
     this.registerDomEvent(this.ribbonEl, "contextmenu", (ev: MouseEvent) => {
       ev.preventDefault();
       const menu = new Menu();
@@ -220,7 +220,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       this.registerEvent(this.app.workspace.on("file-menu", (menu, file) => addFileMenuEntry(this, menu, file)));
     }
     // `obsidian://quiet-tasks?…` links (see src/features/obsidian-links/uri.ts)
-    // @tg: implements:: [[openspec:obsidian-links#Link action]]
+    // @tg: implements:: [[openspec:obsidian-links#Link action]] {reviewed: "fp:c0f0b7cc1dea"}
     if (hostSupports("obsidianLinks")) this.registerObsidianProtocolHandler("quiet-tasks", (params) => void handleQxLink(this, params));
 
     // Today's progress in the status bar: follows every change of the tasks and a new day
@@ -232,7 +232,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
 
     const onVaultChange = (file: TAbstractFile, oldPath?: string) => {
       // A vault file that a calendar feed reads changed: read it again
-      // @tg: implements:: [[openspec:calendar-events#Refreshing feeds]]
+      // @tg: implements:: [[openspec:calendar-events#Refreshing feeds]] {reviewed: "fp:c0f0b7cc1dea"}
       for (const feed of this.calendar ? this.settings.calendarFeeds : []) {
         if (feed.enabled && sourceKind(feed.source) === "file" && (normalizePath(feed.source) === file.path || normalizePath(feed.source) === oldPath)) {
           void this.calendar?.refreshFeed(feed);
@@ -248,7 +248,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       const inTaskFolder = isInFolder(file.path, this.store.folder) || (oldPath ? isInFolder(oldPath, this.store.folder) : false);
       const inMemoFolder = isInFolder(file.path, this.store.memoFolder) || (oldPath ? isInFolder(oldPath, this.store.memoFolder) : false);
       // A goal note changed: re-read the goals (with the lists, whose goal links it may change)
-      // @tg: implements:: [[openspec:goals#Goal notes change outside the plugin]] {reviewed: "fp:abd58840c1ea"}
+      // @tg: implements:: [[openspec:goals#Goal notes change outside the plugin]] {reviewed: "fp:c0f0b7cc1dea"}
       const inGoalFolder = isInFolder(file.path, this.store.goalFolder) || (oldPath ? isInFolder(oldPath, this.store.goalFolder) : false);
       if (!inTaskFolder && !inMemoFolder && !inGoalFolder) return;
       this.scheduleReload(inTaskFolder || inGoalFolder);
@@ -458,9 +458,9 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       },
     });
     // Capture from notes: only in Markdown notes outside the task folder, "Add to Quiet Tasks" only in the editor
-    // @tg: implements:: [[openspec:task-capture#Add to Quiet Tasks]]
-    // @tg: implements:: [[openspec:commands#Commands and their ids]]
-    // @tg: implements:: [[openspec:commands#Command availability]]
+    // @tg: implements:: [[openspec:task-capture#Add to Quiet Tasks]] {reviewed: "fp:c0f0b7cc1dea"}
+    // @tg: implements:: [[openspec:commands#Commands and their ids]] {reviewed: "fp:c0f0b7cc1dea"}
+    // @tg: implements:: [[openspec:commands#Command availability]] {reviewed: "fp:c0f0b7cc1dea"}
     if (hostSupports("noteEditor")) add({
       id: "capture-selection",
       name: tr("capture.addToQuietTasks"),
@@ -471,8 +471,8 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
         return true;
       },
     });
-    // @tg: implements:: [[openspec:task-capture#Add task about this note]]
-    // @tg: implements:: [[openspec:task-capture#Not offered in list files]]
+    // @tg: implements:: [[openspec:task-capture#Add task about this note]] {reviewed: "fp:c0f0b7cc1dea"}
+    // @tg: implements:: [[openspec:task-capture#Not offered in list files]] {reviewed: "fp:c0f0b7cc1dea"}
     if (hostSupports("noteEditor")) add({
       id: "capture-note",
       name: tr("capture.addTaskAboutNote"),
@@ -829,7 +829,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     const prev = this.currentDay;
     this.currentDay = cur;
     // The skips of "What now?" are forgotten with the day they were made on
-    // @tg: implements:: [[openspec:what-now#Skips are remembered]] {reviewed: "fp:abd58840c1ea"}
+    // @tg: implements:: [[openspec:what-now#Skips are remembered]] {reviewed: "fp:c0f0b7cc1dea"}
     if (this.settings.whatNowSkips.day !== cur) {
       const had = this.settings.whatNowSkips.skips.length > 0;
       this.settings.whatNowSkips = { day: cur, skips: [] };

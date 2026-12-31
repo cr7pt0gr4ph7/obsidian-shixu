@@ -58,7 +58,7 @@ function show(ctx: QxViewContext, section: SectionName) {
   ctx.setSection(section);
 }
 
-// @tg: implements:: [[decisions#Web page without Obsidian's frame]]
+// @tg: implements:: [[decisions#Web page without Obsidian's frame]] {reviewed: "fp:665123015ba7"}
 /** Shows the app and resolves once the tasks are there */
 export async function startWebApp({ storage, name, features, parent = document.body, deviceKey, isShared = false, onProgress, PluginClass = QxPlugin }: WebAppOptions) {
   followSystemTheme();
