@@ -1,9 +1,8 @@
 import esbuild from "esbuild";
 import process from "process";
 import fs from "fs";
-import { builtinModules } from "module";
 import * as sass from "sass";
-import sveltePlugin from "esbuild-svelte";
+import { bundleOptions } from "./bundle.mjs";
 
 const prod = process.argv[2] === "production";
 
@@ -24,37 +23,7 @@ function buildStyles() {
   }
 }
 
-const ctx = await esbuild.context({
-  entryPoints: ["src/main.ts"],
-  bundle: true,
-  // Svelte components of the main view; their styles stay in src/styles (no <style> blocks)
-  plugins: [sveltePlugin({ compilerOptions: { css: "external", dev: !prod } })],
-  conditions: ["svelte", "browser"],
-  mainFields: ["svelte", "browser", "module", "main"],
-  external: [
-    "obsidian",
-    "electron",
-    "@codemirror/autocomplete",
-    "@codemirror/collab",
-    "@codemirror/commands",
-    "@codemirror/language",
-    "@codemirror/lint",
-    "@codemirror/search",
-    "@codemirror/state",
-    "@codemirror/view",
-    "@lezer/common",
-    "@lezer/highlight",
-    "@lezer/lr",
-    ...builtinModules,
-  ],
-  format: "cjs",
-  target: ["chrome106", "safari15"],
-  logLevel: "info",
-  sourcemap: prod ? false : "inline",
-  treeShaking: true,
-  minify: prod,
-  outfile: "main.js",
-});
+const ctx = await esbuild.context(bundleOptions(prod));
 
 buildStyles();
 if (prod) {

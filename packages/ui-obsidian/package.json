@@ -25,6 +25,7 @@
     "@quiet-tasks/ui-controls": "workspace:*"
   },
   "devDependencies": {
+    "@quiet-tasks/obsidian-browser": "workspace:*",
     "@sveltejs/ts-content-mapper": "^0.2.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@testing-library/svelte": "^5.4.2",

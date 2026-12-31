@@ -265,7 +265,7 @@ describe("task links", () => {
       await open(h);
       await linkMode(h);
       await h.type(input(h), "meet");
-      suggestions()[0].dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+      await h.click(suggestions()[0]);
       await h.advance(0);
       expect(h.lines("Home")).toEqual([expect.stringMatching(/^- \[ \] a \[link::\[\[.*Meeting notes\]\]\]$/)]);
       expect(input(h).value).toBe("");

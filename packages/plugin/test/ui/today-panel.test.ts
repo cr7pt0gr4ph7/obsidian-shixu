@@ -447,7 +447,8 @@ describe("today panel", () => {
       expect((d.contentEl.querySelector(".qx-detail-title") as HTMLTextAreaElement).value).toBe("a");
       expect(mainViewOpen(h)).toBe(false);
       expect(noteLeaf.opened.map((o) => o.path)).toEqual(["Notes/Note.md"]);
-      expect(h.app.workspace.activeLeaf).toBe(noteLeaf);
+      // The panel has the focus now; the note is still the tab that is in front in the main area
+      expect(h.app.workspace.getLeaf(false)).toBe(noteLeaf);
     });
 
     // @tg: verifies:: [[openspec:today-panel#Task details from the panel#Quiet Tasks view keeps its selection]]

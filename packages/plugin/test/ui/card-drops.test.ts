@@ -3,7 +3,7 @@
 // hour (openspec/specs/{task-rows,task-operations,matrix-board,recurring-board,waiting-for,planning-boards,goals}/spec.md)
 import { describe, expect, it } from "vitest";
 import type { Harness, SetupOptions } from "./harness";
-import { setup, text } from "./harness";
+import { settle, setup, text } from "./harness";
 import { line } from "./helpers";
 import { setBatchMode } from "#obsidian-plugin/view/task/batchSelect";
 
@@ -303,6 +303,7 @@ describe("dropping a completed task on a day", () => {
   it("changes only the time at another hour of the day it was completed on", async () => {
     const h = await board("week", { Home: "- [x] c 📅 2026-12-03 ⏰ 09:00 ✅ 2026-12-05" }, shown);
     await h.store.dropInTimeline(h.store.lists[0].tasks[0].id, "2026-12-05", 14, "2026-12-05");
+    await settle();
     expect(h.lines("Home")).toEqual(["- [x] c 📅 2026-12-03 ⏰ 14:00 ✅ 2026-12-05"]);
   });
 
@@ -333,8 +334,10 @@ describe("dropping a completed task on a day", () => {
     const id = h.store.lists[0].tasks[0].id;
     // In the timeline: another hour of the same day, another day, and a day after today
     await h.store.dropInTimeline(id, "2026-12-03", 9);
+    await settle();
     expect(h.lines("Home")).toEqual(["- [x] c ⏰ 09:00 ✅ 2026-12-03"]);
     await h.store.dropInTimeline(id, "2026-12-04", "keep");
+    await settle();
     expect(h.lines("Home")).toEqual(["- [x] c ⏰ 09:00 ✅ 2026-12-04"]);
     expect(await h.store.dropInTimeline(id, "2026-12-06", 9)).toBe(0);
   });

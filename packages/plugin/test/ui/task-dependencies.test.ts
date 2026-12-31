@@ -20,7 +20,7 @@ async function openBlockedBy(h: Harness, title: string): Promise<HTMLInputElemen
 async function pickSuggestion(h: Harness, title: string) {
   const item = suggestions().find((e) => text(e.querySelector(".qx-task-suggestion-title")) === title);
   if (!item) throw new Error(`No suggestion "${title}" (have: ${suggestionTitles().join(", ")})`);
-  item.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+  await h.click(item);
   await h.advance(0);
 }
 

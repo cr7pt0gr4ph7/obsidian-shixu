@@ -1,12 +1,12 @@
 // The search box's help for the query language: the sentence of the problem shown below the box, and the operator list
 // shown while the box is empty
-import packageJson from "#obsidian-plugin/package.json" with { type: "json" };
+import { repository } from "#obsidian-plugin/package.json";
 import { tr } from "@quiet-tasks/i18n";
 import { recognizedFieldNames } from "@quiet-tasks/task-parser/format/options";
 import { locateProblems, type LocatedProblem } from "@quiet-tasks/task-query";
 
 /** The user documentation of the query language, opened by "Syntax help" */
-export const SEARCH_SYNTAX_URL = `${packageJson.repository.url}/blob/v2/docs/search-syntax.md`;
+export const SEARCH_SYNTAX_URL = `${repository.url}/blob/v2/docs/search-syntax.md`;
 
 /** Operators in the order the list shows them */
 export const OPERATOR_LIST = [

@@ -4,7 +4,7 @@ import { Platform } from "obsidian";
 import { describe, expect, it, vi } from "vitest";
 import { Notice } from "../obsidian-stub";
 import type { Harness } from "./harness";
-import { settle, setup, text } from "./harness";
+import { claims, settle, setup, text } from "./harness";
 import { suggestions } from "./helpers";
 
 const ALL = { defaultSection: "all" as const };
@@ -464,7 +464,7 @@ describe("inline add row", () => {
       const input = await openField(h, section(h, "Home"));
       await h.type(input, "Plan trip");
       const ev = new KeyboardEvent("keydown", { key: "Enter", altKey: true, bubbles: true, cancelable: true });
-      expect((h.view.scope as unknown as { handle(ev: KeyboardEvent): boolean }).handle(ev)).toBe(true);
+      expect(claims(h.view.scope!, ev)).toBe(true);
       expect(ev.defaultPrevented).toBe(true);
       await settle();
       expect(dialogTitle(h)).toBe("Plan trip");
@@ -1142,8 +1142,7 @@ describe("templates in the field", () => {
     const h = await setup({ files: { Home: "", Work: "", ...tpl("Invoice", "- [ ] Send invoice 📅 {{date+3d}}") }, settings: ALL, now: "2026-12-20T10:00" });
     const input = await openField(h, section(h, "Work"));
     await h.type(input, "/inv");
-    suggestions()[0].dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
-    await settle();
+    await h.click(suggestions()[0]);
     expect(h.lines("Work")).toEqual(["- [ ] Send invoice 📅 2026-12-23"]);
     expect(h.lines("Home")).toEqual([]);
   });

@@ -208,7 +208,7 @@ describe("Matches in other views", () => {
       tr("common.delete"),
     ]);
     expect(ctx.selectedId).toBeNull();
-    menu.items.find((i) => i.title === tr("view.markComplete"))!.callback!();
+    menu.items.find((i) => i.title === tr("view.markComplete"))!.handleEvent(new MouseEvent("click"));
     await vi.waitFor(() => expect(ctx.store.lists.find((l) => l.name === "Work")!.tasks[0].status).toBe("x"));
   });
 

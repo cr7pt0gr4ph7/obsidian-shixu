@@ -26,8 +26,9 @@ export class TemplateSuggest extends PickerSuggest<TaskTemplate> {
   /** Open the suggestions of all task templates, whatever the input holds */
   showAll() {
     this.all = true;
-    this.inputEl.focus();
-    this.inputEl.dispatchEvent(new Event("input"));
+    // Taking the focus asks for the suggestions, too; asking twice would drop the first answer, the one with every template
+    if (this.inputEl.ownerDocument.activeElement === this.inputEl) this.inputEl.dispatchEvent(new Event("input"));
+    else this.inputEl.focus();
   }
 
   protected async getSuggestions(query: string): Promise<TaskTemplate[]> {

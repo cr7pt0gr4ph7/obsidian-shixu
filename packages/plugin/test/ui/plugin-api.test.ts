@@ -195,6 +195,7 @@ describe("plugin API", () => {
     it("adds a task from quick-add text", async () => {
       const { h, api } = await start({ files: { Inbox: "", Work: "- [ ] First" } });
       const t = await api.addTask("Call Anna #phone", { list: "Work" });
+      await settle();
       expect(h.lines("Work")).toEqual(["- [ ] First", "- [ ] Call Anna #phone"]);
       expect(t).toMatchObject({ list: "Work", title: "Call Anna", tags: ["phone"] });
     });
@@ -224,6 +225,7 @@ describe("plugin API", () => {
       const { h, api } = await start({ files: { Home: "- [ ] Trip\n  - [ ] Pack" } });
       const t = await api.addTask("Book flight", { parent: "Home#Trip" });
       expect(t.list).toBe("Home");
+      await settle();
       expect(h.lines("Home")).toEqual(["- [ ] Trip", "  - [ ] Pack", "  - [ ] Book flight"]);
     });
 
@@ -247,6 +249,7 @@ describe("plugin API", () => {
       const { h, api } = await start({ files: { Work: "" } });
       const added = await Promise.all([api.addTask("a"), api.addTask("b")]);
       expect(added.map((t) => t.list)).toEqual(["Inbox", "Inbox"]);
+      await settle();
       expect(h.lines("Inbox").sort()).toEqual(["- [ ] a", "- [ ] b"]);
     });
 
@@ -434,6 +437,7 @@ describe("plugin API", () => {
       await h.advance(18 * 60_000);
       await api.complete("Work#Pay rent");
       expect(h.plugin.focus.active).toBe(false);
+      await settle();
       expect(h.lines("Work")).toEqual(["- [x] Pay rent [spent::18m] ✅ 2026-12-05"]);
       await h.store.undo();
       expect(h.lines("Work")).toEqual(["- [ ] Pay rent"]);
@@ -512,6 +516,7 @@ describe("plugin API", () => {
       const { h, api } = await start({ files: { Work: "- [ ] Call Anna 📅 2026-12-08 ⏰ 15:00" } });
       const t = await api.update("Work#Call Anna", { date: null, time: null });
       expect(t).toMatchObject({ date: null, time: null });
+      await settle();
       expect(h.lines("Work")).toEqual(["- [ ] Call Anna"]);
     });
 
@@ -522,6 +527,7 @@ describe("plugin API", () => {
       });
       await api.update("Work#a", { date: "2026-12-06" });
       await api.update("Work#b", { time: "14:00" });
+      await settle();
       expect(h.lines("Work")).toEqual(["- [ ] a 📅 2026-12-06 [postponed::1]", "- [ ] b 📅 2026-12-05 ⏰ 14:00"]);
     });
 
@@ -530,6 +536,7 @@ describe("plugin API", () => {
       const { h, api } = await start({ files: { Inbox: "- [ ] Call Anna", Work: "- [ ] Report" } });
       const t = await api.update("Inbox#Call Anna", { list: "Work" });
       expect(t.ref).toBe("Work#Call Anna");
+      await settle();
       expect(h.lines("Work")).toEqual(["- [ ] Report", "- [ ] Call Anna"]);
       expect(h.lines("Inbox")).toEqual([]);
     });
@@ -551,6 +558,7 @@ describe("plugin API", () => {
     it("changes the deadline and the times", async () => {
       const { h, api } = await start({ files: { Work: review } });
       expect(await api.update("Work#Review", { deadline: "2026-12-22", estimate: null, spent: 45 })).toMatchObject({ deadline: "2026-12-22", estimate: 0, spent: 45, date: null });
+      await settle();
       expect(h.lines("Work")).toEqual(["- [ ] Review 🗓️ 2026-12-22 [spent::45m]"]);
       await h.store.undo();
       expect(h.lines("Work")).toEqual([review]);
@@ -565,11 +573,13 @@ describe("plugin API", () => {
       const id = (await api.get("Home#Pay"))!.blockId;
       expect(t.blockedBy).toEqual(["Work#^d1", `Home#^${id}`]);
       expect(h.lines("Work")[1]).toBe(`- [ ] Review [blockedBy::[[Work#^d1]], [[Home#^${id}]]]`);
+      await settle();
       expect(h.lines("Home")).toEqual([`- [ ] Pay ^${id}`]);
       await h.store.undo();
       expect(h.lines("Work")).toEqual(before);
       expect(h.lines("Home")).toEqual(["- [ ] Pay"]);
       expect((await api.update("Work#Review", { blockedBy: [] })).blockedBy).toEqual([]);
+      await settle();
       expect(h.lines("Work")[1]).toBe("- [ ] Review");
     });
 
@@ -589,11 +599,13 @@ describe("plugin API", () => {
     it("sets and clears the people and the day since when", async () => {
       const { h, api } = await start({ files: { Work: "- [ ] Review" } });
       await api.update("Work#Review", { waitingFor: ["[[Alice]]"] });
+      await settle();
       expect(h.lines("Work")).toEqual(["- [ ] Review [waiting::[[Alice]]] [since::2026-12-05]"]);
       expect(await api.update("Work#Review", { waitingSince: "2026-12-01" })).toMatchObject({ waitingFor: ["[[Alice]]"], waitingSince: "2026-12-01" });
       expect(await codeOf(api.update("Work#Review", { waitingFor: [], waitingSince: "2026-12-01" }))).toBe("invalid");
       expect(await codeOf(api.update("Work#Review", { waitingFor: ["Alice, Bob"] }))).toBe("invalid");
       await api.update("Work#Review", { waitingFor: [] });
+      await settle();
       expect(h.lines("Work")).toEqual(["- [ ] Review"]);
     });
 
@@ -601,6 +613,7 @@ describe("plugin API", () => {
     it("replaces goals and links", async () => {
       const { h, api } = await start({ files: { [`${GOALS}/Ship v2.md`]: "", [`${GOALS}/Learn piano.md`]: "", Work: "- [ ] Review [goal::[[Ship v2]]]" } });
       expect(await api.update("Work#Review", { goals: ["Learn piano"], links: ["[[Plan]]"] })).toMatchObject({ goals: ["Learn piano"], links: ["[[Plan]]"] });
+      await settle();
       expect(h.lines("Work")).toEqual(["- [ ] Review [goal::[[Learn piano]]] [link::[[Plan]]]"]);
       expect(await codeOf(api.update("Work#Review", { links: ["[[A]] [[B]]"] }))).toBe("invalid");
     });
@@ -668,6 +681,7 @@ describe("plugin API", () => {
     it("can be undone in the view", async () => {
       const { h, api } = await start({ files: { Work: "- [ ] Call Anna" } });
       await api.pin("Work#Call Anna");
+      await settle();
       expect(h.lines("Work")[0]).toMatch(/\^qx-/);
       await h.press("z", { ctrl: true }, h.root);
       expect(h.lines("Work")).toEqual(["- [ ] Call Anna"]);
@@ -866,12 +880,11 @@ describe("plugin API", () => {
     it("works on the open view's tasks after the plugin was disabled and enabled", async () => {
       const { h } = await start({ files: { Work: "- [ ] Report" } });
       const leaf = h.leaf!;
-      // Disable: the open tab keeps its view, made by the old instance
-      h.plugin.onunload();
+      // Disable: the tab stays, without the view of the old instance
       h.plugin.unload();
       // Enable: a new instance of the plugin
       h.plugin = new QxPlugin(h.app as never, { id: "quiet-tasks" } as never);
-      await h.plugin.onload();
+      await h.plugin.load();
       await settle();
       await h.plugin.api.addTask("Call Anna", { list: "Work" });
       await settle();

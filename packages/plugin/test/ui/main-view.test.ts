@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/main-view/spec.md
 import { describe, expect, it, vi } from "vitest";
-import { css, GOALS, MEMOS, setup, settle, text, type Harness } from "./harness";
+import { claims, css, GOALS, MEMOS, setup, settle, text, type Harness } from "./harness";
 import { DEFAULT_DELETED, deletedFile, flush, openSection, shownHistoryView } from "./history";
 import { expectFailure } from "../expect-failure";
 import { Menu, Platform } from "obsidian";
@@ -862,7 +862,7 @@ describe("main view", () => {
       /** Press Ctrl+F the way Obsidian's keymap hands it to the view's Scope; whether the view claimed the key */
       const ctrlF = async (h: Harness, init: KeyboardEventInit = {}) => {
         const ev = new KeyboardEvent("keydown", { key: "f", ctrlKey: true, bubbles: true, cancelable: true, ...init });
-        const claimed = (h.view.scope as unknown as { handle(ev: KeyboardEvent): boolean }).handle(ev);
+        const claimed = claims(h.view.scope!, ev);
         await settle();
         return claimed;
       };
@@ -2335,6 +2335,8 @@ describe("main view", () => {
       await h.click(h.row("a").querySelector(".qx-task-line")!);
       const note = h.$(".qx-detail .qx-detail-note") as HTMLTextAreaElement;
       await h.type(note, "before switching");
+      // The command palette takes the focus
+      note.blur();
       await h.runCommand("Open My week");
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-05", "  > before switching"]);
     });

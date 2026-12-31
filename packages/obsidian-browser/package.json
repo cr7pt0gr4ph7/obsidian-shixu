@@ -1,0 +1,36 @@
+{
+  "name": "@quiet-tasks/obsidian-browser",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
+    "directory": "packages/obsidian-browser"
+  },
+  "sideEffects": ["*.css", "./src/index.ts", "./src/module.ts"],
+  "imports": {
+    "#obsidian-browser/*": "./src/*.ts"
+  },
+  "exports": {
+    "./app.css": "./src/app.css",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check:types": "tsc -b",
+    "build": "pnpm check:types",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "lucide": "^1.94.0",
+    "moment": "^2.31.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "jsdom": "^31.3.0",
+    "obsidian": "latest",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
