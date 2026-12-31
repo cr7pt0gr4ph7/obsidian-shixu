@@ -38,7 +38,7 @@ import { batchTaskMenu } from "#obsidian-plugin/view/task/row";
 import { TaskHost, type AddModalOptions, type RowDrag } from "./host.svelte";
 import type { FocusTimer } from "#obsidian-plugin/focus/timer";
 import { queryFacts } from "#obsidian-plugin/queryFacts";
-import { compileQuery, parseQuery, queryShowsClosed, withoutErrors, type CompiledQuery, type QueryNode } from "@quiet-tasks/task-query";
+import { compileQuery, compileListQuery, parseQuery, queryShowsClosed, withoutErrors, type CompiledQuery, type QueryNode } from "@quiet-tasks/task-query";
 import { commandHotkey } from "@quiet-tasks/ui-obsidian/shortcuts";
 import { fullCommandId, HEADER_COMMANDS } from "./headerCommands";
 import type { Goal } from "@quiet-tasks/task-store/goals";
@@ -101,6 +101,10 @@ export class QxViewContext extends TaskHost {
   readonly searchTree: QueryNode = $derived(withoutErrors(this.queryTree));
   /** The search compiled for matching, again when the text, the day or the contexts change */
   readonly compiledQuery: CompiledQuery = $derived(compileQuery(this.searchTree, this.queryDay, { contexts: this.queryContexts(), facts: queryFacts(this.store) }));
+  /** Which lists the search finds by themselves, for "Matching lists"; null if it says nothing about lists */
+  readonly listQuery = $derived(this.compileForLists(this.searchTree));
+  /** The same for the text in the search box of "My lists" */
+  readonly railListQuery = $derived(this.compileForLists(withoutErrors(parseQuery(this.railSearch.lists.query))));
   /** Whether the search filters anything (an empty box, or a query of problems only, does not) */
   readonly searching: boolean = $derived(this.searchTree.type !== "all");
   /** Whether the search shows closed tasks under "Hide completed": it looks for text or asks for closed tasks */
@@ -667,6 +671,10 @@ export class QxViewContext extends TaskHost {
     this.refresh();
   }
 
+
+  private compileForLists(tree: QueryNode) {
+    return compileListQuery(tree, this.queryDay, { contexts: this.queryContexts(), facts: queryFacts(this.store) });
+  }
 
   /** The contexts the search's `context:` looks up; follows changes to them through `rev` */
   queryContexts(): readonly TaskContext[] {

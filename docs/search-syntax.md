@@ -289,6 +289,10 @@ task being tested. Without parentheses `is:` and `has:` work as listed above (`i
   it clears the search.
 - **Matches in other views.** Tasks that match the query but are not on the current board are
   listed below it, whatever the filters say.
+- **Matching lists.** Below them, the lists the query finds: words, phrases and regular expressions
+  are looked for in the list's name, and `list:`, `file:` and `path:` find lists as well. Other
+  operators are ignored, and a query that only leaves something out (`-work`) lists none. Clicking a
+  list opens it and clears the search. The search box of "My lists" in the sidebar takes the same queries.
 - **Completed tasks.** A query that contains a word, a phrase or a regular expression searches
   completed and failed tasks as well, even while "Hide completed" is on. A query made only of
   operators follows "Hide completed", unless it asks for closed tasks itself with `status:`,

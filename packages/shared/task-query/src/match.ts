@@ -502,6 +502,55 @@ export function queryShowsClosed(tree: QueryNode): boolean {
   }
 }
 
+/** The parts of a tree that say something about a list by itself: text, and `list:`, `file:` and `path:`; null for none */
+function listPart(n: QueryNode): QueryNode | null {
+  switch (n.type) {
+    case "word":
+    case "phrase":
+    case "regex":
+    case "list":
+    case "list-task":
+    case "list-tag":
+      return n;
+    case "and":
+    case "or": {
+      const terms = n.terms.map(listPart).filter((x): x is QueryNode => !!x);
+      return terms.length ? { type: n.type, terms } : null;
+    }
+    case "not":
+    case "case": {
+      const term = listPart(n.term);
+      return term ? { ...n, term } : null;
+    }
+    default:
+      return null;
+  }
+}
+
+/** Whether a tree of `listPart` asks for something, and doesn't only leave lists out */
+function asksFor(n: QueryNode, negated = false): boolean {
+  if (n.type === "and" || n.type === "or") return n.terms.some((x) => asksFor(x, negated));
+  if (n.type === "not") return asksFor(n.term, !negated);
+  if (n.type === "case") return asksFor(n.term, negated);
+  return !negated;
+}
+
+/** A task that has nothing to match, for the tests of a list alone */
+const NO_TASK = { title: "", note: [], tags: [], children: [] } as unknown as QueryTask;
+
+/**
+ * A test of the lists a query finds by themselves: text is looked for in the list's name, `list:`, `file:` and `path:`
+ * work as for tasks, and every other operator is left out. Null if nothing is left, or only terms that leave lists out
+ * (`-work` would find nearly every list). Call it with the tree without its errors
+ */
+// @tg: implements:: [[openspec:main-view#Matching lists]] {confidence: partial}
+export function compileListQuery(tree: QueryNode, now: string, { contexts = [], facts = NO_FACTS }: CompileOptions = {}): ((list: QueryList) => boolean) | null {
+  const part = listPart(tree);
+  if (!part || !asksFor(part)) return null;
+  const test = compile(part, false, { now, contexts, facts, negated: false, single: false });
+  return (list) => test(NO_TASK, { list, now, subtask: false, root: NO_TASK, scope: "all" });
+}
+
 /** Nodes that work on a name (memos): everything else counts as matching there */
 const NAME_NODES = new Set(["all", "and", "or", "not", "word", "phrase", "regex", "case"]);
 

@@ -834,7 +834,7 @@ describe("main view", () => {
       await h.type(h.$(".qx-search") as HTMLInputElement, "work");
       expect(h.board.textContent).toContain("Report");
       expect(h.board.textContent).not.toContain("Rest");
-      expect(h.$$(".qx-other-match-title")).toHaveLength(0);
+      expect(h.$$(".qx-other-matches:not(.qx-matching-lists) .qx-other-match-title")).toHaveLength(0);
     });
 
     // @tg: verifies:: [[openspec:main-view#Search#Clear the search]]

@@ -34,7 +34,7 @@ describe("Matches in other views", () => {
     const { container } = render(Body, { props: { ctx } });
     flushSync();
     expect(container.querySelectorAll(".qx-other-matches")).toHaveLength(1);
-    expect(container.querySelector(".qx-body.has-other-matches > .qx-other-matches")).not.toBeNull();
+    expect(container.querySelector(".qx-body.has-other-matches > .qx-below-board > .qx-other-matches")).not.toBeNull();
   });
 
   // @tg: verifies:: [[openspec:main-view#Matches in other views#Board with some matches]]

@@ -399,7 +399,7 @@
   font-weight: 700;
 }
 
-// Shelf and "Matches in other views" below the grid: as wide as the board, kept in place while the grid scrolls sideways
+// Shelf and search matches below the grid: as wide as the board, kept in place while the grid scrolls sideways
 .qx-tlb-below {
   position: sticky;
   left: var(--qx-tlb-pad-x);

@@ -22,7 +22,7 @@
   import ActivityBoard from "#obsidian-plugin/features/history/boards/ActivityBoard.svelte";
   import BatchDetail from "#obsidian-plugin/view/task/BatchDetail.svelte";
   import TaskDetail from "#obsidian-plugin/view/task/TaskDetail.svelte";
-  import OtherMatches from "./OtherMatches.svelte";
+  import MatchesElsewhere from "./MatchesElsewhere.svelte";
   import { boardHasStream, otherMatchesShown } from "./searchMatches.svelte";
   import FilterBar from "#obsidian-plugin/view/header/FilterBar.svelte";
   import { filterBarOverlay } from "#obsidian-plugin/view/header/overlay";
@@ -80,9 +80,10 @@
     return ctx.swipesOn() && ctx.section !== "month" && !timeline;
   });
 
-  // A search lists the matches the board doesn't show below the board's cards: boards with a
+  // A search lists the matches the board doesn't show, and the matching lists, below the board's cards: boards with a
   // `.qx-stream-wrap` show them at its end themselves, the others below the board
   // @tg: implements:: [[openspec:main-view#Matches in other views]]
+  // @tg: implements:: [[openspec:main-view#Matching lists]] {confidence: partial}
   const belowBoard = $derived(otherMatchesShown(ctx) && !boardHasStream(ctx, mode.layout === "list" && mode.grouping === "list"));
 
   // Floating drawer-style detail panel of the selected task (doesn't squeeze the main view). Turning batch mode on
@@ -225,7 +226,7 @@
       <ActivityBoard {ctx} />
     {/if}
   </div>
-  {#if belowBoard}<OtherMatches {ctx} />{/if}
+  {#if belowBoard}<div class="qx-below-board"><MatchesElsewhere {ctx} /></div>{/if}
   {#if hit}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div class="qx-drawer-backdrop" onclick={() => ctx.closeDetail()}></div>

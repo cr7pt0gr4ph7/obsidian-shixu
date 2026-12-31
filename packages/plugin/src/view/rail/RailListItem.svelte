@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { isOpenStatus } from "#obsidian-plugin/statuses";
   // A list entry in the sidebar: click to open, Shift+click to show its tasks too, Ctrl/Cmd+click to hide them, context menu, drag to reorder, and accept dropped tasks
   import { Notice } from "obsidian";
   import { tr } from "@quiet-tasks/i18n";
@@ -14,6 +13,7 @@
   import PinButton from "./PinButton.svelte";
   import RailMore from "./RailMore.svelte";
   import { openListDialog, openListMenu } from "./menus";
+  import { listOpenCount } from "./rail";
   import { favoriteDrag } from "./railDrag";
   import { isCoarsePointer } from "@quiet-tasks/ui-controls/touch";
   import { reportMove, reportNav } from "#obsidian-plugin/view/hints/report";
@@ -39,7 +39,7 @@
     return {
       color: ctx.store.colorOf(list.name),
       icon: ctx.store.iconOf(list.name),
-      open: list.tasks.filter((t) => isOpenStatus(t.status) && ctx.inActiveContext(t)).length,
+      open: listOpenCount(ctx, list),
       pinned: ctx.store.isListPinned(list.name),
     };
   });

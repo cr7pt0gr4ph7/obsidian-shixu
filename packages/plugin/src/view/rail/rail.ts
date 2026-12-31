@@ -6,6 +6,7 @@ import { RailGroupKey } from "@quiet-tasks/task-store/settings";
 import { isUnscheduled } from "@quiet-tasks/task-parser/taskDates";
 import { dayOpenCount, rowsOnDay } from "@quiet-tasks/task-views/today";
 import { MANUAL_SORTS, TAG_SORTS, type RailSort } from "@quiet-tasks/task-views/sidebarSort";
+import type { ListInfo } from "@quiet-tasks/task-parser/model";
 import type { Section } from "#obsidian-plugin/view/sections";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { waitingCount } from "#obsidian-plugin/view/task/waiting";
@@ -153,11 +154,38 @@ export function railRowOf(ev: MouseEvent): HTMLElement | null {
   return row && row.closest(".qx-rail") ? row : null;
 }
 
-/** Match a name against the input in the sidebar search box (case-insensitive) */
+/**
+ * Match a name against the input in the sidebar search box (case-insensitive): it contains the text as typed, or, for
+ * lists, the text read as a search finds the list (see `compileListQuery`)
+ */
 // @tg: implements:: [[openspec:sidebar#Sidebar search results]]
 export function railSearchMatches(ctx: QxViewContext, key: "lists" | "tags", name: string): boolean {
   const q = ctx.railSearch[key].query.toLowerCase();
-  return !q || name.toLowerCase().includes(q);
+  if (!q || name.toLowerCase().includes(q)) return true;
+  const list = key === "lists" ? ctx.store.list(name) : null;
+  return !!list && !!ctx.railListQuery?.(list);
+}
+
+/**
+ * Open the search box of "My lists" or "Tags" with a text and the focus in it, expanding a collapsed group. A hidden
+ * sidebar is shown again, on phones its drawer opens
+ */
+// @tg: implements:: [[openspec:sidebar#Sidebar search]]
+// @tg: implements:: [[openspec:main-view#Matching lists]] {confidence: partial}
+export async function openRailSearch(ctx: QxViewContext, key: "lists" | "tags", query = "") {
+  if (ctx.railDrawer) ctx.mobileNavOpen = true;
+  else if (ctx.sidebarHidden()) await ctx.setSidebarHidden(false);
+  ctx.railSearch[key].open = true;
+  ctx.railSearch[key].query = query;
+  if (isRailGroupCollapsed(ctx, key)) await setRailGroupCollapsed(ctx, key, false);
+  ctx.render();
+  flushSync();
+  ctx.contentEl.querySelector<HTMLInputElement>(`.qx-rail-search[data-rail-search="${key}"] input`)?.focus();
+}
+
+/** Open top-level tasks of a list, inside the chosen context (the number its entry shows) */
+export function listOpenCount(ctx: QxViewContext, list: ListInfo): number {
+  return list.tasks.filter((t) => isOpenStatus(t.status) && ctx.inActiveContext(t)).length;
 }
 
 /** Badge count of a section entry (open tasks), or null for none */

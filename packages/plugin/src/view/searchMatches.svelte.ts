@@ -1,11 +1,13 @@
 // Matches of the search outside the current board: below the tasks a board shows for a search, the view lists
-// the other tasks of all lists that match it (`OtherMatches.svelte`)
-import type { TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
+// the other tasks of all lists that match it (`OtherMatches.svelte`), and the lists it finds (`MatchingLists.svelte`)
+import type { ListInfo, TaskNode, TaskHit } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "./context.svelte";
 import { matchesDeep } from "@quiet-tasks/task-query";
 import { untrack } from "svelte";
 import { watchHidden } from "./hiddenNotice";
 import { isOpenStatus } from "#obsidian-plugin/statuses";
+import { sortItems } from "@quiet-tasks/task-views/sidebarSort";
+import { listOpenCount, railSort } from "./rail/rail";
 
 /** Up to this many other matches are all listed */
 export const OTHER_MATCHES_ALL_UP_TO = 10;
@@ -86,4 +88,16 @@ export function otherMatches(ctx: QxViewContext): TaskHit[] {
   }
   const sorted = ctx.sortRows(rows);
   return [...sorted.filter((r) => isOpenStatus(r.task.status)), ...sorted.filter((r) => !isOpenStatus(r.task.status))];
+}
+
+/**
+ * The lists the search finds by themselves (see `compileListQuery`), in the order of "My lists", whatever the board shows and
+ * the filters say; none on boards without tasks
+ */
+// @tg: implements:: [[openspec:main-view#Matching lists]]
+// @tg: implements:: [[decisions#Matching lists ignore task operators]]
+export function matchingLists(ctx: QxViewContext): ListInfo[] {
+  const test = ctx.listQuery;
+  if (!test || !otherMatchesShown(ctx)) return [];
+  return sortItems(ctx.store.lists.filter(test), railSort(ctx, "lists"), (l) => l.name, (l) => listOpenCount(ctx, l));
 }
