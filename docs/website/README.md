@@ -100,12 +100,15 @@ there by hand. What you do edit:
 
 ## Demo
 
-At `/demo/` visitors use the plugin itself on a copy of the example vault. The copy is in memory: a reload brings the original back,
-with its dates moved so that Wednesday, 30 December 2026 is today. Building the site also builds the demo, from
+At `/demo/` visitors use the plugin itself on a copy of the example vault. On the
+first visit its dates are moved so that Wednesday, 30 December 2026 is today. Building the site also builds the demo, from
 `packages/plugin/dev/demo.ts`; `astro dev` does the same and builds it again after a change to the plugin.
 
 - **What it leaves out:** `demo.ts` names the host features it has. Without the rest there are no settings for files, backups, calendar
   feeds and other apps, and no system notifications.
+- **What it keeps:** the files, the settings and the layout, in one entry of the browser's `localStorage`. After a change to the format
+  in `packages/plugin/dev/demoState.ts`, give the entry a new number. If the browser blocks its storage, a reload brings the original back.
+- **Export:** the ZIP file has the notes without `.obsidian`. The code for it is a separate file that is loaded on the first export.
 - **Other servers:** a content security policy in the page keeps the demo from contacting any.
 - **Check:** `pnpm -C docs/website test` runs after a build, also in the Website workflow. With `BROWSER=firefox` or `BROWSER=webkit` it uses
   that browser, if Playwright has it installed; the workflow does this for pull requests.

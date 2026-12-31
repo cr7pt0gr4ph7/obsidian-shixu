@@ -1,12 +1,14 @@
 ---
-// The plugin in the browser, on the example vault in memory. The page has none of the site's styles, as the app brings
+// The plugin in the browser, on the example vault, whose changes are kept in the browser. The page has none of the site's styles, as the app brings
 // its own; the bar at the top is the site's part
 import "@fontsource-variable/figtree/index.css";
 import { script, styles } from "virtual:demo-app";
 import Head from "../../components/Head.astro";
 import { TEXTS } from "../../i18n";
+import { DEMO_KEYS, type DemoTexts } from "../../../../../packages/plugin/dev/demoPage";
 
 const t = TEXTS.en.demo;
+const appTexts: DemoTexts = t.app;
 /** Nothing in the demo can contact another server, not even a picture in a note */
 const policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'";
 ---
@@ -25,10 +27,14 @@ const policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"></path></svg>
         <span class="demo-wide">{t.back}</span>
       </a>
-      <p><strong>{t.name}.</strong> {t.note}</p>
-      <button class="demo-restart" type="button" data-reload aria-label={t.startOver}>
+      <p><strong>{t.name}.</strong> <span id="demo-note" role="status"></span></p>
+      <button id="demo-export" type="button" disabled aria-label={t.export.label}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path><path d="M12 15V3"></path></svg>
+        <span class="demo-wide">{t.export.button}</span>
+      </button>
+      <button class="demo-restart" type="button" data-reset aria-label={t.reset.button}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
-        <span class="demo-wide">{t.startOver}</span>
+        <span class="demo-wide">{t.reset.button}</span>
       </button>
       <a class="demo-install" href="/#install">{t.install}</a>
     </header>
@@ -39,11 +45,16 @@ const policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src
           <h1>{t.failed.title}</h1>
           <p>{t.failed.text}</p>
           <button type="button" data-reload>{t.failed.button}</button>
+          <div class="demo-failed-saved" hidden>
+            <p>{t.failed.saved}</p>
+            <button type="button" data-reset>{t.reset.button}</button>
+          </div>
         </div>
         <noscript>
           <style is:inline>
             .demo-loading,
-            .demo-restart {
+            .demo-restart,
+            #demo-export {
               display: none !important;
             }
           </style>
@@ -52,19 +63,60 @@ const policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src
         </noscript>
       </div>
     </main>
-    <script is:inline>
-      {
-        for (const button of document.querySelectorAll("[data-reload]")) button.addEventListener("click", () => location.reload());
-        // Until the app removes #demo-state, an error means that it could not be loaded or started
-        const fail = () => {
-          const state = document.getElementById("demo-state");
-          if (!state) return;
-          state.querySelector(".demo-loading").hidden = true;
-          state.querySelector(".demo-failed").hidden = false;
-        };
-        addEventListener("error", fail, true);
-        addEventListener("unhandledrejection", fail);
+    <dialog class="demo-dialog" id="demo-reset" aria-labelledby="demo-reset-title" aria-describedby="demo-reset-text">
+      <h2 id="demo-reset-title">{t.reset.title}</h2>
+      <div id="demo-reset-text">
+        <p>{t.reset.text}</p>
+        <p id="demo-export-hint" hidden>{t.reset.exportHint}</p>
+      </div>
+      <form method="dialog">
+        <button autofocus>{t.reset.cancel}</button>
+        <button type="button" class="demo-delete">{t.reset.confirm}</button>
+      </form>
+    </dialog>
+    <dialog class="demo-dialog" id="demo-outdated" aria-labelledby="demo-outdated-title" aria-describedby="demo-outdated-text">
+      <h2 id="demo-outdated-title">{t.outdated.title}</h2>
+      <p id="demo-outdated-text">{t.outdated.text}</p>
+      <form method="dialog"><button autofocus>{t.outdated.button}</button></form>
+    </dialog>
+    <script is:inline type="application/json" id="demo-texts" set:html={JSON.stringify(appTexts).replaceAll("<", "\\u003c")} />
+    <script is:inline define:vars={{ prefix: DEMO_KEYS }}>
+      // Resetting is up to the page, so that it also works when the app can't start with what is saved. The app replaces
+      // `localStorage` for itself later, so this gets it before
+      let storage = null;
+      try {
+        storage = window.localStorage;
+      } catch {
+        // The browser blocks it, so nothing is saved
       }
+      const saved = () => (storage ? Object.keys(storage).filter((key) => key.startsWith(prefix)) : []);
+      const dialog = document.getElementById("demo-reset");
+      const reset = () => {
+        for (const key of saved()) storage.removeItem(key);
+        location.reload();
+      };
+      for (const button of document.querySelectorAll("[data-reset]")) button.addEventListener("click", () => (saved().length ? dialog.showModal() : reset()));
+      dialog.querySelector(".demo-delete").addEventListener("click", reset);
+      for (const button of document.querySelectorAll("[data-reload]")) button.addEventListener("click", () => location.reload());
+      // Also with Escape: a tab with an old state must not go on
+      document.getElementById("demo-outdated").addEventListener("close", () => location.reload());
+      // The app listens for its shortcuts on the window as well, but later. While a dialog of the page is open, it gets no keys
+      for (const type of ["keydown", "focusin"]) {
+        const keep = (event) => {
+          if (document.querySelector(".demo-dialog[open]")) event.stopImmediatePropagation();
+        };
+        window.addEventListener(type, keep, true);
+      }
+      // Until the app removes #demo-state, an error means that it could not be loaded or started
+      const fail = () => {
+        const state = document.getElementById("demo-state");
+        if (!state) return;
+        state.querySelector(".demo-loading").hidden = true;
+        state.querySelector(".demo-failed").hidden = false;
+        state.querySelector(".demo-failed-saved").hidden = !saved().length;
+      };
+      addEventListener("error", fail, true);
+      addEventListener("unhandledrejection", fail);
     </script>
     <script is:inline type="module" src={`/demo/${script.name}`}></script>
   </body>
@@ -127,6 +179,9 @@ const policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src
   .demo-bar .demo-install:focus-visible {
     outline-offset: 2px;
   }
+  .demo-bar button:disabled {
+    opacity: 0.5;
+  }
   @media (hover: hover) {
     .demo-bar :is(a, button):not(.demo-install):hover {
       background: none;
@@ -182,7 +237,64 @@ const policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src
     color: #fff;
     font: 600 16px/1.2 "Figtree Variable", "Segoe UI", system-ui, sans-serif;
   }
+  .demo-failed-saved {
+    margin-top: 28px;
+  }
+  .demo-dialog {
+    box-sizing: border-box;
+    width: min(440px, 100vw - 32px);
+    margin: auto;
+    padding: 24px;
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+    color: #1f3352;
+    font: 400 16px/1.5 "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+  }
+  .demo-dialog::backdrop {
+    background: rgb(0 0 0 / 50%);
+  }
+  .demo-dialog h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .demo-dialog p {
+    margin: 0 0 8px;
+  }
+  .demo-dialog form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .demo-dialog button {
+    min-height: 44px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 22px;
+    background: #1f3352;
+    color: #fff;
+    font: 600 15px/1.2 "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+  }
+  .demo-dialog .demo-delete {
+    background: #b3261e;
+  }
+  .demo-dialog button:focus-visible {
+    outline: 3px solid #d9813f;
+    outline-offset: 2px;
+  }
   @media (prefers-color-scheme: dark) {
+    .demo-dialog {
+      background: #2a2d35;
+      color: #e4e6eb;
+    }
+    .demo-dialog button:not(.demo-delete) {
+      background: #ffc39b;
+      color: #1f3352;
+    }
     #demo-state {
       background: #1c1e24;
       color: #e4e6eb;

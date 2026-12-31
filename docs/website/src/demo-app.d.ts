@@ -6,4 +6,6 @@ declare module "virtual:demo-app" {
   }
   export const script: DemoFile;
   export const styles: DemoFile;
+  /** Loaded by the script when a visitor exports the tasks */
+  export const zipScript: DemoFile;
 }

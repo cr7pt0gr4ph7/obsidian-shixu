@@ -364,11 +364,13 @@ The docs start at `/docs/`, and `docs/<name>.md` is shown at `/docs/<name>/`. `s
 
 `src/components/DemoNudge.astro` offers the demo after three clicks, taps or drags on these views, see [[decisions#Demo offered after clicks on the pictures]].
 
-The demo at `/demo/` is the plugin on a copy of the example vault in memory. [[packages/plugin/dev/build.mjs#buildDemo]] bundles `packages/plugin/dev/demo.ts`, and `docs/website/astro.config.mjs` offers the result as `virtual:demo-app`, which `src/pages/demo/[file].ts` writes to files named after their content. `src/pages/demo/index.astro` is the page around it, with the bar and what it says while the app loads or if it can't start. `packages/plugin/dev/forgetfulStorage.ts` replaces the browser's `localStorage`, and a content security policy forbids requests to other servers. `docs/website/test/demo.test.ts` opens the built page.
+The demo at `/demo/` is the plugin on a copy of the example vault. [[packages/plugin/dev/build.mjs#buildDemo]] bundles `packages/plugin/dev/demo.ts`, and `docs/website/astro.config.mjs` offers the result as `virtual:demo-app`, which `src/pages/demo/[file].ts` writes to files named after their content. `src/pages/demo/index.astro` is the page around it, with the bar and what it says while the app loads or if it can't start. A content security policy forbids requests to other servers. `docs/website/test/demo.test.ts` opens the built page.
+
+[[packages/plugin/dev/demoState.ts#DemoState]] keeps the demo in the browser: it saves the snapshot of a `MemoryStorage` together with what the app puts into `localStorage`, which `demoStorage.ts` replaces before anything else is loaded. The inline script of the page resets the demo and keeps the keys from the app while a dialog of the page is open. The export is a script of its own, made from [[packages/obsidian-browser/src/vault/zip.ts#zipVault]].
 
 The root `build`, `check` and `test` leave the site out. `.github/workflows/website.yml` builds and tests it on pull requests that touch it, the docs, or the plugin and its packages, and publishes it to GitHub Pages when they reach `v2`.
 
-Realizes: [[decisions#Website as a package of the workspace]], [[decisions#Website screens rendered by the plugin]], [[decisions#Demo of the plugin on the website]], [[decisions#Demo offered after clicks on the pictures]], [[decisions#Website docs from the Markdown files]], [[decisions#Parts of the app in the docs]].
+Realizes: [[decisions#Website as a package of the workspace]], [[decisions#Website screens rendered by the plugin]], [[decisions#Demo of the plugin on the website]], [[decisions#Demo keeps its state in one entry]], [[decisions#Demo exports the visible files as ZIP]], [[decisions#Demo offered after clicks on the pictures]], [[decisions#Website docs from the Markdown files]], [[decisions#Parts of the app in the docs]].
 
 ### User guides
 
@@ -384,7 +386,7 @@ The pictures in `docs/images/` are the website's screens from `docs/website/src/
 
 - `src/index.ts` is the module for a page and brings all Lucide icons; `src/module.ts` is the same without them, which loads faster in tests.
 - `src/ui/` has menus, dialogs, notices, suggestion popups and settings; `src/workspace/` the app, the tabs, the hotkeys and the settings window.
-- `src/vault/` has the vault, its adapter and the metadata cache. They read and write through [[packages/obsidian-browser/src/vault/storage.ts#VaultStorage]], and [[packages/obsidian-browser/src/vault/memory.ts#MemoryStorage]] keeps the files in memory.
+- `src/vault/` has the vault, its adapter and the metadata cache. They read and write through [[packages/obsidian-browser/src/vault/storage.ts#VaultStorage]], and [[packages/obsidian-browser/src/vault/memory.ts#MemoryStorage]] keeps the files in memory and can be saved and restored as a snapshot. [[packages/obsidian-browser/src/vault/zip.ts#zipVault]] packs the files of any storage; nothing else imports it, so a page can load it on demand.
 - `src/app.css` has the package's own look, light and dark, under the names of Obsidian's CSS classes and variables. Its text has a contrast of at least 4.5, its controls of 3.
 
 The storage is asynchronous and reports changes made by others, so a folder on disk can take the place of the one in memory. The vault knows its own writes from foreign ones, and `process` reads again if the file changed in between.

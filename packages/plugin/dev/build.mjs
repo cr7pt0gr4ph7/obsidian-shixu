@@ -62,16 +62,26 @@ export function pageContext(changes = {}) {
 }
 
 /**
- * The website's demo, made small: the names and texts of its script and its stylesheet, and the files they are made
- * from. A name changes with its content, so a page never gets the files of another version from a cache
+ * The website's demo, made small: the names and texts of its script, its stylesheet and the script for the export, which
+ * the demo loads when it is used, and the files they are made from. A name changes with its content, so a page never gets
+ * the files of another version from a cache
  */
 export async function buildDemo() {
-  const { outputFiles, metafile } = await esbuild.build({ ...options(false), entryPoints: { app: path("demo.ts") }, entryNames: "[name]-[hash]", minify: true, metafile: true });
-  const file = (extension) => {
+  const small = { ...options(false), entryNames: "[name]-[hash]", minify: true, metafile: true };
+  const file = ({ outputFiles }, extension) => {
     const found = outputFiles.find((f) => f.path.endsWith(extension));
     return { name: basename(found.path), text: found.text };
   };
-  return { script: file(".js"), styles: file(".css"), sources: Object.keys(metafile.inputs).filter((f) => !f.includes(":") && !f.includes("node_modules")).map((f) => path(`../${f}`)) };
+  const zip = await esbuild.build({ ...small, entryPoints: { zip: "@quiet-tasks/obsidian-browser/vault/zip" } });
+  const zipScript = file(zip, ".js");
+  const app = await esbuild.build({ ...small, entryPoints: { app: path("demo.ts") }, define: { ZIP_SCRIPT: JSON.stringify(`./${zipScript.name}`) } });
+  const inputs = new Set([zip, app].flatMap(({ metafile }) => Object.keys(metafile.inputs)));
+  return {
+    script: file(app, ".js"),
+    styles: file(app, ".css"),
+    zipScript,
+    sources: [...inputs].filter((f) => !f.includes(":") && !f.includes("node_modules")).map((f) => path(`../${f}`)),
+  };
 }
 
 export const PAGE_DIR = path(".");
