@@ -152,7 +152,7 @@ for (const file of changedFiles()) {
     else select(file, files.filter((f) => f.startsWith(`${dir}/test/`) && TEST.test(f) && !f.startsWith(UI)));
     continue;
   }
-  if (file.startsWith(`${PLUGIN}/dev/`)) select(file, [`${PLUGIN}/test/dev-page.test.ts`]);
+  if (file.startsWith(`${PLUGIN}/dev/`)) select(file, [`${PLUGIN}/test/dev-page.test.ts`, `${PLUGIN}/test/demo-state.test.ts`]);
   if (!file.startsWith(`${dir}/src/`)) continue;
   // The tests of the package and of those that depend on it are quick, except the plugin's UI tests
   for (const d of withDependents(dir))

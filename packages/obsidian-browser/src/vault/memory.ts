@@ -10,7 +10,12 @@ interface MemoryFile extends FileStat {
 /** The folder that deleted files are moved to, as with Obsidian's setting "Move to Obsidian trash" */
 export const TRASH = ".trash";
 
+/** Every file and folder in their order: null for a folder, else its content with `mtime` and `ctime`. It can be kept as JSON */
+export type MemorySnapshot = [path: string, file: null | [content: string | { base64: string }, mtime: number, ctime: number]][];
+
 export class MemoryStorage implements VaultStorage {
+  /** Called after each change of a file's content, and after files and folders were added, moved or deleted */
+  onChange: (() => void) | null = null;
   /** The files, and null for each folder, by path */
   protected entries = new Map<string, MemoryFile | null>([["/", null]]);
   private watchers = new Set<(paths: string[] | null) => void>();
@@ -25,8 +30,10 @@ export class MemoryStorage implements VaultStorage {
   put(path: string, data: string | Data, mtime = Date.now()): FileStat {
     this.addFolder(parentPath(path));
     const bytes = typeof data === "string" ? encodeText(data) : data;
-    const file: MemoryFile = { data: bytes, size: bytes.length, mtime, ctime: this.entries.get(path)?.ctime ?? mtime };
+    const before = this.entries.get(path);
+    const file: MemoryFile = { data: bytes, size: bytes.length, mtime, ctime: before?.ctime ?? mtime };
     this.entries.set(path, file);
+    if (!before || !sameData(before.data, bytes)) this.onChange?.();
     return stat(file);
   }
   /** The text of a file, or undefined */
@@ -40,6 +47,26 @@ export class MemoryStorage implements VaultStorage {
   /** The paths of all files */
   get paths(): string[] {
     return [...this.entries].filter(([, file]) => file).map(([path]) => path);
+  }
+  /** All files and folders as they are now, for `restore` */
+  snapshot(): MemorySnapshot {
+    return [...this.entries].filter(([path]) => path !== "/").map(([path, file]) => [path, file && [encodeData(file.data), file.mtime, file.ctime]]);
+  }
+  /** A storage with the files of a snapshot. Fails if it is none, e.g. because it was damaged where it was kept */
+  static restore(snapshot: MemorySnapshot): MemoryStorage {
+    const storage = new MemoryStorage();
+    for (const [path, file] of snapshot) {
+      if (typeof path !== "string") throw new TypeError("Not a path");
+      if (file === null) {
+        storage.addFolder(path);
+        continue;
+      }
+      const [content, mtime, ctime] = file;
+      if (typeof mtime !== "number" || typeof ctime !== "number") throw new TypeError(`Not a file: ${path}`);
+      storage.put(path, decodeData(content), mtime);
+      storage.entries.get(path)!.ctime = ctime;
+    }
+    return storage;
   }
   /** Changes, adds or (with null) deletes files as another program does, and tells the vault */
   change(files: Record<string, string | null>) {
@@ -55,10 +82,13 @@ export class MemoryStorage implements VaultStorage {
   }
 
   addFolder(path: string) {
+    if (this.entries.has(path)) return;
     for (let p = path; !this.entries.has(p); p = parentPath(p)) this.entries.set(p, null);
+    this.onChange?.();
   }
   private drop(path: string) {
     for (const p of [...this.entries.keys()]) if (p !== "/" && (p === path || isInside(p, path))) this.entries.delete(p);
+    this.onChange?.();
   }
   private move(from: string, to: string) {
     for (const [p, entry] of [...this.entries]) {
@@ -66,6 +96,7 @@ export class MemoryStorage implements VaultStorage {
       this.entries.delete(p);
       this.entries.set(to + p.slice(from.length), entry);
     }
+    this.onChange?.();
   }
 
   // ---------- For the vault ----------
@@ -126,3 +157,17 @@ export class MemoryStorage implements VaultStorage {
 }
 
 const stat = ({ ctime, mtime, size }: MemoryFile): FileStat => ({ ctime, mtime, size });
+
+const sameData = (a: Data, b: Data) => a.length === b.length && a.every((byte, i) => byte === b[i]);
+
+/** Text as it is, so that notes take little space, and anything else in Base64 */
+function encodeData(data: Data): string | { base64: string } {
+  try {
+    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(data);
+  } catch {
+    return { base64: btoa(Array.from(data, (byte) => String.fromCharCode(byte)).join("")) };
+  }
+}
+function decodeData(content: string | { base64: string }): Data {
+  return typeof content === "string" ? encodeText(content) : Uint8Array.from(atob(content.base64), (c) => c.charCodeAt(0));
+}
