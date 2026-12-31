@@ -484,8 +484,11 @@ with punctuation) SHALL show a notice and not be added; a tag the task already h
 ### Requirement: Tag suggestions
 
 While typing, existing tags SHALL be suggested (prefix matches first, then other matches, at most 20,
-without the task's tags; a lone `#` lists all); picking a suggestion SHALL add it. While the
-suggestion list is open, Enter and Escape SHALL act on the list only.
+without the task's tags; a lone `#` lists all); picking a suggestion SHALL add it. After them, "Add tag"
+SHALL be offered with a plus icon and the typed tag, if that is a valid tag that neither exists yet nor is
+on the task (ignoring case); picking it SHALL add the typed tag. The tag inputs of the "New task" dialog, the
+context dialog, the list dialog, "Modify tags" and the batch details SHALL offer it too; the tag fields of the
+settings and the field that edits a tag in its chip SHALL NOT. While the suggestion list is open, Enter and Escape SHALL act on the list only.
 
 #### Scenario: Suggest by prefix
 - **GIVEN** the tags `work`, `homework` and `walk` exist
@@ -504,6 +507,16 @@ suggestion list is open, Enter and Escape SHALL act on the list only.
 #### Scenario: Pick a suggestion
 - **WHEN** the user clicks the suggestion `walk`
 - **THEN** the tag `#walk` is added to the task
+
+#### Scenario: Add a new tag
+- **GIVEN** the tag `workshop` exists and `work` does not
+- **WHEN** the user types `work` in the tag input
+- **THEN** `#workshop` is suggested, followed by "Add tag" with `#work`, which adds `#work` to the task when picked
+
+#### Scenario: Nothing new to add
+- **GIVEN** the task has the tag `mine` and the tag `walk` exists
+- **WHEN** the user types `Walk`, `mine`, `123` or a lone `#`
+- **THEN** "Add tag" is not offered
 
 #### Scenario: Escape closes the suggestions only
 - **GIVEN** the tag suggestions are open

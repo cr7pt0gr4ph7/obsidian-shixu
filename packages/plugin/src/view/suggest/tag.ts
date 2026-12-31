@@ -1,12 +1,20 @@
-import { App } from "obsidian";
+import { App, setIcon } from "obsidian";
+import { tr } from "@quiet-tasks/i18n";
+import { hasTag, isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { TaskStore } from "#obsidian-plugin/store";
 import { PickerSuggest } from "@quiet-tasks/ui-obsidian/suggest/picker";
 import { prefixFirst } from "@quiet-tasks/ui-obsidian/suggest/match";
 
 const TAG_SEPARATOR = /[\s,，]/;
 
+/** A suggestion of a tag input: an existing tag, or the "Add tag" entry with the typed one */
+export type TagChoice = { tag: string; isNew: boolean };
+
+/** At most this many tags are suggested; the "Add tag" entry comes after them */
+const MAX_TAGS = 20;
+
 // @tg: implements:: [[openspec:task-detail#Tag suggestions]] {reviewed: "fp:47b7703e3080"}
-export class TagSuggest extends PickerSuggest<string> {
+export class TagSuggest extends PickerSuggest<TagChoice> {
   /**
    * @param multi true: the input may contain multiple tags (New task modal), completes the
    *   tag at the cursor; false: one tag at a time (detail drawer), picking one adds it via
@@ -16,14 +24,16 @@ export class TagSuggest extends PickerSuggest<string> {
    *   matches the tags nested below it (grouping rules in the settings)
    * @param current The tag being edited: as long as the input holds just it, nothing is suggested, so that Enter
    *   doesn't replace it with a suggestion
+   * @param existingOnly No "Add tag" entry, for inputs that don't add a tag: those that name one to look for
+   *   (settings) or replace one (a tag edited in its chip)
    */
   constructor(
     app: App,
     inputEl: HTMLInputElement,
     private store: TaskStore,
-    private opts: { multi: boolean; exclude?: () => string[]; onPick?: (tag: string) => void; parents?: boolean; current?: string }
+    private opts: { multi: boolean; exclude?: () => string[]; onPick?: (tag: string) => void; parents?: boolean; current?: string; existingOnly?: boolean }
   ) {
-    super(app, inputEl, 20);
+    super(app, inputEl, MAX_TAGS + 1);
   }
 
   /** Start and end of the tag fragment under the cursor */
@@ -38,9 +48,10 @@ export class TagSuggest extends PickerSuggest<string> {
     return { start, end, text: value.slice(start, end) };
   }
 
-  protected getSuggestions(): string[] {
+  protected getSuggestions(): TagChoice[] {
     const raw = this.currentToken().text;
-    const query = raw.replace(/^#+/, "").toLowerCase();
+    const typed = raw.replace(/^#+/, "");
+    const query = typed.toLowerCase();
     // Require at least one character, or a lone "#" to list all tags
     if (!query && !raw.startsWith("#")) return [];
     if (query && query === this.opts.current?.toLowerCase()) return [];
@@ -53,8 +64,11 @@ export class TagSuggest extends PickerSuggest<string> {
       }
     }
 
-    const free = this.candidates().filter((tag) => !taken.has(tag.toLowerCase()));
-    return prefixFirst(free, query, (tag) => tag);
+    const known = this.candidates();
+    const free = known.filter((tag) => !taken.has(tag.toLowerCase()));
+    const choices = prefixFirst(free, query, (tag) => tag).slice(0, MAX_TAGS).map((tag) => ({ tag, isNew: false }));
+    const isNew = !this.opts.existingOnly && isValidTag(typed) && !taken.has(query) && !hasTag(known, typed);
+    return isNew ? [...choices, { tag: typed, isNew }] : choices;
   }
 
   /** Existing tags, most used first; with `parents`, each preceded by its parents that are not tags themselves */
@@ -77,11 +91,19 @@ export class TagSuggest extends PickerSuggest<string> {
     return out;
   }
 
-  renderSuggestion(tag: string, el: HTMLElement) {
+  renderSuggestion({ tag, isNew }: TagChoice, el: HTMLElement) {
+    if (isNew) {
+      // Looks like "New list" in the list input
+      el.addClasses(["qx-list-suggestion", "qx-list-suggestion-new"]);
+      setIcon(el.createSpan({ cls: "qx-list-suggestion-ic" }), "plus");
+      el.createSpan({ text: tr("view.addContextTag") });
+      el.createSpan({ cls: "qx-list-suggestion-name", text: `#${tag}` });
+      return;
+    }
     el.setText(`#${tag}`);
   }
 
-  selectSuggestion(tag: string, evt: MouseEvent | KeyboardEvent) {
+  selectSuggestion({ tag }: TagChoice, evt: MouseEvent | KeyboardEvent) {
     this.lastSelectEvent = evt;
     if (this.opts.multi) {
       const value = this.inputEl.value;

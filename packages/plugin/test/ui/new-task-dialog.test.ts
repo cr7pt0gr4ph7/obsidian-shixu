@@ -221,9 +221,23 @@ describe("new task dialog", () => {
       await openDialog(h);
       await h.type(tagInput(h), "#fam #tra");
       const items = [...document.querySelectorAll(".suggestion-container .suggestion-item")];
-      expect(items.map((i) => text(i))).toEqual(["#travel"]);
+      expect(items.map((i) => text(i))).toEqual(["#travel", "Add tag#tra"]);
       await h.click(items[0]);
       expect(tagInput(h).value.trim()).toBe("#fam #travel");
+    });
+
+    // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields#Add a new tag from the suggestions]]
+    it("completes a new tag with Add tag and creates the task with the next Enter", async () => {
+      const h = await setup({ files: { Home: "- [ ] x #travel" }, settings: ALL });
+      await openDialog(h);
+      await h.type(title(h), "Pack");
+      await h.type(tagInput(h), "#fam trip");
+      expect([...document.querySelectorAll(".suggestion-container .suggestion-item")].map((i) => text(i))).toEqual(["Add tag#trip"]);
+      await h.press("Enter", {}, tagInput(h));
+      expect(tagInput(h).value.trim()).toBe("#fam #trip");
+      expect(h.modals).toHaveLength(1);
+      await h.press("Enter", {}, tagInput(h));
+      expect(h.lines("Home")).toEqual(["- [ ] x #travel", "- [ ] Pack #fam #trip"]);
     });
 
     // @tg: verifies:: [[openspec:new-task-dialog#Dialog fields]]
@@ -253,7 +267,7 @@ describe("new task dialog", () => {
       inp.setSelectionRange(inp.value.length, inp.value.length);
       await t.type(inp, "#work #tr");
       const items = [...document.querySelectorAll(".suggestion-container .suggestion-item")];
-      expect(items.map((i) => text(i))).toEqual(["#travel"]);
+      expect(items.map((i) => text(i))).toEqual(["#travel", "Add tag#tr"]);
       await t.click(items[0]);
       expect(tagInput(t).value.trim()).toBe("#work #travel");
     });

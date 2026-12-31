@@ -1068,7 +1068,8 @@ describe("task detail", () => {
       await h.type(field(h, "tag-input"), "w");
       const s = suggestions();
       expect(s.indexOf("#homework")).toBeGreaterThan(Math.max(s.indexOf("#work"), s.indexOf("#walk")));
-      expect(s).toHaveLength(3);
+      expect(s).toHaveLength(4);
+      expect(s[3]).toBe("Add tag#w");
     });
 
     // @tg: verifies:: [[openspec:task-detail#Tag suggestions]]
@@ -1093,7 +1094,7 @@ describe("task detail", () => {
       const h = await setup({ files: { Home: "- [ ] a #work\n- [ ] x #walk #work" }, settings: ALL });
       await open(h, "a");
       await h.type(field(h, "tag-input"), "w");
-      expect(suggestions()).toEqual(["#walk"]);
+      expect(suggestions()).toEqual(["#walk", "Add tag#w"]);
     });
 
     // @tg: verifies:: [[openspec:task-detail#Tag suggestions#Lone hash]]
@@ -1124,13 +1125,56 @@ describe("task detail", () => {
       expect(h.detail).not.toBeNull();
     });
 
+    // @tg: verifies:: [[openspec:task-detail#Tag suggestions#Add a new tag]]
+    it("offers Add tag with the typed tag after the suggestions and adds it", async () => {
+      const h = await setup({ files: { Home: "- [ ] a\n- [ ] x #workshop" }, settings: ALL });
+      await open(h, "a");
+      await h.type(field(h, "tag-input"), "#work");
+      expect(suggestions()).toEqual(["#workshop", "Add tag#work"]);
+      const item = document.querySelector<HTMLElement>(".suggestion-container .qx-list-suggestion-new")!;
+      expect(item.querySelector("[data-icon='plus']")).not.toBeNull();
+      await h.click(item);
+      expect(h.lines("Home")[0]).toBe("- [ ] a #work");
+      expect(field(h, "tag-input").value).toBe("");
+      expect(h.detail).not.toBeNull();
+
+      // alone in the list it is highlighted, so Enter adds the tag as before
+      await h.type(field(h, "tag-input"), "Garden");
+      expect(suggestions()).toEqual(["Add tag#Garden"]);
+      await h.press("Enter", {}, field(h, "tag-input"));
+      expect(h.lines("Home")[0]).toBe("- [ ] a #work #Garden");
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Tag suggestions#Nothing new to add]]
+    it.each([
+      ["Walk", ["#walk"]],
+      ["mine", []],
+      ["123", []],
+      ["#", ["#walk"]],
+    ])("does not offer Add tag for %s", async (typed, expected) => {
+      const h = await setup({ files: { Home: "- [ ] a #mine\n- [ ] x #walk" }, settings: ALL });
+      await open(h, "a");
+      await h.type(field(h, "tag-input"), typed);
+      expect(suggestions()).toEqual(expected);
+    });
+
+    // @tg: verifies:: [[openspec:task-detail#Tag suggestions]]
+    it("offers Add tag after 20 suggestions", async () => {
+      const tags = Array.from({ length: 25 }, (_, i) => `#t${i + 1}x`);
+      const h = await setup({ files: { Home: `- [ ] a\n- [ ] x ${tags.join(" ")}` }, settings: ALL });
+      await open(h, "a");
+      await h.type(field(h, "tag-input"), "t");
+      expect(suggestions()).toHaveLength(21);
+      expect(suggestions()[20]).toBe("Add tag#t");
+    });
+
     // @tg: verifies:: [[openspec:task-detail#Tag suggestions#Escape closes the suggestions only]]
     it("closes only the suggestions with Escape and keeps the drawer open", async () => {
       const h = await setup({ files: { Home: "- [ ] a\n- [ ] x #walk" }, settings: ALL });
       await open(h, "a");
       const inp = field(h, "tag-input");
       await h.type(inp, "w");
-      expect(suggestions()).toEqual(["#walk"]);
+      expect(suggestions()).toEqual(["#walk", "Add tag#w"]);
       await h.press("Escape", {}, inp);
       expect(document.querySelector(".suggestion-container")).toBeNull();
       expect(h.detail).not.toBeNull();
@@ -1265,7 +1309,7 @@ describe("task detail", () => {
       await h.click(field(h, "tag-input"));
       const tag = field(h, "tag-input");
       await h.type(tag, "t");
-      expect(suggestions()).toEqual(["#todo"]);
+      expect(suggestions()).toEqual(["#todo", "Add tag#t"]);
       await h.press("Enter", { ctrl: true, shift: true }, tag);
       expect(h.detail).toBeNull();
       expect(document.querySelector(".suggestion-container")).toBeNull();

@@ -83,7 +83,7 @@
   }
 
   const tagInput: Attachment<HTMLInputElement> = (el) =>
-    untrack(() => attach((input) => (suggest = new TagSuggest(app, input, store, { multi: false, parents, exclude, current: tag, onPick: (to) => finish(to, true) })))(el));
+    untrack(() => attach((input) => (suggest = new TagSuggest(app, input, store, { multi: false, parents, exclude, current: tag, existingOnly: true, onPick: (to) => finish(to, true) })))(el));
 
   // Obsidian's keymap handles keys before element listeners, and Escape would close the dialog: a scope of its own takes
   // it while the field has the focus. An open suggestion list puts its scope above this one
