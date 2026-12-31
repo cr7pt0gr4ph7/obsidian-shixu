@@ -67,3 +67,21 @@ separate search texts of "Goals" and "Memos" are not in it. "Statistics" ignores
 search box has no effect there.
 
 Lists, contexts and goals are stored by name: a text saved elsewhere doesn't follow a renamed one.
+
+## Outside Obsidian
+
+### The web app needs Obsidian closed
+
+This is a limit set for the planned web app, which will open a folder with task lists in the browser: in its first version, the
+folder must not be open in Obsidian at the same time. The live demo is not affected, as it keeps its files in memory.
+
+**Why:** both programs would run the whole of Quiet Tasks on the same files. Before it saves, Quiet Tasks notices that a file
+changed since it was read. That was built for the Markdown editor and sync tools, not for a second Quiet Tasks. Not tested are:
+
+- both saving the same list at nearly the same time;
+- undoing a change after the other program has changed the list;
+- work that both do on their own, such as postponing overdue tasks;
+- entries in the activity log and the deleted tasks file;
+- the settings in `data.json`, where the last one to save wins.
+
+**Until when:** more exhaustive tests of these cases are planned. The limit stays until they show that both can be open.

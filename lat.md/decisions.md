@@ -6957,3 +6957,17 @@ Notes are never rewritten to one spelling. Pinned tags stay in the settings as t
 The tag pane's spelling from `metadataCache.getTags()`: both would always agree, but the method is not documented, and tags in unrelated notes would decide how the tags of tasks look.
 
 </option>
+
+## The web app needs Obsidian closed
+
+The first version of the planned web app on a folder requires that Obsidian doesn't have the folder open at the same time. Decided by the user on 2026-12-31; more exhaustive testing is planned.
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
+
+The check for changed files before a save was built for the editor and sync tools, not for a second Quiet Tasks that also postpones tasks, logs activity and saves settings by itself. `docs/internals/inconsistencies-and-limitations.md` lists what is untested.
+
+<option outcome="deferred">
+
+Both open side by side: more convenient, but it needs tests of overlapping writes, undo, automatic changes, the logs and the settings first.
+
+</option>
