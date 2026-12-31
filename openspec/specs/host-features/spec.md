@@ -20,6 +20,7 @@ out all others. A host that says nothing, such as Obsidian, SHALL get every feat
 - **External apps**: the local server and the connected apps
 - **Calendars**: calendar feeds and their events
 - **Status bar**: today's progress and the focus timer in the status bar
+- **Sidebars**: the Today panel
 
 #### Scenario: Nothing said
 - **WHEN** the plugin loads in a host that said nothing
@@ -38,7 +39,7 @@ description that names a missing feature SHALL be worded without it.
 
 #### Scenario: Commands
 - **GIVEN** a host that supports none of the features
-- **THEN** the commands for capturing, the list dashboard, refreshing calendars, "Open template…" and opening the selected task in its file are not registered, and all others are
+- **THEN** the commands for capturing, the list dashboard, refreshing calendars, "Open template…", opening the selected task in its file and the Today panel are not registered, and all others are
 
 #### Scenario: Handlers and timers
 - **GIVEN** a host that supports none of the features and settings with a calendar feed
@@ -54,6 +55,10 @@ description that names a missing feature SHALL be worded without it.
 - **GIVEN** a host that supports none of the features
 - **WHEN** the user opens the menu of a task, list, goal or memo
 - **THEN** it has no "Open file" or "Open note" and no stray separator
+
+#### Scenario: Today panel
+- **GIVEN** a host with a status bar and without sidebars
+- **THEN** the ribbon button's menu and the settings don't offer the Today panel, and a click on the status bar item opens "My day"
 
 #### Scenario: Events button
 - **GIVEN** a host without calendars and settings with a calendar feed

@@ -26,10 +26,21 @@ together.
 
 | Folder | What it does |
 | --- | --- |
-| `src/ui/` | Menus, dialogs, notices, suggestion popups, settings rows |
-| `src/workspace/` | `App`, tabs and views, hotkeys, the settings window, `Plugin` |
+| `src/ui/` | Menus, dialogs, notices, suggestion popups, tooltips, settings rows |
+| `src/workspace/` | `App`, tabs and views, hotkeys, the settings window, the bar for phones, `Plugin` |
 | `src/vault/` | Files, adapter, metadata cache, links and the storage below them |
-| `src/app.css` | A plain look under the names of Obsidian's CSS classes and variables |
+| `src/app.css` | The look, light and dark, under the names of Obsidian's CSS classes and variables |
+
+## With and without a frame
+
+`app.mount(el)` shows ribbon, tabs, sidebars and status bar. `app.mount(el, { frame: false })` shows the plugin's view
+alone, and a note lies over it with a button that leads back. `packages/plugin/dev/webApp.svelte.ts` sets Quiet Tasks up
+this way for any storage.
+
+- `app.setNavBar(items)` fills the bar at the bottom of narrow pages, and its `setActive(id)` marks one of them.
+- `app.setTexts({ … })` replaces the package's few texts, such as "Settings", with those of the page's language.
+- The page sets `theme-light` or `theme-dark` on the body, and `viewport-fit=cover` so that the look can keep clear of
+  a phone's notch.
 
 ## Storage
 
@@ -43,4 +54,5 @@ something changed, and the vault looks what is there now. `test/vault.test.ts` r
 - Use Obsidian's class names, because the plugin's stylesheet and code look for them.
 - A name that the plugin imports and this package lacks fails `packages/plugin/test/bundle.test.ts`, and the build of the page.
 
-Not there: splits and further windows, a command palette, secret storage, tooltips on hover.
+Not there: splits and further windows, a command palette, secret storage. The back button of the browser and of Android does not
+close a note or a dialog.

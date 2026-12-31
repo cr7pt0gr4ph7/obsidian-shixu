@@ -1,9 +1,13 @@
 // Dialogs. The keys and the focus are the dialog's until it closes; then the focus goes back to where it was
-import { setIcon } from "../icons";
+import { setIcon, setTooltip } from "../icons";
 import { focusableIn, keymap, Scope } from "../keymap";
 import { Platform } from "../platform";
+import { texts } from "../texts";
 import { element, setContent } from "./element";
 import { closeOpenMenu } from "./menu";
+
+/** For the ids of the titles, which name the dialogs */
+let count = 0;
 
 export class Modal {
   containerEl: HTMLElement;
@@ -26,10 +30,14 @@ export class Modal {
     this.modalEl = element("modal", this.containerEl);
     this.modalEl.setAttribute("role", "dialog");
     this.modalEl.setAttribute("aria-modal", "true");
-    const closeEl = element("modal-close-button clickable-icon", this.modalEl);
+    const closeEl = element("modal-close-button clickable-icon", this.modalEl, "button");
+    closeEl.type = "button";
     setIcon(closeEl, "x");
+    setTooltip(closeEl, texts.close);
     this.headerEl = element("modal-header", this.modalEl);
     this.titleEl = element("modal-title", this.headerEl);
+    this.titleEl.id = `modal-title-${++count}`;
+    this.modalEl.setAttribute("aria-labelledby", this.titleEl.id);
     this.contentEl = element("modal-content", this.modalEl);
     closeEl.addEventListener("click", () => this.close());
     this.bgEl.addEventListener("click", (ev) => {
@@ -51,7 +59,13 @@ export class Modal {
     document.body.append(this.containerEl);
     this.onOpen();
     if (Platform.hasPhysicalKeyboard && this.hasInitialInputFocus && this.isOpen && !this.containerEl.contains(document.activeElement))
-      focusableIn(this.modalEl)[0]?.focus({ preventScroll: true });
+      this.firstControl()?.focus({ preventScroll: true });
+  }
+
+  /** The first control in the dialog; the button that closes it only if there is no other */
+  private firstControl(): HTMLElement | undefined {
+    const all = focusableIn(this.modalEl);
+    return all.find((el) => !el.classList.contains("modal-close-button")) ?? all[0];
   }
 
   close() {

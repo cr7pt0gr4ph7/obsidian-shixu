@@ -231,7 +231,7 @@ The orders of "My lists" and "Tags" in the sidebar are `listSort` (`manual`, `na
 
 ### Today panel and status bar
 
-"Status bar", the last group of the page "Planning, focus & motivation", holds `statusBarProgress` (show the status bar item, on by default) and `statusBarClick` (open the Today panel, the default, or "My day").
+"Status bar", the last group of the page "Planning, focus & motivation", holds `statusBarProgress` (show the status bar item, on by default) and `statusBarClick` (open the Today panel, the default, or "My day"; only where the host has sidebars).
 
 On phones both are disabled with a note. The panel's day span is saved as `todayPanelDaySpan`, apart from the span of "My day".
 

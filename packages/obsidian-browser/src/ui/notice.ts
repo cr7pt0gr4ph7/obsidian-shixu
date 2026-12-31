@@ -3,6 +3,13 @@ import { element, setContent } from "./element";
 
 const DEFAULT_DURATION = 4000;
 
+/** Screen readers read out what is added to it */
+function noticeList(): HTMLElement {
+  const el = element("notice-container", document.body);
+  el.setAttribute("role", "status");
+  return el;
+}
+
 export class Notice {
   /** The frame of the notice, and its message */
   containerEl: HTMLElement;
@@ -13,7 +20,7 @@ export class Notice {
 
   /** `duration` in ms; 0 keeps the notice until it is clicked or hidden */
   constructor(message: string | DocumentFragment, duration: number = DEFAULT_DURATION) {
-    const list = document.body.querySelector(":scope > .notice-container") ?? element("notice-container", document.body);
+    const list = document.body.querySelector(":scope > .notice-container") ?? noticeList();
     this.containerEl = element("notice", list);
     this.messageEl = this.noticeEl = element("notice-message", this.containerEl);
     this.setMessage(message);

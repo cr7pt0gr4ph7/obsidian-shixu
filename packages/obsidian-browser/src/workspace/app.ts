@@ -1,14 +1,19 @@
 // The app: the vault, the workspace on the page and the plugins
 import { keymap, Scope } from "../keymap";
+import { Platform } from "../platform";
+import { texts, type Texts } from "../texts";
 import { element } from "../ui/element";
+import { showTooltips } from "../ui/tooltip";
 import { FileManager } from "../vault/fileManager";
 import { MetadataCache } from "../vault/metadataCache";
 import type { Vault } from "../vault/vault";
 import { Commands, HotkeyManager, hotkeyScope } from "./hotkeys";
 import type { WorkspaceLeaf } from "./leaf";
 import type { Plugin, PluginManifest } from "./plugin";
+import { NavBar, type NavBarItem } from "./navBar";
 import { SettingsWindow } from "./settingsWindow";
 import type { View } from "./view";
+import { followKeyboard } from "./viewport";
 import { Workspace } from "./workspace";
 
 export class App {
@@ -26,6 +31,7 @@ export class App {
   /** The views that plugins registered, by type */
   viewRegistry = new Map<string, (leaf: WorkspaceLeaf) => View>();
   protocolHandlers = new Map<string, (params: Record<string, string>) => unknown>();
+  navBar: NavBar | null = null;
   private bars: { ribbon: HTMLElement; status: HTMLElement } | null = null;
 
   constructor(vault: Vault) {
@@ -76,12 +82,40 @@ export class App {
     return this.barEls.status;
   }
 
-  /** Shows the app in an element of the page */
-  mount(parent: HTMLElement) {
+  /**
+   * Shows the app in an element of the page. Without the frame there are no ribbon, tabs, sidebars and status bar: the
+   * plugin's view fills the element, and a note opens over it with a way back
+   */
+  mount(parent: HTMLElement, { frame = true }: { frame?: boolean } = {}) {
+    const { body } = parent.ownerDocument;
+    body.classList.toggle("is-mobile", Platform.isMobile);
+    body.classList.toggle("is-phone", Platform.isPhone);
+    body.classList.toggle("is-tablet", Platform.isTablet);
+    showTooltips(parent.ownerDocument);
+    followKeyboard(parent.ownerDocument.defaultView ?? window);
+    this.workspace.setFrame(frame);
     const el = element("app-container", parent);
+    el.classList.toggle("mod-frameless", !frame);
     const main = element("horizontal-main-container", el);
-    main.append(this.ribbonEl, this.workspace.containerEl);
-    el.append(this.statusBarEl);
+    if (frame) main.append(this.ribbonEl);
+    main.append(this.workspace.containerEl);
+    if (frame) el.append(this.statusBarEl);
+  }
+
+  /** The bar at the bottom of the page on phones; none without items */
+  setNavBar(items: NavBarItem[]): NavBar {
+    const bar = (this.navBar ??= new NavBar());
+    bar.setItems(items);
+    const container = this.workspace.containerEl.closest(".app-container");
+    if (items.length) container?.append(bar.containerEl);
+    else bar.containerEl.remove();
+    return bar;
+  }
+
+  /** The package's own texts, in the language of the page; again after the language changed */
+  setTexts(changed: Partial<Texts>) {
+    Object.assign(texts, changed);
+    this.setting.updateTitle();
   }
 
   /** Reads the vault. Plugins are enabled before, after or while it does */

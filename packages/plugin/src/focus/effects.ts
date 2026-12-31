@@ -28,6 +28,15 @@ export function playChime() {
   }
 }
 
+/** Asks for the permission to show notifications while the user has not decided yet */
+function allowNotifications() {
+  try {
+    if (window.Notification?.permission === "default") void window.Notification.requestPermission().catch(() => {});
+  } catch {
+    // Unsupported: nothing will be shown
+  }
+}
+
 /** A system notification; if the platform refuses it, nothing is shown and no error either */
 export function showNotification(title: string, body: string) {
   try {
@@ -45,6 +54,7 @@ export function defaultEffects(isMobile: boolean): FocusEffects {
   return {
     sound: playChime,
     notify: showNotification,
+    allowNotify: allowNotifications,
     hasFocus: () => document.hasFocus(),
     isMobile,
   };

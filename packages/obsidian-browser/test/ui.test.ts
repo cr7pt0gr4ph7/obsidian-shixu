@@ -3,6 +3,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { keymap } from "#obsidian-browser/keymap";
 import { useLucideIcons } from "#obsidian-browser/lucide";
+import { placeTooltip } from "#obsidian-browser/ui/tooltip";
+import { keyboardHeight } from "#obsidian-browser/workspace/viewport";
 import {
   AbstractInputSuggest,
   addIcon,
@@ -269,5 +271,61 @@ describe("tabs and views", () => {
     expect(one(".view-content")!.textContent).toBe("Hi");
     await leaf.detach();
     expect(app.workspace.getLeavesOfType("hello")).toEqual([]);
+  });
+
+  it("fills the page with the view, and lays a note over it", async () => {
+    vi.useRealTimers();
+    const app = new App(new Vault(new MemoryStorage({ "Note.md": "text", "Other.md": "more" })));
+    app.mount(document.body, { frame: false });
+    await app.load();
+    await app.enablePlugin(HelloPlugin, manifest);
+    const leaf = app.workspace.getLeaf("tab");
+    await leaf.setViewState({ type: "hello", active: true });
+    for (const part of [".workspace-ribbon", ".workspace-tab-header-container", ".mod-sidedock", ".status-bar"]) expect(one(part)).toBeNull();
+    expect(app.workspace.getRightLeaf(false)).toBeNull();
+
+    const shown = () => app.workspace.leaves.filter((l) => l.containerEl.style.display !== "none").map((l) => l.view!.getViewType());
+    await app.workspace.openLinkText("Note", "");
+    await app.workspace.openLinkText("Other", "");
+    expect(shown()).toEqual(["markdown"]);
+    expect(one(".markdown-source-text")!.textContent).toContain("more");
+    one(".view-header-back")!.click();
+    await new Promise((r) => setTimeout(r));
+    expect(shown()).toEqual(["hello"]);
+    expect(app.workspace.getLeavesOfType("hello")).toEqual([leaf]);
+
+    // The view shown again, e.g. by a command, closes the note, too
+    await app.workspace.openLinkText("Note", "");
+    await app.workspace.revealLeaf(leaf);
+    app.workspace.setActiveLeaf(leaf, { focus: true });
+    await new Promise((r) => setTimeout(r));
+    expect(shown()).toEqual(["hello"]);
+    expect(app.workspace.getLeavesOfType("markdown")).toEqual([]);
+  });
+});
+
+describe("placeTooltip", () => {
+  const page = { width: 400, height: 300 };
+  const size = { width: 100, height: 20 };
+  const at = (left: number, top: number) => ({ left, top, width: 20, height: 20 });
+  it.each([
+    ["below", at(200, 100), "bottom", { left: 160, top: 126, placement: "bottom" }],
+    ["above", at(200, 100), "top", { left: 160, top: 74, placement: "top" }],
+    ["beside", at(200, 100), "right", { left: 226, top: 100, placement: "right" }],
+    ["above where there is no room below", at(200, 275), "bottom", { left: 160, top: 249, placement: "top" }],
+    ["to the left where there is no room to the right", at(370, 100), "right", { left: 264, top: 100, placement: "left" }],
+    ["inside the page at its edge", at(0, 100), "bottom", { left: 4, top: 126, placement: "bottom" }],
+  ] as const)("goes %s", (_, target, placement, expected) => {
+    expect(placeTooltip(target, size, page, placement, 6)).toEqual(expected);
+  });
+});
+
+describe("keyboardHeight", () => {
+  it.each([
+    ["a keyboard", 800, { height: 500, scale: 1 }, 300],
+    ["a bar of the browser", 800, { height: 740, scale: 1 }, 0],
+    ["zooming in", 800, { height: 400, scale: 2 }, 0],
+  ])("with %s", (_, height, visible, expected) => {
+    expect(keyboardHeight(height, visible)).toBe(expected);
   });
 });

@@ -1,6 +1,8 @@
 // A tab, in the main area or a sidebar, with the view it shows
 import { Events } from "../events";
-import { setIcon } from "../icons";
+import { setIcon, setTooltip } from "../icons";
+import { Scope } from "../keymap";
+import { texts } from "../texts";
 import { element } from "../ui/element";
 import type { TFile } from "../vault/files";
 import type { App } from "./app";
@@ -69,8 +71,10 @@ export class WorkspaceLeaf extends Events {
 
   async openFile(file: TFile, state?: OpenState) {
     this.missing = null;
+    const focused = document.activeElement;
     await this.openView(() => this.createMarkdownView());
     const view = this.view as MarkdownView;
+    if (!this.app.workspace.frame) this.addWayBack(view, focused);
     await view.loadFile(file);
     this.updateHeader();
     if (state?.eState) view.setEphemeralState(state.eState as { line?: number });
@@ -81,10 +85,29 @@ export class WorkspaceLeaf extends Events {
     return new MarkdownView(this);
   }
 
+  /** Without tabs: a button and Escape close the note, and the focus returns to where it was in the view below */
+  private addWayBack(view: MarkdownView, focused: Element | null) {
+    const back = () => {
+      void this.detach();
+      if (focused instanceof HTMLElement && focused.isConnected) focused.focus({ preventScroll: true });
+    };
+    const backEl = element("view-header-back clickable-icon", null, "button");
+    setIcon(backEl, "lucide-chevron-left");
+    setTooltip(backEl, texts.back);
+    backEl.addEventListener("click", back);
+    view.headerEl.prepend(backEl);
+    view.scope = new Scope(this.app.scope);
+    view.scope.register([], "Escape", () => {
+      back();
+      return false;
+    });
+  }
+
   /** Closes the view that is there before the new one is made: a view of the same kind may be allowed only once */
   private async openView(make: () => View) {
     await this.closeView();
     const view = (this.view = make());
+    view.containerEl.setAttribute("data-type", view.getViewType());
     this.containerEl.append(view.containerEl);
     await view.load();
     await view.onOpen();

@@ -4,6 +4,7 @@ import { setIcon, setTooltip } from "../icons";
 import { element } from "../ui/element";
 import type { App } from "./app";
 import { WorkspaceLeaf, type Side } from "./leaf";
+import { MarkdownView } from "./view";
 
 /** The tabs of the main area or of a sidebar; the front one is shown */
 class TabGroup {
@@ -47,6 +48,7 @@ export class Workspace extends Events {
   layoutReady = false;
   private waiting: (() => unknown)[] = [];
   private lastMain: WorkspaceLeaf | null = null;
+  private hasFrame = true;
   private ui: { containerEl: HTMLElement; groups: Record<Side, TabGroup> } | null = null;
 
   constructor(protected app: App) {
@@ -58,6 +60,11 @@ export class Workspace extends Events {
     if (this.ui) return this.ui;
     const groups = { left: new TabGroup("left"), main: new TabGroup("main"), right: new TabGroup("right") };
     const containerEl = element("workspace");
+    if (!this.hasFrame) {
+      groups.main.tabsEl.remove();
+      containerEl.append(groups.main.containerEl);
+      return (this.ui = { containerEl, groups });
+    }
     containerEl.append(groups.left.containerEl, groups.main.containerEl, groups.right.containerEl);
     for (const side of ["left", "right"] as const) {
       const toggleEl = element(`sidebar-toggle-button mod-${side} clickable-icon`, null, "button");
@@ -71,6 +78,18 @@ export class Workspace extends Events {
   }
   get containerEl(): HTMLElement {
     return this.elements.containerEl;
+  }
+  /** Whether there are tabs and sidebars. Without them a note lies over the view, and closes when that comes back */
+  get frame(): boolean {
+    return this.hasFrame;
+  }
+  /** Before anything is shown */
+  setFrame(frame: boolean) {
+    if (this.ui && frame !== this.hasFrame) throw new Error("The workspace is already shown");
+    this.hasFrame = frame;
+  }
+  private get noteLeaf(): WorkspaceLeaf | undefined {
+    return this.leaves.find((l) => l.view instanceof MarkdownView);
   }
   isCollapsed(side: "left" | "right"): boolean {
     return this.ui?.groups[side].collapsed ?? true;
@@ -106,16 +125,19 @@ export class Workspace extends Events {
 
   /** The current tab, or with "tab" or true a new one. Splits and windows are new tabs, too */
   getLeaf(newLeaf?: boolean | "tab" | "split" | "window"): WorkspaceLeaf {
-    if (newLeaf) return this.addLeaf("main");
+    if (newLeaf === true || typeof newLeaf === "string") return this.addLeaf("main");
+    // The view stays below a note, as nothing else would lead back to it
+    if (!this.hasFrame) return this.noteLeaf ?? this.addLeaf("main");
     // What is opened from a sidebar goes into the main area
     const active = this.activeLeaf?.side === "main" ? this.activeLeaf : this.lastMain;
     return active ?? this.addLeaf("main");
   }
-  getRightLeaf(_split: boolean): WorkspaceLeaf {
-    return this.addLeaf("right");
+  /** Null if there are no sidebars */
+  getRightLeaf(_split: boolean): WorkspaceLeaf | null {
+    return this.hasFrame ? this.addLeaf("right") : null;
   }
-  getLeftLeaf(_split: boolean): WorkspaceLeaf {
-    return this.addLeaf("left");
+  getLeftLeaf(_split: boolean): WorkspaceLeaf | null {
+    return this.hasFrame ? this.addLeaf("left") : null;
   }
   getLeavesOfType(type: string): WorkspaceLeaf[] {
     return this.leaves.filter((l) => l.getViewState().type === type);
@@ -145,6 +167,7 @@ export class Workspace extends Events {
     this.activeLeaf = leaf;
     if (leaf.side === "main") this.lastMain = leaf;
     this.elements.groups[leaf.side].show(leaf);
+    if (!this.hasFrame && !(leaf.view instanceof MarkdownView)) void this.noteLeaf?.detach();
     if (options?.focus) this.focusView(leaf);
     if (changed) this.trigger("active-leaf-change", leaf);
   }

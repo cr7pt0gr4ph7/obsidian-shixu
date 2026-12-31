@@ -1,9 +1,9 @@
-/* A plain look for the app around the plugin: enough to use it. Obsidian's variables have the values of its default
-   theme, as far as the plugin uses them */
+/* The look of the app around the plugin. The names of the classes and variables are Obsidian's, as plugins use them; the
+   look is the package's own. Colors of text have a contrast of 4.5 on every background here, those of controls 3 */
 body {
   --font-text-size: 16px;
-  --font-interface: system-ui, sans-serif;
-  --font-monospace: ui-monospace, monospace;
+  --font-interface: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-monospace: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-ui-smaller: 12px;
   --font-ui-small: 13px;
   --font-ui-medium: 15px;
@@ -18,31 +18,37 @@ body {
   --size-4-3: 12px;
   --size-4-4: 16px;
   --size-4-6: 24px;
-  --radius-s: 4px;
-  --radius-m: 8px;
-  --radius-l: 12px;
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 16px;
   --checkbox-size: 16px;
   --checkbox-radius: 4px;
   --icon-size: 18px;
-  --input-height: 30px;
+  --input-height: 32px;
   --scrollbar-width: 12px;
-  --safe-area-inset-bottom: 0px;
+  --safe-area-inset-top: env(safe-area-inset-top, 0px);
+  --safe-area-inset-right: env(safe-area-inset-right, 0px);
+  --safe-area-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-inset-left: env(safe-area-inset-left, 0px);
   --keyboard-height: 0px;
   --layer-popover: 30;
   --layer-modal: 50;
   --layer-notice: 60;
   --layer-menu: 65;
-  --text-accent: var(--interactive-accent);
+  --layer-tooltip: 70;
   --text-on-accent: #fff;
-  --interactive-accent-hover: var(--interactive-accent);
   --checkbox-color: var(--interactive-accent);
   --checkbox-marker-color: var(--background-primary);
   --background-modifier-border-hover: var(--text-faint);
-  --background-modifier-border-focus: var(--interactive-accent);
+  --background-modifier-border-focus: var(--text-accent);
 
   margin: 0;
-  height: 100dvh;
+  height: calc(100dvh - var(--keyboard-height));
   overflow: hidden;
+  /* No reload by pulling, and no bounce of the whole page */
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
   background: var(--background-primary);
   color: var(--text-normal);
   font: 16px/1.5 var(--font-interface);
@@ -51,44 +57,56 @@ body,
 .theme-light {
   color-scheme: light;
   --background-primary: #fff;
-  --background-primary-alt: #fafafa;
-  --background-secondary: #f6f6f6;
-  --background-modifier-border: #e0e0e0;
-  --background-modifier-hover: rgb(0 0 0 / 7%);
-  --background-modifier-cover: rgb(220 220 220 / 40%);
+  --background-primary-alt: #fafbfc;
+  --background-secondary: #f4f5f7;
+  --background-modifier-border: #dfe1e6;
+  --background-modifier-hover: rgb(20 30 60 / 6%);
+  --background-modifier-active: rgb(20 30 60 / 10%);
+  --background-modifier-cover: rgb(24 28 40 / 32%);
+  --background-tooltip: #24272f;
   --interactive-normal: #fff;
-  --interactive-accent: #8a5cf5;
-  --text-normal: #222;
-  --text-muted: #5c5c5c;
-  --text-faint: #ababab;
-  --text-error: #e93147;
-  --text-warning: #ec7500;
-  --color-red: #e93147;
-  --color-orange: #ec7500;
-  --color-green: #08b94e;
-  --shadow-s: 0 2px 8px rgb(0 0 0 / 12%);
-  --shadow-l: 0 8px 30px rgb(0 0 0 / 18%);
+  --interactive-hover: #f4f5f7;
+  --interactive-accent: #0a63c9;
+  --interactive-accent-hover: #0854ad;
+  --control-border: #858a96;
+  --text-normal: #1d2027;
+  --text-muted: #5b5f69;
+  --text-faint: #666a75;
+  --text-accent: #0a63c9;
+  --text-error: #c4263b;
+  --text-warning: #9a5200;
+  --color-red: #c4263b;
+  --color-orange: #d9730d;
+  --color-green: #16924a;
+  --shadow-s: 0 1px 2px rgb(20 30 60 / 8%), 0 6px 20px rgb(20 30 60 / 14%);
+  --shadow-l: 0 2px 6px rgb(20 30 60 / 8%), 0 18px 50px rgb(20 30 60 / 24%);
 }
 .theme-dark {
   color-scheme: dark;
-  --background-primary: #1e1e1e;
-  --background-primary-alt: #242424;
-  --background-secondary: #262626;
-  --background-modifier-border: #363636;
-  --background-modifier-hover: rgb(255 255 255 / 8%);
-  --background-modifier-cover: rgb(10 10 10 / 50%);
-  --interactive-normal: #2a2a2a;
-  --interactive-accent: #8a5cf5;
-  --text-normal: #dadada;
-  --text-muted: #b3b3b3;
-  --text-faint: #666;
-  --text-error: #fb464c;
-  --text-warning: #e9973f;
-  --color-red: #fb464c;
-  --color-orange: #e9973f;
-  --color-green: #44cf6e;
-  --shadow-s: 0 2px 8px rgb(0 0 0 / 40%);
-  --shadow-l: 0 8px 30px rgb(0 0 0 / 60%);
+  --background-primary: #1c1e24;
+  --background-primary-alt: #21242b;
+  --background-secondary: #262931;
+  --background-modifier-border: #393d48;
+  --background-modifier-hover: rgb(255 255 255 / 7%);
+  --background-modifier-active: rgb(255 255 255 / 12%);
+  --background-modifier-cover: rgb(5 6 10 / 60%);
+  --background-tooltip: #3a3e4a;
+  --interactive-normal: #2b2f38;
+  --interactive-hover: #343944;
+  --interactive-accent: #2470d8;
+  --interactive-accent-hover: #1f63c0;
+  --control-border: #737886;
+  --text-normal: #e4e6eb;
+  --text-muted: #b6bac4;
+  --text-faint: #979ca8;
+  --text-accent: #6cb0ff;
+  --text-error: #ff7a82;
+  --text-warning: #f0a458;
+  --color-red: #ff7a82;
+  --color-orange: #f0a458;
+  --color-green: #4ccb7c;
+  --shadow-s: 0 6px 20px rgb(0 0 0 / 45%);
+  --shadow-l: 0 18px 50px rgb(0 0 0 / 60%);
 }
 
 *,
@@ -116,9 +134,30 @@ input:is([type="text"], [type="search"], [type="number"], [type="date"], [type="
 button:not(:disabled) {
   cursor: pointer;
 }
+button:disabled {
+  opacity: 0.5;
+}
+button:not(.clickable-icon, :disabled):hover {
+  background: var(--interactive-hover);
+}
 button.mod-cta {
+  border-color: transparent;
   background: var(--interactive-accent);
   color: var(--text-on-accent);
+}
+button.mod-cta:not(.clickable-icon, :disabled):hover {
+  background: var(--interactive-accent-hover);
+}
+:focus-visible {
+  outline: 2px solid var(--text-accent);
+  outline-offset: 1px;
+}
+::placeholder {
+  color: var(--text-faint);
+  opacity: 1;
+}
+a {
+  color: var(--text-accent);
 }
 button.mod-warning {
   color: var(--text-error);
@@ -143,6 +182,7 @@ button.clickable-icon {
 }
 .clickable-icon:hover {
   background: var(--background-modifier-hover);
+  color: var(--text-normal);
 }
 .is-disabled {
   opacity: 0.5;
@@ -265,6 +305,44 @@ button.clickable-icon {
 .view-header {
   display: none;
 }
+
+/* The plugin's view alone fills the page; a note lies over it */
+.mod-frameless .workspace-leaf-content:not([data-type="markdown"]) > .view-content {
+  padding: 0;
+}
+.mod-frameless .workspace-leaf-content[data-type="markdown"] {
+  background: var(--background-primary);
+}
+.mod-frameless [data-type="markdown"] > .view-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(8px + var(--safe-area-inset-top)) calc(12px + var(--safe-area-inset-right)) 8px calc(12px + var(--safe-area-inset-left));
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.mod-frameless .view-header-back {
+  padding: 8px;
+  --icon-size: 20px;
+}
+.mod-frameless .view-header-title {
+  overflow: hidden;
+  font-weight: var(--font-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mod-frameless [data-type="markdown"] > .view-content {
+  padding: 24px calc(16px + var(--safe-area-inset-right)) calc(24px + var(--safe-area-inset-bottom)) calc(16px + var(--safe-area-inset-left));
+}
+.mod-frameless .horizontal-main-container {
+  /* Beside the camera of a phone held sideways, and below the clock of one held upright */
+  padding-inline: var(--safe-area-inset-left) var(--safe-area-inset-right);
+}
+.mod-frameless .workspace-leaf-content:not([data-type="markdown"]) {
+  padding-top: var(--safe-area-inset-top);
+}
+.mod-frameless .horizontal-main-container:has([data-type="markdown"]) {
+  padding-inline: 0;
+}
 .view-content {
   flex: 1;
   min-height: 0;
@@ -318,6 +396,7 @@ button.clickable-icon {
   min-width: 160px;
   max-width: 100vw;
   max-height: 100dvh;
+  -webkit-user-select: none;
   user-select: none;
 }
 .menu-scroll,
@@ -329,8 +408,12 @@ button.clickable-icon {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 8px;
+  padding: 5px 8px;
   border-radius: var(--radius-s);
+  cursor: pointer;
+}
+.menu-item:is(.is-disabled, .is-label) {
+  cursor: default;
 }
 .menu-item .svg-icon {
   --icon-size: 16px;
@@ -348,7 +431,7 @@ button.clickable-icon {
 }
 .menu-item.selected:not(.is-disabled, .is-label),
 .suggestion-item.is-selected {
-  background: var(--background-modifier-hover);
+  background: var(--background-modifier-active);
 }
 .menu-item.is-warning {
   color: var(--text-error);
@@ -366,11 +449,13 @@ button.clickable-icon {
   max-height: 300px;
 }
 .suggestion-item {
-  padding: 4px 10px;
+  padding: 6px 10px;
   border-radius: var(--radius-s);
   white-space: pre-wrap;
+  cursor: pointer;
 }
 .suggestion-highlight {
+  color: var(--text-accent);
   font-weight: var(--font-semibold);
 }
 .suggestion-empty {
@@ -381,7 +466,7 @@ button.clickable-icon {
 /* Dialogs */
 .modal-container {
   position: fixed;
-  inset: 0;
+  inset: 0 0 var(--keyboard-height);
   z-index: var(--layer-modal);
   display: flex;
   align-items: center;
@@ -390,6 +475,7 @@ button.clickable-icon {
 .modal-bg {
   position: absolute;
   inset: 0;
+  bottom: calc(-1 * var(--keyboard-height));
   background: var(--background-modifier-cover);
 }
 .modal,
@@ -399,21 +485,22 @@ button.clickable-icon {
   flex-direction: column;
   width: 560px;
   max-width: 96vw;
-  max-height: 88dvh;
+  max-height: calc(88dvh - var(--keyboard-height));
   overflow: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-l);
   background: var(--background-primary);
   box-shadow: var(--shadow-l);
 }
 .modal {
-  padding: var(--size-4-4);
+  padding: 20px;
 }
 .modal-close-button {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 1;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
 }
 .modal-title {
   margin: 0 32px 12px 0;
@@ -424,22 +511,48 @@ button.clickable-icon {
 .modal-title:empty {
   display: none;
 }
+
+/* The window of the settings: the title stays, the settings scroll */
 .modal.mod-settings {
-  width: 900px;
-  height: 85dvh;
+  width: 760px;
+  height: min(820px, 88dvh);
+  overflow: hidden;
+  padding: 0;
+  background: var(--background-secondary);
+}
+.theme-dark .modal.mod-settings {
+  background: #16181d;
+}
+.mod-settings .modal-title {
+  margin: 0;
+  padding: 16px 60px 12px 24px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.mod-settings .modal-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.mod-settings .vertical-tab-content {
+  flex: 1;
+  min-height: 0;
+  padding: 8px 24px calc(32px + var(--safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .mod-settings .vertical-tab-header {
   display: flex;
   gap: 4px;
-  margin-bottom: 12px;
+  padding: 12px 24px 0;
 }
 .vertical-tab-nav-item.is-active {
-  background: var(--background-modifier-hover);
+  background: var(--background-modifier-active);
 }
 .prompt {
   align-self: flex-start;
   margin-top: 10dvh;
-  max-height: 70dvh;
+  max-height: calc(70dvh - var(--keyboard-height));
 }
 .prompt input.prompt-input {
   width: 100%;
@@ -470,6 +583,7 @@ button.clickable-icon {
   border-top: 1px solid var(--background-modifier-border);
 }
 .setting-item-heading,
+.setting-item-heading + .setting-item,
 .setting-item:first-child {
   border-top: 0;
 }
@@ -480,15 +594,79 @@ button.clickable-icon {
   flex: 1;
   min-width: 0;
 }
+.setting-item-name {
+  font-size: 14px;
+}
+.setting-item-name:empty,
+.setting-item-description:empty,
+.setting-item-control:empty {
+  display: none;
+}
 .setting-item-description {
   color: var(--text-muted);
   font-size: var(--font-ui-smaller);
+}
+.setting-item-description p {
+  margin: 4px 0 0;
 }
 .setting-item-control {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;
+  max-width: 100%;
+}
+.setting-item-control button:not(.clickable-icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 12px;
+}
+.setting-item-control button:has(> .svg-icon) {
+  padding-inline: 7px;
+  --icon-size: 16px;
+}
+.setting-item-control :is(select, textarea, input:not([type="checkbox"], [type="range"], [type="color"])) {
+  max-width: 100%;
+  border-color: var(--control-border);
+}
+.setting-item-control input[type="color"] {
+  width: 36px;
+  height: var(--input-height);
+  padding: 3px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-s);
+  background: var(--interactive-normal);
+}
+.setting-item-control input[type="range"] {
+  accent-color: var(--interactive-accent);
+}
+.setting-item.is-invalid :is(input, textarea) {
+  border-color: var(--text-error);
+}
+
+/* The rows between two headings make up a card */
+.mod-settings .setting-item:not(.setting-item-heading) {
+  padding: 12px 16px;
+  background: var(--background-primary);
+}
+.mod-settings .setting-item-heading {
+  padding: 24px 4px 8px;
+}
+.mod-settings .setting-item-heading:first-child {
+  padding-top: 12px;
+}
+.mod-settings .setting-item-heading + .setting-item:not(.setting-item-heading),
+.mod-settings .setting-item:not(.setting-item-heading):first-child {
+  border-start-start-radius: var(--radius-m);
+  border-start-end-radius: var(--radius-m);
+}
+.mod-settings .setting-item:not(.setting-item-heading):is(:last-child, :has(+ .setting-item-heading)) {
+  border-end-start-radius: var(--radius-m);
+  border-end-end-radius: var(--radius-m);
+}
+.mod-settings .setting-item:has(> .setting-item-control > .clickable-icon:only-of-type):hover {
+  background: linear-gradient(var(--background-modifier-hover) 0 0), var(--background-primary);
 }
 .checkbox-container {
   position: relative;
@@ -496,7 +674,7 @@ button.clickable-icon {
   width: 40px;
   height: 22px;
   border-radius: 11px;
-  background: var(--text-faint);
+  background: var(--control-border);
   cursor: pointer;
 }
 .checkbox-container::after {
@@ -519,6 +697,7 @@ button.clickable-icon {
 .checkbox-container input {
   position: absolute;
   inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
   margin: 0;
@@ -526,15 +705,15 @@ button.clickable-icon {
   cursor: inherit;
 }
 .checkbox-container:has(:focus-visible) {
-  outline: 2px solid var(--interactive-accent);
+  outline: 2px solid var(--text-accent);
   outline-offset: 2px;
 }
 
 /* Notices */
 .notice-container {
   position: fixed;
-  top: 16px;
-  right: 16px;
+  top: calc(16px + var(--safe-area-inset-top));
+  right: calc(16px + var(--safe-area-inset-right));
   z-index: var(--layer-notice);
   display: flex;
   flex-direction: column;
@@ -546,10 +725,216 @@ button.clickable-icon {
   padding: 10px 14px;
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-m);
-  background: var(--background-secondary);
-  box-shadow: var(--shadow-s);
+  background: var(--background-primary);
+  box-shadow: var(--shadow-l);
   font-size: var(--font-ui-small);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   cursor: pointer;
+}
+
+/* Tooltips */
+.tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--layer-tooltip);
+  width: max-content;
+  max-width: min(300px, 100vw - 8px);
+  padding: 4px 8px;
+  border-radius: var(--radius-s);
+  background: var(--background-tooltip);
+  color: #fff;
+  font-size: var(--font-ui-smaller);
+  line-height: 1.4;
+  text-align: center;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+/* The bar at the bottom of the page, in the place of the one in Obsidian's mobile app: plugins leave room for it where
+   their view is as narrow as on a phone */
+.mobile-navbar {
+  display: none;
+}
+@media (max-width: 760px) {
+  .mobile-navbar {
+    position: fixed;
+    right: 0;
+    bottom: calc(10px + var(--safe-area-inset-bottom));
+    left: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    padding-inline: 12px;
+    pointer-events: none;
+  }
+  .is-keyboard-open .mobile-navbar,
+  .app-container:has([data-type="markdown"]) > .mobile-navbar {
+    display: none;
+  }
+}
+.mobile-navbar-actions {
+  display: flex;
+  width: 100%;
+  max-width: 420px;
+  padding: 4px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 20px;
+  background: var(--background-primary);
+  box-shadow: var(--shadow-s);
+  pointer-events: auto;
+}
+button.mobile-navbar-action:not(.clickable-icon) {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--text-muted);
+  --icon-size: 20px;
+}
+.mobile-navbar-action-title {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+button.mobile-navbar-action.is-active:not(.clickable-icon) {
+  background: var(--background-modifier-hover);
+  color: var(--text-accent);
+}
+
+/* Phones: sizes for a finger, and dialogs and menus from the lower edge */
+.is-mobile {
+  --input-height: 40px;
+}
+/* Safari zooms into a field with smaller text */
+.is-mobile :is(input, select, textarea) {
+  font-size: 16px;
+}
+.is-mobile .clickable-icon {
+  padding: 8px;
+}
+.is-mobile .menu-item {
+  min-height: 44px;
+  padding: 8px 12px;
+  gap: 12px;
+}
+.is-mobile .suggestion-item {
+  padding: 11px 12px;
+}
+.is-mobile :is(.menu, .suggestion-container) {
+  font-size: var(--font-ui-medium);
+}
+.is-mobile .checkbox-container {
+  width: 50px;
+  height: 30px;
+  border-radius: 15px;
+}
+.is-mobile .checkbox-container::after {
+  width: 26px;
+  height: 26px;
+}
+.is-mobile .checkbox-container.is-enabled::after {
+  translate: 20px;
+}
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-menu);
+  background: var(--background-modifier-cover);
+}
+.menu.mod-sheet {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  max-width: none;
+  max-height: calc(80dvh - var(--safe-area-inset-top));
+  border-width: 1px 0 0;
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  box-shadow: var(--shadow-l);
+}
+.menu.mod-sheet .menu-scroll {
+  padding: 10px 10px calc(10px + var(--safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+/* The submenu takes the place of the menu it comes from */
+.menu.mod-sheet:has(~ .menu.mod-sheet) {
+  visibility: hidden;
+}
+.menu.mod-sheet .mod-back {
+  margin-bottom: 6px;
+  color: var(--text-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu.mod-sheet {
+    animation: sheet-in 0.18s ease-out;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+.is-phone .modal {
+  max-width: calc(100vw - 16px);
+}
+.is-phone .modal:not(.mod-settings) {
+  padding: 16px;
+}
+.is-phone .modal.mod-settings {
+  width: 100vw;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}
+.is-phone .modal.mod-settings .modal-close-button {
+  top: calc(8px + var(--safe-area-inset-top));
+  right: calc(10px + var(--safe-area-inset-right));
+}
+.is-phone .mod-settings .modal-title {
+  padding: calc(14px + var(--safe-area-inset-top)) 60px 12px calc(16px + var(--safe-area-inset-left));
+}
+.is-phone .mod-settings .vertical-tab-content {
+  padding: 4px calc(12px + var(--safe-area-inset-right)) calc(32px + var(--safe-area-inset-bottom)) calc(12px + var(--safe-area-inset-left));
+}
+.is-phone .mod-settings-container .modal-bg {
+  display: none;
+}
+/* A wide control gets a line of its own; a switch, an arrow or a small button stays beside the text */
+.is-phone .setting-item:has(> .setting-item-control :is(select, textarea, input:not([type="checkbox"], [type="color"]), button:nth-of-type(2))) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.is-phone .setting-item:has(> .setting-item-control :is(select, textarea, input:not([type="checkbox"], [type="color"]))) .setting-item-control > :is(select, textarea, input:not([type="checkbox"], [type="color"])) {
+  flex: 1;
+  min-width: 0;
+}
+.is-phone .notice-container {
+  right: 12px;
+  left: 12px;
+  align-items: stretch;
+}
+.is-phone .notice {
+  max-width: none;
+}
+.is-phone .prompt {
+  width: 100vw;
+  max-width: calc(100vw - 16px);
+  margin-top: calc(8px + var(--safe-area-inset-top));
 }

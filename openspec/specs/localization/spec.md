@@ -35,6 +35,20 @@ after restarting Obsidian.
 - **WHEN** the user switches Obsidian to Chinese without restarting
 - **THEN** the plugin's interface stays English until Obsidian is restarted
 
+### Requirement: Texts outside Obsidian
+
+Where the plugin runs without Obsidian, its texts SHALL NOT name Obsidian, except those of features that only
+Obsidian has. Inside Obsidian the texts SHALL stay as they are.
+
+#### Scenario: Every text that names Obsidian
+- **WHEN** a text of a feature that also exists outside Obsidian names Obsidian
+- **THEN** every interface language has another wording for it that does not
+
+#### Scenario: Language setting
+- **GIVEN** the plugin runs on a web page and its interface is English
+- **WHEN** the user opens the "Language" setting
+- **THEN** its first option is "Default (English)" and not "Same as Obsidian (English)"
+
 ### Requirement: Language setting
 
 The "Language" setting SHALL offer "Same as Obsidian", followed in parentheses by the language that

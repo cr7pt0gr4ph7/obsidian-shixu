@@ -184,16 +184,18 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       }
     );
 
-    this.registerView(
-      VIEW_TYPE_TODAY,
-      (leaf) => {
-        const view = new TodayPanelView(leaf, this.store, () => this.ensureTasksLoaded(), () => this.saveSettings(), () => void this.activate("day"), this.focus);
-        view.ctx.showTaskInList = (id) => void this.showTaskInList(id);
-        view.ctx.openList = (name) => void this.showInView({ list: name });
-        view.ctx.openViews = () => this.app.workspace.getLeavesOfType(VIEW_TYPE_QX).flatMap((l) => (l.view instanceof QxView ? [l.view.ctx] : []));
-        return view;
-      }
-    );
+    if (hostSupports("sidebars")) {
+      this.registerView(
+        VIEW_TYPE_TODAY,
+        (leaf) => {
+          const view = new TodayPanelView(leaf, this.store, () => this.ensureTasksLoaded(), () => this.saveSettings(), () => void this.activate("day"), this.focus);
+          view.ctx.showTaskInList = (id) => void this.showTaskInList(id);
+          view.ctx.openList = (name) => void this.showInView({ list: name });
+          view.ctx.openViews = () => this.app.workspace.getLeavesOfType(VIEW_TYPE_QX).flatMap((l) => (l.view instanceof QxView ? [l.view.ctx] : []));
+          return view;
+        }
+      );
+    }
 
     this.ribbonEl = this.addRibbonIcon("calendar-check", tr("command.openTaskPanel"), () => {
       void this.activate();
@@ -203,7 +205,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       ev.preventDefault();
       const menu = new Menu();
       menu.addItem((m) => m.setTitle(tr("command.openTaskPanel")).setIcon("calendar-check").onClick(() => void this.activate()));
-      menu.addItem((m) => m.setTitle(tr("command.openTodayPanel")).setIcon("sun").onClick(() => void this.openTodayPanel()));
+      if (hostSupports("sidebars")) menu.addItem((m) => m.setTitle(tr("command.openTodayPanel")).setIcon("sun").onClick(() => void this.openTodayPanel()));
       menu.showAtMouseEvent(ev);
     });
     this.addCommands();
@@ -436,7 +438,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       this.addCommand(command);
     };
     add({ id: "open", name: tr("command.openTaskPanel"), callback: () => void this.activate() });
-    add({ id: "open-today-panel", name: tr("command.openTodayPanel"), callback: () => void this.openTodayPanel() });
+    if (hostSupports("sidebars")) add({ id: "open-today-panel", name: tr("command.openTodayPanel"), callback: () => void this.openTodayPanel() });
     add({ id: "open-day", name: tr("command.openMyDay"), callback: () => void this.activate("day") });
     add({ id: "open-list", name: tr("command.openAllTasks"), callback: () => void this.activate("all") });
     add({ id: "open-quadrant", name: tr("command.openMatrix"), callback: () => void this.activate("matrix") });
@@ -960,7 +962,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
   // @tg: implements:: [[openspec:status-bar#Clicking the status bar item]] {reviewed: "fp:41fccc3cacd9"}
   private onStatusBarClick() {
     if (this.focusStatusBar?.text()) this.focusStatusBar.click();
-    else if (this.settings.statusBarClick === "day") void this.activate("day");
+    else if (this.settings.statusBarClick === "day" || !hostSupports("sidebars")) void this.activate("day");
     else void this.openTodayPanel();
   }
 

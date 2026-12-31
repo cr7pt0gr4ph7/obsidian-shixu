@@ -1,4 +1,5 @@
 // The window with the settings of the plugins (`app.setting`, not in Obsidian's public API)
+import { texts } from "../texts";
 import { element } from "../ui/element";
 import { Modal } from "../ui/modal";
 import type { App } from "./app";
@@ -40,7 +41,7 @@ export class SettingsWindow {
     const modal = (this.modal = new Modal(this.app));
     modal.containerEl.classList.add("mod-settings-container");
     modal.modalEl.classList.add("mod-settings");
-    modal.setTitle("Settings");
+    this.updateTitle();
     modal.onClose = () => {
       this.leaveTab();
       this.modal = null;
@@ -50,6 +51,9 @@ export class SettingsWindow {
       if (this.pluginTabs.length) this.openTab(this.pluginTabs[0]);
     };
     modal.open();
+  }
+  updateTitle() {
+    this.modal?.setTitle(texts.settings);
   }
   close() {
     this.modal?.close();
