@@ -1,6 +1,6 @@
 <script lang="ts">
   import { isOpenStatus } from "#obsidian-plugin/statuses";
-  // A list entry in the sidebar: click to open, context menu, drag to reorder, and accept dropped tasks
+  // A list entry in the sidebar: click to open, Shift+click to show its tasks too, Ctrl/Cmd+click to hide them, context menu, drag to reorder, and accept dropped tasks
   import { Notice } from "obsidian";
   import { tr } from "@quiet-tasks/i18n";
   import { dropGroupInList, listDropSide, refusesTopLevelDrop } from "#obsidian-plugin/view/task/dragDrop";
@@ -9,6 +9,8 @@
   import type { ListInfo } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { cutOffTooltip, icon, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import { keepShiftClickFromSelecting } from "#obsidian-plugin/view/filters";
+  import { addedByClick, railFilterState, toggleRailFilter } from "./filterClicks";
   import PinButton from "./PinButton.svelte";
   import RailMore from "./RailMore.svelte";
   import { openListDialog, openListMenu } from "./menus";
@@ -42,6 +44,7 @@
     };
   });
   const isActive = $derived(ctx.section === "single-list" && ctx.activeListName === list.name);
+  const filtered = $derived(railFilterState(ctx, "list", list.name));
 
   function ondragstart(ev: DragEvent) {
     if (!reorderable) return;
@@ -91,10 +94,15 @@
     }
   }
 
-  async function onclick() {
+  // @tg: implements:: [[openspec:sidebar#Filtering from the sidebar]]
+  async function onclick(ev: MouseEvent) {
     if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
+    const added = addedByClick(ev, "list", list.name);
+    if (added) return toggleRailFilter(ctx, added);
     ctx.mobileNavOpen = false;
     reportNav(ctx, "list", list.name, group === "favorites" ? "favorites" : ctx.railSearch.lists.query ? "search" : "sidebar");
+    // Only this list: a filter for another one would leave its page empty
+    ctx.filters = ctx.filters.filter((f) => f.kind !== "list");
     ctx.activeListName = list.name;
     ctx.section = "single-list";
     ctx.render();
@@ -119,10 +127,12 @@
   bind:this={row}
   role="link"
   tabindex="0"
-  aria-current={isActive ? "page" : undefined}
+  aria-current={isActive ? "page" : filtered === "shown" ? "true" : undefined}
   aria-labelledby="{uid} {uid}-n"
   class="qx-rail-item qx-rail-list-item"
-  class:is-active={isActive}
+  class:is-active={isActive || filtered === "shown"}
+  class:is-negated={filtered === "hidden"}
+  class:is-negating={ctx.negateHeld}
   class:is-dragging={dragging}
   class:is-drop-before={dropSide === "before"}
   class:is-drop-after={dropSide === "after"}
@@ -142,12 +152,14 @@
   }}
   {ondrop}
   {onclick}
+  onmouseenter={(ev) => ctx.trackNegate(ev)}
+  onmousedown={keepShiftClickFromSelecting}
   oncontextmenu={openMenu}
   {@attach group === "favorites" && favoriteDrag(ctx, "list", list.name)}
 >
   <div class="qx-rail-left" style:--qx-depth={String(depth)}>
     <span class="qx-list-ic qx-list-ic-xs {listColorClass(info.color)}" style:--qx-c={listColorVar(info.color)} {@attach tooltip(tr("view.editList"), { placement: "top" })} onclick={openEdit} {@attach icon(info.icon)}></span>
-    <span class="qx-rail-label" id={uid}>{label}</span>
+    <span class="qx-rail-label" id={uid}>{filtered === "hidden" ? "-" : ""}{label}</span>
   </div>
   <span class="qx-rail-trail">
     <PinButton {ctx} pinned={info.pinned} row={() => row} toggle={() => ctx.store.setListPinned(list.name, !info.pinned)} />

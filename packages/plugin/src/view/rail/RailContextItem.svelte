@@ -4,10 +4,11 @@
 </script>
 
 <script lang="ts">
-  // A context entry in the sidebar: click to choose the context, click again to clear the choice; takes dropped tasks; right-click or ⋯ for its menu
+  // A context entry in the sidebar: click to choose the context, click again to clear the choice, Shift+click to show it too, Ctrl/Cmd+click to hide it; takes dropped tasks; right-click or ⋯ for its menu
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import { keepShiftClickFromSelecting } from "#obsidian-plugin/view/filters";
   import RailMore from "./RailMore.svelte";
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { moveContext } from "@quiet-tasks/task-views/contexts";
@@ -23,6 +24,7 @@
     tip,
     count,
     active,
+    negated,
     index,
     draggable,
   }: {
@@ -33,6 +35,8 @@
     tip: string;
     count: number;
     active: boolean;
+    /** Chosen to hide its tasks */
+    negated: boolean;
     index: number;
     /** Only the manual order can be changed by dragging */
     draggable: boolean;
@@ -76,10 +80,11 @@
   }
 
   // @tg: implements:: [[openspec:contexts#Choosing a context]] {reviewed: "fp:70bd51e06374"}
-  async function onclick() {
+  // @tg: implements:: [[openspec:contexts#Several and excluded contexts]]
+  async function onclick(ev: MouseEvent) {
     if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
     ctx.mobileNavOpen = false;
-    await ctx.setActiveContext(active ? null : { kind: "context", name });
+    await ctx.clickContext(ev, { kind: "context", name });
   }
 
   /** The icon opens "Edit context", where the color and icon are chosen, as a list's icon opens "Edit list" */
@@ -105,6 +110,8 @@
   aria-labelledby="{uid} {uid}-n"
   class="qx-rail-item qx-rail-context-item qx-rail-has-more"
   class:is-active={active}
+  class:is-negated={negated}
+  class:is-negating={ctx.negateHeld}
   class:is-dragging={dragging}
   class:is-drop-before={dropSide === "before"}
   class:is-drop-after={dropSide === "after"}
@@ -121,11 +128,13 @@
   {@attach contextDrop(ctx, name)}
   {@attach tooltip(tip, { placement: "right" })}
   {onclick}
+  onmouseenter={(ev) => ctx.trackNegate(ev)}
+  onmousedown={keepShiftClickFromSelecting}
   oncontextmenu={openMenu}
 >
   <div class="qx-rail-left">
     <span class="qx-list-ic qx-list-ic-xs {listColorClass(color)}" style:--qx-c={listColorVar(color)} {@attach tooltip(tr("view.editContext"), { placement: "top" })} onclick={openEdit} {@attach icon(iconId)}></span>
-    <span class="qx-rail-label" id={uid}>{name}</span>
+    <span class="qx-rail-label" id={uid}>{negated ? "-" : ""}{name}</span>
   </div>
   <span class="qx-rail-trail">
     <RailMore {count} badgeId="{uid}-n" onclick={openMenu} />

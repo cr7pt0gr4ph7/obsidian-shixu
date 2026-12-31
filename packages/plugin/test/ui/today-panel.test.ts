@@ -194,7 +194,7 @@ describe("today panel", () => {
       const h = await panel({ files: { Home: "- [ ] a #work 📅 2026-12-21\n- [ ] b #home 📅 2026-12-21" }, settings: { contexts: [WORK] } });
       await h.openView();
       expect(todayRows(h)).toEqual(["a", "b"]);
-      await h.ctx.setActiveContext({ kind: "context", name: "Work" });
+      await h.ctx.setChosenContexts([{ kind: "context", name: "Work", negated: false }]);
       await settle();
       expect(todayRows(h)).toEqual(["a"]);
     });

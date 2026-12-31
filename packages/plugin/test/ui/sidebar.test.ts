@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/sidebar/spec.md
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Platform } from "obsidian";
 import { Harness, settle, setup, text } from "./harness";
 import { setViewWidth } from "./dom";
 import { activityButton } from "./history";
@@ -1593,5 +1594,156 @@ describe("deadline-only tasks in the section counts", () => {
     const h = await setup({ files: { Home: "- [ ] a 🗓️ 2026-12-18\n- [ ] b 🗓️ 2026-12-15\n- [ ] c 🗓️ 2026-12-31" }, now: "2026-12-18T10:00" });
     expect(badge(h.railItem("My day"))).toBe("2");
     expect(badge(h.railItem("Unscheduled"))).toBeNull();
+  });
+});
+
+describe("filtering from the sidebar", () => {
+  const FILES = { Home: "- [ ] a #x #y 📅 2026-12-05\n- [ ] b #x 📅 2026-12-05", Work: "- [ ] c #y 📅 2026-12-05\n- [ ] d 📅 2026-12-05", Errands: "- [ ] e 📅 2026-12-05" };
+  const SHIFT = { shiftKey: true };
+  const CTRL = { ctrlKey: true };
+  const tagItem = (h: Harness, tag: string) => h.$(`.qx-rail-tags [data-rail-key="tags:tag:${tag}"]`)!;
+  const filters = (h: Harness) => h.ctx.filters.map((f) => (f.negated ? "-" : "") + (f.kind === "tag" ? "#" : "") + f.value);
+  const open = (defaultSection = "day") => setup({ files: FILES, now: "2026-12-05T10:00", settings: { defaultSection: defaultSection as "day" } });
+  const marked = (h: Harness, cls: string) => h.$$(`.qx-rail-lists .qx-rail-item.${cls}, .qx-rail-tags .qx-rail-item.${cls}`).map(label);
+
+  // @tg: verifies:: [[openspec:sidebar#Filtering from the sidebar#Add a list with Shift]]
+  it("adds a list to the filters with Shift+click", async () => {
+    const h = await open("all");
+    await h.click(listItem(h, "Work"), SHIFT);
+    await h.click(listItem(h, "Home"), SHIFT);
+    expect(h.ctx.section).toBe("all");
+    expect(h.titles().sort()).toEqual(["a", "b", "c", "d"]);
+    expect(marked(h, "is-active").sort()).toEqual(["Home", "Work"]);
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Filtering from the sidebar#Add a tag with Shift]]
+  it("narrows by a second tag with Shift+click and removes one with another", async () => {
+    const h = await open();
+    await h.click(tagItem(h, "x"));
+    await h.click(tagItem(h, "y"), SHIFT);
+    expect(h.titles()).toEqual(["a"]);
+    expect(marked(h, "is-active").sort()).toEqual(["x", "y"]);
+    await h.click(tagItem(h, "x"), SHIFT);
+    expect(filters(h)).toEqual(["#y"]);
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Filtering from the sidebar#Hide with Ctrl]]
+  it("adds negative filters with Ctrl+click and marks their entries", async () => {
+    const h = await open();
+    await h.click(tagItem(h, "x"));
+    await h.click(listItem(h, "Work"), CTRL);
+    await h.click(tagItem(h, "y"), { metaKey: true });
+    expect(filters(h)).toEqual(["#x", "-Work", "-#y"]);
+    expect(marked(h, "is-negated")).toEqual(["-Work", "-y"]);
+    expect(h.titles()).toEqual(["b"]);
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Filtering from the sidebar#Opposite replaced]]
+  it("replaces a negative filter by the positive one", async () => {
+    const h = await open();
+    await h.click(tagItem(h, "x"), CTRL);
+    await h.click(tagItem(h, "x"), SHIFT);
+    expect(filters(h)).toEqual(["#x"]);
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Filtering from the sidebar#Add a list on the page of another]]
+  it("goes from a list's page to All with both lists on Shift+click", async () => {
+    const h = await open();
+    await h.click(listItem(h, "Work"));
+    await h.click(listItem(h, "Home"), SHIFT);
+    expect(h.ctx.section).toBe("all");
+    expect(filters(h)).toEqual(["Work", "Home"]);
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Filtering from the sidebar#Hide a list on the page of another]]
+  it("goes from a list's page to All without the list on Ctrl+click", async () => {
+    const h = await open();
+    await h.click(listItem(h, "Work"));
+    await h.click(listItem(h, "Home"), CTRL);
+    expect(h.ctx.section).toBe("all");
+    expect(filters(h)).toEqual(["-Home"]);
+    expect(h.titles().sort()).toEqual(["c", "d", "e"]);
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Filtering from the sidebar#A click selects only one]]
+  it("selects only the clicked tag or list without a modifier", async () => {
+    const h = await open("all");
+    for (const el of [listItem(h, "Work"), listItem(h, "Home"), tagItem(h, "x")]) await h.click(el, SHIFT);
+    await h.click(tagItem(h, "y"));
+    expect(filters(h)).toEqual(["#y"]);
+    await h.click(listItem(h, "Home"), SHIFT);
+    await h.click(listItem(h, "Work"));
+    expect(h.ctx.section).toBe("single-list");
+    expect(filters(h)).toEqual(["#y"]);
+    expect(h.titles()).toEqual(["c"]);
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Filtering from the sidebar#From a board without filters]]
+  it("shows All when a filter is added on Memos, but stays in Statistics", async () => {
+    const h = await open();
+    await h.click(h.railItem("Memos"));
+    await h.click(tagItem(h, "x"), CTRL);
+    expect(h.ctx.section).toBe("all");
+    expect(h.titles().sort()).toEqual(["c", "d", "e"]);
+    await h.click(h.railItem("Statistics"));
+    await h.click(listItem(h, "Work"), SHIFT);
+    expect(h.ctx.section).toBe("stats");
+  });
+});
+
+describe("show and hide in the menus on phones and tablets", () => {
+  const WORK = { name: "Work", tags: [{ tag: "x", includeSubtags: true }], color: "blue", icon: "briefcase" };
+  const open = () => setup({ files: { Home: "- [ ] a #x\n- [ ] b", Work: "- [ ] c" }, settings: { defaultSection: "all", contexts: [WORK] } });
+  const entry = (h: Harness, key: string) => h.$(`.qx-rail [data-rail-key="${key}"]`)!;
+  const menuEnd = async (h: Harness, key: string, n: number) => {
+    await h.contextmenu(entry(h, key));
+    return h.menu.items.map((i) => (i.isSeparator ? "---" : i.title)).slice(-n);
+  };
+  const was = Platform.isMobile;
+  beforeEach(() => {
+    Platform.isMobile = true;
+  });
+  afterEach(() => {
+    Platform.isMobile = was;
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Show and hide in the menus on phones and tablets#End of a list's menu]]
+  it("ends the menu of a list with Show, Hide and Delete, and adds the list to the filters", async () => {
+    const h = await open();
+    expect(await menuEnd(h, "lists:list:Work", 5)).toEqual(["---", "Show tasks from this list", "Hide tasks from this list", "---", "Delete list"]);
+    await h.chooseMenu("Show tasks from this list");
+    expect(h.titles()).toEqual(["c"]);
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Show and hide in the menus on phones and tablets#End of a context's menu]]
+  it("ends the menu of a context with Show, Hide and Delete, and hides the context", async () => {
+    const h = await open();
+    expect(await menuEnd(h, "contexts:Work", 5)).toEqual(["---", "Show tasks in this context", "Hide tasks in this context", "---", "Delete context"]);
+    await h.chooseMenu("Hide tasks in this context");
+    expect(h.titles().sort()).toEqual(["b", "c"]);
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Show and hide in the menus on phones and tablets#Hide a tag from its menu]]
+  it("hides a tag from its menu, closes the drawer and ticks the entry", async () => {
+    const h = await open();
+    h.ctx.mobileNavOpen = true;
+    expect(await menuEnd(h, "tags:tag:x", 3)).toEqual(["---", "Show tasks with this tag", "Hide tasks with this tag"]);
+    await h.chooseMenu("Hide tasks with this tag");
+    expect(h.ctx.mobileNavOpen).toBe(false);
+    expect(h.titles().sort()).toEqual(["b", "c"]);
+    await h.contextmenu(entry(h, "tags:tag:x"));
+    expect(h.menuItem("Hide tasks with this tag").checked).toBe(true);
+    expect(h.menuItem("Show tasks with this tag").checked).toBe(false);
+    await h.chooseMenu("Hide tasks with this tag");
+    expect(h.ctx.filters).toEqual([]);
+  });
+
+  // @tg: verifies:: [[openspec:sidebar#Show and hide in the menus on phones and tablets#Not on computers]]
+  it("leaves the menus on computers without them", async () => {
+    Platform.isMobile = false;
+    const h = await open();
+    for (const key of ["lists:list:Work", "tags:tag:x", "contexts:Work"]) {
+      expect((await menuEnd(h, key, 99)).filter((t) => /^(Show|Hide) tasks/.test(t))).toEqual([]);
+    }
   });
 });

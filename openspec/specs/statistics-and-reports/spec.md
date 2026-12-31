@@ -422,7 +422,8 @@ followed by "Unassigned" with the completed tasks that belong to no context, if 
 SHALL count in each context it belongs to (see contexts "Tasks in a context"). With no completed task
 in the period the tab SHALL show the empty message of the other tabs. A click on a row SHALL choose
 that context or "Unassigned" as in "My contexts", and clear the choice if it is the chosen one; the
-row of the chosen one SHALL be highlighted.
+row of each chosen one SHALL be highlighted. Shift+click and Ctrl+click SHALL add and hide it as in "My contexts" (see
+contexts "Several and excluded contexts"), and with Ctrl (Cmd on macOS) held the tooltip SHALL say what is hidden.
 
 #### Scenario: Completed tasks per context
 - **GIVEN** the contexts `Home` (tag `home`) and `Work` (tag `work`), and in the shown period the completed tasks `a #work`, `b #work/client`, `c #home #work`, `d` with the completed subtask `d1 #work`, and `e`
@@ -452,6 +453,13 @@ row of the chosen one SHALL be highlighted.
 - **THEN** `Work` is chosen in "My contexts", every figure counts only tasks in `Work`, and the tab lists only `Work`, highlighted
 - **WHEN** the user clicks the row `Work` again
 - **THEN** no context is chosen and the tab lists all three rows
+
+#### Scenario: Hide a context from its row
+- **GIVEN** the interface is English, and the tab "Contexts" lists `Work`, `Home` and "Unassigned"
+- **WHEN** the user holds Ctrl over the row `Work`
+- **THEN** its tooltip reads "Show only tasks not in Work"
+- **WHEN** the user clicks it
+- **THEN** `Work` is hidden in "My contexts", and the tab lists `Home` and "Unassigned"
 
 #### Scenario: Choose Unassigned from its row
 - **WHEN** the user clicks the row "Unassigned"

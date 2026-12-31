@@ -514,7 +514,7 @@ The list SHALL be a region named "Matches in other views" for screen readers, wi
 
 ### Requirement: Tag filter
 
-Clicking a tag in the sidebar, a tag chip on a task or a tag pill SHALL filter the task boards to
+Clicking a tag in the sidebar (see sidebar "Filtering from the sidebar"), a tag chip on a task or a tag pill SHALL filter the task boards to
 tasks that have that tag (case ignored) or have a subtask with it; clicking the same tag again SHALL clear the
 filter. Selecting a tag while "Memos" is shown SHALL switch to "All". Selecting a tag while
 "Statistics" is shown SHALL keep "Statistics" shown and filter its figures (see

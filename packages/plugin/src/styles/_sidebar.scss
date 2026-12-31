@@ -577,6 +577,28 @@
   color: #e2e8f0;
 }
 
+// An entry whose tasks are hidden (`-Errands`, `-#work`), in the red of the negative filters in the header
+.qx-root .qx-rail-item.is-negated,
+.theme-dark .qx-root .qx-rail-item.is-negated {
+  background: rgba(239, 68, 68, 0.08);
+  color: var(--qx-red);
+  .qx-rail-icon,
+  .qx-rail-hash {
+    color: var(--qx-red);
+    opacity: 0.92;
+  }
+  .qx-rail-badge {
+    background: rgba(239, 68, 68, 0.12);
+    color: var(--qx-red);
+  }
+}
+
+// With Ctrl/Cmd held, a click hides the tasks of the entry
+.qx-root .qx-rail-item.is-negating:hover .qx-rail-label {
+  color: var(--qx-red);
+  text-decoration: line-through;
+}
+
 @include rail-drawer {
   .qx-rail .qx-rail-item,
   .qx-rail .qx-rail-list-item,

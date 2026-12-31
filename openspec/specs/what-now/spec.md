@@ -372,9 +372,9 @@ fit (see "Suggested task"). Choosing a hint SHALL re-pick the suggestion at once
 ### Requirement: Context chips
 
 While at least one context exists, the screen SHALL show one chip per context in the order of "My
-contexts", without "Unassigned" unless it is chosen. A chip SHALL choose that context exactly like
-its sidebar entry (see contexts "Choosing a context"): the chosen chip is shown active, clicking it
-again clears the choice, and the choice stays after the screen closes. Without contexts no context
+contexts", without "Unassigned" unless it is chosen or hidden. A chip SHALL choose only that context, like a click on
+its sidebar entry (see contexts "Choosing a context"): the chips of chosen contexts are shown active and those of hidden
+ones in red with a `-` before the name, clicking such a chip takes it out of the choice, and the choice stays after the screen closes. Without contexts no context
 chip SHALL be shown.
 
 #### Scenario: Choose a context on the screen
@@ -386,6 +386,13 @@ chip SHALL be shown.
 - **GIVEN** `Work` is chosen in the sidebar
 - **WHEN** the user opens the "What now?" screen
 - **THEN** the chip `Work` is active
+
+#### Scenario: Hidden context is shown
+- **GIVEN** `Work` is hidden in the sidebar
+- **WHEN** the user opens the "What now?" screen
+- **THEN** the chip reads `-Work` in red, and no task tagged `#work` is suggested
+- **WHEN** the user clicks the chip
+- **THEN** no context is chosen or hidden
 
 ### Requirement: Nothing to suggest
 

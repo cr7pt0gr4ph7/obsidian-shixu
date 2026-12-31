@@ -83,6 +83,11 @@
     border-color: var(--qx-c, var(--qx-primary));
     color: var(--qx-c, var(--qx-primary));
   }
+  .qx-wn-context.is-negated {
+    border-color: var(--qx-red);
+    background: rgba(239, 68, 68, 0.08);
+    color: var(--qx-red);
+  }
   .qx-wn-chip-ic svg {
     width: 13px;
     height: 13px;

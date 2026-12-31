@@ -215,8 +215,9 @@ undo right after completing it.
 ```
 
 - **`tasks`** are in the plugin's order. `subtasks` holds tasks of the same form.
-- **`context`** is the name of the context chosen in Obsidian, which narrows every view, or null. Show it, so that nobody
-  misses a task without knowing why.
+- **`context`** is the name of the context chosen in Obsidian, which narrows every view, or null. Several are joined by
+  `, `, and a context whose tasks are hidden has a `-` before its name: `Work, -Errands`. Show the text as it is, so that
+  nobody misses a task without knowing why.
 - **`closed`** decides whether a task can be completed or reopened: completed and failed ones are closed, all others open.
 - **`statusType`** is `open`, `in-progress`, `waiting`, `completed`, `failed`, `other` (counts as open, but is never overdue)
   or `unknown` (a box that no status defines). Mark tasks by it, so that one in progress does not look like any other.

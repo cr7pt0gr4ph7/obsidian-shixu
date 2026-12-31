@@ -1,9 +1,10 @@
 <script lang="ts">
-  // A tag entry in the sidebar: click to filter by that #tag, click again to clear; may have a collapse arrow (in tree mode when it has child tags)
-  import { sameTag } from "@quiet-tasks/task-parser/text/tags";
+  // A tag entry in the sidebar: click to filter by that #tag, click again to clear, Shift+click to add it to the filters, Ctrl/Cmd+click to hide its tasks; may have a collapse arrow (in tree mode when it has child tags)
   import type { RailGroupKey } from "@quiet-tasks/task-store/settings";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { chevron, cutOffTooltip, tooltip } from "@quiet-tasks/ui-controls/attach";
+  import { clickFilter, keepShiftClickFromSelecting } from "#obsidian-plugin/view/filters";
+  import { addedByClick, railFilterState, toggleRailFilter } from "./filterClicks";
   import PinButton from "./PinButton.svelte";
   import RailMore from "./RailMore.svelte";
   import { openTagMenu } from "./menus";
@@ -33,7 +34,8 @@
 
   const uid = $props.id();
   let row: HTMLElement;
-  const isOn = $derived(!!tag && !!ctx.activeTag && sameTag(ctx.activeTag, tag));
+  const filtered = $derived(tag ? railFilterState(ctx, "tag", tag) : null);
+  const isOn = $derived(filtered === "shown");
   const pinned = $derived.by(() => {
     void ctx.rev;
     return !!tag && ctx.store.isTagPinned(tag);
@@ -41,14 +43,17 @@
 
   // @tg: implements:: [[openspec:main-view#Tag filter]] {reviewed: "fp:ffc52decb839"}
   // @tg: implements:: [[openspec:sidebar#Tag tree display#Collapse a tag group]]
-  async function onclick() {
+  // @tg: implements:: [[openspec:sidebar#Filtering from the sidebar]]
+  async function onclick(ev: MouseEvent) {
     // A group row has no tag of its own to filter by: a click anywhere on it collapses or expands the group, like a folder row
-    if (!tag && toggle) {
-      toggle.onToggle();
+    if (!tag) {
+      toggle?.onToggle();
       return;
     }
     if (ctx.pendingMemoFlush) await ctx.pendingMemoFlush();
-    ctx.activeTag = isOn ? null : tag;
+    const added = addedByClick(ev, "tag", tag);
+    if (added) return toggleRailFilter(ctx, added);
+    clickFilter(ctx, { kind: "tag", value: tag, negated: false });
     if (ctx.activeTag) reportNav(ctx, "tag", ctx.activeTag, group === "favorites" ? "favorites" : ctx.railSearch.tags.query ? "search" : "sidebar");
     // "Statistics" stays: the tag filters its figures
     if (ctx.activeTag && ctx.section === "memos") ctx.section = "all";
@@ -80,11 +85,15 @@
   class="qx-rail-item qx-rail-tag-item"
   class:qx-rail-tag-group={!!toggle}
   class:is-active={isOn}
+  class:is-negated={filtered === "hidden"}
+  class:is-negating={!!tag && ctx.negateHeld}
   class:qx-rail-has-more={!!tag}
   class:is-pinned={pinned}
   data-rail-key={tag ? `${group}:tag:${tag}` : undefined}
   {@attach tag && label !== tag ? tooltip(`#${tag}`, { placement: "right" }) : cutOffTooltip(tag ? `#${tag}` : label, { label: ".qx-rail-label", placement: "right" })}
   {onclick}
+  onmouseenter={(ev) => ctx.trackNegate(ev)}
+  onmousedown={keepShiftClickFromSelecting}
   oncontextmenu={tag ? openMenu : undefined}
   {@attach tag && tagDrop(ctx, tag)}
   {@attach tag && group === "favorites" && favoriteDrag(ctx, "tag", tag)}
@@ -95,7 +104,7 @@
     {:else}
       <span class="qx-rail-hash">#</span>
     {/if}
-    <span class="qx-rail-label" id={uid}>{label}</span>
+    <span class="qx-rail-label" id={uid}>{filtered === "hidden" ? "-" : ""}{label}</span>
   </div>
   {#if tag}
     <span class="qx-rail-trail">

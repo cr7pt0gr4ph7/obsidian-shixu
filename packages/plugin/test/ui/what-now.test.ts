@@ -176,6 +176,19 @@ describe("what now", () => {
       expect(h.byText(".qx-wn-context", "Work").classList.contains("is-on")).toBe(true);
     });
 
+    // @tg: verifies:: [[openspec:what-now#Context chips#Hidden context is shown]]
+    it("mark a hidden context, which a click shows again", async () => {
+      const contexts = [{ name: "Work", tags: [{ tag: "work", subtags: false }], color: "blue", icon: "layers" }];
+      const settings = { contexts, activeContext: [{ kind: "context" as const, name: "Work", negated: true }] };
+      const h = await boot({ Home: "- [ ] a #work 📅 2026-12-22 [important::yes]\n- [ ] b 📅 2026-12-22" }, { settings });
+      await openScreen(h);
+      expect(title(h)).toBe("b");
+      const chip = h.byText(".qx-wn-context", "-Work");
+      expect(chip.classList).toContain("is-negated");
+      await h.click(chip);
+      expect(h.settings.activeContext).toBeNull();
+    });
+
     it("show no context chips without contexts", async () => {
       const h = await boot({ Home: "- [ ] a 📅 2026-12-22" });
       await openScreen(h);

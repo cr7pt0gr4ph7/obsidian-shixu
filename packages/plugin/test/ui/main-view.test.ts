@@ -1229,8 +1229,9 @@ describe("main view", () => {
       const pill = h.byText(".qx-filterbar .qx-filter-pill", "-x ×");
       expect(pill.classList).toContain("is-negated");
       expect(h.detail).toBeNull();
-      // The sidebar's tag entry stays off: it shows the tag filtered for, not against
-      expect(h.railItem("x").classList).not.toContain("is-active");
+      // The sidebar's tag entry is not active but marked as hidden
+      expect(h.railItem("-x").classList).not.toContain("is-active");
+      expect(h.railItem("-x").classList).toContain("is-negated");
     });
 
     // @tg: verifies:: [[openspec:main-view#Filtering from a task row#Exclude a list]]
@@ -2959,7 +2960,7 @@ describe("nothing matches the search or filters", () => {
     h.ctx.render();
     expect(empties(h)).toEqual(["No matches"]);
     h.ctx.quickFilter = "all";
-    await h.ctx.setActiveContext({ kind: "context", name: "Work" });
+    await h.ctx.setChosenContexts([{ kind: "context", name: "Work", negated: false }]);
     h.ctx.render();
     expect(empties(h)).toEqual(["No matches"]);
   });

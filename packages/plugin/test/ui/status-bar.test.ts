@@ -199,7 +199,7 @@ describe("status bar", () => {
       const h = await boot({ Home: [open("a #work"), open("b")].join("\n") }, { settings: { contexts: [WORK] } });
       await h.openView();
       expect(h.statusText).toBe("0/2 today");
-      await h.ctx.setActiveContext({ kind: "context", name: "Work" });
+      await h.ctx.setChosenContexts([{ kind: "context", name: "Work", negated: false }]);
       expect(h.statusText).toBe("0/1 today");
       await h.plugin.setLanguage("zh");
       expect(h.statusText).toBe("今日 0/1");

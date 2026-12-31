@@ -1,9 +1,8 @@
 // The lists of tasks apps can ask for, as the plugin shows them
 import { LIMITS, type Lists, type Task, type View, type ViewName } from "@quiet-tasks/app-client";
 import { Refusal } from "@quiet-tasks/app-client/refusal";
-import { validChoice } from "@quiet-tasks/task-views/contexts";
+import { chosenContexts, contextFilterLabel } from "@quiet-tasks/task-views/contexts";
 import { contextFilter, dayProgress, rowsOnDay, sortForDay, sortModeOf, type DayRow } from "@quiet-tasks/task-views/today";
-import { tr } from "@quiet-tasks/i18n";
 import { listTitle } from "@quiet-tasks/task-store/lists/folders";
 import { today } from "@quiet-tasks/utilities/dates";
 import { sortItems } from "@quiet-tasks/task-views/sidebarSort";
@@ -26,8 +25,7 @@ export function todayProgress(store: TaskStore, rows = todayRows(store)): View["
 
 function chosenContext(store: TaskStore): string | null {
   const { activeContext, contexts } = store.getSettings();
-  const choice = validChoice(activeContext, contexts || []);
-  return !choice ? null : choice.kind === "context" ? choice.name : tr("view.unassigned");
+  return chosenContexts(activeContext, contexts || []).map(contextFilterLabel).join(", ") || null;
 }
 
 // @tg: implements:: [[openspec:external-apps#Views for apps]]

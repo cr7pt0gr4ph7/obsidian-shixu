@@ -44,28 +44,102 @@ export function inNoContext(t: TaskNode, contexts: readonly TaskContext[]): bool
   return !contexts.some((c) => inContext(t, c));
 }
 
-/** What is chosen in "My contexts": a context by name, or "Unassigned" (the tasks in no context) */
+/** An entry of "My contexts": a context by name, or "Unassigned" (the tasks in no context) */
 export type ContextChoice = { kind: "context"; name: string } | { kind: "unassigned" };
 
-/** Whether a top-level task passes the choice; every task does without one */
-export function matchesChoice(t: TaskNode, choice: ContextChoice | null, contexts: readonly TaskContext[]): boolean {
+/** An entry chosen in "My contexts": its tasks are shown, or hidden if `negated` */
+export type ContextFilter = ContextChoice & { negated: boolean };
+
+/**
+ * What the settings hold about the choice: a single shown entry as it is, which earlier versions read too, several or
+ * hidden entries as a list, and null for nothing
+ */
+export type SavedContextChoice = ContextChoice | ContextFilter[] | null;
+
+/** Whether two entries are the same context, or both "Unassigned" */
+export function sameContextChoice(a: ContextChoice, b: ContextChoice): boolean {
+  return a.kind === "context" ? b.kind === "context" && a.name.toLowerCase() === b.name.toLowerCase() : b.kind === "unassigned";
+}
+
+/**
+ * Whether a top-level task passes the choice: it must belong to one of the shown entries, if there are any, and to none
+ * of the hidden ones. As with tags, a hidden context hides the tasks with one of its tags themselves, not those with
+ * only a subtask in it. Every task passes without a choice
+ */
+// @tg: implements:: [[openspec:contexts#Several and excluded contexts]]
+export function matchesChoice(t: TaskNode, choice: SavedContextChoice, contexts: readonly TaskContext[]): boolean {
   if (!choice) return true;
+  if (!Array.isArray(choice)) return belongsTo(t, choice, contexts);
+  let shown = 0;
+  let inShown = false;
+  for (const f of choice) {
+    if (!f.negated) {
+      shown++;
+      inShown ||= belongsTo(t, f, contexts);
+    } else if (f.kind === "unassigned") {
+      if (inNoContext(t, contexts)) return false;
+    } else {
+      const c = findContext(contexts, f.name);
+      if (c && hasContextTag(t, c)) return false;
+    }
+  }
+  return !shown || inShown;
+}
+
+/** Whether a task is in a context (or in none, for "Unassigned"); every task is for a context that is gone */
+function belongsTo(t: TaskNode, choice: ContextChoice, contexts: readonly TaskContext[]): boolean {
   if (choice.kind === "unassigned") return inNoContext(t, contexts);
   const c = findContext(contexts, choice.name);
   return !c || inContext(t, c);
 }
 
 /**
- * A saved choice that still applies: a context that exists (under its current spelling) or "Unassigned" while there are
- * contexts; null for anything else. A plain string is read as a context name
+ * The entries of a saved choice that still apply: contexts that exist (under their current spelling) and "Unassigned"
+ * while there are contexts, each once. A plain string is read as a context name
  */
-export function validChoice(raw: unknown, contexts: readonly TaskContext[]): ContextChoice | null {
-  if (typeof raw === "string") raw = { kind: "context", name: raw };
-  if (!raw || typeof raw !== "object" || !contexts.length) return null;
-  const r = raw as { kind?: unknown; name?: unknown };
-  if (r.kind === "unassigned") return { kind: "unassigned" };
-  const c = r.kind === "context" && typeof r.name === "string" ? findContext(contexts, r.name) : null;
-  return c ? { kind: "context", name: c.name } : null;
+export function chosenContexts(raw: unknown, contexts: readonly TaskContext[]): ContextFilter[] {
+  if (!raw || !contexts.length) return [];
+  const out: ContextFilter[] = [];
+  for (const item of Array.isArray(raw) ? raw : [raw]) {
+    const r = (typeof item === "string" ? { kind: "context", name: item } : item) as { kind?: unknown; name?: unknown; negated?: unknown } | null;
+    if (!r || typeof r !== "object") continue;
+    const negated = r.negated === true;
+    const c = r.kind === "context" && typeof r.name === "string" ? findContext(contexts, r.name) : null;
+    const f: ContextFilter | null = r.kind === "unassigned" ? { kind: "unassigned", negated } : c ? { kind: "context", name: c.name, negated } : null;
+    if (f && !out.some((o) => sameContextChoice(o, f))) out.push(f);
+  }
+  return out;
+}
+
+/** The chosen entries as the settings hold them */
+export function savedChoice(chosen: readonly ContextFilter[]): SavedContextChoice {
+  if (!chosen.length) return null;
+  const [f] = chosen;
+  if (chosen.length > 1 || f.negated) return [...chosen];
+  return f.kind === "context" ? { kind: "context", name: f.name } : { kind: "unassigned" };
+}
+
+/** A saved choice without what no longer applies (see `chosenContexts`) */
+export function validChoice(raw: unknown, contexts: readonly TaskContext[]): SavedContextChoice {
+  return savedChoice(chosenContexts(raw, contexts));
+}
+
+/**
+ * The choice after a click on an entry. Without `add`: only this entry, or nothing if it was the only one. With `add`:
+ * the entry joins the others in place of its opposite, or leaves them if it is chosen like this already
+ */
+// @tg: implements:: [[openspec:contexts#Choosing a context]]
+// @tg: implements:: [[openspec:contexts#Several and excluded contexts]]
+export function clickContextChoice(chosen: readonly ContextFilter[], f: ContextFilter, add: boolean): ContextFilter[] {
+  const same = (o: ContextFilter) => sameContextChoice(o, f) && o.negated === f.negated;
+  if (!add) return chosen.length === 1 && same(chosen[0]) ? [] : [f];
+  if (chosen.some(same)) return chosen.filter((o) => !same(o));
+  return [...chosen.filter((o) => !sameContextChoice(o, f)), f];
+}
+
+/** A chosen entry as text: `Work`, or `-Work` if its tasks are hidden */
+export function contextFilterLabel(f: ContextFilter): string {
+  return (f.negated ? "-" : "") + (f.kind === "context" ? f.name : tr("view.unassigned"));
 }
 
 /** The tooltip of a context's sidebar entry: its tags, marking those that include their sub-tags */
@@ -123,13 +197,8 @@ export function contextProblem(contexts: readonly TaskContext[], c: TaskContext,
 export interface ContextSettings {
   /** Contexts of the sidebar group "My contexts", in their manual order (as created or dragged) */
   contexts: TaskContext[];
-  /** What is chosen in "My contexts" (a context by name, or "Unassigned"), which narrows every board to its tasks; null for none */
-  activeContext: ContextChoice | null;
-}
-
-/** Whether the choice names this context */
-function choosesContext(choice: ContextChoice | null, c: TaskContext): boolean {
-  return choice?.kind === "context" && !!findContext([c], choice.name);
+  /** What is chosen in "My contexts", which narrows every board to its tasks (see `chosenContexts`); null for nothing */
+  activeContext: SavedContextChoice;
 }
 
 /**
@@ -141,8 +210,9 @@ export function saveContext(s: ContextSettings, c: TaskContext, original: string
   if (c.defaultList) saved.defaultList = c.defaultList;
   const old = findContext(s.contexts, original);
   if (old) {
+    const chosen = chosenContexts(s.activeContext, s.contexts).map((f) => (f.kind === "context" && f.name === old.name ? { ...f, name: saved.name } : f));
     s.contexts = s.contexts.map((x) => (x === old ? saved : x));
-    if (choosesContext(s.activeContext, old)) s.activeContext = { kind: "context", name: saved.name };
+    s.activeContext = savedChoice(chosen);
   } else {
     s.contexts = [...s.contexts, saved];
   }
@@ -186,13 +256,13 @@ export function moveContext(s: ContextSettings, from: string, to: string) {
   s.contexts = rest;
 }
 
-/** Remove a context; clear the choice if it was the chosen one, or if it was "Unassigned" and no context is left */
+/** Remove a context, also from the choice; "Unassigned" is no longer chosen once no context is left */
 // @tg: implements:: [[openspec:contexts#Context menu]] {reviewed: "fp:aed38dc75c50"}
 export function deleteContext(s: ContextSettings, name: string) {
   const old = findContext(s.contexts, name);
   if (!old) return;
   s.contexts = s.contexts.filter((x) => x !== old);
-  if (choosesContext(s.activeContext, old) || (s.activeContext?.kind === "unassigned" && !s.contexts.length)) s.activeContext = null;
+  s.activeContext = validChoice(s.activeContext, s.contexts);
 }
 
 /**

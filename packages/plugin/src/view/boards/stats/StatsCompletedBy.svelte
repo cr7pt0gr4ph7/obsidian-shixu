@@ -5,6 +5,7 @@
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import { tr } from "@quiet-tasks/i18n";
   import type { StatsContextRow, StatsData } from "@quiet-tasks/task-views/stats";
+  import { sameContextChoice } from "@quiet-tasks/task-views/contexts";
   import { icon, tooltip } from "@quiet-tasks/ui-controls/attach";
   import Checkbox from "@quiet-tasks/ui-controls/Checkbox.svelte";
   import Segmented from "@quiet-tasks/ui-controls/Segmented.svelte";
@@ -30,7 +31,7 @@
   const tab = $derived(ctx.statsTab === "contexts" && !s.contexts ? "lists" : ctx.statsTab);
   const chosen = $derived.by(() => {
     void ctx.rev;
-    return ctx.activeChoice();
+    return ctx.chosenContexts();
   });
 
   // The same click handling as the tag chips and list names of task rows
@@ -38,11 +39,11 @@
     ctx.filterBy(ev, kind, value);
   }
 
-  const isChosen = (c: StatsContextRow) =>
-    c.choice.kind === "context" ? chosen?.kind === "context" && chosen.name === c.choice.name : chosen?.kind === "unassigned";
+  const isChosen = (c: StatsContextRow) => chosen.some((f) => !f.negated && sameContextChoice(f, c.choice));
 
   function contextTip(c: StatsContextRow): string {
-    if (isChosen(c)) return tr("view.clearContext");
+    if (ctx.negateHeld) return c.choice.kind === "context" ? tr("stats.contextNotTip", { name: c.name }) : tr("stats.unassignedNotTip");
+    if (chosen.length === 1 && isChosen(c)) return tr("view.clearContext");
     return c.choice.kind === "context" ? tr("stats.contextTip", { name: c.name }) : tr("stats.unassignedTip");
   }
 
@@ -105,11 +106,14 @@
       {#each s.contexts ?? [] as c (`${c.choice.kind}:${c.name}`)}
         {@const on = isChosen(c)}
         <button
-          class="qx-count-row"
+          class="qx-count-row qx-stats-filter-row"
           class:is-selected={on}
+          class:is-negating={ctx.negateHeld}
           aria-pressed={on}
           {@attach tooltip(contextTip(c))}
-          onclick={() => void ctx.setActiveContext(on ? null : c.choice)}
+          onmouseenter={(ev) => ctx.trackNegate(ev)}
+          onmousedown={keepShiftClickFromSelecting}
+          onclick={(ev) => void ctx.clickContext(ev, c.choice)}
         >
           <span class="qx-list-stat-left"
             ><span class="qx-list-ic {listColorClass(c.color)}" style:--qx-c={listColorVar(c.color)} {@attach icon(c.icon)}></span><span class="qx-list-stat-name"

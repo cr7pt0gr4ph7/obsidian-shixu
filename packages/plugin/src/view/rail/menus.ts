@@ -1,10 +1,10 @@
 // Context menus and prompts of lists, tags and contexts (sidebar, list sections and kanban columns)
-import { Menu, Notice } from "obsidian";
+import { Menu, Notice, Platform } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
 import { ConfirmModal } from "@quiet-tasks/ui-obsidian/modals/confirm";
 import { ContextModal } from "#obsidian-plugin/view/modals/context";
-import { deleteContext, moveContext } from "@quiet-tasks/task-views/contexts";
+import { deleteContext, moveContext, sameContextChoice, type ContextFilter } from "@quiet-tasks/task-views/contexts";
 import { findContext } from "@quiet-tasks/task-store/contexts";
 import { cleanListName } from "@quiet-tasks/task-store/lists/folders";
 import type { ListInfo } from "@quiet-tasks/task-parser/model";
@@ -12,7 +12,8 @@ import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 import type { RailSort } from "@quiet-tasks/task-views/sidebarSort";
 import { anchorRailRow, isRailTree, RAIL_SORTS, railRowOf, railSort, railSortIcon, setRailSort, toggleRailTree, type SortedRailGroup } from "./rail";
-import { followListInFilters } from "#obsidian-plugin/view/filters";
+import { followListInFilters, hasFilter } from "#obsidian-plugin/view/filters";
+import { toggleRailFilter } from "./filterClicks";
 import { pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
 import { makeLabel, menuShortcut, showMenu } from "@quiet-tasks/ui-obsidian/menu";
 import { addSelectAllItem } from "#obsidian-plugin/view/widgets";
@@ -49,6 +50,37 @@ function addPinItem(ctx: QxViewContext, menu: Menu, railRow: HTMLElement | null,
   );
 }
 
+/**
+ * "Show …" and "Hide …" after a separator in the menu of a sidebar entry, on phones and tablets only: they do what
+ * Shift+click and Ctrl+click on the entry do with a keyboard
+ */
+// @tg: implements:: [[openspec:sidebar#Show and hide in the menus on phones and tablets]]
+function addShowHideItems(menu: Menu, titles: { show: string; hide: string }, isOn: (negated: boolean) => boolean, toggle: (negated: boolean) => void) {
+  if (!Platform.isMobile) return;
+  menu.addSeparator();
+  for (const negated of [false, true]) {
+    menu.addItem((m) =>
+      m
+        .setTitle(negated ? titles.hide : titles.show)
+        .setIcon(negated ? "funnel-minus" : "funnel-plus")
+        .setChecked(isOn(negated))
+        .onClick(() => toggle(negated))
+    );
+  }
+}
+
+/** "Show …" and "Hide …" for a list or tag of the sidebar */
+function addRailFilterItems(ctx: QxViewContext, menu: Menu, kind: "list" | "tag", value: string) {
+  const titles =
+    kind === "list" ? { show: tr("view.showTasksFromList"), hide: tr("view.hideTasksFromList") } : { show: tr("view.showTasksWithTag"), hide: tr("view.hideTasksWithTag") };
+  addShowHideItems(
+    menu,
+    titles,
+    (negated) => hasFilter(ctx, { kind, value, negated }),
+    (negated) => toggleRailFilter(ctx, { kind, value, negated })
+  );
+}
+
 /** The entries of a list's menu that change the list itself; `railRow`: the sidebar entry the menu belongs to, if any */
 // @tg: implements:: [[openspec:task-lists#List menu]]
 export function addListEntries(ctx: QxViewContext, menu: Menu, l: ListInfo, railRow: HTMLElement | null = null) {
@@ -59,6 +91,7 @@ export function addListEntries(ctx: QxViewContext, menu: Menu, l: ListInfo, rail
   addPinItem(ctx, menu, railRow, pinned, () => ctx.store.setListPinned(l.name, !pinned));
   menu.addItem((m) => m.setTitle(tr("templates.saveAsTemplate")).setIcon("layout-template").onClick(() => promptSaveListTemplate(ctx.app, ctx.store, l)));
   if (hostSupports("openNotes")) menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => ctx.openFile(l.path)));
+  if (railRow) addRailFilterItems(ctx, menu, "list", l.name);
   menu.addSeparator();
   menu.addItem((m) =>
     m.setTitle(tr("common.deleteList")).setIcon("trash-2").onClick(() => {
@@ -129,6 +162,7 @@ export function openTagMenu(ctx: QxViewContext, ev: MouseEvent, tag: string) {
   const railRow = railRowOf(ev);
   const pinned = ctx.store.isTagPinned(tag);
   addPinItem(ctx, menu, railRow, pinned, () => ctx.store.setTagPinned(tag, !pinned));
+  addRailFilterItems(ctx, menu, "tag", tag);
   menu.showAtMouseEvent(ev);
 }
 
@@ -191,6 +225,16 @@ export function openContextMenu(ctx: QxViewContext, ev: MouseEvent, name: string
     menu.addItem((m) => m.setTitle(tr("view.moveUp")).setIcon("arrow-up").onClick(() => void move(-1)));
     menu.addItem((m) => m.setTitle(tr("view.moveDown")).setIcon("arrow-down").onClick(() => void move(1)));
   }
+  const filter = (negated: boolean): ContextFilter => ({ kind: "context", name, negated });
+  addShowHideItems(
+    menu,
+    { show: tr("view.showTasksInContext"), hide: tr("view.hideTasksInContext") },
+    (negated) => ctx.chosenContexts().some((f) => sameContextChoice(f, filter(negated)) && f.negated === negated),
+    (negated) => {
+      ctx.mobileNavOpen = false;
+      void ctx.toggleContextFilter(filter(negated));
+    }
+  );
   menu.addSeparator();
   menu.addItem((m) =>
     m.setTitle(tr("view.deleteContext")).setIcon("trash-2").onClick(() => {
