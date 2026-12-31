@@ -445,12 +445,18 @@ importers:
       '@types/node':
         specifier: ^22
         version: 22.20.7
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
       jsdom:
         specifier: ^31.3.0
         version: 31.3.0
       obsidian:
         specifier: latest
         version: 1.16.0(@codemirror/state@6.7.6)(@codemirror/view@6.43.13)
+      playwright-core:
+        specifier: ^1.66.1
+        version: 1.66.1
       typescript:
         specifier: ^7.1.2
         version: 7.1.2

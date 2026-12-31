@@ -72,8 +72,9 @@ Lists, contexts and goals are stored by name: a text saved elsewhere doesn't fol
 
 ### The web app needs Obsidian closed
 
-This is a limit set for the planned web app, which will open a folder with task lists in the browser: in its first version, the
-folder must not be open in Obsidian at the same time. The live demo is not affected, as it keeps its files in memory.
+The [web app](https://quiet-tasks.md/app/) opens a vault in the browser. In its first version, the vault must not be open in Obsidian
+at the same time. The app asks for this on each opening, and again if a file that Obsidian writes while it runs changes. The live demo is
+not affected, as it keeps its files in memory.
 
 **Why:** both programs would run the whole of Quiet Tasks on the same files. Before it saves, Quiet Tasks notices that a file
 changed since it was read. That was built for the Markdown editor and sync tools, not for a second Quiet Tasks. Not tested are:
@@ -85,3 +86,26 @@ changed since it was read. That was built for the Markdown editor and sync tools
 - the settings in `data.json`, where the last one to save wins.
 
 **Until when:** more exhaustive tests of these cases are planned. The limit stays until they show that both can be open.
+
+### What the web app can't do
+
+- **Browsers:** it needs a desktop browser with access to folders, such as Chrome or Edge. Firefox, Safari and phones don't have it.
+- **Vaults:** only folders with a `.obsidian` folder are opened. A vault whose settings folder was renamed in Obsidian is refused.
+- **Deleted files** always go to `.trash` in the vault, whatever Obsidian is set to do with them.
+- **Some files are not seen:** the browser hides symbolic links and names that Windows doesn't allow, such as `What?.md`. They are left alone.
+- **Goals sorted by creation** are sorted by their last change, as the browser doesn't tell when a file was made.
+- **Version:** the web app follows the branch `v2` and can be ahead of the installed plugin. With a much newer plugin than the app knows,
+  the vault can only be looked at.
+
+### What can still get lost with the web app
+
+- **A change by another program at the same moment:** the app looks at the file right before it replaces it. What another program saves in
+  the few milliseconds after that is overwritten.
+- **A crash between two files:** moving a task to another list changes two files. If the browser or the computer stops in between, the
+  task can be missing or there twice.
+- **Another browser:** the app keeps a second tab from opening the same vault, but not a second browser or profile.
+
+### A moved task when the other list was changed
+
+Moving a task from one list to another saves two files. If the second one was changed outside Quiet Tasks at that moment, its save is
+given up, and the task is in neither file until you undo the move. The web app undoes it by itself. In Obsidian, use Undo right away.

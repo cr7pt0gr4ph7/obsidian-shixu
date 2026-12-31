@@ -30,6 +30,14 @@ export interface WebAppOptions {
   features: WebFeature[];
   /** The element the app fills, by default the page */
   parent?: HTMLElement;
+  /** Names what is kept in the browser for the vault, by default its name */
+  deviceKey?: string;
+  /** Whether other programs write to the files while the app is open */
+  isShared?: boolean;
+  /** How many notes are read of how many */
+  onProgress?: (done: number, all: number) => void;
+  /** The plugin, if the page needs more than Obsidian does */
+  PluginClass?: new (app: never, manifest: never) => QxPlugin;
 }
 
 /** Light or dark, as the system has it, also when that changes */
@@ -52,14 +60,16 @@ function show(ctx: QxViewContext, section: SectionName) {
 
 // @tg: implements:: [[decisions#Web page without Obsidian's frame]]
 /** Shows the app and resolves once the tasks are there */
-export async function startWebApp({ storage, name, features, parent = document.body }: WebAppOptions) {
+export async function startWebApp({ storage, name, features, parent = document.body, deviceKey, isShared = false, onProgress, PluginClass = QxPlugin }: WebAppOptions) {
   followSystemTheme();
   setNeutralTexts(true);
   setHostFeatures(features);
-  const app = new App(new Vault(storage, name));
+  const vault = new Vault(storage, name);
+  vault.checksWrites = isShared;
+  const app = new App(vault, deviceKey);
   app.mount(parent, { frame: false });
-  await app.load();
-  const plugin = (await app.enablePlugin(QxPlugin as never, manifest)) as unknown as QxPlugin;
+  await app.load(onProgress);
+  const plugin = (await app.enablePlugin(PluginClass as never, manifest)) as unknown as QxPlugin;
   const view = await plugin.activate();
   if (!view) throw new Error("The plugin did not open its view");
   const { ctx } = view;

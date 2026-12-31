@@ -24,6 +24,24 @@ The plugin can never assume its in-memory lists are the latest state, and cannot
 - constrains:: [[openspec:planning-boards#Timetable preview]] {strength: must, note: "an open preview is computed again from the re-read lists"}
 - constrains:: [[openspec:templates#Template files]] {strength: must}
 
+## Browsers replace files only as a whole
+
+A web page that may change a folder can write a file only through a copy, which the browser puts in its place at the end, without looking at what is there by then.
+
+- constrains:: [[decisions#Checks right before the file is exchanged]] {strength: must}
+
+Tried in Chrome 159 on Linux with real folders:
+
+- Until the end the old file is untouched, also if the page is closed. Meanwhile there is a file `name.crswap` beside it.
+- A file that another program changed or deleted meanwhile is overwritten or made again without an error.
+- Moving a file replaces one of that name without asking. Folders can't be moved at all.
+- Some names are neither listed nor opened, among them `desktop.ini`, names with `?` or `:`, and those that end in `.lnk`. The same goes for symbolic links.
+- Names come as they are on the disk. macOS often stores `ü` as `u` with a separate accent, and puts a narrow space into the names of screenshots, while Obsidian's paths have one form.
+- There is a time of the last change, but none of the creation. Sorting goals by when they were made uses the former.
+- The permission for a folder outlives a reload. A renamed folder keeps its permission, but its files are gone for the page.
+
+Source: https://fs.spec.whatwg.org and https://wicg.github.io/file-system-access/
+
 ## Obsidian tag syntax
 
 Obsidian decides what counts as a tag: `#` at the start or after whitespace, no punctuation, not purely numeric. Quiet Tasks' tags must match, or the sidebar and Obsidian's tag pane would disagree. Source: Obsidian's tag rules.

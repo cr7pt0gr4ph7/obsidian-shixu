@@ -4,7 +4,8 @@ import type { TAbstractFile, TFile } from "#obsidian-browser/vault/files";
 import { FileManager } from "#obsidian-browser/vault/fileManager";
 import { MemoryStorage } from "#obsidian-browser/vault/memory";
 import { MetadataCache } from "#obsidian-browser/vault/metadataCache";
-import type { WriteOptions } from "#obsidian-browser/vault/storage";
+import { StorageError, type WriteOptions } from "#obsidian-browser/vault/storage";
+import { inFormOf } from "#obsidian-browser/vault/textForm";
 import { Vault } from "#obsidian-browser/vault/vault";
 
 const later = (ms = 1) => new Promise((r) => setTimeout(r, ms));
@@ -195,12 +196,14 @@ describe("metadata", () => {
     const { vault, storage, cache, file } = await openCache({ "Home.md": "# One" });
     const seen: string[] = [];
     cache.on("changed", (_f: TFile, text: string) => seen.push(text));
-    // The first read takes longer than the second
+    // The cache's first read takes longer than its second. The very first read is that of `modify`, for the form of the file
     const read = storage.read.bind(storage);
     let first = true;
+    let reads = 0;
     storage.read = async (path) => {
+      const isModify = ++reads === 1;
       const data = await read(path);
-      if (first) {
+      if (first && !isModify) {
         first = false;
         await later(20);
       }
@@ -222,5 +225,126 @@ describe("metadata", () => {
     expect(cache.fileToLinktext(file("Work/Plan.md"), "")).toBe("Work/Plan");
     await new FileManager({ vault, metadataCache: cache }).renameFile(file("Work/Plan.md"), "Work/Goal.md");
     expect(storage.text("Home.md")).toBe("[[Goal]] [[Work/Goal#A|x]] [[Other]]");
+  });
+});
+
+// @tg: [[decisions#Files keep their form]]
+describe("the form of files", () => {
+  const bytes = (text: string) => new TextEncoder().encode(text);
+  const inForm = (before: string, text: string) => new TextDecoder("utf-8", { ignoreBOM: true }).decode(inFormOf(bytes(before), text, "A.md"));
+
+  it("keeps a byte order mark, line endings and the missing end of the last line", () => {
+    expect(inForm("\uFEFFa\r\nb", "a\nc")).toBe("\uFEFFa\r\nc");
+    expect(inForm("a\nb\n", "a\nb\nc\n")).toBe("a\nb\nc\n");
+    expect(inForm("a\r\nb\r\n", "a\nnew\nb\n")).toBe("a\r\nnew\r\nb\r\n");
+  });
+  it("leaves the endings of other lines alone where both occur", () => {
+    expect(inForm("a\r\nb\nc\r\nd\r\n", "a\nb\nx\nd\n")).toBe("a\r\nb\nx\r\nd\r\n");
+  });
+  it("refuses to write a file that is not UTF-8", () => {
+    expect(() => inFormOf(new Uint8Array([0x61, 0xe9, 0x0a]), "a", "A.md")).toThrow("Not a UTF-8 text file");
+  });
+  it("is kept by every way to change a file", async () => {
+    const { storage, vault, file } = await open({ "A.md": "\uFEFFa\r\nb" });
+    const raw = async () => new TextDecoder("utf-8", { ignoreBOM: true }).decode(await storage.read("A.md"));
+    await vault.process(file("A.md"), (text) => text.replace("a", "x"));
+    expect(await raw()).toBe("\uFEFFx\r\nb");
+    await vault.modify(file("A.md"), "y\nb");
+    expect(await raw()).toBe("\uFEFFy\r\nb");
+  });
+});
+
+// @tg: [[decisions#Text replaces only the text it came from]]
+describe("replacing a text", () => {
+  it("fails if the file has another one, also if it changed at the last moment", async () => {
+    const { storage, vault, file } = await open({ "A.md": "one" });
+    await expect(vault.replaceText(file("A.md"), "other", "two")).rejects.toMatchObject({ code: "changed", path: "A.md" });
+    storage.beforeWrite = () => storage.put("A.md", "theirs");
+    await expect(vault.replaceText(file("A.md"), "one", "two")).rejects.toMatchObject({ code: "changed" });
+    expect(await vault.read(file("A.md"))).toBe("theirs");
+    await vault.replaceText(file("A.md"), "theirs", "two");
+    expect(await vault.read(file("A.md"))).toBe("two");
+  });
+});
+
+// @tg: [[decisions#Links follow a renamed note in every form]]
+describe("links to a renamed note", () => {
+  async function rename(files: Record<string, string>, from: string, to: string) {
+    const t = await open(files);
+    const metadataCache = new MetadataCache(t.vault);
+    await metadataCache.load();
+    const manager = new FileManager({ vault: t.vault, metadataCache });
+    const left: string[] = [];
+    manager.onLinksLeft = (paths) => left.push(...paths);
+    await manager.renameFile(t.file(from), to);
+    return { ...t, left };
+  }
+
+  it("follow it in Markdown links, properties, embeds and canvases, but not in code", async () => {
+    const { vault, file, left } = await rename(
+      {
+        "Lists/Old list.md": "",
+        "A.md": "---\nlist: \"[[Old list]]\"\n---\n![[Old list#Part|x]] [y](Lists/Old%20list.md#Part) [z](<Lists/Old list.md>) `[[Old list]]`\n```\n[[Old list]]\n```\n[[Older list]] [w](https://example.org/Old%20list.md)",
+        "Lists/B.md": "[b](Old%20list.md)",
+        "C.canvas": '{"nodes":[{"file":"Lists/Old list.md"},{"text":"Lists/Old list.md"}]}',
+      },
+      "Lists/Old list.md",
+      "Lists/New (1).md"
+    );
+    expect(await vault.read(file("A.md"))).toBe(
+      "---\nlist: \"[[New (1)]]\"\n---\n![[New (1)#Part|x]] [y](Lists/New%20%281%29.md#Part) [z](<Lists/New (1).md>) `[[Old list]]`\n```\n[[Old list]]\n```\n[[Older list]] [w](https://example.org/Old%20list.md)"
+    );
+    expect(await vault.read(file("Lists/B.md"))).toBe("[b](New%20%281%29.md)");
+    expect(await vault.read(file("C.canvas"))).toBe('{"nodes":[{"file":"Lists/New (1).md"},{"text":"Lists/Old list.md"}]}');
+    expect(left).toEqual([]);
+  });
+  it("are named if their file can't be changed", async () => {
+    const storage = new MemoryStorage({ "Old.md": "", "A.md": "[[Old]]" });
+    storage.write = async (path) => {
+      throw new StorageError("denied", path);
+    };
+    const vault = new Vault(storage);
+    await vault.load();
+    const metadataCache = new MetadataCache(vault);
+    await metadataCache.load();
+    const manager = new FileManager({ vault, metadataCache });
+    let left: string[] = [];
+    manager.onLinksLeft = (paths) => (left = paths);
+    await manager.renameFile(vault.getFileByPath("Old.md")!, "New.md");
+    expect(left).toEqual(["A.md"]);
+  });
+  it("follow it in tables, quoted properties and after code in lists", async () => {
+    const lines = ["---", "a: '[[Old]]'", 'b: "[[Old|x]]"', "c: ['[[Old]]', \"[[Old]]\"]", "---", "| [[Old\\|x]] |", "- ```js", "  [[Old]]", "  ```", "[[Old]]", "```x``` is code [[Old]]", "> ```", "> [[Old]]", "after [[Old]]"];
+    const { vault, file } = await rename({ "Old.md": "", "A.md": lines.join("\n") }, "Old.md", "It's.md");
+    expect((await vault.read(file("A.md"))).split("\n")).toEqual(["---", "a: '[[It''s]]'", 'b: "[[It\'s|x]]"', "c: ['[[It''s]]', \"[[It's]]\"]", "---", "| [[It's\\|x]] |", "- ```js", "  [[Old]]", "  ```", "[[It's]]", "```x``` is code [[It's]]", "> ```", "> [[Old]]", "after [[It's]]"]);
+    const back = await rename({ "It's.md": "", "A.md": "---\na: '[[It''s]]'\n---" }, "It's.md", 'Say "hi".md');
+    expect(await back.vault.read(back.file("A.md"))).toBe("---\na: '[[Say \"hi\"]]'\n---");
+  });
+  it("are left alone and named if they could mean another note", async () => {
+    const { vault, file, left } = await rename({ "A/Note.md": "", "B/Note.md": "", "B/x.md": "[[Note]] [[A/Note]]", "C.md": "[[Other]]" }, "A/Note.md", "A/New.md");
+    expect(await vault.read(file("B/x.md"))).toBe("[[Note]] [[A/New]]");
+    expect(left).toEqual(["B/x.md"]);
+  });
+});
+
+describe("changes by others that a change of the vault itself comes across", () => {
+  // @tg: [[decisions#Outside changes end the undo steps of a file]]
+  it("are told, although the list is up to date afterwards", async () => {
+    const { storage, vault, file } = await open({ "A.md": "one" });
+    const outside: string[] = [];
+    vault.on("outside", (path: string) => outside.push(path));
+    await vault.process(file("A.md"), (text) => `${text}!`);
+    expect(outside).toEqual([]);
+    storage.beforeWrite = () => storage.put("A.md", "one, theirs", Date.now() + 5000);
+    await vault.process(file("A.md"), (text) => `${text}?`);
+    expect(await vault.read(file("A.md"))).toBe("one, theirs?");
+    expect(outside).toContain("A.md");
+  });
+  it("are not seen in a renamed file that has another form than its text", async () => {
+    const { vault, file } = await open({ "A.md": "abc" });
+    await vault.modify(file("A.md"), "abc\n");
+    await vault.rename(file("A.md"), "B.md");
+    await vault.replaceText(file("B.md"), "abc\n", "abc\nd");
+    expect(await vault.read(file("B.md"))).toBe("abc\nd");
   });
 });

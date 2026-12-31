@@ -5,7 +5,8 @@ import { normalizePath } from "../util";
 import { DataAdapter } from "./adapter";
 import { TAbstractFile, TFile, TFolder } from "./files";
 import { isHidden, isInside, parentPath } from "./path";
-import { decodeText, encodeText, StorageError, type FileStat, type StorageEntry, type VaultStorage } from "./storage";
+import { encodeText, StorageError, type FileStat, type StorageEntry, type VaultStorage } from "./storage";
+import { inFormOf, plainText } from "./textForm";
 
 const sameFile = (a: FileStat, b: FileStat) => a.mtime === b.mtime && a.size === b.size;
 
@@ -21,8 +22,17 @@ export class Vault extends Events {
   protected root = new TFolder();
   protected files = new Map<string, TAbstractFile>();
   private stopWatching: (() => void) | null = null;
+  /**
+   * Files whose form does not show in the text the app wrote to them, e.g. without a last line break: what they have, and
+   * that text. A file that still has it is read as the app wrote it
+   */
+  private written = new Map<string, { data: Uint8Array; text: string }>();
+  private waiting = 0;
   /** The end of the last change; changes run one after the other */
   private queue: Promise<unknown> = Promise.resolve();
+
+  /** Whether other programs write to the files, so that a text replaces only the one it was made from. Not in Obsidian */
+  checksWrites = false;
 
   constructor(
     readonly storage: VaultStorage,
@@ -37,7 +47,10 @@ export class Vault extends Events {
 
   /** Lists the files and starts following changes made by others. Until then the vault is empty */
   async load() {
-    this.stopWatching ??= this.storage.watch((paths) => void this.inTurn(() => (paths ? this.lookAt(paths) : this.lookAtAll())));
+    this.stopWatching ??= this.storage.watch((paths) => {
+      // With the storage out of reach nothing can be said about its files. The storage tells when it is back
+      this.inTurn(() => (paths ? this.lookAt(paths) : this.lookAtAll())).catch((e) => console.warn("Could not look at the changed files:", e));
+    });
     await this.inTurn(async () => {
       for (const entry of await this.listBelow("/")) this.addEntry(entry);
     });
@@ -98,10 +111,26 @@ export class Vault extends Events {
   // ---------- Reading and changing files ----------
 
   async read(file: TFile): Promise<string> {
-    return decodeText(new Uint8Array(await this.readBinary(file)));
+    return this.readText(file.path);
   }
   async cachedRead(file: TFile): Promise<string> {
     return this.read(file);
+  }
+  /** The text of a file, hidden or not */
+  async readText(path: string): Promise<string> {
+    return this.textOf(path, await this.told(path, this.storage.read(path)));
+  }
+  private textOf(path: string, data: Uint8Array): string {
+    const written = this.written.get(path);
+    if (written?.data.length === data.length && written.data.every((byte, i) => byte === data[i])) return written.text;
+    return plainText(data);
+  }
+  /** What to write so that a file keeps its form with its new text */
+  private dataFor(path: string, before: Uint8Array<ArrayBuffer>, text: string): Uint8Array<ArrayBuffer> {
+    const data = inFormOf(before, text, path);
+    if (plainText(data) === text) this.written.delete(path);
+    else this.written.set(path, { data, text });
+    return data;
   }
   async readBinary(file: TFile): Promise<ArrayBuffer> {
     return (await this.told(file.path, this.storage.read(file.path))).buffer;
@@ -127,8 +156,19 @@ export class Vault extends Events {
     });
   }
 
-  modify(file: TFile, data: string): Promise<void> {
-    return this.modifyBinary(file, encodeText(data).buffer);
+  async modify(file: TFile, data: string): Promise<void> {
+    await this.processPath(() => file.path, () => data);
+  }
+  /** Replaces a text that was read before, or fails with `changed` if the file has another one by now. Not in Obsidian */
+  // @tg: implements:: [[decisions#Text replaces only the text it came from]]
+  async replaceText(file: TFile, before: string, text: string): Promise<void> {
+    await this.processPath(
+      () => file.path,
+      (now) => {
+        if (now !== before && now !== text) throw new StorageError("changed", file.path);
+        return text;
+      }
+    );
   }
   modifyBinary(file: TFile, data: ArrayBuffer): Promise<void> {
     return this.inTurn(async () => {
@@ -152,9 +192,21 @@ export class Vault extends Events {
         const path = pathNow();
         const before = await this.told(path, this.storage.stat(path));
         if (before?.type !== "file") throw new Error(`File not found: ${path}`);
-        const next = change(decodeText(await this.told(path, this.storage.read(path))));
+        const data = await this.told(path, this.storage.read(path));
+        const text = this.textOf(path, data);
+        const next = change(text);
+        // Nothing to write. If the file is another than the vault knows, this is not the place to tell
+        if (next === text) {
+          const listed = this.files.get(path);
+          if (listed instanceof TFile ? sameFile(listed.stat, before) : isHidden(path)) this.wrote(path, before);
+          return next;
+        }
         try {
-          this.wrote(path, await this.storage.write(path, encodeText(next), { mode: "replace", unchangedSince: before }));
+          const now = await this.storage.write(path, this.dataFor(path, data, next), { mode: "replace", unchangedSince: before });
+          // What another program wrote before is in the new text, and from here on the list no longer shows that it did
+          const listed = this.files.get(path);
+          if (listed instanceof TFile && !sameFile(listed.stat, before)) this.trigger("outside", path);
+          this.wrote(path, now);
           return next;
         } catch (e) {
           if (!(e instanceof StorageError && e.code === "changed" && tries < PROCESS_TRIES)) throw explained(e, path);
@@ -191,9 +243,15 @@ export class Vault extends Events {
 
   /** Runs changes one after the other, so that each sees the files and the list as the one before left them */
   inTurn<T>(change: () => Promise<T>): Promise<T> {
+    this.waiting++;
     const run = this.queue.then(change);
-    this.queue = run.catch(() => {});
+    this.queue = run.catch(() => {}).then(() => void this.waiting--);
     return run;
+  }
+
+  /** Whether changes are under way or wait for their turn */
+  get isBusy(): boolean {
+    return this.waiting > 0;
   }
 
   /** The messages of Obsidian for the errors of the storage */
@@ -258,7 +316,18 @@ export class Vault extends Events {
 
   /** Moves a file or folder in the storage and in the list; into or out of a hidden folder it is a deletion or a new file */
   async move(from: string, to: string) {
-    await this.told(from, this.storage.rename(from, to));
+    try {
+      await this.told(from, this.storage.rename(from, to));
+    } catch (e) {
+      // A folder may have been moved in part
+      if (this.files.get(from) instanceof TFolder) await this.lookAt([from, to]).catch(() => {});
+      throw e;
+    }
+    for (const [path, form] of [...this.written]) {
+      if (!isInside(path, from) && path !== from) continue;
+      this.written.delete(path);
+      this.written.set(to + path.slice(from.length), form);
+    }
     const file = this.files.get(from);
     if (!file || isHidden(to)) {
       this.removed(from);
@@ -285,14 +354,21 @@ export class Vault extends Events {
 
   /** Everything below a folder that the vault lists */
   private async listBelow(folder: string): Promise<StorageEntry[]> {
-    const entries = (await this.storage.list(folder)).filter((e) => !isHidden(e.path));
+    const entries = await this.storage.list(folder).then(
+      (all) => all.filter((e) => !isHidden(e.path)),
+      (e) => {
+        // Deleted while the folders above it were listed
+        if (folder !== "/" && e instanceof StorageError && e.code === "not-found") return [];
+        throw e;
+      }
+    );
     const below = await Promise.all(entries.map((e) => (e.type === "folder" ? this.listBelow(e.path) : [])));
     return entries.flatMap((e, i) => [e, ...below[i]]);
   }
 
   /** Compares the list with what is at some paths now */
   private async lookAt(paths: string[]) {
-    for (const path of paths.map(normalizePath)) {
+    for (const path of paths.map((p) => normalizePath(p))) {
       if (isHidden(path)) {
         this.trigger("raw", path);
         continue;
@@ -306,12 +382,17 @@ export class Vault extends Events {
       for (const entry of inside) this.compare(entry.path, entry);
     }
   }
-  private lookAtAll() {
-    return this.lookAt(["/"]);
+  private async lookAtAll() {
+    await this.lookAt(["/"]);
+    // Hidden files may have changed as well
+    this.trigger("raw", this.configDir);
   }
 
   private compare(path: string, now: StorageEntry | null) {
     const listed = this.files.get(path);
+    const isChanged = now ? !listed || (now.type === "file" && !(listed instanceof TFile && sameFile(listed.stat, now))) : !!listed;
+    // Not in Obsidian: tells changes by others from the vault's own
+    if (isChanged) this.trigger("outside", path);
     if (listed && (!now || listed instanceof TFolder !== (now.type === "folder"))) this.removed(path);
     if (now?.type === "folder") this.addFolder(path);
     // The vault's own writes are in the list already

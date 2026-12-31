@@ -28,6 +28,7 @@ pnpm -C docs/website test     # opens the demo from docs/website/dist in Chrome 
 | A section of the landing page | its component in `src/components`; `LandingPage.astro` has the order |
 | A view of the app | see [Screens](#screens) |
 | The bar above the demo | `src/pages/demo/index.astro` |
+| The start page and dialogs of the web app | `src/pages/app/index.astro` |
 | The view in the preview picture for links | `src/assets/my-day.png` |
 
 **Another language:** add a file like `src/i18n/en.ts`, name it in `src/i18n/index.ts` and in `locales` of `astro.config.mjs`, and
@@ -114,6 +115,19 @@ first visit its dates are moved so that Wednesday, 30 December 2026 is today. Bu
   that browser, if Playwright has it installed; the workflow does this for pull requests.
 
 A change to the plugin reaches the demo as soon as it is in `v2`, before it is in a release.
+
+## Web app
+
+`/app/` opens an Obsidian vault from the visitor's computer, in desktop Chromium browsers. It is a preview: no page links to it, and it is
+left out of the sitemap and of search engines (`hidden` at the page's `<Head>`, and the filter in `astro.config.mjs`). It is built like
+the demo, from `packages/plugin/dev/vaultApp.ts`. Merging into `v2` publishes it.
+
+`test/app.test.ts` tries it on a copy of the example vault in the browser's own storage. On a real folder with 10,000 notes, which it
+makes and deletes itself, on Linux with `xvfb` and `xdotool`:
+
+```bash
+cd docs/website && LC_ALL=C.UTF-8 xvfb-run -a -s "-screen 0 1280x900x24" node test/browser/realVault.mjs
+```
 
 ## Example vault
 

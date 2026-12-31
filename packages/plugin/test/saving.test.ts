@@ -216,3 +216,91 @@ describe("completions shown as open", () => {
     expect(t.status("a")).toBe(" ");
   });
 });
+
+/** The vault of the web app, which can tell that a file has another text than expected */
+async function checked(files: Record<string, string>) {
+  const v = await setup(files);
+  Object.assign(v.vault, {
+    checksWrites: true,
+    replaceText: async (f: TFile, before: string, text: string) => {
+      if (v.failing.has(f.path)) throw new Error("disk full");
+      if (v.contents.get(f.path) !== before) throw Object.assign(new Error("changed"), { code: "changed", path: f.path });
+      v.contents.set(f.path, text);
+    },
+  });
+  return v;
+}
+
+describe("undoing where other programs change the files", () => {
+  const FILES = { "T/Home.md": "# Home\n\n- [ ] a\n- [ ] b\n", "T/Work.md": "# Work\n\n- [ ] c\n" };
+
+  // @tg: [[decisions#Text replaces only the text it came from]]
+  it("does not write over a change the store has not seen, and gives up the step", async () => {
+    const t = await checked(FILES);
+    await t.store.toggle(t.id("a"));
+    await t.store.whenSaved();
+    const theirs = t.contents.get("T/Home.md") + "- [ ] theirs\n";
+    t.contents.set("T/Home.md", theirs);
+    expect(await t.store.undo()).toBeNull();
+    expect(t.contents.get("T/Home.md")).toBe(theirs);
+    expect(t.undoSteps()).toBe(0);
+    expect(t.status("theirs")).toBe(" ");
+  });
+
+  it("takes back all files of a step or none", async () => {
+    const t = await checked(FILES);
+    const before = Object.fromEntries(t.contents);
+    await t.store.moveTask(t.id("a"), "Work");
+    await t.store.whenSaved();
+    const moved = Object.fromEntries(t.contents);
+    expect(moved).not.toEqual(before);
+    t.failing.add("T/Work.md");
+    expect(await t.store.undo()).toBeNull();
+    expect(Object.fromEntries(t.contents)).toEqual(moved);
+    // The step is still there
+    t.failing.clear();
+    expect(await t.store.undo()).not.toBeNull();
+    expect(Object.fromEntries(t.contents)).toEqual(before);
+  });
+
+  // @tg: [[decisions#Outside changes end the undo steps of a file]]
+  it("forgets the steps of a changed file, and older ones that belong to them", async () => {
+    const t = await checked(FILES);
+    await t.store.toggle(t.id("c"));
+    await t.store.moveTask(t.id("a"), "Work");
+    await t.store.toggle(t.id("b"));
+    await t.store.whenSaved();
+    expect(t.undoSteps()).toBe(3);
+    t.store.changedOutside("T/Home.md");
+    expect(t.undoSteps()).toBe(0);
+    await t.store.toggle(t.id("c"));
+    await t.store.toggle(t.id("b"));
+    t.store.changedOutside("T/Home.md");
+    expect(t.undoSteps()).toBe(1);
+  });
+
+  it("takes a change right after the store's own write for what it is", async () => {
+    const t = await checked(FILES);
+    await t.store.toggle(t.id("a"));
+    await t.store.whenSaved();
+    expect(t.store.isSelfWrite("T/Home.md")).toBe(true);
+    t.store.changedOutside("T/Home.md");
+    expect(t.store.isSelfWrite("T/Home.md")).toBe(false);
+  });
+
+  // @tg: [[decisions#Steps that are saved by half are taken back]]
+  it("tells of a moved task whose other list could not be saved, which undoing brings back", async () => {
+    const t = await checked(FILES);
+    const home = t.contents.get("T/Home.md");
+    const half: object[] = [];
+    t.store.on("half-saved", (step: object) => half.push(step));
+    t.contents.set("T/Work.md", "# Work\n\n- [ ] theirs\n");
+    await t.store.moveTask(t.id("a"), "Work");
+    await t.store.whenSaved();
+    expect(t.contents.get("T/Home.md")).not.toContain("- [ ] a");
+    expect(half).toEqual([t.store.lastUndoStep]);
+    await t.store.undo();
+    expect(t.contents.get("T/Home.md")).toBe(home);
+    expect(t.contents.get("T/Work.md")).toBe("# Work\n\n- [ ] theirs\n");
+  });
+});

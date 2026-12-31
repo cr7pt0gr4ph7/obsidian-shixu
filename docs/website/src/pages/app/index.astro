@@ -1,0 +1,409 @@
+---
+// The plugin in the browser, on an Obsidian vault of the visitor's computer. The page has none of the site's styles, as the
+// app brings its own; the bar at the top, the start page and the dialogs are the site's part. A preview: nothing links here
+import "@fontsource-variable/figtree/index.css";
+import { script, styles } from "virtual:vault-app";
+import Head from "../../components/Head.astro";
+import { TEXTS } from "../../i18n";
+import type { AppTexts } from "../../../../../packages/plugin/dev/vaultPage";
+
+const t = TEXTS.en.app;
+const appTexts: AppTexts = t.app;
+/** Notes must not reach another server, not even through the address of a picture in one */
+const policy = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+/** The parts of a text around the name of the vault */
+const around = (text: string) => text.split("{}");
+const dialogs = [
+  { id: "app-confirm", title: t.confirm.title, text: t.confirm.text, cancel: t.confirm.cancel, value: "open", button: t.confirm.open },
+  { id: "app-notes", title: t.notes.title, text: null, cancel: t.notes.cancel, value: "open", button: t.notes.open },
+  { id: "app-taken", title: t.taken.title, text: t.taken.text, cancel: t.taken.button },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title={t.title} description={t.description} viewport="width=device-width, initial-scale=1, viewport-fit=cover" hidden />
+    <meta http-equiv="Content-Security-Policy" content={policy} />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="stylesheet" href={`/app/${styles.name}`} />
+    <link rel="modulepreload" href={`/app/${script.name}`} />
+  </head>
+  <body class="app-page">
+    <header class="app-bar" aria-label={t.label}>
+      <a class="app-back" href="/" aria-label={t.back}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"></path></svg>
+      </a>
+      <p><strong>{t.name}</strong> <span class="app-badge">{t.preview}</span> <span id="app-note" role="status"></span></p>
+      <button id="app-leave" type="button" hidden>{t.leave}</button>
+    </header>
+    <main id="app-frame">
+      <div class="app-state" id="app-start">
+        <p id="app-loading" role="status">{t.loading}</p>
+        <div id="app-ready" hidden>
+          <h1>{t.start.title}</h1>
+          <p class="app-lead">{t.start.text}</p>
+          <p id="app-message" role="alert" hidden></p>
+          <section id="app-known" aria-labelledby="app-known-title" hidden>
+            <h2 id="app-known-title">{t.start.known}</h2>
+            <ul id="app-vaults"></ul>
+          </section>
+          <button id="app-choose" type="button" aria-describedby="app-hint" disabled>{t.start.choose}</button>
+          <p id="app-hint">{t.start.hint}</p>
+          <dl>
+            {t.start.points.map(({ title, text }) => <div><dt>{title}</dt><dd>{text}</dd></div>)}
+          </dl>
+        </div>
+        <div id="app-unsupported" hidden>
+          <h1>{t.unsupported.title}</h1>
+          <p class="app-lead">{t.unsupported.text}</p>
+          <p class="app-links"><a href="/demo/">{t.unsupported.demo}</a> <a class="app-quiet" href="/#install">{t.unsupported.install}</a></p>
+        </div>
+        <noscript>
+          <style is:inline>
+            #app-loading {
+              display: none;
+            }
+          </style>
+          <h1>{t.noScript.title}</h1>
+          <p>{t.noScript.text}</p>
+        </noscript>
+      </div>
+      <div class="app-state" id="app-progress" hidden>
+        <p id="app-progress-text" role="status"></p>
+        <progress id="app-progress-bar" max="1" value="0" aria-labelledby="app-progress-text"></progress>
+      </div>
+      <div class="app-state" id="app-failed" role="alert" hidden>
+        <h1>{t.failed.title}</h1>
+        <p id="app-failed-text">{t.app.refused.failed.replace("“{vault}”", "The vault")}</p>
+        <button type="button" data-reload>{t.failed.button}</button>
+      </div>
+    </main>
+    {
+      dialogs.map(({ id, title, text, cancel, value, button }) => (
+        <dialog class="app-dialog" id={id} aria-labelledby={`${id}-title`} aria-describedby={`${id}-text`}>
+          <h2 id={`${id}-title`}>{around(title).map((part, i) => <>{i > 0 && <span data-vault />}{part}</>)}</h2>
+          <div id={`${id}-text`}>
+            {text === null ? <div id="app-warnings" /> : <p>{around(text).map((part, i) => <>{i > 0 && <span data-vault />}{part}</>)}</p>}
+          </div>
+          <form method="dialog">
+            <button class={button && "app-quiet"} value="" autofocus>{cancel}</button>
+            {button && <button value={value}>{button}</button>}
+          </form>
+        </dialog>
+      ))
+    }
+    <dialog class="app-dialog" id="app-running" aria-labelledby="app-running-title" aria-describedby="app-running-text">
+      <h2 id="app-running-title">{t.running.title}</h2>
+      <p id="app-running-text">{around(t.running.text).map((part, i) => <>{i > 0 && <span data-vault />}{part}</>)}</p>
+      <form method="dialog">
+        <button class="app-quiet" value="stay">{t.running.stay}</button>
+        <button value="leave" autofocus>{t.running.leave}</button>
+      </form>
+    </dialog>
+    <dialog class="app-dialog" id="app-lost" aria-labelledby="app-lost-title" aria-describedby="app-lost-text" data-stays>
+      <h2 id="app-lost-title">{t.lost.title}</h2>
+      <p id="app-lost-text" role="status"></p>
+      <form method="dialog">
+        <button type="button" class="app-quiet" data-reload>{t.leave}</button>
+        <button type="button" id="app-lost-again" autofocus></button>
+      </form>
+    </dialog>
+    <script is:inline type="application/json" id="app-texts" set:html={JSON.stringify(appTexts).replaceAll("<", "\\u003c")} />
+    <script is:inline>
+      for (const button of document.querySelectorAll("[data-reload]")) button.addEventListener("click", () => location.reload());
+      // Without the folder there is nothing to go back to
+      document.querySelector("[data-stays]").addEventListener("cancel", (event) => event.preventDefault());
+      // The app listens for its shortcuts on the window as well, but later. While a dialog of the page is open, it gets no keys
+      for (const type of ["keydown", "focusin"]) {
+        const keep = (event) => {
+          if (document.querySelector(".app-dialog[open]")) event.stopImmediatePropagation();
+        };
+        window.addEventListener(type, keep, true);
+      }
+      // The script of the app could not be loaded
+      const fail = () => {
+        const loading = document.getElementById("app-loading");
+        if (!loading || loading.hidden) return;
+        document.getElementById("app-start").hidden = true;
+        document.getElementById("app-failed").hidden = false;
+      };
+      addEventListener("error", fail, true);
+      addEventListener("unhandledrejection", fail);
+    </script>
+    <script is:inline type="module" src={`/app/${script.name}`}></script>
+  </body>
+</html>
+
+<style is:global>
+  .app-page {
+    display: flex;
+    flex-direction: column;
+    --app-ink: #1f3352;
+    --app-soft: #4d5f7c;
+    --app-paper: #fff;
+    --app-line: #d5deec;
+    --app-button: #1f3352;
+    --app-button-ink: #fff;
+    --app-font: "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+  }
+  .app-page [hidden] {
+    display: none !important;
+  }
+  .app-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: var(--safe-area-inset-top) calc(8px + var(--safe-area-inset-right)) 0 calc(8px + var(--safe-area-inset-left));
+    background: #1f3352;
+    color: #d5deec;
+    font: 400 14px/1.3 var(--app-font);
+  }
+  .app-bar p {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app-bar strong {
+    color: #fff;
+    font-weight: 600;
+  }
+  .app-badge {
+    margin: 0 8px 0 4px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #ffc39b;
+    color: #1f3352;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .app-read-only #app-note {
+    color: #ffc39b;
+    font-weight: 600;
+  }
+  .app-bar :is(a, button) {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    background: none;
+    color: #fff;
+    font: 500 14px/1.2 var(--app-font);
+    box-shadow: none;
+  }
+  .app-bar :is(a, button):hover {
+    background: none;
+    color: #ffc39b;
+  }
+  .app-bar :is(a, button):focus-visible {
+    outline: 3px solid #ffc39b;
+    outline-offset: -3px;
+  }
+  /* Notices appear below the bar instead of over its buttons */
+  .app-page .notice-container {
+    top: calc(56px + var(--safe-area-inset-top));
+  }
+  #app-frame {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    /* The bar above already keeps clear of it */
+    --safe-area-inset-top: 0px;
+  }
+  .app-state {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 24px;
+    overflow: auto;
+    background: var(--app-paper);
+    color: var(--app-ink);
+    font: 400 17px/1.55 var(--app-font);
+  }
+  .app-state > * {
+    box-sizing: border-box;
+    width: min(100%, 620px);
+    margin: auto;
+  }
+  #app-loading,
+  #app-progress > *,
+  #app-failed > * {
+    text-align: center;
+  }
+  :is(#app-progress, #app-failed) > :first-child {
+    margin: auto auto 16px;
+  }
+  :is(#app-progress, #app-failed) > :last-child {
+    margin: 16px auto auto;
+  }
+  #app-failed > * {
+    flex: none;
+    margin: 0 auto;
+  }
+  #app-progress-bar {
+    width: min(100%, 320px);
+    accent-color: #d9813f;
+  }
+  .app-state h1 {
+    margin: 0 0 12px;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .app-state h2 {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .app-state p {
+    margin: 0 0 20px;
+  }
+  .app-state #app-hint {
+    margin: 8px 0 28px;
+    color: var(--app-soft);
+    font-size: 15px;
+  }
+  #app-message {
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #fdeee4;
+    color: #1f3352;
+    font-size: 16px;
+  }
+  .app-state dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px 28px;
+    margin: 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--app-line);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .app-state dt {
+    font-weight: 600;
+  }
+  .app-state dd {
+    margin: 2px 0 0;
+    color: var(--app-soft);
+  }
+  #app-vaults {
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+  }
+  #app-vaults li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--app-line);
+  }
+  #app-vaults span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  :is(.app-state, .app-dialog) button,
+  .app-links a {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: auto;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 2px solid var(--app-button);
+    border-radius: 22px;
+    background: var(--app-button);
+    box-shadow: none;
+    color: var(--app-button-ink);
+    font: 600 15px/1.2 var(--app-font);
+    text-decoration: none;
+  }
+  :is(.app-state, .app-dialog) button.app-quiet,
+  .app-links a.app-quiet {
+    background: none;
+    color: var(--app-button);
+  }
+  :is(.app-state, .app-dialog) button:disabled {
+    opacity: 0.5;
+  }
+  /* The app has a hover style for every button */
+  :is(.app-state, .app-dialog) button:not(.app-quiet, :disabled):hover {
+    background: var(--app-button);
+    opacity: 0.88;
+  }
+  :is(.app-state, .app-dialog) button.app-quiet:not(:disabled):hover {
+    background: color-mix(in srgb, var(--app-button) 10%, transparent);
+  }
+  :is(.app-state, .app-dialog) :is(button, a):focus-visible {
+    outline: 3px solid #d9813f;
+    outline-offset: 2px;
+  }
+  .app-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .app-dialog {
+    box-sizing: border-box;
+    width: min(480px, 100vw - 32px);
+    margin: auto;
+    padding: 24px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--app-paper);
+    color: var(--app-ink);
+    font: 400 16px/1.5 var(--app-font);
+    overflow-wrap: anywhere;
+  }
+  .app-dialog::backdrop {
+    background: rgb(0 0 0 / 50%);
+  }
+  .app-dialog h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .app-dialog p {
+    margin: 0 0 8px;
+  }
+  .app-dialog form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .app-page {
+      --app-ink: #e4e6eb;
+      --app-soft: #b3b8c4;
+      --app-paper: #1c1e24;
+      --app-line: #3a3e49;
+      --app-button: #ffc39b;
+      --app-button-ink: #1f3352;
+    }
+    .app-dialog {
+      --app-paper: #2a2d35;
+    }
+  }
+</style>

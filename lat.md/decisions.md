@@ -7172,16 +7172,175 @@ The tag pane's spelling from `metadataCache.getTags()`: both would always agree,
 
 </option>
 
+## Web app on a folder
+
+At `quiet-tasks.md/app/` the plugin opens an Obsidian vault from the visitor's computer and works on its real files, without a server. Asked for by the user.
+
+- motivated_by:: [[decisions#Demo of the plugin on the website]] {weight: primary, note: "the plugin already runs on a page of the site"}
+- motivated_by:: [[decisions#Host names the features it supports]] {note: "notes, vault files and notifications work here"}
+
+Not damaging the notes comes before everything else: what can't be checked is not written, and the start page asks for a backup. A folder without `.obsidian` is refused and nothing is written into it, so nobody opens their documents by mistake.
+
+The page is marked as a preview, is not linked from any other page, and is kept out of the sitemap and of search engines. The coordinator of the work packets assumed both this and the refusal of other folders; the user has not confirmed them.
+
+A vault is opened again from a list on the start page, one click and the browser's question away. The page keeps the folder's handle in IndexedDB until the user forgets the vault.
+
+<consequence kind="bad">
+
+The site is built from `v2`, so whoever merges into it publishes the web app too.
+
+</consequence>
+
 ## The web app needs Obsidian closed
 
-The first version of the planned web app on a folder requires that Obsidian doesn't have the folder open at the same time. Decided by the user on 2026-12-31; more exhaustive testing is planned.
+The first version of the web app on a folder requires that Obsidian doesn't have the vault open at the same time. Decided by the user on 2026-12-31; more exhaustive testing is planned.
 
 - motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
 
 The check for changed files before a save was built for the editor and sync tools, not for a second Quiet Tasks that also postpones tasks, logs activity and saves settings by itself. `docs/internals/inconsistencies-and-limitations.md` lists what is untested.
+
+The user confirms on each opening that Obsidian is closed; nothing but the settings folder is read before. Obsidian leaves one sign that a web page can see: it writes `.obsidian/workspace.json` whenever a tab or panel changes. If the file is less than a minute old, or changes while the vault is open, the app asks. It asks once, as a sync service writes the file as well.
 
 <option outcome="deferred">
 
 Both open side by side: more convenient, but it needs tests of overlapping writes, undo, automatic changes, the logs and the settings first.
 
 </option>
+
+## Web app only in desktop browsers with folder access
+
+The web app needs `showDirectoryPicker`, which desktop Chrome, Edge and other Chromium browsers have. Firefox, Safari and phones get an explanation with links to the demo and the installation.
+
+- motivated_by:: [[constraints#Browsers replace files only as a whole]] {weight: primary}
+
+Chrome on Android has the function too, but the app was neither made nor tried for phones, so it is refused there by what the browser says about itself.
+
+## Checks right before the file is exchanged
+
+A write to a folder on disk goes into a new file beside the old one, and the browser puts it in place at the end. The size and time of the old file are compared right before that.
+
+- motivated_by:: [[constraints#Browsers replace files only as a whole]] {weight: primary}
+- motivated_by:: [[constraints#Vault files change outside the plugin]]
+
+So a write that fails, or a page that is closed or crashes during it, leaves the old file whole. If the file changed since it was read, the write fails with `changed` and the store reads it again.
+
+<consequence kind="risk">
+
+Between the last look and the exchange, which the browser does by itself, a change by another program is overwritten. No function of the browser closes this gap of a few milliseconds.
+
+</consequence>
+
+<option outcome="rejected">
+
+Writing in place with `keepExistingData`: the browser copies the file first and exchanges it just the same, so nothing is gained.
+
+</option>
+
+## Files keep their form
+
+A file keeps its byte order mark, its line endings and a last line without an end when the web app changes it. A file that is not UTF-8 is never written.
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
+
+The app works with lines that end in `\n`, as the plugin does. On writing, lines before and after the change take their endings from the old file, so a file with both kinds is not made uniform. In another encoding, characters are already lost in the text that was read, and writing it back would destroy them.
+
+## Text replaces only the text it came from
+
+Where the plugin writes a whole text, such as an undo step, a goal note or a memo, the web app's vault checks that the file still has the text the new one was made from.
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
+
+Obsidian's `modify` has no such check, so there it stays as it was: [[packages/task-store/src/checkedWrites.ts#replaceText]] falls back to it. The demo and the plugin's tests go the same way as Obsidian; only the web app turns the check on. An undo step of several files is written to all of them or to none.
+
+A memo whose file was changed meanwhile is not lost: what was typed goes into a new memo beside it, and a notice says so. If the memo can't be written because its file is in use, the app tries again until it can, also after the user left the memo, and the browser asks before the page closes.
+
+## Outside changes end the undo steps of a file
+
+When another program changes a file in the web app, the undo steps that hold this file are dropped, and so are older steps on the other files of those steps.
+
+- motivated_by:: [[decisions#Text replaces only the text it came from]] {weight: primary}
+
+Undoing would bring back a text without the other program's change. The vault tells the store also when it comes across such a change while it writes itself, such as links to a renamed note. Older steps on the other files go as well, because undoing them would take back only a part, such as one end of a task moved between two lists.
+
+The change is also read when it comes right after the app's own write. In Obsidian the plugin ignores a file for about a second after it wrote it, as it can't tell whose change it sees; the web app's vault can.
+
+## Steps that are saved by half are taken back
+
+If a step changes two lists and one of them can't be saved because another program changed it, the web app undoes the part that was saved and says so.
+
+- motivated_by:: [[decisions#Text replaces only the text it came from]] {weight: primary}
+
+Otherwise a task moved from one list to another could be missing in both. The store only reports the case, with the event `half-saved`. Inside Obsidian nothing reacts to it yet: the undo step is still there, and undoing brings the task back.
+
+## Outside changes come from the browser's observer
+
+The web app learns of changes by other programs from the browser's `FileSystemObserver`, usually within a second. Without it, the app looks through all files again and again.
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
+
+If the observer can't tell what changed, and after the page was hidden for more than a minute, all files are looked at once. The time between two looks grows with the time one takes, so a large vault doesn't keep the computer busy.
+
+## Deleted files stay in the vault's trash
+
+The web app moves deleted files to the folder `.trash` of the vault, whatever Obsidian is set to do with them. The start page says so.
+
+- motivated_by:: [[constraints#Trash follows Obsidian]] {weight: primary}
+
+A web page can't reach the trash of the system. For a vault set to delete for good, keeping the file is the safe side.
+
+Files that the browser doesn't show, such as links or names that Windows doesn't allow, stay where they are: a folder is moved or deleted entry by entry and never with everything in it, so the user keeps a folder rather than losing a file nobody saw.
+
+## Links follow a renamed note in every form
+
+Renaming a list or goal in the web app changes the links to it in all notes: wiki links, embeds, Markdown links, properties and canvases. Links in code are left alone.
+
+- motivated_by:: [[constraints#Wikilink target syntax]]
+
+Obsidian does this by itself; outside it nobody else would. If a file can't be changed, a notice names it. So it does if a link could mean another note of the same name: which one Obsidian takes is not documented, and guessing would lead the link to the wrong note. With Obsidian's setting to update links turned off, they are left as they are. Obsidian asks if the setting was never touched; the web app then updates them.
+
+## Web app writes only the settings that changed
+
+The web app puts only the settings the user changed into the vault's `data.json` and leaves everything else in the file as it is, also what it doesn't know.
+
+- motivated_by:: [[constraints#Plugin settings sync as one file]] {weight: primary}
+- motivated_by:: [[decisions#Web app keeps settings usable for the installed version]]
+
+The file is read again right before, so a setting that another program changed meanwhile stays. Nothing is saved before the first click or key, so that opening a vault changes nothing in it. The numbered backups are made as in Obsidian.
+
+If the settings can't be read at the start although they were there a moment before, the vault is not opened. With the defaults instead, the app would write into other folders and delete old entries of the activity log.
+
+A vault without settings gets all of them together with the first change of a file. They hold the names and signs that tasks are written with, and the plugin in Obsidian might choose others by its language and not understand the tasks.
+
+<option outcome="rejected">
+
+Saving all settings as the plugin does: a setting added in a newer version of the plugin would be kept, but one changed by another program would be reset.
+
+</option>
+
+## Web app keeps settings usable for the installed version
+
+The site can be ahead of the plugin installed in the vault, or behind it. Before opening, the web app compares both versions and reads how the vault's tasks are written.
+
+- motivated_by:: [[constraints#Plugin settings sync as one file]] {weight: primary}
+
+| In the vault | What the app does |
+| --- | --- |
+| The same version, or no plugin | Opens it |
+| An older version | Opens it after a warning |
+| A newer version with the same first number | Opens it after a warning |
+| A first number that is higher, or no readable version | Read-only |
+| Settings with a way to write tasks that the app doesn't know | Read-only |
+| Settings that can't be read, without a backup | Read-only |
+| Missing or damaged settings with a backup, or those of the former plugin id | Not opened: Obsidian restores them |
+
+If another program saves settings with an unknown way to write tasks while the vault is open, it becomes read-only from then on.
+
+Read-only is enforced below the vault, in [[packages/plugin/dev/guardedStorage.ts#GuardedStorage]], so no part of the plugin can get around it. This assumes that the plugin changes its files in ways older versions can't read only together with the first number; the check of the settings covers new ways to write tasks in between.
+
+## One tab per vault
+
+A vault can be open in only one tab of the browser. A second tab says so, also for a folder inside or above one that is open.
+
+- motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
+
+Two tabs would be two programs on the same files, as with Obsidian. The tab holds a Web Lock, which the browser releases when the tab closes or crashes. Another browser on the same computer is not noticed.

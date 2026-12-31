@@ -637,7 +637,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
    * were picked for settings without a saved value (they still need saving), or null if there were no settings to read and
    * the current ones were kept.
    */
-  private async loadSettings(keepOnError = false): Promise<boolean | null> {
+  protected async loadSettings(keepOnError = false): Promise<boolean | null> {
     let loaded: Partial<QxSettings> = {};
     try {
       const raw: unknown = await this.loadData();

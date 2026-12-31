@@ -19,8 +19,11 @@ export interface WriteOptions {
   unchangedSince?: FileStat;
 }
 
-/** Why the storage did not do what it was asked for */
-export type StorageErrorCode = "not-found" | "exists" | "changed" | "denied";
+/**
+ * Why the storage did not do what it was asked for. `denied`: it never will. `failed`: it may later, e.g. when another
+ * program no longer uses the file. `unavailable`: nothing can be reached, so no file counts as deleted
+ */
+export type StorageErrorCode = "not-found" | "exists" | "changed" | "denied" | "failed" | "unavailable";
 
 export class StorageError extends Error {
   constructor(
