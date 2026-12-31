@@ -417,7 +417,8 @@
   color: var(--qx-ink);
 }
 
-// Suggestions of the list inputs (new task modal, detail drawer): the list's icon and name, then "+ New list"
+// Suggestions of the list inputs (new task modal, detail drawer): the list's icon and name, then "+ New list".
+// "+ Add tag" of the tag inputs looks the same
 .suggestion-item.qx-list-suggestion {
   display: flex;
   align-items: center;

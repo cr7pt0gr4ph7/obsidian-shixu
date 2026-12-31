@@ -668,6 +668,14 @@ The list chip of an "Add task" field on a day card is the same input; after any 
 - defines:: [[openspec:new-task-dialog#List input]]
 - defines:: [[openspec:task-lists#Word-by-word list matching]]
 
+## Tag input
+
+Inputs that add tags suggest existing ones while typing, followed by "Add tag" with a plus icon and the typed tag when no tag has that name yet.
+
+They are in the "New task" dialog, the detail drawer, the batch details, "Modify tags", the context dialog and the list dialog. A lone `#` lists all tags. Fields of the settings only name a tag to look for, so they leave "Add tag" out, as does [[view#Task row#Edit a tag in its chip]], which replaces a tag. Code: [[packages/plugin/src/view/suggest/tag.ts#TagSuggest]].
+
+- defines:: [[openspec:task-detail#Tag suggestions]]
+
 ## Suggestion popups
 
 The suggestions of the list, tag and folder inputs open in Obsidian's popup, below the input if they fit, else above, else on the side with more room.

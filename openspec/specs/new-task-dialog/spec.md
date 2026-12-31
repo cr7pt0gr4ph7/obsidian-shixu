@@ -101,6 +101,11 @@ tag suggestions that completes the tag under the cursor.
 - **WHEN** the user picks `#travel` from the suggestions
 - **THEN** the tags input holds `#fam #travel`
 
+#### Scenario: Add a new tag from the suggestions
+- **GIVEN** no tag starts with `#trip` and the tags input holds `#fam trip`
+- **WHEN** the user picks "Add tag" with `#trip`
+- **THEN** the tags input holds `#fam #trip` and the dialog stays open
+
 ### Requirement: List input
 
 The list input SHALL show the chosen list's name. While it has focus, the existing lists SHALL be

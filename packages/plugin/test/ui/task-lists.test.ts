@@ -1577,7 +1577,7 @@ describe("task lists", () => {
         await listMenu(h, "Errands", "Edit list");
         await h.type(tagsField(h), "#err");
         const items = [...document.querySelectorAll(".suggestion-container .suggestion-item")];
-        expect(items.map((i) => text(i))).toEqual(["#errand"]);
+        expect(items.map((i) => text(i))).toEqual(["#errand", "Add tag#err"]);
         await h.click(items[0]);
         expect(tagsField(h).value.trim()).toBe("#errand");
       });

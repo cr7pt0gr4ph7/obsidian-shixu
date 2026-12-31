@@ -43,7 +43,7 @@ describe("modify tags dialog", () => {
     await act(h, "#old", 'Remove "#old"');
     await h.type(input(h), "wo");
     const items = [...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")];
-    expect(items.map(text)).toEqual(["#work"]);
+    expect(items.map(text)).toEqual(["#work", "Add tag#wo"]);
     await h.click(items[0]);
     expect(pill(h, "#work").classList).toContain("is-added");
     expect(h.lines("Home")[0]).toBe("- [ ] a #home #old");

@@ -300,6 +300,22 @@ Cancelling the "New task" dialog after creating a list there keeps the new, empt
 
 - motivated_by:: [[view#List input]] {weight: primary}
 
+## Add tag after the tag suggestions
+
+The suggestions of a tag input end with "Add tag" and the typed tag, like "New list" in the list input. Asked for by the user.
+
+Before, a new tag that is part of an existing one, such as `#work` beside `#workshop`, could only be entered after closing the suggestions with Escape, because Enter picks the highlighted suggestion.
+
+Unlike "New list" it needs typed text: a tag has no file to create, and asking for its name in a dialog would only repeat the input.
+
+<consequence kind="bad">
+
+In "New task", Enter after a new tag now completes the tag, as it does for an existing one; a second Enter creates the task.
+
+</consequence>
+
+- motivated_by:: [[view#Tag input]] {weight: primary}
+
 ## Word-by-word ranking of list suggestions
 
 The list suggestions match the typed text word by word and rank the matches in tiers: the exact name, all words in the typed order, some in order, then all words in another order.

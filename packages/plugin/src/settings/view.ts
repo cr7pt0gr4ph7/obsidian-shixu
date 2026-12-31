@@ -1251,6 +1251,7 @@ export class QxSettingTab extends PluginSettingTab {
     new TagSuggest(this.app, text.inputEl, this.plugin.store, {
       multi: false,
       parents: true,
+      existingOnly: true,
       onPick: (tag) => {
         text.setValue(`#${tag}`);
         set(`#${tag}`);
@@ -1720,6 +1721,7 @@ export class QxSettingTab extends PluginSettingTab {
                 new TagSuggest(this.app, text.inputEl, this.plugin.store, {
                   multi: false,
                   parents: true,
+                  existingOnly: true,
                   onPick: (tag) => {
                     text.setValue(tag);
                     void this.commitDayOffTag(text.inputEl);
