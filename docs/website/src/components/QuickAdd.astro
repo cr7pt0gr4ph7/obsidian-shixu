@@ -11,7 +11,7 @@ const { t, lang } = Astro.props;
 const { quickAdd } = t;
 const { start, examples } = LANGUAGES.find(({ id }) => id === lang)!;
 // Drawn once by the build, so nothing jumps when the script takes over. It replaces the dates by those of the visitor
-const first = readQuickAdd(start, lang, quickAdd.chips, { input: lang });
+const first = readQuickAdd(start, lang, quickAdd.chips, { input: [lang] });
 ---
 
 <section class="pad section">
@@ -60,7 +60,7 @@ const first = readQuickAdd(start, lang, quickAdd.chips, { input: lang });
           </button>
           <div class="result">
             <span class="name" data-title>{first.title}</span>
-            <div class="chips" data-chips>{first.chips.map((chip) => <span>{chip}</span>)}</div>
+            <div class="chips" data-chips>{first.chips.map(({ text }) => <span>{text}</span>)}</div>
           </div>
         </div>
       </div>
@@ -96,7 +96,7 @@ const first = readQuickAdd(start, lang, quickAdd.chips, { input: lang });
   let done = false;
 
   function show() {
-    const result = readQuickAdd(input.value, lang, TEXTS[lang].quickAdd.chips, { input: current.id, done, emoji: emoji.checked });
+    const result = readQuickAdd(input.value, lang, TEXTS[lang].quickAdd.chips, { input: [current.id], done, emoji: emoji.checked });
     checkbox.setAttribute("aria-checked", String(done));
     checkbox.setAttribute("aria-label", result.title);
     checkbox.querySelector("svg")!.classList.toggle("done", done);
@@ -104,7 +104,7 @@ const first = readQuickAdd(start, lang, quickAdd.chips, { input: lang });
     title.textContent = result.title;
     line.textContent = result.line;
     chips.replaceChildren(
-      ...result.chips.map((text) => {
+      ...result.chips.map(({ text }) => {
         const chip = document.createElement("span");
         chip.textContent = text;
         return chip;

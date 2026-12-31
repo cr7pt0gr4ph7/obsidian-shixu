@@ -1,6 +1,7 @@
 ---
 import { addressOf, GROUPS } from "../../docs";
 import type { Texts } from "../../i18n";
+import PageTitle from "./PageTitle.astro";
 
 interface Props {
   t: Texts;
@@ -17,7 +18,7 @@ const { t } = Astro.props;
           {pages.map((page) => (
             <li>
               <a href={addressOf(page)} aria-current={Astro.url.pathname === addressOf(page) ? "page" : undefined}>
-                {page.title}
+                <PageTitle title={page.title} />
               </a>
             </li>
           ))}

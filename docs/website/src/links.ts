@@ -7,6 +7,8 @@ export const LINKS = {
   repository: REPOSITORY,
   /** Opens the plugin's page in Obsidian. Works once the plugin is in Obsidian's community list */
   obsidian: "obsidian://show-plugin?id=quiet-tasks",
+  /** Opens the dialog of the BRAT plugin that adds this plugin */
+  brat: "obsidian://brat?plugin=quiettasksmd/obsidian-quiet-tasks",
   releases: `${REPOSITORY}/releases`,
   issues: `${REPOSITORY}/issues`,
   newIssue: `${REPOSITORY}/issues/new`,

@@ -110,7 +110,7 @@ export const en = {
     file: "In your file",
     emoji: "Use emoji shorthands",
     /** What the demo shows under the task. `{}` stands for the value */
-    chips: { untitled: "Your task", deadline: "Due {}", repeat: "Repeats {}", important: "Important", urgent: "Urgent", estimate: "Takes {}", waiting: "Waiting for {}" },
+    chips: { untitled: "Your task", deadline: "Due {}", repeat: "Repeats {}", important: "Important", urgent: "Urgent", both: "Important and urgent", estimate: "Takes {}", waiting: "Waiting for {}", blocked: "Blocked by {}", link: "Link: {}" },
   },
   whatNow: {
     label: "Feature showcase · What now?",
@@ -194,6 +194,17 @@ export const en = {
     next: "Next",
     /** `{}` stands for the title of the page */
     search: { label: "Search the docs", section: "Section of {}", empty: "No page matches. Try a shorter word." },
+    /** The boxes to try quick add in. `{}` stands for the title */
+    demo: {
+      label: "Try quick add",
+      examples: "Click an example, or type your own",
+      input: "New task",
+      title: "Title",
+      before: "Title before: {}",
+      file: "In your file",
+      keep: "Keep these words in the title",
+      use: "Turn this on again",
+    },
     help: { title: "Can't find it here?", text: "Tell us on GitHub what is missing or wrong.", button: "Open an issue" },
   },
   notFound: { title: "This page does not exist", text: "The link may be old, or the address has a typo.", link: "Go to the start page" },

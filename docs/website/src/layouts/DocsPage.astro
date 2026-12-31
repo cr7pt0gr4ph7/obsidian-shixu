@@ -3,6 +3,7 @@
 import "../styles/docs.css";
 import Contents from "../components/docs/Contents.astro";
 import PageList from "../components/docs/PageList.astro";
+import PageTitle from "../components/docs/PageTitle.astro";
 import Search from "../components/docs/Search.astro";
 import Footer from "../components/Footer.astro";
 import GitHubMark from "../components/GitHubMark.astro";
@@ -16,6 +17,7 @@ import { LINKS } from "../links";
 import Page from "./Page.astro";
 
 interface Props {
+  /** Backticks mark code */
   title: string;
   /** For the tab and for search engines */
   windowTitle: string;
@@ -59,7 +61,7 @@ const t = TEXTS.en;
             </nav>
           )
         }
-        <h1 id={titleId}>{title}</h1>
+        <h1 id={titleId}><PageTitle title={title} /></h1>
         {intro && <p class="intro" set:html={intro} />}
         {
           contents.length > 0 && (
@@ -76,7 +78,7 @@ const t = TEXTS.en;
             previous && (
               <a href={addressOf(previous)} rel="prev">
                 <span>{t.docs.previous}</span>
-                <strong>{previous.title}</strong>
+                <strong><PageTitle title={previous.title} /></strong>
               </a>
             )
           }
@@ -84,7 +86,7 @@ const t = TEXTS.en;
             next && (
               <a class="next" href={addressOf(next)} rel="next">
                 <span>{t.docs.next}</span>
-                <strong>{next.title}</strong>
+                <strong><PageTitle title={next.title} /></strong>
               </a>
             )
           }

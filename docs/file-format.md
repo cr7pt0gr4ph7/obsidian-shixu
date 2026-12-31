@@ -1,7 +1,7 @@
 # File format
 
 Quiet Tasks keeps everything in plain Markdown files that you can edit in any editor. Each kind of file has its own
-folder, which you can change in the settings.
+folder, which you can change in the [settings](settings.md).
 
 | Setting | Default folder | Each file is |
 | --- | --- | --- |
@@ -11,6 +11,8 @@ folder, which you can change in the settings.
 | **Template folder** | `Projects/Templates` | A [template](#templates) for tasks (in `Tasks`) or lists (in `Lists`). |
 
 If Obsidian was set to Chinese when Quiet Tasks first started, the folders and field names have Chinese defaults instead.
+You can reset the field names to the defaults of the plugin's current language under
+**Settings → Quiet Tasks → Folders & files → Field names** with **Reset to defaults**.
 
 ## List files
 
@@ -32,7 +34,7 @@ color: teal
 - **Properties** at the top are optional and [set up the list](#list-properties).
 - **The heading** is the list's name. Quiet Tasks rewrites it to match the file name.
 - **Tasks** start with `- [ ]` when open, `- [x]` when completed and `- [-]` when failed. A plain `- text` is an open task
-  too. There are [more statuses](#statuses).
+  too. There are [more statuses](#task-status).
 - **Subtasks** are indented below their task and take the same fields.
 - **Notes** are `>` lines below their task, indented by two spaces more than the task.
 - **Links** of a task can also stand among its subtasks, as `- [link::[[Meeting notes]]]` or `- 🔗[[Meeting notes]]`
@@ -40,30 +42,26 @@ color: teal
 - **Other text** between tasks, such as headings and paragraphs, stays where it is. Text above the first task describes the
   list.
 
-### Statuses
-
-| Box | Status |
-| --- | --- |
-| `- [ ]` | Open |
-| `- [/]` | In progress |
-| `- [&]` | Waiting |
-| `- [<]` | Scheduled |
-| `- [?]` | Unclear |
-| `- [x]` | Completed |
-| `- [-]` | Failed |
-
-Any other single character in the box, such as `- [!]`, is kept as written and shown with that character in the circle.
-
-**Settings → Quiet Tasks → Folders & files → Task statuses** defines which boxes each status uses (the first one is written), its symbol
-and its type. Lines whose box belongs to a status of the type *Non-task* are kept in the file but not shown as tasks.
-
 ## Task fields
 
-Fields follow the title in any order. When Quiet Tasks saves a list, it puts them into a fixed order. Fields with a long
+Apart from the status, fields follow the title in any order. When Quiet Tasks saves a list, it puts them into a fixed order. Fields with a long
 name can also be written as `[name::value]`. Dates are written as `YYYY-MM-DD`.
 
 > **Emoji or long form?** Quiet Tasks reads both. It writes the emoji unless you turn that off for a field under
 > **Settings → Folders & files → Field names**.
+
+### How fields are written
+
+The defaults suit most vaults, so you don't have to set anything up. If you'd rather have your files written differently,
+you can adjust many of the details.
+
+These settings are under **Settings → Quiet Tasks → Folders & files**:
+
+- **Date emoji:** `📅` or `⏳`.
+- **Subtask indentation:** by default a tab or four spaces, as set in Obsidian's editor.
+- **Field names:** the long names of fields, and for each field whether it is written as its emoji. After you rename a field, its built-in English and Chinese names (`important`,
+  `重要`) are still read, unless you gave the name to another field. The names of list and goal properties can be changed
+  there too.
 
 ### Dates
 
@@ -112,6 +110,9 @@ For several goals, blockers or links, repeat the emoji or separate the links wit
 
 ### Fields Quiet Tasks sets
 
+Quiet Tasks also stores a few things about a task that you usually don't type yourself. It updates
+these fields when you postpone, sort or plan your tasks.
+
 | Field | Long name | Meaning |
 | --- | --- | --- |
 | `[postponed::2]` | `postponed` | Number of days the task has been pushed back. |
@@ -127,19 +128,55 @@ For several goals, blockers or links, repeat the emoji or separate the links wit
   `⏰ {{time+5m}}` or `[estimate::{{length}}]` counts as having no time or estimate until you set one, which replaces the
   placeholder.
 
-### How fields are written
+### Task status
 
-You can change this under **Settings → Quiet Tasks → Folders & files**:
+The box at the start of a task shows its status:
 
-- **Date emoji:** `📅` or `⏳`.
-- **Subtask indentation:** by default a tab or four spaces, as set in Obsidian's editor.
-- **Field names:** the long names of fields, and for each field whether it is written as its emoji. After you rename a field, its built-in English and Chinese names (`important`,
-  `重要`) are still read, unless you gave the name to another field. The names of list and goal properties can be changed
-  there too.
+```md title="Projects/Tasks/Workshop.md"
+# Workshop
+
+- [ ] Send the invitations 📅 2026-12-14
+- [/] Draft the outline
+- [&] Get the budget approved
+- [<] Book the room 📅 2026-12-18
+- [?] Offer a second date
+- [x] Choose a topic ✅ 2026-12-07
+- [-] Find a sponsor ❌ 2026-12-09
+```
+
+**Settings → Quiet Tasks → Folders & files → Task statuses** defines which boxes each status uses (the first one is written), its symbol
+and its type. Lines whose box belongs to a status of the type *Non-task* are kept in the file but not shown as tasks.
+
+By default, there are these seven statuses:
+
+| Box | Status |
+| --- | --- |
+| `[ ]` | Open |
+| `[/]` | In progress |
+| `[&]` | Waiting |
+| `[<]` | Scheduled |
+| `[?]` | Unclear |
+| `[x]` | Completed |
+| `[-]` | Failed |
+
+Any other single character in the box, such as `[!]`, is kept as written and shown with that character in the circle.
 
 ## List properties
 
 All are optional and go between the `---` lines at the top of a list file.
+
+```md title="Projects/Tasks/Errands.md"
+---
+default-date: tomorrow
+default-tags: [out, errand]
+goal: "[[Simplify the household]]"
+icon: shopping-cart
+color: teal
+---
+# Errands
+
+- [ ] Return the library books #out #errand 📅 2026-12-11
+```
 
 | Property | Example | Meaning |
 | --- | --- | --- |
@@ -159,6 +196,16 @@ While **Write list figures to frontmatter** is on, Quiet Tasks also writes `task
 
 The file name is the goal's name, and the text of the note is yours. All properties are optional.
 
+```md title="Projects/Goals/Read 12 books.md"
+---
+period: 2027
+state: active
+target: 12
+unit: books
+---
+One book a month, at least four of them non-fiction.
+```
+
 | Property | Example | Meaning |
 | --- | --- | --- |
 | `period` | `2027-Q1` | Year (`2027`), quarter (`2027-Q1`) or month (`2027-03`) the goal runs. |
@@ -166,9 +213,24 @@ The file name is the goal's name, and the text of the note is yours. All propert
 | `state` | `active` | `active`, `reached` or `dropped`. |
 | `target`, `unit` | `12`, `books` | Number to reach, and what it counts. |
 
+[Learn more about Goals](views.md#goals-and-memos)
+
 ## Templates
 
-Templates are written like list files. Using one replaces the text between `{{` and `}}` by its value:
+Templates are written like list files. Using one replaces the text between `{{` and `}}` by its value.
+
+```md title="Projects/Templates/Lists/Trip.md"
+---
+icon: plane
+---
+# Trip
+
+- [ ] Book the train to {{title}} 📅 {{date}}
+- [ ] Pack 🛫 {{date+1w}} 📅 {{date+9d}}
+- [ ] Water the plants 📅 {{date+9d}} ⏰ 18:00
+```
+
+You can use these placeholders:
 
 | Template | Becomes |
 | --- | --- |
