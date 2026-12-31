@@ -61,13 +61,14 @@ describe("Tab in the task details", () => {
   });
 
   // @tg: verifies:: [[openspec:task-detail#Tab stays in the details#Suggestions and Escape]]
+  // @tg: verifies:: [[openspec:task-detail#Tag suggestions#Escape closes the suggestions only]]
   it("keeps Escape for the suggestions and the field, then enters again", async () => {
     const h = await setup({ files: FILES, settings: { defaultSection: "all" } });
     const d = await openDrawer(h);
     const input = d.querySelector<HTMLInputElement>("[data-focus-key='tag-input']")!;
     input.focus();
     await h.type(input, "t");
-    expect([...document.querySelectorAll(".suggestion-item")].map(text)).toEqual(["#two"]);
+    expect([...document.querySelectorAll(".suggestion-item")].map(text)).toEqual(["#two", "Add tag#t"]);
     await h.press("Escape", {}, input);
     expect(document.querySelector(".suggestion-container")).toBeNull();
     expect(h.detail).not.toBeNull();
