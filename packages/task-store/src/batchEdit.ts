@@ -15,6 +15,8 @@ export type NamedPerson = Person & { entry: string };
 export interface SetEdit {
   add: string[];
   remove: string[];
+  /** Entries that give way to another one, in their place, in the tasks that have them */
+  replace?: [from: string, to: string][];
 }
 
 /** The fields to change on every task; a field left out stays as each task has it, null removes it */
@@ -105,10 +107,20 @@ export function sharedBlockerCandidates(store: TaskStore, hits: readonly TaskHit
   return out;
 }
 
-/** `entries` without the removed ones and with the added ones it doesn't have yet */
+/** `entries` without the removed ones, with the replaced ones as they are now, and with the added ones it doesn't have yet */
 function editSet(entries: readonly string[], keyOf: (entry: string) => string, edit: SetEdit, write: (added: string) => string): string[] {
-  const kept = entries.filter((e) => !edit.remove.includes(keyOf(e)));
-  const have = new Set(kept.map(keyOf));
+  const replace = new Map(edit.replace);
+  const left = entries.filter((e) => !edit.remove.includes(keyOf(e)));
+  const have = new Set(left.map(keyOf).filter((k) => !replace.has(k)));
+  const kept: string[] = [];
+  for (const e of left) {
+    const to = replace.get(keyOf(e));
+    const entry = to === undefined ? e : write(to);
+    // One that becomes an entry the task has already just goes
+    if (to !== undefined && have.has(keyOf(entry))) continue;
+    have.add(keyOf(entry));
+    kept.push(entry);
+  }
   for (const a of edit.add) {
     const entry = write(a);
     if (have.has(keyOf(entry))) continue;
@@ -116,6 +128,12 @@ function editSet(entries: readonly string[], keyOf: (entry: string) => string, e
     kept.push(entry);
   }
   return kept;
+}
+
+/** `tags` (without `#`) after the edit; tags are compared without case */
+// @tg: implements:: [[openspec:task-detail#Editing a tag in its chip]]
+export function editTags(tags: readonly string[], { add = [], remove = [], replace = [] }: Partial<SetEdit>): string[] {
+  return editSet(tags, tagKey, { add, remove: remove.map(tagKey), replace: replace.map(([from, to]) => [tagKey(from), to]) }, (x) => x);
 }
 
 /**
@@ -141,7 +159,7 @@ export function editedCopy(store: TaskStore, h: TaskHit, edit: BatchEdit, target
   set("estimate", edit.estimate);
   set("spent", edit.spent);
   if (edit.priority) Object.assign(patch, edit.priority);
-  if (edit.tags) patch.tags = editSet(t.tags || [], tagKey, { add: edit.tags.add, remove: edit.tags.remove.map(tagKey) }, (x) => x);
+  if (edit.tags) patch.tags = editTags(t.tags || [], edit.tags);
   if (edit.goals) {
     const names = new Map(store.goalLinks(t, h.list).map((g) => [g.link, goalKey(g)]));
     patch.goals = editSet(t.goals || [], (link) => names.get(link) ?? link, edit.goals, (path) => {

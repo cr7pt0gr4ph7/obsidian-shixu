@@ -30,9 +30,12 @@ export function quickDateOptions(chips: DateChip[], clear = true): { label: stri
     .map((c) => ({ label: c === "none" ? tr("common.clear") : dateChipLabel(c), date: dateChipDate(c, base) }));
 }
 
+/** A typed tag without `#` and spaces ("" for none) */
+export const cleanTag = (raw: string): string => raw.trim().replace(/^#+/, "").replace(/\s+/g, "");
+
 /** A typed tag without `#` and spaces ("" for none); null, with a notice, when it can't be a tag */
 export function typedTag(raw: string): string | null {
-  const tag = raw.trim().replace(/^#+/, "").replace(/\s+/g, "");
+  const tag = cleanTag(raw);
   if (!tag || isValidTag(tag)) return tag;
   new Notice(tr("view.invalidTag"));
   return null;

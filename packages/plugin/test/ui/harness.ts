@@ -810,6 +810,13 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
       "keydown",
       (ev) => {
         const hh = currentHarness;
+        // A pushed scope without a parent keeps the keys from the scopes below it. Suggestion lists come before it: their
+        // stand-in handles its keys itself
+        const pushed = hh?.app.keymap.scopes.at(-1);
+        if (pushed) {
+          if (!(ev.target as Element).classList?.contains("is-suggesting") && pushed.handle(ev)) ev.stopImmediatePropagation();
+          return;
+        }
         // An open modal's scope sees the keys pressed inside it, and the views' scopes none
         const top = Modal.openModals[Modal.openModals.length - 1];
         if (top) {

@@ -482,6 +482,14 @@ The dialog and the batch details share the tag field (`task/BatchTags.svelte`) a
 
 - defines:: [[openspec:task-detail#Modify tags dialog]]
 
+### Edit a tag in its chip
+
+A double-click on a tag's name in the task details, the batch details, "Modify tags" and the context dialog edits it in place. All four show the same field, `packages/plugin/src/view/controls/TagEdit.svelte`, which only reports the new name.
+
+The details save it at once through [[packages/task-store/src/batchEdit.ts#editTags]]; the batch fields keep it as a `replace` change until "Apply". See [[decisions#Tags edited in their chips]].
+
+- defines:: [[openspec:task-detail#Editing a tag in its chip]]
+
 ### Move to list
 
 "Move to list…" in the task menu opens the list picker ([[packages/plugin/src/view/modals/listPicker.ts#MoveToListModal]]) with the other lists, or for a batch selection with the lists that don't hold every selected task; without such a list the entry is missing.

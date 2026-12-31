@@ -14,12 +14,14 @@ export class TagSuggest extends PickerSuggest<string> {
    * @param exclude Tags not to suggest anymore (tags already added)
    * @param parents Also suggest the parents of nested tags (`a` and `a/b` for `a/b/c`), for inputs where a tag also
    *   matches the tags nested below it (grouping rules in the settings)
+   * @param current The tag being edited: as long as the input holds just it, nothing is suggested, so that Enter
+   *   doesn't replace it with a suggestion
    */
   constructor(
     app: App,
     inputEl: HTMLInputElement,
     private store: TaskStore,
-    private opts: { multi: boolean; exclude?: () => string[]; onPick?: (tag: string) => void; parents?: boolean }
+    private opts: { multi: boolean; exclude?: () => string[]; onPick?: (tag: string) => void; parents?: boolean; current?: string }
   ) {
     super(app, inputEl, 20);
   }
@@ -41,6 +43,7 @@ export class TagSuggest extends PickerSuggest<string> {
     const query = raw.replace(/^#+/, "").toLowerCase();
     // Require at least one character, or a lone "#" to list all tags
     if (!query && !raw.startsWith("#")) return [];
+    if (query && query === this.opts.current?.toLowerCase()) return [];
 
     const taken = new Set((this.opts.exclude?.() ?? []).map((t) => t.toLowerCase()));
     if (this.opts.multi) {
