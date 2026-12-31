@@ -63,8 +63,11 @@ const goal = (value: string, negated = false): ViewFilter => ({ kind: "goal", va
 const context = (name: string, negated = false): ContextFilter => ({ kind: "context", name, negated });
 const unassigned = (negated = false): ContextFilter => ({ kind: "unassigned", negated });
 
+/** What the helpers below need of a harness; its `ctx` can only be read while the view is open */
+type Filtered = Pick<Harness, "ctx" | "plugin">;
+
 /** The top-level tasks the filters of the view let through */
-function shown(h: Harness): string[] {
+function shown(h: Filtered): string[] {
   const { ctx } = h;
   const matrix = ctx.matrixShown();
   const out: string[] = [];
@@ -76,13 +79,13 @@ function shown(h: Harness): string[] {
 }
 
 /** The top-level tasks a search text finds on its own */
-const found = (h: Harness, text: string) => {
+const found = (h: Filtered, text: string) => {
   const tree = h.plugin.queries.parseQuery(text);
   expect(h.plugin.queries.problemsOf(tree), text).toEqual([]);
   return h.plugin.queries.queryTasks(text).map((r) => r.task.title).sort();
 };
 
-async function set(h: Harness, filters: ViewFilter[], query = "", contexts: ContextFilter[] = []) {
+async function set(h: Filtered, filters: ViewFilter[], query = "", contexts: ContextFilter[] = []) {
   h.ctx.filters = filters;
   h.ctx.query = query;
   await h.ctx.setChosenContexts(contexts);
@@ -212,7 +215,11 @@ describe("filter from a search text", () => {
 
   // @tg: verifies:: [[openspec:main-view#Filter from a search text#Round trip]]
   it("shows the same tasks for a filter, its text, and the filter read from it", async () => {
-    const h = await start();
+    const opened = await start();
+    const h: Filtered = { ctx: opened.ctx, plugin: opened.plugin };
+    // Only the filter's state is compared: an open view would render again after each of the 300 changes, which takes
+    // most of the time and ran into the timeout in CI
+    await opened.closeView();
     let seed = 7;
     const rand = () => ((seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff) >>> 8) / 0x800000;
     const some = <T>(all: T[], p: number) => all.filter(() => rand() < p);
