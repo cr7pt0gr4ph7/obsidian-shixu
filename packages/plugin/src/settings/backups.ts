@@ -1,5 +1,6 @@
 import { normalizePath, type Plugin } from "obsidian";
 import { pluginFolder } from "@quiet-tasks/task-store/history/file";
+import { hostSupports } from "../hostFeatures";
 
 /** The highest number of backups that can be chosen */
 export const MAX_SETTINGS_BACKUPS = 9;
@@ -42,6 +43,7 @@ export class SettingsBackups {
   /** After a save: delete backups above `max`, and back `settings` up if the newest backup is old enough */
   // @tg: implements:: [[openspec:settings#Settings backups]]
   update(settings: object, max: number): Promise<void> {
+    if (!hostSupports("vaultFiles")) return Promise.resolve();
     return this.run(async () => {
       await this.removeAbove(max);
       if (max > 0 && (await this.isDue())) await this.add(settings, max);

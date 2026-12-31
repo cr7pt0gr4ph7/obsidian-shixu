@@ -483,7 +483,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       },
     });
     // Offered only while "Write list figures to frontmatter" is on
-    add({
+    if (hostSupports("vaultFiles")) add({
       id: "update-list-figures",
       name: tr("command.updateListFigures"),
       checkCallback: (checking) => {

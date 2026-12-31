@@ -8,9 +8,12 @@ on:
     paths: &paths
       # The site itself, the docs pages it shows, their images, and the files they link to
       - docs/**
-      # The site runs the plugin's parser
-      - packages/task-parser/**
-      - packages/utilities/**
+      # The demo is the plugin with its packages; the site also runs its parser
+      - packages/**
+      - '!packages/integrations/**'
+      - '!packages/webextension-client/**'
+      - '!packages/**/test/**'
+      - manifest.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - .github/workflows/website.yml
@@ -49,10 +52,51 @@ jobs:
       - name: Build
         run: pnpm -C docs/website build
 
+      - name: Check the demo
+        run: pnpm -C docs/website test
+
       - name: Upload the site
         uses: actions/upload-pages-artifact@v5
         with:
           path: docs/website/dist
+
+  # The demo in the engines of Firefox and Safari. Beside the deployment, which doesn't wait for it
+  browsers:
+    if: github.event_name == 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install ${{ matrix.browser }}
+        run: pnpm -C docs/website exec playwright-core install --with-deps ${{ matrix.browser }}
+
+      - name: Download the site
+        uses: actions/download-artifact@v7
+        with:
+          name: github-pages
+
+      - name: Unpack the site
+        run: mkdir docs/website/dist && tar -xf artifact.tar -C docs/website/dist
+
+      - name: Check the demo
+        run: pnpm -C docs/website test
+        env:
+          BROWSER: ${{ matrix.browser }}
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/v2'

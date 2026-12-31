@@ -594,6 +594,7 @@
     "externalAppsPageDesc": "Show and add tasks in your browser, mail app and other programs.",
     "historyPage": "History & backups",
     "historyPageDesc": "How long deleted tasks and the activity log are kept, and copies of your settings.",
+    "historyPageDescNoFiles": "How long deleted tasks and the activity log are kept.",
     "historySummary": {
       "deletedForever": "Keep deleted tasks forever",
       "deletedDays": "Keep deleted tasks for {{days}} days",

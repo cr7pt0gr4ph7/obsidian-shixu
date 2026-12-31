@@ -1,0 +1,204 @@
+---
+// The plugin in the browser, on the example vault in memory. The page has none of the site's styles, as the app brings
+// its own; the bar at the top is the site's part
+import "@fontsource-variable/figtree/index.css";
+import { script, styles } from "virtual:demo-app";
+import Head from "../../components/Head.astro";
+import { TEXTS } from "../../i18n";
+
+const t = TEXTS.en.demo;
+/** Nothing in the demo can contact another server, not even a picture in a note */
+const policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title={t.title} description={t.description} viewport="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content={policy} />
+    <link rel="stylesheet" href={`/demo/${styles.name}`} />
+    <link rel="modulepreload" href={`/demo/${script.name}`} />
+  </head>
+  <body class="demo-page">
+    <header class="demo-bar" aria-label={t.label}>
+      <a class="demo-back" href="/" aria-label={t.back}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"></path></svg>
+        <span class="demo-wide">{t.back}</span>
+      </a>
+      <p><strong>{t.name}.</strong> {t.note}</p>
+      <button class="demo-restart" type="button" data-reload aria-label={t.startOver}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+        <span class="demo-wide">{t.startOver}</span>
+      </button>
+      <a class="demo-install" href="/#install">{t.install}</a>
+    </header>
+    <main id="demo-app">
+      <div id="demo-state">
+        <p class="demo-loading" role="status">{t.loading}</p>
+        <div class="demo-failed" role="alert" hidden>
+          <h1>{t.failed.title}</h1>
+          <p>{t.failed.text}</p>
+          <button type="button" data-reload>{t.failed.button}</button>
+        </div>
+        <noscript>
+          <style is:inline>
+            .demo-loading,
+            .demo-restart {
+              display: none !important;
+            }
+          </style>
+          <h1>{t.noScript.title}</h1>
+          <p>{t.noScript.text}</p>
+        </noscript>
+      </div>
+    </main>
+    <script is:inline>
+      {
+        for (const button of document.querySelectorAll("[data-reload]")) button.addEventListener("click", () => location.reload());
+        // Until the app removes #demo-state, an error means that it could not be loaded or started
+        const fail = () => {
+          const state = document.getElementById("demo-state");
+          if (!state) return;
+          state.querySelector(".demo-loading").hidden = true;
+          state.querySelector(".demo-failed").hidden = false;
+        };
+        addEventListener("error", fail, true);
+        addEventListener("unhandledrejection", fail);
+      }
+    </script>
+    <script is:inline type="module" src={`/demo/${script.name}`}></script>
+  </body>
+</html>
+
+<style is:global>
+  .demo-page {
+    display: flex;
+    flex-direction: column;
+  }
+  .demo-bar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: var(--safe-area-inset-top) calc(8px + var(--safe-area-inset-right)) 0 calc(8px + var(--safe-area-inset-left));
+    background: #1f3352;
+    color: #d5deec;
+    font: 400 14px/1.3 "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+  }
+  .demo-bar p {
+    flex: 1;
+    margin: 0;
+    padding: 4px;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .demo-bar strong {
+    color: #fff;
+    font-weight: 600;
+  }
+  .demo-bar :is(a, button) {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    background: none;
+    color: #fff;
+    font: 500 14px/1.2 "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+    text-decoration: none;
+  }
+  .demo-bar .demo-install {
+    min-height: 30px;
+    padding: 0 16px;
+    border-radius: 16px;
+    background: #ffc39b;
+    color: #1f3352;
+    font-weight: 600;
+  }
+  .demo-bar :is(a, button):focus-visible {
+    outline: 3px solid #ffc39b;
+    outline-offset: -3px;
+  }
+  .demo-bar .demo-install:focus-visible {
+    outline-offset: 2px;
+  }
+  @media (hover: hover) {
+    .demo-bar :is(a, button):not(.demo-install):hover {
+      background: none;
+      color: #ffc39b;
+    }
+    .demo-bar .demo-install:hover {
+      background: #ffd4b6;
+    }
+  }
+  /* Notices appear below the bar instead of over its buttons */
+  .demo-page .notice-container {
+    top: calc(56px + var(--safe-area-inset-top));
+  }
+  #demo-app {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    /* The bar above already keeps clear of it */
+    --safe-area-inset-top: 0px;
+  }
+  #demo-state {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    background: #fff;
+    color: #1f3352;
+    font: 400 17px/1.55 "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+    text-align: center;
+  }
+  #demo-state :is(h1, p) {
+    max-width: 32em;
+    margin: 0 auto;
+  }
+  #demo-state h1 {
+    margin-bottom: 8px;
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  #demo-state button {
+    min-height: 44px;
+    margin-top: 20px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 22px;
+    background: #1f3352;
+    color: #fff;
+    font: 600 16px/1.2 "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    #demo-state {
+      background: #1c1e24;
+      color: #e4e6eb;
+    }
+    #demo-state button {
+      background: #ffc39b;
+      color: #1f3352;
+    }
+  }
+  @media (max-width: 760px) {
+    .demo-wide {
+      display: none;
+    }
+    .demo-bar p {
+      font-size: 12.5px;
+      text-align: left;
+    }
+  }
+</style>

@@ -1,0 +1,117 @@
+---
+// The views on the page are pictures. Whoever clicks on them a few times wants to use the app, and is offered the demo
+import type { Texts } from "../i18n";
+
+interface Props {
+  t: Texts;
+}
+const { nudge } = Astro.props.t;
+---
+
+<div class="place" id="demo-nudge" role="status">
+  <div class="card on-dusk" hidden>
+    <div class="words">
+      <p class="title">{nudge.title}</p>
+      <p>{nudge.text}</p>
+    </div>
+    <a class="button button-accent" href="/demo/">{nudge.open}</a>
+    <button class="close" type="button" aria-label={nudge.close}>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  /** The first click may be by chance, and the second a check whether anything happens */
+  const TRIES = 3;
+  const card = document.querySelector<HTMLElement>("#demo-nudge .card")!;
+  const stop = new AbortController();
+  let tries = 0;
+  for (const screen of document.querySelectorAll<HTMLElement>(".screen")) {
+    // Not "click": it doesn't come after a drag, and iPhones leave it out where the pointer changes something.
+    // A finger that scrolls the page ends in "pointercancel" instead
+    screen.addEventListener(
+      "pointerup",
+      (e) => {
+        if (e.button !== 0 || ++tries < TRIES) return;
+        card.hidden = false;
+        // Once per visit is enough, also after it is closed
+        stop.abort();
+      },
+      { signal: stop.signal },
+    );
+  }
+  for (const end of card.querySelectorAll("a, button")) end.addEventListener("click", () => (card.hidden = true));
+</script>
+
+<style>
+  .place {
+    position: fixed;
+    z-index: 10;
+    right: 0;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    left: 0;
+    display: flex;
+    justify-content: center;
+    padding-inline: 16px;
+    pointer-events: none;
+  }
+  .card {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 28px;
+    max-width: 640px;
+    padding: 18px 60px 18px 24px;
+    /* Seen on the sections that have the same color */
+    border: 1px solid var(--line-dusk);
+    border-radius: 20px;
+    box-shadow: 0 12px 32px rgb(15 27 46 / 30%);
+    pointer-events: auto;
+  }
+  .card[hidden] {
+    display: none;
+  }
+  .words {
+    flex: 1 1 240px;
+    color: var(--on-dusk);
+    font-size: 16px;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .title {
+    color: #fff;
+    font-weight: 600;
+  }
+  .close {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--on-dusk);
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .close:hover {
+      color: #fff;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .card {
+      animation: rise 0.25s ease-out;
+    }
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+    }
+  }
+</style>

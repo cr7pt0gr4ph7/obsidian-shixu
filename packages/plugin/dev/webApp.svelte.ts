@@ -1,5 +1,5 @@
 // The plugin as an app of its own on a web page: its view fills the page, on phones with a bar at the bottom. The
-// development page uses it (page.ts); another page passes the files it works on
+// development page (page.ts) and the website's demo (demo.ts) use it; each passes the files it works on
 import "@quiet-tasks/obsidian-browser/app.css";
 import "../src/styles/main.scss";
 import "@quiet-tasks/obsidian-browser/index";
@@ -14,10 +14,11 @@ import type { QxViewContext } from "../src/view/context.svelte";
 import { type SectionName, SECTIONS } from "../src/view/sections";
 
 /**
- * What packages/obsidian-browser has in a page without its frame; the plugin leaves out the rest. "statusBar" and
- * "sidebars" are missing with the frame: "My day" shows the same, and the header shows the focus timer
+ * What packages/obsidian-browser has in a page without its frame, of which a page names what makes sense on it. The
+ * plugin leaves out the rest. "statusBar" and "sidebars" are missing with the frame: "My day" shows the same, and the
+ * header shows the focus timer
  */
-const FEATURES: HostFeature[] = ["openNotes"];
+export type WebFeature = Extract<HostFeature, "openNotes" | "vaultFiles" | "notifications">;
 
 /** The bar on phones: the sections one goes back and forth between. The sidebar's drawer has them all */
 const NAV_BAR: SectionName[] = ["day", "week", "schedule", "all"];
@@ -26,6 +27,7 @@ export interface WebAppOptions {
   storage: VaultStorage;
   /** The name of the vault */
   name: string;
+  features: WebFeature[];
   /** The element the app fills, by default the page */
   parent?: HTMLElement;
 }
@@ -50,10 +52,10 @@ function show(ctx: QxViewContext, section: SectionName) {
 
 // @tg: implements:: [[decisions#Web page without Obsidian's frame]]
 /** Shows the app and resolves once the tasks are there */
-export async function startWebApp({ storage, name, parent = document.body }: WebAppOptions) {
+export async function startWebApp({ storage, name, features, parent = document.body }: WebAppOptions) {
   followSystemTheme();
   setNeutralTexts(true);
-  setHostFeatures(FEATURES);
+  setHostFeatures(features);
   const app = new App(new Vault(storage, name));
   app.mount(parent, { frame: false });
   await app.load();

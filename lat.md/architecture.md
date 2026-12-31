@@ -362,9 +362,13 @@ The site at `https://quiet-tasks.md` is an Astro project in `docs/website/`: pla
 
 The docs start at `/docs/`, and `docs/<name>.md` is shown at `/docs/<name>/`. `src/docs/pages.ts` lists the pages with their groups, titles and descriptions; [[docs/website/src/docs/index.ts#PAGES]] keeps those whose file exists, and the page list, the start page, the links to the previous and next page and the search all use it. [[docs/website/src/docs/render.ts#renderDoc]] turns a file into the HTML of its page: quotes with a bold title become boxes, a paragraph that is only a bold link a button, and headings between two comments tabs. Tables with the same headings get the same column widths. [[docs/website/src/docs/app.ts#drawApp]] draws the `app` code blocks, boxes in which quick add can be tried, and [[docs/website/src/docs/highlight.ts#highlight]] gives TypeScript and JavaScript three colors with Shiki, at build time. `src/components/docs/QuickAddDemos.astro` makes the boxes work. [[docs/website/src/docs/index.ts#resolveLink]] leads links between the files to the pages, and others to GitHub; a target that doesn't exist fails the build. The search runs in the page on a list of pages and sections that the page contains. `docs/website/README.md` says how to write a page.
 
-The root `build` and `check` leave the site out: its scripts have other names than the ones they run. `.github/workflows/website.yml` builds it on pull requests that touch it, the docs or the parser, and publishes it to GitHub Pages when they reach `v2`.
+`src/components/DemoNudge.astro` offers the demo after three clicks, taps or drags on these views, see [[decisions#Demo offered after clicks on the pictures]].
 
-Realizes: [[decisions#Website as a package of the workspace]], [[decisions#Website screens rendered by the plugin]], [[decisions#Website docs from the Markdown files]], [[decisions#Parts of the app in the docs]].
+The demo at `/demo/` is the plugin on a copy of the example vault in memory. [[packages/plugin/dev/build.mjs#buildDemo]] bundles `packages/plugin/dev/demo.ts`, and `docs/website/astro.config.mjs` offers the result as `virtual:demo-app`, which `src/pages/demo/[file].ts` writes to files named after their content. `src/pages/demo/index.astro` is the page around it, with the bar and what it says while the app loads or if it can't start. `packages/plugin/dev/forgetfulStorage.ts` replaces the browser's `localStorage`, and a content security policy forbids requests to other servers. `docs/website/test/demo.test.ts` opens the built page.
+
+The root `build`, `check` and `test` leave the site out. `.github/workflows/website.yml` builds and tests it on pull requests that touch it, the docs, or the plugin and its packages, and publishes it to GitHub Pages when they reach `v2`.
+
+Realizes: [[decisions#Website as a package of the workspace]], [[decisions#Website screens rendered by the plugin]], [[decisions#Demo of the plugin on the website]], [[decisions#Demo offered after clicks on the pictures]], [[decisions#Website docs from the Markdown files]], [[decisions#Parts of the app in the docs]].
 
 ### User guides
 
@@ -376,7 +380,7 @@ The pictures in `docs/images/` are the website's screens from `docs/website/src/
 
 ### Obsidian in a browser
 
-`packages/obsidian-browser/` provides what the plugin and its packages import from `obsidian`, with real behavior on an ordinary web page. Only tests and the development page use it; the plugin's bundle keeps `obsidian` external.
+`packages/obsidian-browser/` provides what the plugin and its packages import from `obsidian`, with real behavior on an ordinary web page. Only tests, the development page and the website's demo use it; the plugin's bundle keeps `obsidian` external.
 
 - `src/index.ts` is the module for a page and brings all Lucide icons; `src/module.ts` is the same without them, which loads faster in tests.
 - `src/ui/` has menus, dialogs, notices, suggestion popups and settings; `src/workspace/` the app, the tabs, the hotkeys and the settings window.
@@ -385,7 +389,7 @@ The pictures in `docs/images/` are the website's screens from `docs/website/src/
 
 The storage is asynchronous and reports changes made by others, so a folder on disk can take the place of the one in memory. The vault knows its own writes from foreign ones, and `process` reads again if the file changed in between.
 
-`pnpm dev:web` builds and serves the page in `packages/plugin/dev/`: the plugin on a copy of `docs/website/example-vault/`. `packages/plugin/dev/webApp.svelte.ts` sets the plugin up as an app of its own and takes the storage; `page.ts` only adds the example vault. It names one feature, opening notes, see [[decisions#Host names the features it supports]]. Missing are splits, further windows, a command palette and secret storage.
+`pnpm dev:web` builds and serves the page in `packages/plugin/dev/`: the plugin on a copy of `docs/website/example-vault/`. `packages/plugin/dev/webApp.svelte.ts` sets the plugin up as an app of its own and takes the storage; `page.ts` only adds the example vault. Each page names the features it has, see [[decisions#Host names the features it supports]]: the development page has notes, the files of the vault and notifications, the website's demo only notes. Missing are splits, further windows, a command palette and secret storage.
 
 `App.mount()` shows Obsidian's frame, with ribbon, tabs, sidebars and status bar, or with `frame: false` the plugin's view alone. A note then lies over the view, with a button that leads back.
 

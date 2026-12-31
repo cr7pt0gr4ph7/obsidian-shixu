@@ -21,6 +21,10 @@ export const HOST_FEATURES = [
   "statusBar",
   /** The Today panel: sidebars beside the view, or the drawers of a phone */
   "sidebars",
+  /** Files the user can get at: their paths, how tasks are written to them, figures in list files, backups of the settings */
+  "vaultFiles",
+  /** A system notification when a focus session or break ends, for which a web page asks for the permission */
+  "notifications",
 ] as const;
 
 export type HostFeature = (typeof HOST_FEATURES)[number];

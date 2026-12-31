@@ -1,0 +1,9 @@
+/** The demo as built by packages/plugin/dev/build.mjs, see astro.config.mjs */
+declare module "virtual:demo-app" {
+  interface DemoFile {
+    name: string;
+    text: string;
+  }
+  export const script: DemoFile;
+  export const styles: DemoFile;
+}
