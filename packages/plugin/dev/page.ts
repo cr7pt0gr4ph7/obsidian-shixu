@@ -7,6 +7,7 @@ import { MemoryStorage } from "@quiet-tasks/obsidian-browser/vault/memory";
 import { Vault } from "@quiet-tasks/obsidian-browser/vault/vault";
 import { App } from "@quiet-tasks/obsidian-browser/workspace/app";
 import manifest from "../../../manifest.json";
+import { setHostFeatures } from "../src/hostFeatures";
 import QxPlugin from "../src/main";
 
 declare const LIVE_RELOAD: boolean | undefined;
@@ -37,6 +38,8 @@ const storage = new MemoryStorage(Object.fromEntries(files));
 const app = new App(new Vault(storage, "Example vault"));
 app.mount(document.body);
 await app.load();
+// What packages/obsidian-browser has; the plugin leaves out the rest
+setHostFeatures(["openNotes", "statusBar"]);
 const plugin = await app.enablePlugin(QxPlugin as never, manifest);
 await (plugin as unknown as QxPlugin).activate("day");
 

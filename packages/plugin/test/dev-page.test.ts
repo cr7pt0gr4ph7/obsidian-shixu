@@ -64,6 +64,14 @@ describe("the development page", () => {
     await expect.poll(line, { timeout: 5000 }).toMatch(/^- \[x\] .*✅ /);
   });
 
+  it("leaves out what needs Obsidian", async () => {
+    await page.evaluate(() => app.setting.open());
+    const settings = page.locator(".modal-container");
+    await settings.getByText("Default view", { exact: true }).waitFor();
+    for (const name of ["External apps", "External calendars"]) expect(await settings.getByText(name, { exact: true }).count()).toBe(0);
+    expect(await page.locator(".status-bar").innerText()).toContain("today");
+  });
+
   it("opens a menu at the pointer, which the keys and a click outside close", async () => {
     const menu = page.locator(".menu");
     const open = async () => {

@@ -385,7 +385,7 @@ The pictures in `docs/images/` are the website's screens from `docs/website/src/
 
 The storage is asynchronous and reports changes made by others, so a folder on disk can take the place of the one in memory. The vault knows its own writes from foreign ones, and `process` reads again if the file changed in between.
 
-`pnpm dev:web` builds and serves the page in `packages/plugin/dev/`: the plugin on a copy of `docs/website/example-vault/`. Missing are splits, further windows, a command palette, secret storage and tooltips on hover.
+`pnpm dev:web` builds and serves the page in `packages/plugin/dev/`: the plugin on a copy of `docs/website/example-vault/`. It names only the features the package has, opening notes and the status bar, see [[decisions#Host names the features it supports]]. Missing are splits, further windows, a command palette, secret storage and tooltips on hover.
 
 Realizes: [[decisions#One module in place of Obsidian for tests and web pages]].
 
