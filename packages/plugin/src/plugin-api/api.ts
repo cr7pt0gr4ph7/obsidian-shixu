@@ -13,166 +13,169 @@ import { walkTasks } from "@quiet-tasks/task-parser/tree";
 import { SECTION_NAMES, type Section, type SectionName } from "#obsidian-plugin/view/sections";
 import { completedBox, isCompletedStatus, isOpenStatus, openBox, statusById, statusIdOfBox, statusTypeOf } from "#obsidian-plugin/statuses";
 
-/** The status of a task as the API names it: the ID of its status (see the "Task statuses" settings), or `"unknown"` */
-export type QxTaskStatus = "open" | "in-progress" | "waiting" | "scheduled" | "unclear" | "completed" | "failed" | "unknown" | (string & {});
+/** The types of the API: `QuietTasks.Api` is the API itself, the others are what its functions take and return */
+export namespace QuietTasks {
+  /** The status of a task as the API names it: the ID of its status (see the "Task statuses" settings), or `"unknown"` */
+  export type TaskStatus = "open" | "in-progress" | "waiting" | "scheduled" | "unclear" | "completed" | "failed" | "unknown" | (string & {});
 
-/** What a task's status means: its type */
-export type QxStatusType = "open" | "in-progress" | "waiting" | "completed" | "failed" | "other" | "unknown";
+  /** What a task's status means: the type of the status */
+  export type TaskStatusType = "open" | "in-progress" | "waiting" | "completed" | "failed" | "other" | "unknown";
 
-/** A task as the API returns it: a plain copy that does not follow later changes */
-export interface QxTask {
-  /** Identifies the task until the next change event */
-  id: string;
-  /** Identifies the task across reloads: `<list>#^<block id>` or `<list>#<title>` */
-  ref: string;
-  list: string;
-  path: string;
-  title: string;
-  status: QxTaskStatus;
-  statusType: QxStatusType;
-  date: string | null;
-  startDate: string | null;
-  deadline: string | null;
-  completedAt: string | null;
-  createdAt: string | null;
-  time: string | null;
-  repeat: string | null;
-  important: boolean;
-  urgent: boolean;
-  shelved: boolean;
-  postponed: number;
-  /** Planned length of the task itself in minutes; 0 for none */
-  estimate: number;
-  /** Time spent on the task itself in minutes; 0 for none */
-  spent: number;
-  tags: string[];
-  note: string;
-  /** Names of the goals the task names itself */
-  goals: string[];
-  /** The tasks it is blocked by: the `ref` of a task in the lists, otherwise the link as written (`[[Note#^block]]`) */
-  blockedBy: string[];
-  /** The people it waits for, as written: a name or a link (`[[Alice]]`) */
-  waitingFor: string[];
-  waitingSince: string | null;
-  /** Links to notes and web pages, as written */
-  links: string[];
-  blockId: string | null;
-  parent: string | null;
-  subtasks: QxTask[];
-}
-
-/** What can refer to a task: its `id`, its `ref`, `{ list, title }` or a task object */
-export type QxTaskRef = string | { list: string; title: string } | QxTask;
-
-/** Fields that `addTask` and `update` take alike; a list of values replaces the old one */
-export interface QxPlanFields {
-  /** The day the task must be done by */
-  deadline?: string | null;
-  /** Whole minutes, or a duration such as `"1h30m"` */
-  estimate?: number | string | null;
-  spent?: number | string | null;
-  /** Names of goals */
-  goals?: string[];
-  /** The tasks it is blocked by; a link (`"[[Note#^block]]"`) for a task in a note outside the lists */
-  blockedBy?: QxTaskRef[];
-  /** People: names, or links to their notes (`"[[Alice]]"`) */
-  waitingFor?: string[];
-  /** The day since when it waits; today if not given */
-  waitingSince?: string | null;
-  /** Links to notes (`"[[Note]]"`) and web pages (an address or `"[Title](https://…)"`) */
-  links?: string[];
-}
-
-/** The fields of `addTask(fields)` */
-export interface QxNewTask extends QxPlanFields {
-  title: string;
-  list?: string;
-  parent?: QxTaskRef;
-  date?: string | null;
-  startDate?: string | null;
-  time?: string | null;
-  repeat?: string | null;
-  important?: boolean;
-  urgent?: boolean;
-  tags?: string[];
-  note?: string;
-  subtasks?: string[];
-}
-
-/** The options of `addTask(text, options)` */
-export interface QxAddOptions {
-  list?: string;
-  parent?: QxTaskRef;
-  /** Used where the text gives none; values parsed from the text win, tags are combined */
-  defaults?: Omit<QxNewTask, "title" | "list" | "parent" | "subtasks">;
-}
-
-/** The fields `update` may change; `null` removes a date, deadline, time, repeat rule, estimate or time spent */
-export interface QxTaskChanges extends QxPlanFields {
-  title?: string;
-  list?: string;
-  date?: string | null;
-  startDate?: string | null;
-  time?: string | null;
-  repeat?: string | null;
-  important?: boolean;
-  urgent?: boolean;
-  shelved?: boolean;
-  tags?: string[];
-  note?: string;
-}
-
-/** Filters of `tasks(query)`, combined with "and" */
-export interface QxTaskQuery {
-  list?: string;
-  tag?: string;
-  /** A status ID, or `"any"` for every status; without `status` and `statusType`, the tasks that count as open */
-  status?: QxTaskStatus | "any";
-  statusType?: QxStatusType;
-  date?: "today" | "tomorrow" | string | { from: string; to: string };
-  unscheduled?: boolean;
-  important?: boolean;
-  urgent?: boolean;
-  shelved?: boolean;
-  text?: string;
-  /** Also match subtasks, returned as results of their own */
-  subtasks?: boolean;
-}
-
-/** What `open` shows; no argument only opens the view */
-export type QxOpenTarget = { section: string } | { list: string } | { task: QxTaskRef };
-
-export type QxErrorCode = "not-found" | "ambiguous" | "unknown-list" | "invalid";
-
-/** The error every failing API call rejects with; `code` is promised, the message is not */
-// @tg: implements:: [[openspec:plugin-api#Errors]]
-export class QxApiError extends Error {
-  constructor(
-    readonly code: QxErrorCode,
-    message: string
-  ) {
-    super(message);
-    this.name = "QxApiError";
+  /** A task as the API returns it: a plain copy that does not follow later changes */
+  export interface Task {
+    /** Identifies the task until the next change event */
+    id: string;
+    /** Identifies the task across reloads: `<list>#^<block id>` or `<list>#<title>` */
+    ref: string;
+    list: string;
+    path: string;
+    title: string;
+    status: TaskStatus;
+    statusType: TaskStatusType;
+    date: string | null;
+    startDate: string | null;
+    deadline: string | null;
+    completedAt: string | null;
+    createdAt: string | null;
+    time: string | null;
+    repeat: string | null;
+    important: boolean;
+    urgent: boolean;
+    shelved: boolean;
+    postponed: number;
+    /** Planned length of the task itself in minutes; 0 for none */
+    estimate: number;
+    /** Time spent on the task itself in minutes; 0 for none */
+    spent: number;
+    tags: string[];
+    note: string;
+    /** Names of the goals the task names itself */
+    goals: string[];
+    /** The tasks it is blocked by: the `ref` of a task in the lists, otherwise the link as written (`[[Note#^block]]`) */
+    blockedBy: string[];
+    /** The people it waits for, as written: a name or a link (`[[Alice]]`) */
+    waitingFor: string[];
+    waitingSince: string | null;
+    /** Links to notes and web pages, as written */
+    links: string[];
+    blockId: string | null;
+    parent: string | null;
+    subtasks: Task[];
   }
-}
 
-export interface QxApi {
-  /** 2 since `status` holds status IDs (`"completed"` instead of version 1's `"done"`) */
-  // @tg: implements:: [[openspec:plugin-api#Version 2]]
-  readonly version: 2;
-  ready(): Promise<void>;
-  lists(): Promise<string[]>;
-  addTask(text: string, options?: QxAddOptions): Promise<QxTask>;
-  addTask(fields: QxNewTask): Promise<QxTask>;
-  tasks(query?: QxTaskQuery): Promise<QxTask[]>;
-  get(ref: QxTaskRef): Promise<QxTask | null>;
-  complete(ref: QxTaskRef, done?: boolean): Promise<QxTask>;
-  setStatus(ref: QxTaskRef, status: QxTaskStatus): Promise<QxTask>;
-  update(ref: QxTaskRef, changes: QxTaskChanges): Promise<QxTask>;
-  remove(ref: QxTaskRef): Promise<void>;
-  pin(ref: QxTaskRef): Promise<QxTask>;
-  open(target?: QxOpenTarget): Promise<void>;
-  on(event: "change", callback: () => void): () => void;
+  /** What can refer to a task: its `id`, its `ref`, `{ list, title }` or a task object */
+  export type TaskRef = string | { list: string; title: string } | Task;
+
+  /** Fields that `addTask` and `update` take alike; a list of values replaces the old one */
+  export interface PlanFields {
+    /** The day the task must be done by */
+    deadline?: string | null;
+    /** Whole minutes, or a duration such as `"1h30m"` */
+    estimate?: number | string | null;
+    spent?: number | string | null;
+    /** Names of goals */
+    goals?: string[];
+    /** The tasks it is blocked by; a link (`"[[Note#^block]]"`) for a task in a note outside the lists */
+    blockedBy?: TaskRef[];
+    /** People: names, or links to their notes (`"[[Alice]]"`) */
+    waitingFor?: string[];
+    /** The day since when it waits; today if not given */
+    waitingSince?: string | null;
+    /** Links to notes (`"[[Note]]"`) and web pages (an address or `"[Title](https://…)"`) */
+    links?: string[];
+  }
+
+  /** The fields of `addTask(fields)` */
+  export interface NewTask extends PlanFields {
+    title: string;
+    list?: string;
+    parent?: TaskRef;
+    date?: string | null;
+    startDate?: string | null;
+    time?: string | null;
+    repeat?: string | null;
+    important?: boolean;
+    urgent?: boolean;
+    tags?: string[];
+    note?: string;
+    subtasks?: string[];
+  }
+
+  /** The options of `addTask(text, options)` */
+  export interface AddOptions {
+    list?: string;
+    parent?: TaskRef;
+    /** Used where the text gives none; values parsed from the text win, tags are combined */
+    defaults?: Omit<NewTask, "title" | "list" | "parent" | "subtasks">;
+  }
+
+  /** The fields `update` may change; `null` removes a date, deadline, time, repeat rule, estimate or time spent */
+  export interface TaskChanges extends PlanFields {
+    title?: string;
+    list?: string;
+    date?: string | null;
+    startDate?: string | null;
+    time?: string | null;
+    repeat?: string | null;
+    important?: boolean;
+    urgent?: boolean;
+    shelved?: boolean;
+    tags?: string[];
+    note?: string;
+  }
+
+  /** Filters of `tasks(query)`, combined with "and" */
+  export interface TaskQuery {
+    list?: string;
+    tag?: string;
+    /** A status ID, or `"any"` for every status; without `status` and `statusType`, the tasks that count as open */
+    status?: TaskStatus | "any";
+    statusType?: TaskStatusType;
+    date?: "today" | "tomorrow" | string | { from: string; to: string };
+    unscheduled?: boolean;
+    important?: boolean;
+    urgent?: boolean;
+    shelved?: boolean;
+    text?: string;
+    /** Also match subtasks, returned as results of their own */
+    subtasks?: boolean;
+  }
+
+  /** What `open` shows; no argument only opens the view */
+  export type OpenTarget = { section: string } | { list: string } | { task: TaskRef };
+
+  export type ErrorCode = "not-found" | "ambiguous" | "unknown-list" | "invalid";
+
+  /** The error every failing API call rejects with; `code` is promised, the message is not */
+  // @tg: implements:: [[openspec:plugin-api#Errors]]
+  export class ApiError extends Error {
+    constructor(
+      readonly code: ErrorCode,
+      message: string
+    ) {
+      super(message);
+      this.name = "QuietTasks.ApiError";
+    }
+  }
+
+  export interface Api {
+    /** 2 since `status` holds status IDs (`"completed"` instead of version 1's `"done"`) */
+    // @tg: implements:: [[openspec:plugin-api#Version 2]]
+    readonly version: 2;
+    ready(): Promise<void>;
+    lists(): Promise<string[]>;
+    addTask(text: string, options?: AddOptions): Promise<Task>;
+    addTask(fields: NewTask): Promise<Task>;
+    tasks(query?: TaskQuery): Promise<Task[]>;
+    get(ref: TaskRef): Promise<Task | null>;
+    complete(ref: TaskRef, done?: boolean): Promise<Task>;
+    setStatus(ref: TaskRef, status: TaskStatus): Promise<Task>;
+    update(ref: TaskRef, changes: TaskChanges): Promise<Task>;
+    remove(ref: TaskRef): Promise<void>;
+    pin(ref: TaskRef): Promise<Task>;
+    open(target?: OpenTarget): Promise<void>;
+    on(event: "change", callback: () => void): () => void;
+  }
 }
 
 /** What the API needs from the plugin */
@@ -184,19 +187,19 @@ export interface ApiHost {
 
 /** The API's handle for the plugin: the API object and `dispose`, which removes the change callbacks */
 export interface ApiHandle {
-  api: QxApi;
+  api: QuietTasks.Api;
   dispose(): void;
 }
 
-const STATUS_TYPE_NAMES: readonly QxStatusType[] = ["open", "in-progress", "waiting", "completed", "failed", "other", "unknown"];
+const STATUS_TYPE_NAMES: readonly QuietTasks.TaskStatusType[] = ["open", "in-progress", "waiting", "completed", "failed", "other", "unknown"];
 
-const fail = (code: QxErrorCode, message: string): never => {
-  throw new QxApiError(code, message);
+const fail = (code: QuietTasks.ErrorCode, message: string): never => {
+  throw new QuietTasks.ApiError(code, message);
 };
 
 /** A plain copy of a task with the API's field names */
 // @tg: implements:: [[openspec:plugin-api#Task objects]]
-export function toApiTask(store: TaskStore, list: ListInfo, t: TaskNode, parent: string | null = null): QxTask {
+export function toApiTask(store: TaskStore, list: ListInfo, t: TaskNode, parent: string | null = null): QuietTasks.Task {
   return {
     id: t.id,
     ref: taskRef(list.name, t),
@@ -204,7 +207,7 @@ export function toApiTask(store: TaskStore, list: ListInfo, t: TaskNode, parent:
     path: list.path,
     title: t.title,
     status: statusIdOfBox(t.status),
-    statusType: statusTypeOf(t.status) as QxStatusType,
+    statusType: statusTypeOf(t.status) as QuietTasks.TaskStatusType,
     date: t.due,
     startDate: t.startDate,
     deadline: t.deadline,
@@ -352,7 +355,7 @@ export function createApi(host: ApiHost): ApiHandle {
   };
 
   /** The task with this id as an API object, with its parent's id */
-  const snapshot = (id: string): QxTask => {
+  const snapshot = (id: string): QuietTasks.Task => {
     const hit = store().find(id);
     if (!hit) return fail("not-found", `The task ${id} is gone`);
     return toApiTask(store(), hit.list, hit.task, store().parentOf(id)?.id ?? null);
@@ -430,7 +433,7 @@ export function createApi(host: ApiHost): ApiHandle {
   const tasks = (query?: unknown) =>
     run(() => {
       if (query !== undefined && !isObject(query)) return fail("invalid", "query must be an object");
-      const q = (query ?? {}) as QxTaskQuery & Record<string, unknown>;
+      const q = (query ?? {}) as QuietTasks.TaskQuery & Record<string, unknown>;
       checkKeys(q, QUERY_FIELDS, "filter");
       const lists = q.list !== undefined ? [listOrFail(q.list)] : store().lists;
       const status = q.status;
@@ -457,7 +460,7 @@ export function createApi(host: ApiHost): ApiHandle {
         (q.shelved === undefined || t.shelved === q.shelved) &&
         (tag === undefined || hasTag(t.tags, tag)) &&
         (text === undefined || containsText(t, text, list.name));
-      const out: QxTask[] = [];
+      const out: QuietTasks.Task[] = [];
       for (const list of lists) {
         if (q.subtasks) {
           walkTasks(list.tasks, (t, parent) => {
@@ -580,26 +583,26 @@ export function createApi(host: ApiHost): ApiHandle {
     version: 2 as const,
     ready: () => run(() => undefined),
     lists: () => run(() => store().lists.map((l) => l.name)),
-    addTask: addTask as QxApi["addTask"],
-    tasks: tasks as QxApi["tasks"],
-    get: get as QxApi["get"],
+    addTask: addTask as QuietTasks.Api["addTask"],
+    tasks: tasks as QuietTasks.Api["tasks"],
+    get: get as QuietTasks.Api["get"],
     complete: ((ref: unknown, done: unknown = true) => {
-      if (typeof done !== "boolean") return Promise.reject(new QxApiError("invalid", "done must be true or false"));
+      if (typeof done !== "boolean") return Promise.reject(new QuietTasks.ApiError("invalid", "done must be true or false"));
       return complete(ref, done);
-    }) as QxApi["complete"],
-    setStatus: setStatus as QxApi["setStatus"],
-    update: update as QxApi["update"],
-    remove: remove as QxApi["remove"],
-    pin: pin as QxApi["pin"],
-    open: open as QxApi["open"],
+    }) as QuietTasks.Api["complete"],
+    setStatus: setStatus as QuietTasks.Api["setStatus"],
+    update: update as QuietTasks.Api["update"],
+    remove: remove as QuietTasks.Api["remove"],
+    pin: pin as QuietTasks.Api["pin"],
+    open: open as QuietTasks.Api["open"],
     // @tg: implements:: [[openspec:plugin-api#Change event]]
     on: (event: "change", callback: () => void) => {
-      if (event !== "change") throw new QxApiError("invalid", `Unknown event: ${JSON.stringify(event)}`);
-      if (typeof callback !== "function") throw new QxApiError("invalid", "callback must be a function");
+      if (event !== "change") throw new QuietTasks.ApiError("invalid", `Unknown event: ${JSON.stringify(event)}`);
+      if (typeof callback !== "function") throw new QuietTasks.ApiError("invalid", "callback must be a function");
       callbacks.add(callback);
       return () => void callbacks.delete(callback);
     },
-  } satisfies QxApi;
+  } satisfies QuietTasks.Api;
 
   return {
     api,

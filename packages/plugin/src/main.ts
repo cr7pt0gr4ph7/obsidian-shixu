@@ -60,7 +60,7 @@ import { HintManager } from "#obsidian-plugin/features/hints/manager";
 import { type HintAction, HINTS } from "#obsidian-plugin/features/hints/definitions";
 import { activeHints, setActiveHints } from "#obsidian-plugin/features/hints/index";
 import { normalizeHintSettings } from "#obsidian-plugin/features/hints/state";
-import { createApi, type ApiHandle, type QxApi } from "#obsidian-plugin/plugin-api/api";
+import { createApi, type ApiHandle, type QuietTasks } from "#obsidian-plugin/plugin-api/api";
 import { addEditorMenuEntry, addFileMenuEntry, canCaptureFrom, captureNote, captureSelection } from "#obsidian-plugin/features/capture/captureUi";
 import { allowTaskOverNote, dropTasksOnNote } from "./noteDrop";
 import { handleQxLink, type LinkHost } from "./features/obsidian-links/uri";
@@ -80,7 +80,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
   /** Calendar feeds and their events, shown read-only on the planning boards; null if the host has no calendars */
   calendar: CalendarStore | null = null;
   /** The API for other plugins and scripts (see `src/plugin-api/api.ts`); only what docs/plugin-api.md documents is promised. Missing if the host has no other plugins */
-  api?: QxApi;
+  api?: QuietTasks.Api;
   private apiHandle: ApiHandle | null = null;
   /** The local server for other applications; null on phones and if the host does not support it */
   externalApps: ExternalApps | null = null;

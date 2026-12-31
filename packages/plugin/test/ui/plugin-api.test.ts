@@ -3,11 +3,11 @@
 // `app.plugins.plugins["quiet-tasks"].api`, against the real plugin, store and view in the fake Obsidian
 import { describe, expect, it, vi } from "vitest";
 import QxPlugin from "#obsidian-plugin/main";
-import type { QxApi, QxTask } from "#obsidian-plugin/plugin-api/api";
+import type { QuietTasks } from "#obsidian-plugin/plugin-api/api";
 import { GOALS, setup, settle, TASKS, type Harness, type SetupOptions } from "./harness";
 import { line } from "./helpers";
 
-async function start(opts: SetupOptions = {}): Promise<{ h: Harness; api: QxApi }> {
+async function start(opts: SetupOptions = {}): Promise<{ h: Harness; api: QuietTasks.Api }> {
   const h = await setup({ settings: { defaultSection: "all" }, ...opts });
   return { h, api: h.plugin.api };
 }
@@ -23,7 +23,7 @@ async function codeOf(p: Promise<unknown>): Promise<string> {
   throw new Error("The promise was not rejected");
 }
 
-const titles = (ts: QxTask[]) => ts.map((t) => t.title);
+const titles = (ts: QuietTasks.Task[]) => ts.map((t) => t.title);
 
 describe("plugin API", () => {
   describe("API object", () => {
