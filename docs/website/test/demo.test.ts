@@ -338,14 +338,14 @@ describe(`the demo in ${name}`, () => {
   });
 
   it("can be reset when it does not start with what is saved", async () => {
-    const page = await open("/404.html");
+    // The real script fails as long as the entry is there, because it can't replace `localStorage`. Another script in its
+    // place would not do: WebKit keeps a script in memory over a reload
+    const page = await open("/404.html", {}, () => {
+      if (localStorage.getItem("quiet-tasks-demo/1") === "{}") Object.defineProperty(window, "localStorage", { value: localStorage, writable: false, configurable: false });
+    });
     await page.evaluate((key) => localStorage.setItem(key, "{}"), KEY);
-    // Not after the real script, which WebKit would take from its memory
-    const script = /\/demo\/app-.*\.js$/;
-    await context.route(script, (route) => route.fulfill({ contentType: "text/javascript", headers: { "Cache-Control": "no-store" }, body: "throw new Error('Broken')" }));
     await page.goto(`${site}/demo/`);
     await page.getByText("your saved changes may be the cause").waitFor();
-    await context.unroute(script);
     await page.locator(".demo-failed").getByRole("button", { name: "Reset" }).click();
     await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Delete changes" }).click()]);
     await task(page, EXAMPLE).waitFor();
