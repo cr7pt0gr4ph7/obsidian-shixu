@@ -148,7 +148,7 @@ describe(`the demo in ${name}`, () => {
 
   it("is linked from the start page, which loads nothing of it", async () => {
     const page = await open("/");
-    expect(await page.locator('a[href="/demo/"]').count()).toBe(2);
+    expect(await page.locator('a[href="/demo/"]').count()).toBe(3);
     await page.waitForLoadState("networkidle");
     expect(requests.filter((url) => url.includes("/demo/"))).toEqual([]);
     expectQuiet();

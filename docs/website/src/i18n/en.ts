@@ -6,7 +6,7 @@ export const en = {
     description: "A task manager and day planner for Obsidian. Day view, schedule, matrix and month calendar, while your tasks stay in plain Markdown files.",
   },
   skip: "Skip to content",
-  nav: { label: "Main", views: "Views", extensions: "Extensions", docs: "Docs", github: "GitHub" },
+  nav: { label: "Main", views: "Views", extensions: "Extensions", demo: "Live demo", docs: "Docs", github: "GitHub" },
   install: { obsidian: "Install in Obsidian", manually: "Install manually", demo: "Try it in your browser" },
   hero: {
     title: "Plan your day without leaving your notes",

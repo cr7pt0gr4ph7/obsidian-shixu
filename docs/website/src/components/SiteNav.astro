@@ -19,6 +19,7 @@ const current = docs && (Astro.url.pathname === DOCS_HOME ? "page" : "true");
   <div class="links">
     <a href={`${start}#views`}>{t.nav.views}</a>
     <a href={`${start}#extensions`}>{t.nav.extensions}</a>
+    <a href="/demo/">{t.nav.demo}</a>
     <a href={DOCS_HOME} aria-current={current || undefined}>{t.nav.docs}</a>
     <a href={LINKS.repository}>{t.nav.github}</a>
   </div>
@@ -46,7 +47,8 @@ const current = docs && (Astro.url.pathname === DOCS_HOME ? "page" : "true");
     text-decoration: none;
   }
   .links {
-    gap: 4px 28px;
+    /* Narrower on a phone, so that the links stay on one line */
+    gap: 4px clamp(14px, 3vw, 28px);
   }
   .links a {
     display: inline-flex;

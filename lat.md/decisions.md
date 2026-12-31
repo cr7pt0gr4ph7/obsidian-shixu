@@ -2355,6 +2355,8 @@ At `quiet-tasks.md/demo/` visitors use the plugin itself on the example vault, i
 
 The views on the landing page stay static, see [[decisions#Website screens rendered by the plugin]]: they only show the plugin, and shipping its code for that is still too much. The demo is for operating it, so its page alone loads the script, about 0.7 MB compressed.
 
+The start page links to the demo beside its install button and above the installation steps, and the header of all pages names it "Live demo".
+
 The site's build makes the demo each time, so it can't fall behind the plugin and no build output is committed. It shows the state of `v2`, which can be ahead of the latest release.
 
 The bar at the top has its own space instead of floating, so it covers none of the app's controls on a phone. Tasks, settings and the app's memory of its layout are all gone after a reload, as the bar says.
