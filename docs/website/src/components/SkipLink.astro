@@ -1,0 +1,25 @@
+---
+import type { Texts } from "../i18n";
+
+interface Props {
+  t: Texts;
+}
+---
+
+<a class="skip" href="#content">{Astro.props.t.skip}</a>
+
+<style>
+  .skip {
+    position: absolute;
+    z-index: 3;
+    top: -80px;
+    left: 12px;
+    padding: 14px 20px;
+    border-radius: 0 0 14px 14px;
+    background: var(--accent);
+    font-weight: 600;
+  }
+  .skip:focus {
+    top: 0;
+  }
+</style>

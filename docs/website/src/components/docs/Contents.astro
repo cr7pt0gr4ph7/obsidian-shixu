@@ -1,0 +1,50 @@
+---
+import type { Heading } from "../../docs/parse";
+
+interface Props {
+  headings: Pick<Heading, "id" | "text" | "depth">[];
+}
+---
+
+<ul role="list">
+  {
+    Astro.props.headings.map(({ id, text, depth }) => (
+      <li>
+        <a class:list={{ deeper: depth > 2 }} href={`#${id}`}>
+          {text}
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    padding-block: 4px;
+    color: var(--soft);
+    font: 400 15px/1.35 var(--sans);
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  .deeper {
+    padding-left: 16px;
+  }
+  /* In the fold-out */
+  @media (max-width: 1119.98px) {
+    ul {
+      padding: 0 16px 14px;
+    }
+    a {
+      min-height: 44px;
+    }
+  }
+</style>

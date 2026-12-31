@@ -1,8 +1,8 @@
 ---
 import type { Texts } from "../i18n";
 import { LINKS } from "../links";
-import Logo from "./Logo.astro";
 import Screen from "./Screen.astro";
+import SiteNav from "./SiteNav.astro";
 
 interface Props {
   t: Texts;
@@ -12,14 +12,7 @@ const { t } = Astro.props;
 
 <header class="on-dusk pad" id="top">
   <div class="wrap">
-    <nav aria-label={t.nav.label}>
-      <a class="home" href="#top"><Logo /><span>Quiet Tasks</span></a>
-      <div class="links">
-        <a href="#views">{t.nav.views}</a>
-        <a href="#extensions">{t.nav.extensions}</a>
-        <a href={LINKS.repository}>{t.nav.github}</a>
-      </div>
-    </nav>
+    <SiteNav t={t} />
     <div class="words">
       <h1>{t.hero.title}</h1>
       <p class="lead">{t.hero.text}</p>
@@ -39,36 +32,10 @@ const { t } = Astro.props;
     position: relative;
     overflow: hidden;
   }
-  nav,
-  .links,
   .actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-  }
-  nav {
-    position: relative;
-    z-index: 2;
-    justify-content: space-between;
-    gap: 8px 32px;
-    padding: 20px 0;
-  }
-  .home {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font: 600 19px/1.2 var(--sans);
-    text-decoration: none;
-  }
-  .links {
-    gap: 4px 28px;
-  }
-  .links a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    font: 500 16px/1.2 var(--sans);
-    text-decoration: none;
   }
   .words {
     position: relative;

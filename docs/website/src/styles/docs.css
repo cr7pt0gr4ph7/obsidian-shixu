@@ -1,0 +1,232 @@
+/* The content of a page of the docs, which src/docs/render.ts makes from Markdown */
+
+.doc {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: var(--body);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.doc > * {
+  min-width: 0;
+  margin-block: 0;
+}
+
+.doc :is(h2, h3, h4, h5, h6) {
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+
+.doc h2 {
+  margin-top: 32px;
+  font: 600 30px/1.2 var(--sans);
+  letter-spacing: -0.025em;
+}
+
+.doc h3 {
+  margin-top: 14px;
+  font: 600 21px/1.4 var(--sans);
+  letter-spacing: -0.015em;
+}
+
+.doc :is(h4, h5, h6) {
+  margin-top: 6px;
+  font: 600 18px/1.4 var(--sans);
+}
+
+.doc p {
+  text-wrap: pretty;
+}
+
+.doc a:not(.button) {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+.doc strong {
+  font-weight: 600;
+}
+
+.doc :is(ul, ol) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 1.4em;
+}
+
+.doc ul {
+  padding-left: 1.2em;
+}
+
+.doc li {
+  padding-left: 4px;
+}
+
+.doc li > * + :is(p, ul, ol, figure, .table, .callout) {
+  margin-top: 8px;
+}
+
+.doc .contains-task-list {
+  padding-left: 0;
+  list-style: none;
+}
+
+.doc code,
+.intro code {
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: var(--pale);
+  font: 500 0.88em/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.doc code.short,
+.intro code.short {
+  white-space: nowrap;
+}
+
+.doc :is(h2, h3, h4) code {
+  font-size: 0.84em;
+}
+
+.doc kbd,
+.intro kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--outline);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font: 500 0.84em/1.4 var(--sans);
+  white-space: nowrap;
+}
+
+.doc .code {
+  margin-inline: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--dusk);
+  color: #fff;
+}
+
+.doc figcaption {
+  padding: 12px 20px 0;
+  color: #b9c7dd;
+  font: 500 15px/1.5 var(--sans);
+  overflow-wrap: anywhere;
+}
+
+.doc pre {
+  tab-size: 4;
+  margin: 0;
+  padding: 18px 20px 20px;
+  overflow-x: auto;
+  font: 400 15px/1.75 var(--mono);
+}
+
+.doc figcaption + pre {
+  padding-top: 10px;
+}
+
+.doc pre:focus-visible {
+  outline-color: var(--accent);
+  outline-offset: -3px;
+  border-radius: 14px;
+}
+
+.doc pre code {
+  padding: 0;
+  background: none;
+  font: inherit;
+  overflow-wrap: normal;
+}
+
+.doc .callout {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--pale);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.doc .callout code {
+  background: #fff;
+}
+
+.doc .callout-title {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.doc blockquote {
+  margin-inline: 0;
+  padding-left: 18px;
+  border-left: 3px solid var(--outline);
+}
+
+.doc .table {
+  overflow-x: auto;
+}
+
+.doc table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* Scrolls in its own box on a small screen */
+.doc .table-wide table {
+  min-width: 540px;
+}
+
+.doc :is(th, td) {
+  padding: 11px 16px 11px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.doc :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.doc th {
+  padding-block: 10px;
+  border-bottom: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.4;
+  vertical-align: bottom;
+}
+
+.doc .button {
+  margin-top: 4px;
+}
+
+.doc .button-outline {
+  min-height: 52px;
+  padding-inline: 26px;
+}
+
+.doc img {
+  border-radius: 14px;
+}
+
+.doc hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.doc .sr-only {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}

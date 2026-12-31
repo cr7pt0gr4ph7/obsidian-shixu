@@ -6,7 +6,7 @@ export const en = {
     description: "A task manager and day planner for Obsidian. Day view, schedule, matrix and month calendar, while your tasks stay in plain Markdown files.",
   },
   skip: "Skip to content",
-  nav: { label: "Main", views: "Views", extensions: "Extensions", github: "GitHub" },
+  nav: { label: "Main", views: "Views", extensions: "Extensions", docs: "Docs", github: "GitHub" },
   install: { obsidian: "Install in Obsidian", manually: "Install manually" },
   hero: {
     title: "Plan your day without leaving your notes",
@@ -135,6 +135,23 @@ export const en = {
     ],
     releases: "Latest release on GitHub",
   },
-  footer: { label: "More", source: "Source on GitHub", fileFormat: "File format", searchSyntax: "Search syntax", issues: "Report a problem", license: "MIT License" },
+  footer: { label: "More", docs: "Docs", source: "Source on GitHub", fileFormat: "File format", searchSyntax: "Search syntax", issues: "Report a problem", license: "MIT License" },
+  // The titles and descriptions of the pages are in src/docs/pages.ts
+  docs: {
+    title: "Quiet Tasks Help",
+    intro: "Set up Quiet Tasks, plan your day with it, and look up how your tasks are written to your files.",
+    label: "Docs",
+    pages: "Docs pages",
+    allPages: "All pages",
+    breadcrumb: "Breadcrumb",
+    contents: "On this page",
+    edit: "Edit this page on GitHub",
+    steps: "Previous and next page",
+    previous: "Previous",
+    next: "Next",
+    /** `{}` stands for the title of the page */
+    search: { label: "Search the docs", section: "Section of {}", empty: "No page matches. Try a shorter word." },
+    help: { title: "Can't find it here?", text: "Tell us on GitHub what is missing or wrong.", button: "Open an issue" },
+  },
   notFound: { title: "This page does not exist", text: "The link may be old, or the address has a typo.", link: "Go to the start page" },
 } as const;

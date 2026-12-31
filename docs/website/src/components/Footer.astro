@@ -1,21 +1,27 @@
 ---
 import type { Texts } from "../i18n";
+import { DOCS_HOME, resolveLink } from "../docs";
 import { LINKS } from "../links";
+import GitHubMark from "./GitHubMark.astro";
 import Logo from "./Logo.astro";
 
 interface Props {
   t: Texts;
+  /** On a page of the docs, whose page list has what the start page links here */
+  docs?: boolean;
 }
+const { docs = false } = Astro.props;
 const { footer } = Astro.props.t;
 ---
 
 <footer class="on-dusk pad">
   <div class="wrap">
-    <a class="home" href="#top"><Logo /><span>Quiet Tasks</span></a>
+    <a class="home" href={docs ? "/" : "#top"}><Logo /><span>Quiet Tasks</span></a>
     <nav aria-label={footer.label}>
-      <a href={LINKS.repository}>{footer.source}</a>
-      <a href={LINKS.fileFormat}>{footer.fileFormat}</a>
-      <a href={LINKS.searchSyntax}>{footer.searchSyntax}</a>
+      {docs && <a href={DOCS_HOME}>{footer.docs}</a>}
+      <a href={LINKS.repository}><GitHubMark size={20} />{footer.source}</a>
+      {!docs && <a href={resolveLink("file-format.md")}>{footer.fileFormat}</a>}
+      {!docs && <a href={resolveLink("search-syntax.md")}>{footer.searchSyntax}</a>}
       <a href={LINKS.issues}>{footer.issues}</a>
       <a href={LINKS.license}>{footer.license}</a>
     </nav>
@@ -42,6 +48,7 @@ const { footer } = Astro.props.t;
   nav a {
     display: inline-flex;
     align-items: center;
+    gap: 9px;
     min-height: 44px;
     font: 500 16px/1.2 var(--sans);
   }
