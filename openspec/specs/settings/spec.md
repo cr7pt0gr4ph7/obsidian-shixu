@@ -341,7 +341,8 @@ page") and "Field names". "Field names" opens a page of its own (see
 "Settings pages"), the way Obsidian's "Excluded files" does. The
 entry SHALL show "Default" while every name is the default, and otherwise how many names are custom.
 On the page the user SHALL be able to set the names of the important, urgent, shelved,
-proposed, postponed, order, blocked-by, waiting, since, estimate, spent and link fields and the word for "yes" under "Task fields" (each description lists the English and Chinese defaults),
+proposed, postponed, order, blocked-by, waiting, since, estimate, spent, link and source fields, of the fields for the
+created date, start date, date, deadline, time, repeat rule, completion date and failure date, and the word for "yes" under "Task fields" (each description lists the defaults),
 the names of the goal field, the goal properties and the state words under "Goals" (see "Goal field and
 property name settings"), and the names of the list icon, list color, list goal, list default date and
 list default tags frontmatter properties under "List properties" (see "List property names" and "List
@@ -374,7 +375,7 @@ frontmatter" is on.
 
 #### Scenario: Field inputs
 - **WHEN** the user opens "Field names"
-- **THEN** there are inputs for the important, urgent, shelved, proposed time, postponed days, order, blocked-by, waiting, since, estimate, spent and link fields and the value for yes, each describing its English and Chinese default, e.g. "Default: important (English), 重要 (Chinese)."
+- **THEN** "Task fields" has inputs for the created, start date, date, deadline, time, repeat, important, urgent, shelved, proposed time, postponed days, order, blocked-by, waiting, since, estimate, spent, link, source, completed and failed fields and the value for yes, each describing its English and Chinese default, e.g. "Default: important (English), 重要 (Chinese)."
 
 #### Scenario: Rename a field
 - **WHEN** the user sets the important field name to `prio` and leaves the input
@@ -394,6 +395,38 @@ frontmatter" is on.
 #### Scenario: Rename the spent field
 - **WHEN** the user sets the spent field name to `used` and leaves the input
 - **THEN** spent time is written as `[used::25m]` the next time a task's list is saved
+
+### Requirement: Emoji choice per field
+
+On the page "Field names", each field that has an emoji (see task-file-format "Emoji or field per
+attribute") SHALL show that emoji and a toggle beside its name input, the goal field under "Goals" too. With the
+toggle on, the field SHALL be written as its emoji, otherwise with its name. The date field SHALL show
+the selected date emoji. All toggles SHALL be on by default.
+
+"Task fields" SHALL start with "Use emoji shorthands", whose buttons "Enable for all" and "Disable for
+all" set all these toggles. Changing the choice SHALL NOT rewrite files; a list takes over the new form
+the next time it is saved. "Reset to defaults" SHALL NOT change the choice.
+
+#### Scenario: Toggles of the fields
+- **GIVEN** a new installation
+- **WHEN** the user opens "Field names"
+- **THEN** the created (`➕`), start date (`🛫`), date (`📅`), deadline (`🗓️`), time (`⏰`), repeat (`🔁`), important (`⏫`), urgent (`🔺`), shelved (`📑`), goal (`🎯`), blocked-by (`⛔`), link (`🔗`), source (`↪️`), completed (`✅`) and failed (`❌`) fields have a toggle with their emoji, which is on, and the other fields have none
+
+#### Scenario: Turn off one field
+- **GIVEN** a list file contains `- [ ] a 📅 2026-12-05 🗓️ 2026-12-09 ⏫`
+- **WHEN** the user turns off the toggle of the deadline field
+- **THEN** the file is unchanged until the list is saved again, and then contains `- [ ] a 📅 2026-12-05 [due::2026-12-09] ⏫`
+
+#### Scenario: Disable and enable for all
+- **WHEN** the user clicks "Disable for all"
+- **THEN** every toggle is off, the one of the goal field too
+- **WHEN** the user clicks "Enable for all"
+- **THEN** every toggle is on
+
+#### Scenario: Emoji of the date field
+- **GIVEN** "Date emoji" is "⏳ Scheduled date"
+- **WHEN** the user opens "Field names"
+- **THEN** the date field shows `⏳`
 
 ### Requirement: Validating field names
 
@@ -428,10 +461,10 @@ task-file-format "Configurable field names").
 ### Requirement: Markdown format settings
 
 After the links, the page SHALL have the group "Task lines" with the "Date emoji" ("📅 Date" or "⏳ Scheduled
-date"), "Emoji shorthands" (on by default), "Space after date emojis" and "Subtask indentation" ("Like Obsidian", "2 spaces",
+date"), "Space after date emojis" and "Subtask indentation" ("Like Obsidian", "2 spaces",
 "4 spaces" or "1 tab"; see task-file-format "Subtask indentation"). Changing these SHALL NOT rewrite files, which the
 description at the start of the group SHALL say once for all of them; changing the
-first three SHALL re-read the lists. The group SHALL end with "Add creation date to new tasks" (off by default; see
+first two SHALL re-read the lists. The group SHALL end with "Add creation date to new tasks" (off by default; see
 task-file-format "Created date").
 
 #### Scenario: Switch the date emoji
@@ -440,17 +473,12 @@ task-file-format "Created date").
 
 #### Scenario: Format settings offered
 - **WHEN** the user opens "Folders & files"
-- **THEN** "Task lines" offers "Date emoji" with "📅 Date" and "⏳ Scheduled date", "Emoji shorthands", "Space after date emojis" and "Subtask indentation" with "Like Obsidian", "2 spaces", "4 spaces" and "1 tab"
+- **THEN** "Task lines" offers "Date emoji" with "📅 Date" and "⏳ Scheduled date", "Space after date emojis" and "Subtask indentation" with "Like Obsidian", "2 spaces", "4 spaces" and "1 tab"
 
 #### Scenario: Creation date setting off by default
 - **GIVEN** a new installation
 - **WHEN** the user opens "Folders & files"
 - **THEN** "Task lines" ends with "Add creation date to new tasks", which is off
-
-#### Scenario: Emoji shorthands do not rewrite files
-- **GIVEN** "Emoji shorthands" is off and a list file contains `- [ ] a [important::yes]`
-- **WHEN** the user turns "Emoji shorthands" on
-- **THEN** the file is unchanged until the list is saved again
 
 #### Scenario: Indentation setting does not rewrite files
 - **GIVEN** a list file contains `- [ ] p` and `  - [ ] c`
@@ -755,7 +783,8 @@ language.
 If some field names are saved, missing names SHALL be taken from the built-in set whose word for
 "yes" equals the saved one, otherwise (custom word for "yes") from the names of the interface
 language. If a name filled in this way equals another field's saved name (case-insensitive), the
-other built-in set's name for that field SHALL be used instead.
+other built-in set's name for that field SHALL be used instead, or, for a date, time or repeat field, whose name is the
+same in both sets, its name with `task-` in front.
 
 #### Scenario: Settings saved before the order field
 - **GIVEN** the saved field names are `重要`, `紧急`, `顺延`, `是`
@@ -781,6 +810,11 @@ other built-in set's name for that field SHALL be used instead.
 - **GIVEN** Obsidian is in English and the saved field names are `order` for important, `rush` for urgent, `delay` for postponed and `y` for "yes"
 - **WHEN** the plugin starts
 - **THEN** the order field name `排序` is added, because `order` is already used
+
+#### Scenario: Date name already taken
+- **GIVEN** the saved field names were completed before the time field existed, and the spent field is named `time`
+- **WHEN** the plugin starts
+- **THEN** the spent field keeps `time` and the time field is named `task-time`
 
 #### Scenario: Settings saved before the proposed field
 - **GIVEN** the saved field names are `重要`, `紧急`, `搁置`, `顺延`, `排序` and `是`
@@ -906,7 +940,7 @@ frontmatter". Switching it SHALL NOT change a file unless the user confirms the 
 When the settings file (`data.json`) is changed outside the plugin while it runs, e.g. by a sync
 service or on another device, the plugin SHALL load the changed settings without a restart. The open
 view and the open settings tab or page SHALL show the new values. The task lists SHALL be read again when
-the task folder, the memo folder, the field names, emoji shorthands or the date emoji changed, and
+the task folder, the memo folder, the field names, the emoji choice of a field or the date emoji changed, and
 the interface texts SHALL switch when the language changed. A
 changed settings file that cannot be read, e.g. because it is empty or only partly written, SHALL
 leave the current settings in place, and the next save SHALL write these. Initial values picked for

@@ -7,8 +7,8 @@ import { ConfirmModal } from "@quiet-tasks/ui-obsidian/modals/confirm";
 import { DEFAULT_SETTINGS, isValidPropertyName, LIST_PROPERTY_KEYS, ListPropertyKey, isValidStateWord, FOCUS_RANGES, FocusNumberKey, CHINESE_FOCUS_LOG_FILE, LEGACY_DEFAULT_FOLDERS, MAX_DAILY_GOAL, toDailyGoal, toRestDays, ONE_TIME_DIALOGS, type DialogAnswers, TASK_GROUPS_PAGE } from ".";
 import { PLATFORM_CHOICES, type PlatformChoice } from "@quiet-tasks/ui-obsidian/platform";
 import { GOAL_PROPERTY_KEYS, GOAL_STATE_KEYS, GoalNames } from "@quiet-tasks/task-store/settings";
-import { DayEmoji, SubtaskIndent, DAY_EMOJIS, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "@quiet-tasks/task-parser/format/options";
-import { FieldNames, NAMED_FIELDS, isValidFieldName } from "@quiet-tasks/task-parser/fieldNames";
+import { DayEmoji, SubtaskIndent, DAY_EMOJIS, EMOJI_BLOCKED_BY, EMOJI_DEADLINE, EMOJI_GOAL, EMOJI_IMPORTANT, EMOJI_LINK, EMOJI_SHELVED, EMOJI_SOURCE, EMOJI_URGENT, getFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent, SUBTASK_INDENTS } from "@quiet-tasks/task-parser/format/options";
+import { allEmojis, EMOJI_FIELDS, type EmojiChoices, type EmojiField, FieldNames, NAMED_FIELDS, isValidFieldName } from "@quiet-tasks/task-parser/fieldNames";
 import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { GroupingRule, parseGroupMatch } from "@quiet-tasks/task-views/grouping";
 import { hiddenTagProblem, validHiddenTags, type HiddenTag } from "@quiet-tasks/task-views/hiddenTags";
@@ -61,6 +61,25 @@ import { humanDate } from "@quiet-tasks/task-views/dateLabels";
 import { moveItem } from "@quiet-tasks/utilities/collections";
 
 /** Locale keys of the choices of "Subtask indentation" */
+/** The emoji each field is written as; the date has the emoji of the setting "Date emoji" */
+const FIELD_EMOJIS: Record<Exclude<EmojiField, "scheduled">, string> = {
+  created: "➕",
+  start: "🛫",
+  due: EMOJI_DEADLINE,
+  time: "⏰",
+  repeat: "🔁",
+  important: EMOJI_IMPORTANT,
+  urgent: EMOJI_URGENT,
+  shelved: EMOJI_SHELVED,
+  goal: EMOJI_GOAL,
+  blockedBy: EMOJI_BLOCKED_BY,
+  source: EMOJI_SOURCE,
+  link: EMOJI_LINK,
+  completion: "✅",
+  cancelled: "❌",
+};
+const isEmojiField = (key: string): key is EmojiField => (EMOJI_FIELDS as readonly string[]).includes(key);
+
 const SUBTASK_INDENT_LABELS = {
   obsidian: "settings.subtaskIndentObsidian",
   "2-spaces": "settings.subtaskIndentTwoSpaces",
@@ -151,7 +170,6 @@ export class QxSettingTab extends PluginSettingTab {
 
   /** Control keys that do more than save the setting when they change; run after saving */
   private readonly controlEffects: Partial<Record<string, (value: unknown) => void | Promise<void>>> = {
-    emojiShorthands: (on) => this.plugin.store.applyFieldFormat({ emoji: on as boolean }),
     dayEmoji: (v) => this.plugin.store.applyDayEmoji(v as DayEmoji),
     storeListAppearanceInFrontmatter: () => this.plugin.store.trigger("update"),
     // The buttons under the toggle follow it; switching asks before changing any file
@@ -684,11 +702,6 @@ export class QxSettingTab extends PluginSettingTab {
             },
           },
           {
-            name: tr("settings.emojiShorthands"),
-            desc: trHtml("settings.emojiShorthandsDesc"),
-            control: { type: "toggle", key: "emojiShorthands" },
-          },
-          {
             name: tr("settings.insertSpaceAfterDateEmoji"),
             desc: trHtml("settings.insertSpaceAfterDateEmojiDesc"),
             control: { type: "toggle", key: "insertSpaceAfterDateEmoji" },
@@ -771,6 +784,12 @@ export class QxSettingTab extends PluginSettingTab {
   private fieldNamesPage(): SettingDefinitionPage {
     const defaults = DEFAULT_SETTINGS.fieldNames;
     const rows: { key: keyof FieldNames; name: string; desc: DocumentFragment }[] = [
+      { key: "created", name: tr("settings.fieldCreated"), desc: trHtml("settings.fieldCreatedDesc") },
+      { key: "start", name: tr("settings.fieldStart"), desc: trHtml("settings.fieldStartDesc") },
+      { key: "scheduled", name: tr("settings.fieldScheduled"), desc: trHtml("settings.fieldScheduledDesc") },
+      { key: "due", name: tr("settings.fieldDue"), desc: trHtml("settings.fieldDueDesc") },
+      { key: "time", name: tr("settings.fieldTime"), desc: trHtml("settings.fieldTimeDesc") },
+      { key: "repeat", name: tr("settings.fieldRepeat"), desc: trHtml("settings.fieldRepeatDesc") },
       { key: "important", name: tr("settings.fieldImportant"), desc: trHtml("settings.fieldImportantDesc") },
       { key: "urgent", name: tr("settings.fieldUrgent"), desc: trHtml("settings.fieldUrgentDesc") },
       { key: "shelved", name: tr("settings.fieldShelved"), desc: trHtml("settings.fieldShelvedDesc") },
@@ -784,6 +803,8 @@ export class QxSettingTab extends PluginSettingTab {
       { key: "spent", name: tr("settings.fieldSpent"), desc: trHtml("settings.fieldSpentDesc") },
       { key: "link", name: tr("settings.fieldLink"), desc: trHtml("settings.fieldLinkDesc") },
       { key: "source", name: tr("settings.fieldSource"), desc: trHtml("settings.fieldSourceDesc") },
+      { key: "completion", name: tr("settings.fieldCompletion"), desc: trHtml("settings.fieldCompletionDesc") },
+      { key: "cancelled", name: tr("settings.fieldCancelled"), desc: trHtml("settings.fieldCancelledDesc") },
       { key: "yes", name: tr("settings.fieldYes"), desc: trHtml("settings.fieldYesDesc") },
     ];
     const props: { key: ListPropertyKey; name: string; desc: DocumentFragment }[] = [
@@ -812,7 +833,7 @@ export class QxSettingTab extends PluginSettingTab {
     // Every name the reset restores ("goal" is both a task field and a list property)
     const defaultNames = [...rows.map((r) => defaults[r.key]), defaults.goal, ...goalRows.map((r) => DEFAULT_SETTINGS.goalNames[r.key]), ...props.map((p) => DEFAULT_SETTINGS[p.key])];
     const defaultList = [...new Set(defaultNames)].join(tr("common.listSeparator"));
-    const defaultsDesc = (desc: DocumentFragment, en: string, zh: string) => html`${html.fragment(desc)} ${html.fragment(trHtml("settings.fieldDefaults", { en, zh }))}`;
+    const defaultsDesc = (desc: DocumentFragment, en: string, zh: string) => html`${html.fragment(desc)} ${html.fragment(en === zh ? trHtml("settings.fieldDefault", { name: en }) : trHtml("settings.fieldDefaults", { en, zh }))}`;
     return {
       type: "page",
       id: "field-names",
@@ -851,23 +872,21 @@ export class QxSettingTab extends PluginSettingTab {
           type: "group",
           heading: tr("settings.fieldNamesTask"),
           items: [
+            this.allEmojisDefinition(),
             ...rows.map(
               (row): SettingDefinition => ({
                 id: `field-${row.key}`,
                 name: row.name,
-                desc: html`${html.fragment(row.desc)} ${html.fragment(
-                  trHtml("settings.fieldDefaults", {
-                    en: resources.en.translation.defaults.fields[row.key],
-                    zh: resources.zh.translation.defaults.fields[row.key],
-                  })
-                )}`,
-                render: (setting) =>
-                  void setting.addText((text) => {
+                desc: defaultsDesc(row.desc, resources.en.translation.defaults.fields[row.key], resources.zh.translation.defaults.fields[row.key]),
+                render: (setting) => {
+                  setting.addText((text) => {
                     text.setPlaceholder(DEFAULT_SETTINGS.fieldNames[row.key]).setValue(this.plugin.settings.fieldNames[row.key]);
                     text.inputEl.addEventListener("change", () => {
                       void this.commitFieldName(row.key, text.inputEl);
                     });
-                  }),
+                  });
+                  if (isEmojiField(row.key)) this.addEmojiToggle(setting, row.key);
+                },
               })
             ),
           ],
@@ -880,11 +899,13 @@ export class QxSettingTab extends PluginSettingTab {
               id: "field-goal",
               name: tr("settings.fieldGoal"),
               desc: defaultsDesc(trHtml("settings.fieldGoalDesc"), resources.en.translation.defaults.fields.goal, resources.zh.translation.defaults.fields.goal),
-              render: (setting) =>
-                void setting.addText((text) => {
+              render: (setting) => {
+                setting.addText((text) => {
                   text.setPlaceholder(DEFAULT_SETTINGS.fieldNames.goal).setValue(getFieldNames().goal);
                   text.inputEl.addEventListener("change", () => void this.commitFieldName("goal", text.inputEl));
-                }),
+                });
+                this.addEmojiToggle(setting, "goal");
+              },
             },
             ...goalRows.map(
               (row): SettingDefinition => ({
@@ -923,6 +944,48 @@ export class QxSettingTab extends PluginSettingTab {
         },
       ],
     };
+  }
+
+  /** "Use emoji shorthands" above the task fields: buttons that switch the toggles of all fields, goals included, on or off */
+  // @tg: implements:: [[openspec:settings#Emoji choice per field]]
+  // @tg: implements:: [[decisions#Emoji or field is chosen per field]]
+  private allEmojisDefinition(): SettingDefinition {
+    return {
+      id: "all-emojis",
+      name: tr("settings.emojiShorthands"),
+      desc: trHtml("settings.emojiShorthandsDesc"),
+      render: (setting) => {
+        for (const on of [true, false]) {
+          setting.addButton((b) =>
+            b.setButtonText(tr(on ? "settings.emojiShorthandsEnableAll" : "settings.emojiShorthandsDisableAll")).onClick(async () => {
+              await this.setEmojiChoices(allEmojis(on));
+              this.refresh();
+            })
+          );
+        }
+      },
+    };
+  }
+
+  /** The toggle of a field after its name, with the emoji it writes */
+  // @tg: implements:: [[openspec:settings#Emoji choice per field]]
+  private addEmojiToggle(setting: Setting, key: EmojiField) {
+    const emoji = key === "scheduled" ? this.plugin.settings.dayEmoji : FIELD_EMOJIS[key];
+    const label = tr("settings.emojiShorthandToggle", { emoji });
+    setting.controlEl.createSpan({ cls: "qx-field-emoji", text: emoji, attr: { "aria-hidden": "true" } });
+    setting.addToggle((toggle) => {
+      toggle
+        .setTooltip(label)
+        .setValue(this.plugin.settings.emojiFields[key])
+        .onChange((on) => this.setEmojiChoices({ ...this.plugin.settings.emojiFields, [key]: on }));
+      toggle.toggleEl.setAttr("aria-label", label);
+    });
+  }
+
+  private async setEmojiChoices(next: EmojiChoices) {
+    this.plugin.settings.emojiFields = next;
+    await this.plugin.saveSettings();
+    await this.plugin.store.applyFieldFormat({ emoji: next });
   }
 
   /**

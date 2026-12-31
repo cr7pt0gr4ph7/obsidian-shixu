@@ -70,7 +70,7 @@ groups:
       - input: "- [ ] a 🗓️ 2026-12-01 🗓️ 2026-12-02"
         expect: { title: a 🗓️ 2026-12-02, deadline: 2026-12-01 }
 
-  # @tg: verifies:: [[openspec:task-file-format#Emoji shorthands for priority]]
+  # @tg: verifies:: [[openspec:task-file-format#Emoji or field per attribute]]
   - name: Flags
     cases:
       - input: ["- [ ] a ⏫", "- [ ] ⏫ a", "- [ ] a⏫", "- [ ] a ⏫\uFE0F"]

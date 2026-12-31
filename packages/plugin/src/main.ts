@@ -24,6 +24,7 @@ import {
   resolveInitialSettings,
   toDailyGoal,
   toDialogAnswers,
+  toEmojiChoices,
   toPlatformChoice,
   toRestDays,
   toWeekday,
@@ -41,7 +42,7 @@ import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, toDateChips } f
 import { toDurationTags, toManualOrder, validSkips } from "@quiet-tasks/task-views/whatNow";
 import { TaskStore } from "./store";
 import { isInFolder, isRootFolder } from "@quiet-tasks/task-store/lists/folders";
-import { DAY_EMOJIS, setDayEmoji, setEmojiShorthands, setInsertSpaceAfterDateEmoji, setFieldNames, setEditorUsesTabs, setSubtaskIndent, SUBTASK_INDENTS } from "@quiet-tasks/task-parser/format/options";
+import { DAY_EMOJIS, setDayEmoji, setEmojiFields, setInsertSpaceAfterDateEmoji, setFieldNames, setEditorUsesTabs, setSubtaskIndent, SUBTASK_INDENTS } from "@quiet-tasks/task-parser/format/options";
 import { readUseTab } from "./editorIndent";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import { QxSettingTab } from "./settings/view";
@@ -686,7 +687,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     settings.goalNeglectDays = validNeglectDays(loaded.goalNeglectDays);
     settings.deadlineWarnDays = validDeadlineWarnDays(loaded.deadlineWarnDays);
     settings.showDeadlineOnly = loaded.showDeadlineOnly === true;
-    settings.emojiShorthands = loaded.emojiShorthands !== false;
+    settings.emojiFields = toEmojiChoices(loaded.emojiFields);
     settings.sidebarHidden = loaded.sidebarHidden === true;
     settings.groupTasks = toTaskGrouping(loaded.groupTasks);
     settings.groupingRules = Array.isArray(loaded.groupingRules)
@@ -745,7 +746,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     this.settings = settings;
     setFieldNames(settings.fieldNames);
     setTaskStatuses(settings.taskStatuses);
-    setEmojiShorthands(settings.emojiShorthands);
+    setEmojiFields(settings.emojiFields);
     setInsertSpaceAfterDateEmoji(settings.insertSpaceAfterDateEmoji);
     setDayEmoji(settings.dayEmoji);
     setSubtaskIndent(settings.subtaskIndent);
@@ -779,7 +780,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       changed("goalNames") ||
       changed("fieldNames") ||
       changed("taskStatuses") ||
-      changed("emojiShorthands") ||
+      changed("emojiFields") ||
       changed("dayEmoji");
     // Before the first load of the lists nothing has been read with the old settings yet
     if (reread && this.firstLoad !== null) {

@@ -25,8 +25,41 @@ export interface FieldNames {
   link: string;
   /** The note a task was captured from (`[source::[[Meeting notes#Agenda]]]`) */
   source: string;
+  /** The day a task was created, `➕` (`[created::2026-12-01]`) */
+  created: string;
+  /** The start date, `🛫` (`[start::2026-12-08]`) */
+  start: string;
+  /** The date a task is planned for, `📅` or `⏳` (`[scheduled::2026-12-10]`) */
+  scheduled: string;
+  /** The deadline, `🗓️` (`[due::2026-12-11]`) */
+  due: string;
+  /** The time of day, `⏰` (`[time::14:00]`) */
+  time: string;
+  /** The repeat rule, `🔁` (`[repeat::every week]`) */
+  repeat: string;
+  /** The day a task was completed, `✅` (`[completion::2026-12-10]`) */
+  completion: string;
+  /** The day a task was marked as failed, `❌` (`[cancelled::2026-12-10]`) */
+  cancelled: string;
   yes: string;
 }
+
+/**
+ * Default names of the fields for dates, time and repeat rule, the same in every language: those Dataview gives the
+ * emojis (`created`, `start`, `scheduled`, `due`, `completion`) and the Tasks plugin its Dataview format (`repeat`,
+ * `cancelled`); `time` is our own
+ */
+// @tg: implements:: [[decisions#Date fields are named as in Dataview]]
+const DATE_FIELD_NAMES = {
+  created: "created",
+  start: "start",
+  scheduled: "scheduled",
+  due: "due",
+  time: "time",
+  repeat: "repeat",
+  completion: "completion",
+  cancelled: "cancelled",
+};
 
 /** Chinese field names hard-coded by older versions */
 export const LEGACY_FIELD_NAMES: FieldNames = {
@@ -44,6 +77,7 @@ export const LEGACY_FIELD_NAMES: FieldNames = {
   spent: "耗时",
   link: "链接",
   source: "来源",
+  ...DATE_FIELD_NAMES,
   yes: "是",
 };
 /** Built-in English field names */
@@ -64,10 +98,18 @@ export const ENGLISH_FIELD_NAMES: FieldNames = {
   spent: "spent",
   link: "link",
   source: "source",
+  ...DATE_FIELD_NAMES,
   yes: "yes",
 };
 /** Fields that name task attributes (excluding the "yes" form); names must not duplicate each other */
-export const NAMED_FIELDS = ["important", "urgent", "shelved", "proposed", "postponed", "order", "goal", "blockedBy", "waiting", "since", "estimate", "spent", "link", "source"] as const;
+export const NAMED_FIELDS = ["important", "urgent", "shelved", "proposed", "postponed", "order", "goal", "blockedBy", "waiting", "since", "estimate", "spent", "link", "source", "created", "start", "scheduled", "due", "time", "repeat", "completion", "cancelled"] as const;
+/** Fields that can also be written as an emoji, in the order of a task line */
+export const EMOJI_FIELDS = ["created", "start", "scheduled", "due", "time", "repeat", "important", "urgent", "shelved", "goal", "blockedBy", "source", "link", "completion", "cancelled"] as const satisfies readonly (typeof NAMED_FIELDS)[number][];
+export type EmojiField = (typeof EMOJI_FIELDS)[number];
+/** Per field, whether it is written as its emoji instead of `[name::value]` */
+export type EmojiChoices = Record<EmojiField, boolean>;
+/** The same choice for every field with an emoji */
+export const allEmojis = (on: boolean) => Object.fromEntries(EMOJI_FIELDS.map((k) => [k, on])) as EmojiChoices;
 /** Built-in Chinese and English field names: always recognized when parsing regardless of the current setting, so existing markers aren't lost after renaming or switching language */
 export const BUILTIN_FIELD_NAMES: FieldNames[] = [LEGACY_FIELD_NAMES, ENGLISH_FIELD_NAMES];
 

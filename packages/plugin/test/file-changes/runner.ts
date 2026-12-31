@@ -2,10 +2,11 @@
 // vault, loads them into a real TaskStore, performs the fixture's changes through the store's public methods, and
 // returns the files as the store wrote them. The format is described in test/file-changes/README.md.
 import { parse as parseYaml } from "yaml";
+import { FIELDS } from "../emojiFields";
 import { type AddTaskDefaults } from "@quiet-tasks/task-store/store";
 import { TaskStore } from "#obsidian-plugin/store";
 import { parseClipboardTasks } from "@quiet-tasks/task-parser/format/clipboard";
-import { setDayEmoji, setSubtaskIndent, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji } from "@quiet-tasks/task-parser/format/options";
+import { setDayEmoji, setSubtaskIndent, setEmojiFields, setFieldNames, setInsertSpaceAfterDateEmoji } from "@quiet-tasks/task-parser/format/options";
 import { parseTaskSection, splitListFile } from "@quiet-tasks/task-parser/format/listFile";
 import { TaskNode } from "@quiet-tasks/task-parser/model";
 import { walkTasks } from "@quiet-tasks/task-parser/tree";
@@ -237,12 +238,12 @@ export async function runFixture(fx: Fixture): Promise<FixtureRun> {
     fieldNames: { ...ENGLISH_FIELD_NAMES },
     setCreatedDate: false,
     subtaskIndent: "2-spaces",
-    emojiShorthands: false,
     ...fx.settings,
+    emojiFields: { ...FIELDS, ...fx.settings?.emojiFields },
   };
   // The Markdown format is module state, set from the settings as the plugin does when it loads
   setFieldNames(settings.fieldNames);
-  setEmojiShorthands(settings.emojiShorthands);
+  setEmojiFields(settings.emojiFields);
   setInsertSpaceAfterDateEmoji(settings.insertSpaceAfterDateEmoji);
   setDayEmoji(settings.dayEmoji);
   setSubtaskIndent(settings.subtaskIndent);

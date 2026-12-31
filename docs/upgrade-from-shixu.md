@@ -21,6 +21,9 @@ On its first start, Quiet Tasks copies these from `.obsidian/plugins/shixu/`:
 
 Your lists stay in their folders. Nothing in them changes.
 
+If **Emoji shorthands** was off in Shixu, important, urgent, shelved, goals, blockers and links are still written with
+their names. You now choose this for each field under **Settings → Folders & files → Field names**.
+
 ## What you change by hand
 
 | What | Before | Now |

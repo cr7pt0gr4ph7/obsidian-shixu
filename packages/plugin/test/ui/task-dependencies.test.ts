@@ -2,6 +2,7 @@
 // UI tests for openspec/specs/task-dependencies/spec.md, and for the scenarios about blocked and actionable tasks that
 // the change "blocked-and-waiting-tasks" added to task-operations, list-boards, matrix-board, sidebar and task-rows
 import { describe, expect, it } from "vitest";
+import { EMOJIS } from "../emojiFields";
 import type { Harness } from "./harness";
 import { setup, text } from "./harness";
 import { boot, line, openDrawer, roundTrip, suggestions, task } from "./helpers";
@@ -76,7 +77,7 @@ describe("task dependencies", () => {
 
     // @tg: verifies:: [[openspec:task-dependencies#Writing blocked-by links#Written as emojis]]
     it("writes one ⛔ per blocker with emoji shorthands on", async () => {
-      const lines = await roundTrip("- [ ] b [blockedBy::[[Work#^inv1]], [[Home#^key]]] 📅 2026-12-07", { settings: { emojiShorthands: true } });
+      const lines = await roundTrip("- [ ] b [blockedBy::[[Work#^inv1]], [[Home#^key]]] 📅 2026-12-07", { settings: { emojiFields: EMOJIS } });
       expect(lines).toEqual(["- [ ] b 📅 2026-12-07 ⛔[[Work#^inv1]] ⛔[[Home#^key]]"]);
     });
 

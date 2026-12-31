@@ -104,7 +104,6 @@
   "listBoardGroupingField": "board-group-by",
   "storeListAppearanceInFrontmatter": false,
   "listFiguresInFrontmatter": false,
-  "emojiShorthands": true,
   "setCreatedDate": false,
   "insertSpaceAfterDateEmoji": true,
   "quickAddLanguages": [

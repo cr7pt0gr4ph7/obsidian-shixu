@@ -1,6 +1,7 @@
 // UI test harness: boots the real plugin (src/main.ts) against a fake Obsidian app in jsdom, opens the Quiet Tasks view
 // and drives it with DOM events. Time is faked (default: Saturday 2026-12-05 10:00 local time).
 import { vi } from "vitest";
+import { FIELDS } from "../emojiFields";
 import { MarkdownView, Menu, MenuItem, Modal, Notice, TFile, requestUrlMock, resetKeymap, type FakeEditor, type Scope } from "obsidian";
 import QxPlugin from "#obsidian-plugin/main";
 import { setLang } from "@quiet-tasks/i18n";
@@ -66,7 +67,7 @@ export const BASE_SETTINGS: Partial<QxSettings> = {
   // The expected list files indent subtasks by two spaces, the default before this setting existed
   subtaskIndent: "2-spaces",
   // The expected list files write fields such as `[important::yes]`, the default before emoji shorthands were on by default
-  emojiShorthands: false,
+  emojiFields: FIELDS,
   focusLogFile: "Projects/Focus log.md",
   incomingTaskList: "Inbox",
 };

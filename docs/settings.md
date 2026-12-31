@@ -27,10 +27,9 @@ Open **Settings → Quiet Tasks** in Obsidian. The first page has the general se
 | Setting | What it does |
 | --- | --- |
 | **Date emoji** | `📅` or `⏳` for the day a task is planned for. Choose `⏳` if you also use the Tasks plugin. |
-| **Emoji shorthands** | Writes `⏫` instead of `[important::yes]`, and the same for the other fields. |
 | **Subtask indentation** | Like Obsidian, a tab, 2 spaces or 4 spaces. |
 | **Task statuses** | The boxes of task lines, such as `[/]` for in progress. You can add your own. |
-| **Field names** | The names of fields and properties in your files. |
+| **Field names** | The names of fields and properties in your files, and for each field whether it is written as its emoji (`⏫`) or with its name (`[important::yes]`). **Use emoji shorthands** switches all fields at once. |
 | **Store list appearance in frontmatter** | Keeps the icon, color and layout of a list in its file. |
 | **Write list figures to frontmatter** | Adds open and completed tasks, progress and the next date for Bases and Dataview. |
 

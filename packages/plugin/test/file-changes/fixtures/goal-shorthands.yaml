@@ -2,7 +2,7 @@
 # @tg: verifies:: [[openspec:task-file-format#Goal emoji shorthand#Mixed forms]]
 description: With emoji shorthands on, goal fields and shorthands are written as shorthands, in their order
 settings:
-  emojiShorthands: true
+  emojiFields: { goal: true, important: true }
 changes:
   - type: complete
     text: "- [ ] filler"

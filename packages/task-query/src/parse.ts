@@ -65,6 +65,10 @@ function useFieldNames() {
   for (const key of ["important", "urgent", "shelved", "postponed", "estimate", "goal", "waiting"] as const) {
     for (const n of recognizedFieldNames(key)) m.set(n.toLowerCase(), key);
   }
+  // The same for the date fields, whose names in a query differ from those in a task line
+  for (const [key, f] of [["created", "created"], ["start", "start"], ["scheduled", "date"], ["due", "deadline"], ["completion", "completed"]] as const) {
+    for (const n of recognizedFieldNames(key)) m.set(n.toLowerCase(), f);
+  }
   // A name configured for the order field is no query field
   m.delete(fieldNames.order.toLowerCase());
   bracketFields = m;

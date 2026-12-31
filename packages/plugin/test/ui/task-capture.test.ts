@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/task-capture/spec.md: "Add to Quiet Tasks" and "Add task about this note"
 import { Platform } from "obsidian";
+import { EMOJIS } from "../emojiFields";
 import { describe, expect, it } from "vitest";
 import type { Harness, SetupOptions } from "./harness";
 import { setup, text } from "./harness";
@@ -94,7 +95,7 @@ describe("task capture", () => {
 
     // @tg: verifies:: [[openspec:task-capture#Text taken from the note#Checked line]]
     it("presets Create as done for a checked line and completes on its date with Enter", async () => {
-      const h = await boot({ settings: { emojiShorthands: true } });
+      const h = await boot({ settings: { emojiFields: EMOJIS } });
       await h.openNote("Bank.md", "- [x] Called the bank ✅ 2026-12-21\n", { cursor: 0 });
       await h.runCommand("Add to Quiet Tasks");
       expect(title(h).value).toBe("Called the bank");
@@ -216,7 +217,7 @@ describe("task capture", () => {
   describe("source link", () => {
     // @tg: verifies:: [[openspec:task-capture#Source link#Nearest heading]]
     it("links to the nearest heading above and leaves the note unchanged", async () => {
-      const h = await boot({ settings: { emojiShorthands: true } });
+      const h = await boot({ settings: { emojiFields: EMOJIS } });
       const content = "# Meeting\n\n## Agenda\n\nSend the slides\n\n## Other\n";
       const { editor } = await h.openNote("Meeting notes.md", content, { cursor: "Send the slides" });
       await addToQuietTasks(h);
@@ -265,7 +266,7 @@ describe("task capture", () => {
   describe("replace selection with link", () => {
     // @tg: verifies:: [[openspec:task-capture#Replace selection with link#Replace a sentence]]
     it("gives the task a block id and replaces the selection with a link to it", async () => {
-      const h = await boot({ files: { Work: "" }, settings: { replaceSelectionWithLink: true, emojiShorthands: true } });
+      const h = await boot({ files: { Work: "" }, settings: { replaceSelectionWithLink: true, emojiFields: EMOJIS } });
       const { editor } = await h.openNote("Meeting notes.md", "Todo: Send the slides today\n", { select: "Send the slides" });
       await h.runCommand("Add to Quiet Tasks");
       expect(replaceBox(h)!.checked).toBe(true);
