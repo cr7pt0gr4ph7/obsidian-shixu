@@ -21,6 +21,8 @@ out all others. A host that says nothing, such as Obsidian, SHALL get every feat
 - **Calendars**: calendar feeds and their events
 - **Status bar**: today's progress and the focus timer in the status bar
 - **Sidebars**: the Today panel
+- **Files of the vault**: the page "Folders & files", the paths of special files, "Update list figures" and the backups of the settings
+- **Notifications**: the system notification when a focus session or break ends
 
 #### Scenario: Nothing said
 - **WHEN** the plugin loads in a host that said nothing
@@ -63,6 +65,17 @@ description that names a missing feature SHALL be worded without it.
 #### Scenario: Events button
 - **GIVEN** a host without calendars and settings with a calendar feed
 - **THEN** "My week" has no events button
+
+#### Scenario: Files out of reach
+- **GIVEN** a host that supports everything but the files of the vault
+- **WHEN** the user opens the settings
+- **THEN** "Task statuses" is a page of its own in place of "Folders & files", and "History" in place of "History & backups" only sets how long deleted tasks and the activity log are kept
+- **AND** saving the settings makes no backup
+
+#### Scenario: Notifications
+- **GIVEN** a host that supports everything but notifications
+- **WHEN** a focus session starts
+- **THEN** no permission for notifications is asked for, and the settings have no "System notification"
 
 ### Requirement: Links without opening notes
 

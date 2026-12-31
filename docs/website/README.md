@@ -3,12 +3,13 @@
 The source of [quiet-tasks.md](https://quiet-tasks.md), built with [Astro](https://astro.build) as plain HTML: the landing page, and
 the docs, which are made from the Markdown files in [`docs/`](..). Small scripts run on them: on the landing page the box "Type it the
 way you would say it", which uses the plugin's own parser from `packages/task-parser`, and the tasks next to their file, which can be
-checked off; in the docs the search, which needs no server.
+checked off; in the docs the search, which needs no server. The demo at `/demo/` is the plugin itself, see [Demo](#demo).
 
 ```bash
 pnpm install
 pnpm -C docs/website dev      # http://localhost:4321, updates as you edit
 pnpm -C docs/website build    # checks the types and writes docs/website/dist
+pnpm -C docs/website test     # opens the demo from docs/website/dist in Chrome or Chromium
 ```
 
 ## Where things are
@@ -25,6 +26,7 @@ pnpm -C docs/website build    # checks the types and writes docs/website/dist
 | How Markdown becomes a page | `src/docs/render.ts` |
 | A section of the landing page | its component in `src/components`; `LandingPage.astro` has the order |
 | A view of the app | see [Screens](#screens) |
+| The bar above the demo | `src/pages/demo/index.astro` |
 | The view in the preview picture for links | `src/assets/my-day.png` |
 
 **Another language:** add a file like `src/i18n/en.ts`, name it in `src/i18n/index.ts` and in `locales` of `astro.config.mjs`, and
@@ -71,9 +73,23 @@ there by hand. What you do edit:
 `src/components/Screen.astro` scales a view to the width it gets. For screen readers it is one picture with a description from
 `src/i18n/en.ts`.
 
+## Demo
+
+At `/demo/` visitors use the plugin itself on a copy of the example vault. The copy is in memory: a reload brings the original back,
+with its dates moved so that Wednesday, 30 December 2026 is today. Building the site also builds the demo, from
+`packages/plugin/dev/demo.ts`; `astro dev` does the same and builds it again after a change to the plugin.
+
+- **What it leaves out:** `demo.ts` names the host features it has. Without the rest there are no settings for files, backups, calendar
+  feeds and other apps, and no system notifications.
+- **Other servers:** a content security policy in the page keeps the demo from contacting any.
+- **Check:** `pnpm -C docs/website test` runs after a build, also in the Website workflow. With `BROWSER=firefox` or `BROWSER=webkit` it uses
+  that browser, if Playwright has it installed; the workflow does this for pull requests.
+
+A change to the plugin reaches the demo as soon as it is in `v2`, before it is in a release.
+
 ## Example vault
 
-`example-vault/` is the vault behind the screens. Its tasks and people are made up, and its dates are set around Wednesday,
+`example-vault/` is the vault behind the screens and the demo. Its tasks and people are made up, and its dates are set around Wednesday,
 30 December 2026, 15:10, so on another day most tasks are overdue. To open it, build the plugin, copy `main.js`, `manifest.json`
 and `styles.css` from `packages/plugin` into `example-vault/.obsidian/plugins/quiet-tasks/`, and open the folder in Obsidian.
 Obsidian and the plugin write to the vault while it is open: discard changes you don't want to keep.
@@ -81,7 +97,7 @@ Obsidian and the plugin write to the vault while it is open: discard changes you
 ## Publishing
 
 The [Website workflow](../../.github/workflows/website.yml) builds the site for every pull request that touches it or the docs, and
-publishes it when the change reaches `v2`. This needs, once:
+publishes it when the change reaches `v2`. As the demo is made of the plugin, changes to the plugin and its packages count, too. This needs, once:
 
 1. In the repository's settings under **Pages**, set the source to **GitHub Actions** and the custom domain to `quiet-tasks.md`.
 2. At the domain's DNS provider, point `quiet-tasks.md` to GitHub Pages, as described in

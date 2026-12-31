@@ -577,6 +577,7 @@
     "externalAppsPageDesc": "在浏览器、邮件应用和其他程序中查看和添加事项。",
     "historyPage": "历史与备份",
     "historyPageDesc": "已删除事项和活动记录保留多久，以及设置文件的副本。",
+    "historyPageDescNoFiles": "已删除事项和活动记录保留多久。",
     "historySummary": {
       "deletedForever": "永久保留已删除事项",
       "deletedDays": "保留已删除事项 {{days}} 天",

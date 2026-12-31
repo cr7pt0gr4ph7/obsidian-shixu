@@ -26,6 +26,8 @@ const COMMANDS: Record<HostFeature, string[]> = {
   calendars: ["refresh-calendars"],
   statusBar: [],
   sidebars: ["open-today-panel"],
+  vaultFiles: ["update-list-figures"],
+  notifications: [],
 };
 
 /** Boot in a host with only these features, on a computer that could run the local server */
@@ -165,10 +167,39 @@ describe("host features", () => {
       const h = await bootWith([], { open: false });
       for (const name of [...PAGES, ...GROUPS, "Default list for incoming tasks", "Replace selection with link", "Show timer in status bar"]) expect(names(h)).not.toContain(name);
       expect(emptyOnes(h)).toEqual([]);
-      expect(descriptions(h).filter((d) => /obsidian:\/\/|status bar|Bases file|Links and notes|External apps/i.test(d))).toEqual([]);
+      expect(descriptions(h).filter((d) => /obsidian:\/\/|status bar|Bases file|Links and notes|External apps|copies of your settings/i.test(d))).toEqual([]);
+    });
+
+    it("words the buttons for list figures without the dashboard", async () => {
+      const h = await bootWith(["vaultFiles"], { open: false });
       // The buttons below "Write list figures to frontmatter"
       const page = openSettings(h, "Folders & files");
       expect([...page.querySelectorAll(".qx-list-figures-actions button")].map(text)).toEqual(["Update all lists", "Remove from all lists"]);
+    });
+
+    // @tg: verifies:: [[openspec:host-features#Nothing left of a missing feature#Files out of reach]]
+    it("keeps the statuses and how long the history is kept where the files are out of reach", async () => {
+      const h = await bootWith(without("vaultFiles"), { open: false });
+      for (const name of ["Folders & files", "Special files", "Markdown format", "Field names", "Focus log file", "Deleted tasks file", "Activity log file", "Backups"]) expect(names(h)).not.toContain(name);
+      expect(names(h)).toEqual(expect.arrayContaining(["Task statuses", "History", "Keep deleted tasks", "Keep activity log"]));
+      expect(openSettings(h, "Task statuses").querySelectorAll(".qx-status-row").length).toBeGreaterThan(0);
+      h.settings.weekStartsOn = "sunday";
+      await h.plugin.saveSettings();
+      expect(await h.app.vault.adapter.exists(`${h.app.vault.configDir}/plugins/${h.plugin.manifest.id}/data.json.backup1`)).toBe(false);
+    });
+
+    // @tg: verifies:: [[openspec:host-features#Nothing left of a missing feature#Notifications]]
+    it.each([true, false])("asks for notifications only where the host has them (%s)", async (on) => {
+      const requestPermission = vi.fn(() => Promise.resolve("denied"));
+      vi.stubGlobal("Notification", Object.assign(vi.fn(), { permission: "default", requestPermission }));
+      try {
+        const h = await bootWith(on ? HOST_FEATURES : without("notifications"), { files: { Home: "- [ ] a 📅 2026-12-21" } });
+        h.plugin.focus.start(h.store.list("Home")!.tasks[0].id);
+        expect(requestPermission).toHaveBeenCalledTimes(on ? 1 : 0);
+        expect(names(h).includes(tr("settings.focusNotification"))).toBe(on);
+      } finally {
+        vi.unstubAllGlobals();
+      }
     });
 
     it.each(HOST_FEATURES)("has no empty group when only %s is missing or only it is there", async (feature) => {

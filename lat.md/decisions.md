@@ -1572,7 +1572,7 @@ The website for `quiet-tasks.md` is an Astro project in `docs/website/`, a packa
 
 - motivated_by:: [[decisions#One pnpm workspace for all packages]] {weight: primary, note: "the site imports the plugin's parser"}
 
-As a package it runs the parser of the plugin in the page, from the same source and lockfile. A workflow of its own publishes it, so a change to the plugin alone doesn't deploy anything, and a site that doesn't build doesn't fail the plugin's build.
+As a package it runs the parser of the plugin in the page, from the same source and lockfile. A workflow of its own publishes it, also after a change to the plugin, which is part of the demo ([[decisions#Demo of the plugin on the website]]). A site that doesn't build doesn't fail the plugin's build.
 
 <option outcome="rejected">
 
@@ -2344,6 +2344,38 @@ Passing the function to every control, as a prop or in Svelte's context: attachm
 Shipping the icons with the package: the plugin uses the icons Obsidian has, so that they match the rest of its interface and those the user picks for lists.
 
 </option>
+
+## Demo of the plugin on the website
+
+At `quiet-tasks.md/demo/` visitors use the plugin itself on the example vault, in memory and without installing anything. Asked for by the user.
+
+- motivated_by:: [[decisions#One module in place of Obsidian for tests and web pages]] {weight: primary, note: "the plugin runs on an ordinary web page"}
+- motivated_by:: [[decisions#Host names the features it supports]] {note: "the demo leaves out files, backups and notifications"}
+- motivated_by:: [[decisions#Website as a package of the workspace]] {note: "the site and the plugin share one workspace"}
+
+The views on the landing page stay static, see [[decisions#Website screens rendered by the plugin]]: they only show the plugin, and shipping its code for that is still too much. The demo is for operating it, so its page alone loads the script, about 0.7 MB compressed.
+
+The site's build makes the demo each time, so it can't fall behind the plugin and no build output is committed. It shows the state of `v2`, which can be ahead of the latest release.
+
+The bar at the top has its own space instead of floating, so it covers none of the app's controls on a phone. Tasks, settings and the app's memory of its layout are all gone after a reload, as the bar says.
+
+<option outcome="rejected">
+
+The app in an iframe below the bar: it would not know the safe areas and the on-screen keyboard of a phone, which only the page itself gets to see.
+
+</option>
+
+<option outcome="rejected">
+
+Keeping the visitor's changes on the device: the dates of the example would age, and a real folder is the better place for tasks one wants to keep.
+
+</option>
+
+<consequence kind="bad">
+
+Every change to the plugin or its packages that reaches `v2` publishes the site, and a pull request with such a change also builds it.
+
+</consequence>
 
 ## Host names the features it supports
 
