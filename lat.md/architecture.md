@@ -355,6 +355,14 @@ The root `build` and `check` leave the site out: its scripts have other names th
 
 Realizes: [[decisions#Website as a package of the workspace]], [[decisions#Website screens rendered by the plugin]].
 
+### User guides
+
+The Markdown files in `docs/` describe the plugin for its users: a guide per topic, such as `docs/quick-add.md`, and reference pages, such as `docs/file-format.md`. They are read on GitHub and are the text of the docs pages on the website.
+
+So they are plain GitHub Markdown, without HTML and frontmatter: one title, then the introduction as the first paragraph, and relative links to other pages. Three forms have a meaning for the website: a quote that starts with bold text is a callout, `title="…"` after the language of a code block is its caption, and a paragraph that is only one bold link is a button. Names of settings, views and buttons are the English ones of `packages/i18n`.
+
+The pictures in `docs/images/` are the website's screens from `docs/website/src/screens/` (see [[architecture#Packages#Website]]), taken with a browser at twice their size. They show the example vault, and no command renews them.
+
 ### Interface packages
 
 The controls the views share are Svelte components and attachments in `packages/ui-controls/`. They know neither Obsidian nor the interface texts nor any other package.
