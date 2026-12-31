@@ -137,6 +137,8 @@ does not know SHALL be treated like an unset "Default view".
 The page "Planning, focus & motivation" SHALL have, after "Reminders", the group "Day planning": "Working hours" (one or
 more periods `HH:MM-HH:MM` separated by commas, default `09:00-12:30, 14:00-18:00`),
 "Default task length in minutes" (5 to 240, default 30) and "Break duration between tasks in minutes" (0 to 60, default 10).
+The description of "Default task length in minutes" SHALL say that it is planned for a task without an estimate or duration
+tag (see planning-boards "Timetable placement rule").
 A value SHALL be committed when its input is left. Working hours that are not periods of this form,
 or whose periods end before they start or overlap, and numbers outside their range, SHALL be
 rejected with a notice and the previous value restored; empty SHALL mean the default. Changing
@@ -158,6 +160,10 @@ these settings SHALL NOT change any list file.
 #### Scenario: Empty means default
 - **WHEN** the user clears "Working hours" and leaves the input
 - **THEN** the setting is `09:00-12:30, 14:00-18:00`
+
+#### Scenario: Description of the default length
+- **WHEN** the user looks at "Default task length in minutes"
+- **THEN** its description reads "Minutes planned for a task without an estimate or duration tag (5 to 240 minutes)."
 
 #### Scenario: Length out of range
 - **GIVEN** "Default task length in minutes" is 30

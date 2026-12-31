@@ -4653,13 +4653,35 @@ Packing the day as full as possible (best fit): a tighter day, but the user cann
 
 </option>
 
-<consequence kind="bad">
-
-Without lengths per task every block, and every fixed task's busy time, has the default length: a two-hour meeting blocks only 30 minutes until task lengths exist. The user moves blocks in the preview.
-
-</consequence>
+How long a block is, and how long a fixed task is busy, follows [[decisions#Timetable lengths from the estimate]].
 
 - motivated_by:: [[constraints#Touch devices and small screens]] {weight: secondary, note: "every move must also be a menu item, so the rule has to be predictable"}
+
+## Timetable lengths from the estimate
+
+"Fit my day" plans a task with the length "What now?" gives it: its remaining estimate, else its shortest duration tag. Only a task with neither gets the "Default task length in minutes".
+
+Both features ask how much time a task still needs, so [[packages/task-views/src/whatNow.ts#taskLength]] answers for both. An estimate that is used up counts as 5 minutes there and here: the task is still open, and the preview shows it.
+
+A fixed task is busy for its whole estimate ([[packages/task-views/src/whatNow.ts#plannedLength]]), counted from its own time. Time tracked during a two-hour meeting would otherwise shorten the meeting, and "Re-fit from now" would plan work into it.
+
+A task longer than every working period is listed under "Did not fit", as whole tasks only are placed. Moving a block keeps its length.
+
+<option id="default-when-used-up" outcome="rejected">
+
+The default length for a task whose estimate is used up: a guess that can be longer than the whole estimate was, and another rule than in "What now?".
+
+</option>
+
+<option id="split-long-tasks" outcome="rejected">
+
+Splitting a long task over several periods: a task has one time in its line, so the parts could not be saved.
+
+</option>
+
+- motivated_by:: [[decisions#Length from the estimate, then from duration tags]] {weight: primary}
+- motivated_by:: [[decisions#First fit for the timetable]]
+- motivated_by:: [[data-model#Time fields]]
 
 ## Blocked and waiting tasks are not planned
 

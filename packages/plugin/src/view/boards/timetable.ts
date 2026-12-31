@@ -3,6 +3,7 @@
 import { Menu, Notice } from "obsidian";
 import { addDays, fmtDate, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
 import { humanDate } from "@quiet-tasks/task-views/dateLabels";
+import { plannedLength, taskLength, validDurationTags } from "@quiet-tasks/task-views/whatNow";
 import { tr } from "@quiet-tasks/i18n";
 import { fmtClock, placeTasks, planningOptions, parseClock, type BlockMove } from "#obsidian-plugin/features/planning/planning";
 import type { TaskHit } from "@quiet-tasks/task-parser/model";
@@ -80,14 +81,19 @@ export function openTimetable(ctx: QxViewContext): boolean {
 
 /**
  * The proposal of the open preview for the shown day, or null: computed from the current task lists, so a change to a
- * list file places the blocks again, keeping what the user moved or removed
+ * list file places the blocks again, keeping what the user moved or removed. A block is as long as its task still needs,
+ * a fixed task is busy for its whole planned length; the default length is for tasks that have neither estimate nor
+ * duration tag.
  */
+// @tg: implements:: [[openspec:planning-boards#Timetable placement rule]]
 // @tg: implements:: [[openspec:planning-boards#Timetable preview]]
 export function computeTimetable(ctx: QxViewContext): TimetableProposal | null {
   const tt = ctx.timetable;
   const { date, isToday } = scheduleDay(ctx);
   if (!tt || tt.date !== date) return null;
-  const opts = planningOptions(ctx.store.getSettings());
+  const settings = ctx.store.getSettings();
+  const opts = planningOptions(settings);
+  const tags = validDurationTags(settings.durationTags);
   const candidates = fitCandidates(ctx, date, isToday);
   const planned = new Set(candidates.map((r) => r.task.id));
   // A blocked or waiting task's proposed time is no busy time, and "Apply" removes it like a removed block
@@ -95,13 +101,15 @@ export function computeTimetable(ctx: QxViewContext): TimetableProposal | null {
   // Fixed tasks: every other open task of the day with a time, whether or not a filter hides it
   const busy = rowsForDay(ctx, date, isToday)
     .filter((r) => isOpenStatus(r.task.status) && r.task.time && !planned.has(r.task.id))
-    .map((r) => parseClock(r.task.time!))
-    .filter((m): m is number => m !== null)
-    .map((start) => ({ start, end: start + opts.length }));
+    .flatMap(({ task }) => {
+      const start = parseClock(task.time!);
+      return start === null ? [] : [{ start, end: start + (plannedLength(task, tags) ?? opts.length) }];
+    });
   const removed = new Set(tt.removed);
   const items = candidates.filter((r) => !removed.has(r.task.id));
+  const lengths = new Map(items.map((r) => [r.task.id, taskLength(r.task, tags) ?? opts.length]));
   const { starts, notFit } = placeTasks({
-    items: items.map((r) => ({ id: r.task.id, length: opts.length, move: tt.moves[r.task.id] })),
+    items: items.map((r) => ({ id: r.task.id, length: lengths.get(r.task.id)!, move: tt.moves[r.task.id] })),
     busy,
     working: opts.working,
     breakMinutes: opts.breakMinutes,
@@ -110,7 +118,7 @@ export function computeTimetable(ctx: QxViewContext): TimetableProposal | null {
   const byId = new Map(items.map((r) => [r.task.id, r]));
   const blocks = items
     .filter((r) => starts.has(r.task.id))
-    .map((r) => ({ ...r, start: starts.get(r.task.id)!, end: starts.get(r.task.id)! + opts.length }))
+    .map((r) => ({ ...r, start: starts.get(r.task.id)!, end: starts.get(r.task.id)! + lengths.get(r.task.id)! }))
     .sort((a, b) => a.start - b.start);
   return { blocks, notFit: notFit.map((id) => byId.get(id)!), planned };
 }

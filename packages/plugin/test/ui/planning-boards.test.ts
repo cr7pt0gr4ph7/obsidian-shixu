@@ -2569,6 +2569,35 @@ describe("fit my day", () => {
       expect(rowTitles(tlRow(h, "15:00"))).toEqual(["b"]);
     });
 
+    // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#Length from the estimate]]
+    it("plans a task with its estimate, then its duration tag, then the default length", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21 [estimate::1h30m]\n- [ ] b #15min 📅 2026-12-21\n- [ ] c 📅 2026-12-21");
+      await h.click(fitBtn(h));
+      expect(blocks(h).map((b) => b.replace(/ ?#15min/, ""))).toEqual(["09:00–10:30 a", "10:40–10:55 b", "11:05–11:35 c"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#Time already spent]]
+    it("plans what remains of an estimate, at least 5 minutes", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21 [estimate::2h] [spent::1h15m]\n- [ ] b 📅 2026-12-21 [estimate::1h] [spent::1h30m]");
+      await h.click(fitBtn(h));
+      expect(blocks(h)).toEqual(["09:00–09:45 a", "09:55–10:00 b"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#Longer than every working period]]
+    it("lists a task longer than every working period under Did not fit", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21 [estimate::5h]\n- [ ] b 📅 2026-12-21");
+      await h.click(fitBtn(h));
+      expect(blocks(h)).toEqual(["09:00–09:30 b"]);
+      expect(notFit(h)).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#Fixed task with an estimate]]
+    it("keeps a fixed task busy for its whole estimate, whatever was spent", async () => {
+      const h = await schedule("- [ ] Workshop 📅 2026-12-21 ⏰ 09:00 [estimate::2h] [spent::30m]\n- [ ] a 📅 2026-12-21");
+      await h.click(fitBtn(h));
+      expect(blocks(h)).toEqual(["11:10–11:40 a"]);
+    });
+
     // @tg: verifies:: [[openspec:settings#Day planning settings#Change the working hours]]
     it("uses the saved working hours, task length and break", async () => {
       const h = await schedule("- [ ] a 📅 2026-12-21\n- [ ] b 📅 2026-12-21", { now: `${DAY}T07:00`, settings: { workingHours: "08:00-16:00", defaultTaskMinutes: 45, breakMinutes: 0 } });
@@ -2726,6 +2755,15 @@ describe("fit my day", () => {
       await h.click(block(h, "a").querySelector(".qx-tl-block-menu")!);
       await h.chooseMenu("Morning");
       expect(blocks(h)).toEqual(["09:00–09:30 a"]);
+    });
+
+    // @tg: verifies:: [[openspec:planning-boards#Adjusting the timetable preview#Moved block keeps its length]]
+    it("keeps the length of a block that is moved", async () => {
+      const h = await schedule("- [ ] a 📅 2026-12-21 [estimate::1h30m]");
+      await h.click(fitBtn(h));
+      await h.click(block(h, "a").querySelector(".qx-tl-block-menu")!);
+      await h.chooseMenu("Afternoon");
+      expect(blocks(h)).toEqual(["14:00–15:30 a"]);
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Adjusting the timetable preview#Later]]

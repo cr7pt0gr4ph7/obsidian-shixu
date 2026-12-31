@@ -16,6 +16,7 @@ import {
   orderSuggestions,
   reasons,
   skipOf,
+  plannedLength,
   taskLength,
   toDurationTags,
   unscheduledSuggestions,
@@ -267,6 +268,13 @@ describe("task length", () => {
     expect(taskLength(task("- [ ] Over [estimate::1h] [spent::2h]"), DEFAULT_DURATION_TAGS)).toBe(5);
     // The estimate wins over a duration tag
     expect(taskLength(task("- [ ] Tagged #5min [estimate::1h]"), DEFAULT_DURATION_TAGS)).toBe(60);
+  });
+
+  // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule]]
+  it("is the whole estimate, whatever was spent, as the planned length", () => {
+    expect(plannedLength(task("- [ ] Report [estimate::2h] [spent::1h15m]"), DEFAULT_DURATION_TAGS)).toBe(120);
+    expect(plannedLength(task("- [ ] Water plants #5min [spent::1h]"), DEFAULT_DURATION_TAGS)).toBe(5);
+    expect(plannedLength(task("- [ ] None [spent::1h]"), DEFAULT_DURATION_TAGS)).toBeNull();
   });
 });
 
