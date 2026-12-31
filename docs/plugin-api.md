@@ -87,7 +87,7 @@ A failing call rejects with an `Error` whose `code` is `not-found` (no task matc
 
 ## What stays the same
 
-The functions, arguments, task fields, reference forms, section names and error codes above keep working while `api.version` is `2`. Later versions may add functions, optional arguments, filters, task fields, `status` and `statusType` values and section names. The query language's functions are a separate object, `app.plugins.plugins["quiet-tasks"].queries` (`parseQuery`, `serializeQuery`, `problemsOf`, `queryTasks`; see [how search works inside](internals/search.md)). Nothing else on the plugin object (`store`, `settings`, …) is part of the API. TypeScript declarations (`QxApi`, `QxTask`, `QxTaskQuery`, …) are in [`packages/plugin/src/plugin-api/api.ts`](../packages/plugin/src/plugin-api/api.ts).
+The functions, arguments, task fields, reference forms, section names and error codes above keep working while `api.version` is `2`. Later versions may add functions, optional arguments, filters, task fields, `status` and `statusType` values and section names. The query language's functions are a separate object, `app.plugins.plugins["quiet-tasks"].queries` (`parseQuery`, `serializeQuery`, `problemsOf`, `queryTasks`; see [how search works inside](internals/search.md)). Nothing else on the plugin object (`store`, `settings`, …) is part of the API. TypeScript declarations (`QuietTasks.Api`, `QuietTasks.Task`, `QuietTasks.TaskQuery`, …) are in [`packages/plugin/src/plugin-api/api.ts`](../packages/plugin/src/plugin-api/api.ts).
 
 A change callback that changes tasks is called again by its own change: avoid such loops in your script.
 

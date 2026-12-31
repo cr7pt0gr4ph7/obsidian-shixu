@@ -12,6 +12,8 @@ A facade over the [[architecture#Task store]] with the documented functions only
 
 The functions: `ready`, `lists`, `addTask`, `tasks`, `get`, `complete`, `setStatus`, `update`, `remove`, `pin`, `open` and `on`.
 
+The types are in the namespace `QuietTasks`: `QuietTasks.Api` is the type of the API object, and `Task`, `TaskRef`, `NewTask`, `TaskQuery`, `ApiError` and the others are what its functions take, return and throw.
+
 Every change goes through a store operation the view also uses, so an API call writes the file canonically, follows the postponed counter and repeat rules, and is one undo step on the view's stack. See [[decisions#API as a facade of plain copies]] and [[decisions#Every API function returns a promise]].
 
 - defines:: [[openspec:plugin-api#API object]]
