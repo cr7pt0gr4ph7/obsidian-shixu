@@ -45,6 +45,7 @@ Write the files so that they read well on GitHub too:
   `<img src="images/name.png" alt="What it shows" width="300">`.
 - **Box:** a quote that starts with a bold title, `> **Title** text`.
 - **Button:** a paragraph that is only a bold link, `**[Text](address)**`. The first on a page is filled, the others are outlined.
+- **Two paragraphs in a table cell:** write `<br><br>` between them.
 - **Caption of a code block:** a title after the language, such as `` ```md title="Work.md" ``.
 
 A link to a file or heading that doesn't exist, and a missing image, make the build fail with a list of what is wrong. A page from

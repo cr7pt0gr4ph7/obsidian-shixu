@@ -61,6 +61,21 @@ export async function renderDoc(file: string) {
     return h("p", {}, [h("a", { ...properties, className: buttons++ ? ["button", "button-outline"] : ["button"] }, children)]);
   }
 
+  /** A cell with several paragraphs has `<br><br>` between them */
+  function cell(el: Element): Element | undefined {
+    const parts: ElementContent[][] = [[]];
+    const nodes = el.children;
+    for (let i = 0; i < nodes.length; i++) {
+      let next = i + 1;
+      while (next < nodes.length && isBlank(nodes[next])) next++;
+      if (isElement(nodes[i], "br") && isElement(nodes[next], "br")) {
+        parts.push([]);
+        i = next;
+      } else parts.at(-1)!.push(nodes[i]);
+    }
+    if (parts.length > 1) return h(el.tagName, el.properties, parts.map((part) => h("p", {}, part.map(change))));
+  }
+
   function table(el: Element): Element {
     const rows = [...elementsIn(el.children)].filter((row) => row.tagName === "tr").map((row) => row.children.filter((cell) => isElement(cell, "th", "td")));
     const wide = rows[0].length > 2;
@@ -88,6 +103,7 @@ export async function renderDoc(file: string) {
     else if (node.tagName === "p") changed = button(node);
     else if (node.tagName === "blockquote") changed = callout(node);
     else if (node.tagName === "table") changed = table(node);
+    else if (node.tagName === "td") changed = cell(node);
     else if (node.tagName === "pre") changed = code(node);
     else if (node.tagName === "code" && [...textOf(node)].length <= SHORT_CODE) changed = h("code", { className: ["short"] }, node.children);
     else if (node.tagName === "img") changed = h("img", { ...sized(node.properties, pictures.get(String(node.properties.src)) ?? {}) });
