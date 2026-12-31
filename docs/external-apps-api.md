@@ -1,10 +1,11 @@
-# HTTP interface for external applications
+# External apps API
 
-Programs on the same computer can read tasks, complete them and add new ones through a small HTTP server that the
-Quiet Tasks plugin runs inside Obsidian. The browser extension, the Thunderbird add-on and the GNOME Shell extension use
-it, and so can your own programs. This page describes version 1 without any programming language; the same contract as
-TypeScript types is in [`packages/app-client/src/contract.ts`](../packages/app-client/src/contract.ts), next to a client
-library and a mock server.
+Programs on the same computer can read tasks, complete them and add new ones through a small HTTP server that Quiet Tasks
+runs inside Obsidian.
+
+The browser extension, the Thunderbird add-on and the GNOME Shell extension use it, and so can your own programs. This page
+describes version 1 without any programming language; the same contract as TypeScript types is in
+[`packages/app-client/src/contract.ts`](../packages/app-client/src/contract.ts), next to a client library and a mock server.
 
 - The server exists only in Obsidian on a computer, while a vault with the plugin is open and the setting "Allow external
   apps" is on. It is off at first.
@@ -241,7 +242,7 @@ $ curl -H "Authorization: Bearer $TOKEN" -H 'Idempotency-Key: 0b9f…' -H 'Conte
 {"capture":{"id":"5b1c…","state":"open"},"focused":true,"openUrl":"obsidian://open?vault=…","replayed":false}
 ```
 
-| Field | |
+| Field | Meaning |
 | --- | --- |
 | `text` | The title; the dialog reads it like quick add. For what the user typed as a task |
 | `title` | Instead of `text`: a title taken as it is, so that "tomorrow" or "#1234" in a mail stays text. One of the two is needed; it may be empty if there is a link |
@@ -344,69 +345,14 @@ opens `openUrl`; then try `/v1/hello` every second or so for a minute. Reading a
 
 What to do with a waiting task depends on the answer:
 
-| Answer | |
+| Answer | What to do |
 | --- | --- |
 | 200, 201, 202 | Remove it, also if `replayed` is true |
 | `invalid`, `unknown-list`, `too-large`, `idempotency-conflict`, `not-found`, `ambiguous` | Refused for good: keep it, show the message, and don't send it again by itself. After the user has corrected it, send it with a new key |
 | `unauthorized`, `forbidden` | Keep all and offer to pair again |
 | Any other error, or no answer | Keep all and try again later with the same key; after `too-many` wait for `Retry-After` |
 
-## From GNOME Shell (GJS, libsoup 3)
+## Example code
 
-The same requests in plain JavaScript, checked with GJS 1.80 and libsoup 3.4:
-
-```js
-import GLib from 'gi://GLib';
-import Gio from 'gi://Gio';
-import Soup from 'gi://Soup?version=3.0';
-
-Gio._promisify(Soup.Session.prototype, 'send_and_read_async', 'send_and_read_finish');
-Gio._promisify(Soup.Session.prototype, 'send_async', 'send_finish');
-Gio._promisify(Gio.DataInputStream.prototype, 'read_line_async', 'read_line_finish_utf8');
-
-// libsoup's default of 60 seconds without data is shorter than the 90 after which a stream counts as dead
-const session = new Soup.Session({ timeout: 90 });
-const utf8 = (s) => new TextEncoder().encode(s);
-
-async function call(port, token, method, path, body = null, key = null, cancellable = null) {
-    const message = Soup.Message.new(method, `http://127.0.0.1:${port}/v1${path}`);
-    if (token)
-        message.request_headers.append('Authorization', `Bearer ${token}`);
-    if (key)
-        message.request_headers.append('Idempotency-Key', key);
-    if (body)
-        message.set_request_body_from_bytes('application/json', new GLib.Bytes(utf8(JSON.stringify(body))));
-    const bytes = await session.send_and_read_async(message, GLib.PRIORITY_DEFAULT, cancellable);
-    const text = new TextDecoder().decode(bytes.get_data() ?? new Uint8Array());
-    return { status: message.status_code, body: text ? JSON.parse(text) : null };
-}
-
-// Is this the server the app was paired with?
-async function isMine(port, { appId, token, server }) {
-    const nonce = GLib.uuid_string_random();
-    const { body } = await call(port, null, 'GET', `/hello?app=${appId}&nonce=${nonce}`);
-    const key = GLib.compute_checksum_for_string(GLib.ChecksumType.SHA256, token, -1);
-    return body.server === server &&
-        body.proof === GLib.compute_hmac_for_string(GLib.ChecksumType.SHA256, utf8(key), `${nonce}:${port}`, -1);
-}
-
-// The change stream; `cancellable.cancel()` ends it
-async function follow(port, token, onEvent, cancellable) {
-    const message = Soup.Message.new('GET', `http://127.0.0.1:${port}/v1/events`);
-    message.request_headers.append('Authorization', `Bearer ${token}`);
-    const base_stream = await session.send_async(message, GLib.PRIORITY_DEFAULT, cancellable);
-    if (message.status_code !== 200)
-        throw new Error(`HTTP ${message.status_code}`);
-    const lines = new Gio.DataInputStream({ base_stream, close_base_stream: true });
-    let event = null;
-    for (;;) {
-        const [line] = await lines.read_line_async(GLib.PRIORITY_DEFAULT, cancellable);
-        if (line === null)
-            return;
-        if (line.startsWith('event: '))
-            event = line.slice(7);
-        else if (line.startsWith('data: '))
-            onEvent(event, JSON.parse(line.slice(6)));
-    }
-}
-```
+The [example for GNOME Shell](examples/gnome-shell-client.md) has the same requests in plain JavaScript, checked with GJS
+1.80 and libsoup 3.4.

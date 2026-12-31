@@ -1,6 +1,7 @@
-# Tasks in Chrome, Thunderbird and GNOME
+# Chrome, Thunderbird and GNOME
 
-Three companion apps bring Quiet Tasks to where your tasks come from:
+Three extensions bring Quiet Tasks to where your tasks come from. They work with Obsidian on the same computer, while it is
+running.
 
 | App | New tasks from | Shows |
 | --- | --- | --- |
@@ -8,10 +9,9 @@ Three companion apps bring Quiet Tasks to where your tasks come from:
 | [Thunderbird add-on](#thunderbird) | A mail or text selected in it | Today or all open tasks, in a popup |
 | [GNOME Shell extension](#gnome) | A text field in the top bar | Today, in the top bar's menu |
 
-They work with Obsidian on the same computer, while it is running. Tasks you add while it is closed
-[wait in the app](#when-obsidian-is-closed). Phones and tablets are not supported.
+Tasks you add while Obsidian is closed [wait in the app](#when-obsidian-is-closed). Phones and tablets are not supported.
 
-For now you build the apps yourself from this repository, see [Build the apps](#build-the-apps).
+For now you build the apps yourself from the source code, see [Build the apps](#build-the-apps).
 
 ## Connect an app
 
@@ -41,7 +41,7 @@ select the folder `packages/integrations/chrome-extension/dist`. Chrome loads it
 **Connect:** click the Quiet Tasks icon in Chrome's toolbar. The side panel opens; choose **Connect**.
 
 **Add a task:** select text on a page, right-click it and choose **New task from selection**, or press
-<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd>. The "New task" dialog opens in Obsidian:
+`Alt + Shift + Q`. The "New task" dialog opens in Obsidian:
 
 - The first selected line is the title. If you selected more, all of it is in the note.
 - The task links to the page, at the place you selected.
@@ -68,7 +68,7 @@ the gear menu and select `packages/integrations/thunderbird-addon/dist/quiet-tas
 Thunderbird starts; click it to open the add-on's settings.
 
 **Add a task:** open a mail and choose **Add to Quiet Tasks** above it or in its context menu, or press
-<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd>. The "New task" dialog opens in Obsidian:
+`Ctrl + Shift + Y`. The "New task" dialog opens in Obsidian:
 
 - If text is selected in the mail, its first line is the title. If the title doesn't show all of it, the note does.
 - If nothing is selected, the subject is the title.
@@ -99,7 +99,7 @@ under **Icon**.
 
 Needs GNOME Shell 46 to 51.
 
-**Install:** run in the folder of the repository:
+**Install:** run in the folder of the source code:
 
 ```bash
 pnpm install
@@ -115,8 +115,8 @@ gnome-extensions enable quiet-tasks@cr7pt0gr4ph7.github.io
 
 **Connect:** click the Quiet Tasks icon in the top bar, choose **Settings**, then **Connect…** next to **Vault**.
 
-**Add a task:** open the menu, or press <kbd>Super</kbd>+<kbd>Alt</kbd>+<kbd>N</kbd> in any window, type the task and press
-<kbd>Enter</kbd>. The text is read like quick add in Obsidian, so `Call Anna tomorrow 14:00 #work` sets the date, time and tag.
+**Add a task:** open the menu, or press `Super + Alt + N` in any window, type the task and press
+`Enter`. The text is read like quick add in Obsidian, so `Call Anna tomorrow 14:00 #work` sets the date, time and tag.
 The task is added at once, without a dialog. The settings change the shortcut or turn it off.
 
 **View and complete:** the menu lists today's tasks, overdue ones included, and the number next to the icon says how many are
@@ -151,7 +151,7 @@ Obsidian.
 
 ## Tested so far
 
-| | Tested | Not tested yet |
+| App | Tested | Not tested yet |
 | --- | --- | --- |
 | Chrome | Linux, with Obsidian | Windows and macOS |
 | Thunderbird | Versions 153 and 162 on Linux, with Obsidian | Windows and macOS; opening a mail from the task's details while Thunderbird is closed |
@@ -162,8 +162,8 @@ Windows or macOS. If Obsidian stays in the background, switch to it yourself: th
 
 ## Build the apps
 
-You need [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io/installation). Download this repository as "Build from Source" in the
-[README](../README.md) describes, and run in its folder:
+You need [Node.js](https://nodejs.org) and [pnpm](https://pnpm.io/installation). Download the
+[source code](../README.md#%EF%B8%8F-build-from-source) and run in its folder:
 
 ```bash
 pnpm install
@@ -174,4 +174,4 @@ pnpm -C packages/integrations/thunderbird-addon build
 For GNOME, see [its section](#gnome). If the settings of Quiet Tasks have no **External apps**, your version of the plugin is
 too old: build the plugin from the same source.
 
-Developers can connect programs of their own, see the [HTTP interface](external-apps-api.md).
+Developers can connect programs of their own, see the [External apps API](external-apps-api.md).
