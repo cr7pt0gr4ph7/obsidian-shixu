@@ -19,7 +19,17 @@ Tasks that already have a time stay where they are, and the others go around the
 | Leave a task out | Press `✕` on its block, or choose **Not today** |
 | Deal with what didn't fit | Press **Move to tomorrow** under **Did not fit** |
 
-On phones, tap a block to open its menu.
+On phones, tap a block to open its menu. A moved block keeps its length.
+
+## How long a task takes
+
+A block is as long as the task's estimate, less the time you already tracked. A task estimated at 2 hours with 45 minutes tracked gets 1 hour 15 minutes. If the estimate is used up, 5 minutes are planned.
+
+Without an estimate, a [duration tag](what-now.md) such as `#15min` counts. Tasks with neither get the **Default task length in minutes**.
+
+Tasks are never split. A task that is longer than each of your working periods is listed under **Did not fit**.
+
+A task that already has a time keeps its whole estimate free, also when you tracked part of it.
 
 ## Which tasks come first
 
@@ -44,5 +54,5 @@ They are under **Settings → Quiet Tasks → Planning, focus & motivation → D
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | **Working hours** | `09:00-12:30`, `14:00-18:00` | One or more periods, separated by commas |
-| **Default task length in minutes** | 30 | Planned for every task, whatever its estimate |
+| **Default task length in minutes** | 30 | Planned for a task without an estimate or duration tag |
 | **Break duration between tasks in minutes** | 10 | Kept free after each task |

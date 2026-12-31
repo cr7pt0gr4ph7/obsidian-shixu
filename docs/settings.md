@@ -49,7 +49,7 @@ Open **Settings → Quiet Tasks** in Obsidian. The first page has the general se
 | --- | --- |
 | **Warn N days before deadline** | When a deadline gets highlighted.<br><br>Default: 2 days |
 | **Working hours** | One or more periods for [Fit my day](fit-my-day.md), such as `09:00-12:30, 14:00-18:00`. |
-| **Manual order**, **Duration tags** | How [What now?](what-now.md) picks a task and how long it thinks a task takes. |
+| **Manual order**, **Duration tags** | How [What now?](what-now.md) picks a task and how long it thinks a task takes. [Fit my day](fit-my-day.md) uses the duration tags too. |
 | **Focus timer** | Countdown or stopwatch, its length, breaks and sounds. |
 | **Rest days**, **Show daily goal** | See [Streaks and rest days](streaks.md). |
 

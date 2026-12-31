@@ -173,6 +173,7 @@ export function placeTasks(input: PlacementInput): PlacementResult {
 /** The day planning settings as used for placing: invalid or missing values fall back to their defaults */
 export function planningOptions(s: { workingHours?: unknown; defaultTaskMinutes?: unknown; breakMinutes?: unknown }): {
   working: Period[];
+  /** Length of a task without an estimate or duration tag */
   length: number;
   breakMinutes: number;
 } {

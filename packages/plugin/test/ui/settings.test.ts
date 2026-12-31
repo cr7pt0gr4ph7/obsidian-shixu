@@ -462,6 +462,14 @@ describe("settings", () => {
       expect(t.input("Working hours").value).toBe("09:00-12:30, 14:00-18:00");
     });
 
+    // @tg: verifies:: [[openspec:settings#Day planning settings#Description of the default length]]
+    it("says that the default length is for tasks without an estimate or duration tag", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h, "Planning, focus & motivation");
+      expect(section(t.el, "Day planning")).toContain("Default task length in minutes");
+      expect(t.el.textContent).toContain("Minutes planned for a task without an estimate or duration tag (5 to 240 minutes).");
+    });
+
     // @tg: verifies:: [[openspec:settings#Day planning settings#Length out of range]]
     it("rejects a task length out of range with a notice naming the range", async () => {
       const h = await setup({ files: { Home: "" } });

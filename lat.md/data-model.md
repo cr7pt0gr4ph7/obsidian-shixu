@@ -372,9 +372,9 @@ Loading drops malformed skips and those of another day ([[packages/task-views/sr
 
 ## Duration tag
 
-A tag the user declares as a task length, such as `#5min` for 5 minutes. The "What now?" time hint reads it for tasks without an estimate.
+A tag the user declares as a task length, such as `#5min` for 5 minutes. The "What now?" time hint and "Fit my day" read it for tasks without an estimate.
 
-The tags and their minutes are the setting `durationTags`, initially `#5min`, `#15min`, `#30min` and `#1h`. A task's length for the time hint is its remaining estimate (at least 5 minutes), otherwise the minutes of its shortest duration tag, otherwise unknown ([[packages/task-views/src/whatNow.ts#taskLength]]). See [[decisions#Length from the estimate, then from duration tags]].
+The tags and their minutes are the setting `durationTags`, initially `#5min`, `#15min`, `#30min` and `#1h`. A task's length for both is its remaining estimate (at least 5 minutes), otherwise the minutes of its shortest duration tag, otherwise unknown ([[packages/task-views/src/whatNow.ts#taskLength]]). "Fit my day" plans a task of unknown length with its default length. See [[decisions#Length from the estimate, then from duration tags]] and [[decisions#Timetable lengths from the estimate]].
 
 - defines:: [[openspec:what-now#Time hint]]
 

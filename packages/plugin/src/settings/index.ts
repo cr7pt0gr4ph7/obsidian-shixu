@@ -91,7 +91,7 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   showDeadlineOnly: boolean;
   /** "Fit my day": working periods, e.g. `09:00-12:30, 14:00-18:00` (see `parseWorkingHours`) */
   workingHours: string;
-  /** "Fit my day": length in minutes of every task without a length */
+  /** "Fit my day": length in minutes of a task without an estimate or duration tag */
   defaultTaskMinutes: number;
   /** "Fit my day": minutes left free after every block before the next proposed block */
   breakMinutes: number;

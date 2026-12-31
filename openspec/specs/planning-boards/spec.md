@@ -1167,9 +1167,13 @@ The plugin SHALL propose times by this rule, using the settings "Working hours",
   proposed time, except shelved tasks, blocked and waiting tasks (see the capabilities
   `task-dependencies` and `waiting-for`) and multi-day tasks whose date is after the shown day. They
   SHALL be taken in the order "All day / no time" lists tasks in the current sort mode.
+- Length of a task to place: its estimate as shown on its row (see task-rows "Time on rows") less the
+  time spent, but at least 5 minutes; without an estimate, the minutes of the shortest of its duration
+  tags (see settings "What now settings"); otherwise the default task length.
 - Fixed tasks: every open top-level task of the shown day with a time that is not proposed,
-  whether or not a filter hides it. Each SHALL count as busy from its time for the default task
-  length. Completed and failed tasks, and the proposed time of a blocked or waiting task, SHALL NOT
+  whether or not a filter hides it. Each SHALL count as busy from its time for its whole estimate,
+  whatever time was spent; without an estimate, for the minutes of its shortest duration tag;
+  otherwise for the default task length. Completed and failed tasks, and the proposed time of a blocked or waiting task, SHALL NOT
   count as busy.
 - Each task to place SHALL get the earliest start, on a multiple of 5 minutes, at which its whole
   length lies within one working period, overlaps no fixed task and no block placed before it, and
@@ -1243,6 +1247,26 @@ The plugin SHALL propose times by this rule, using the settings "Working hours",
 - **WHEN** the user clicks "Re-fit from now"
 - **THEN** `a` and `c` get new proposed times at or after 14:00 that do not overlap 15:00–15:30, and `b` stays at 15:00
 
+#### Scenario: Length from the estimate
+- **GIVEN** today is 2026-12-21, the default task length is 30, and today's open tasks are `- [ ] a 📅 2026-12-21 [estimate::1h30m]`, `- [ ] b #15min 📅 2026-12-21` and `- [ ] c 📅 2026-12-21`
+- **WHEN** the user clicks "Fit my day" before 09:00
+- **THEN** the proposal is `a` 09:00–10:30, `b` 10:40–10:55 and `c` 11:05–11:35
+
+#### Scenario: Time already spent
+- **GIVEN** today is 2026-12-21 and today's open tasks are `- [ ] a 📅 2026-12-21 [estimate::2h] [spent::1h15m]` and `- [ ] b 📅 2026-12-21 [estimate::1h] [spent::1h30m]`
+- **WHEN** the user clicks "Fit my day" before 09:00
+- **THEN** the proposal is `a` 09:00–09:45 and, with its estimate used up, `b` 09:55–10:00
+
+#### Scenario: Longer than every working period
+- **GIVEN** the working hours are `09:00-12:30, 14:00-18:00` and today's open untimed tasks are `a` with `[estimate::5h]` and `b`
+- **WHEN** the user clicks "Fit my day" before 09:00
+- **THEN** `a` is listed under "Did not fit" and `b` is proposed for 09:00–09:30
+
+#### Scenario: Fixed task with an estimate
+- **GIVEN** today's open tasks are `- [ ] Workshop 📅 2026-12-21 ⏰ 09:00 [estimate::2h] [spent::30m]` and `- [ ] a 📅 2026-12-21`
+- **WHEN** the user clicks "Fit my day" before 09:00
+- **THEN** `a` is proposed for 11:10–11:40
+
 ### Requirement: Timetable preview
 
 A proposal SHALL be shown as a preview and SHALL NOT change any file until the user applies it.
@@ -1301,7 +1325,7 @@ hour after it), "Morning" (before 12:00), "Afternoon" (from 12:00) and "Not toda
 able to drag a block to an hour row. A block moved to an hour SHALL be placed at the earliest free
 start at or after that hour, also outside the working hours; a block sent to the morning or the
 afternoon SHALL be placed at the earliest free start within the working periods that start in that
-half of the day (before 12:00 or from 12:00), each taken as a whole. Moved blocks SHALL keep their place while the other blocks are placed again around them by the
+half of the day (before 12:00 or from 12:00), each taken as a whole. Moving a block SHALL NOT change its length. Moved blocks SHALL keep their place while the other blocks are placed again around them by the
 placement rule. A moved block for which no start is free SHALL be listed under "Did not fit". A
 removed task SHALL stay in "All day / no time" and SHALL NOT be listed under "Did not fit".
 
@@ -1329,6 +1353,11 @@ removed task SHALL stay in "All day / no time" and SHALL NOT be listed under "Di
 - **GIVEN** a preview with `a` 09:00–09:30 and a free day
 - **WHEN** the user chooses "Later" in the menu of the block
 - **THEN** the block is shown at 10:00–10:30
+
+#### Scenario: Moved block keeps its length
+- **GIVEN** the working hours are `09:00-12:30, 14:00-18:00` and a preview with `a` 09:00–10:30, from its estimate of 1h30m
+- **WHEN** the user chooses "Afternoon" in the menu of the block
+- **THEN** the block is shown at 14:00–15:30
 
 #### Scenario: Tap on a touch device
 - **GIVEN** a touch device and an open preview

@@ -140,13 +140,21 @@ function passes(list: ListInfo, t: TaskNode, o: WhatNowOptions, ignore: Readonly
 }
 
 /**
- * The length of a task for the time hint: its estimate as on its row less the time spent, at least `MIN_REMAINING`;
- * without an estimate the minutes of its shortest duration tag; otherwise null (unknown)
+ * The length a task still needs, for the time hint and "Fit my day": its estimate as on its row less the time spent, at
+ * least `MIN_REMAINING`; without an estimate the minutes of its shortest duration tag; otherwise null (unknown)
  */
 // @tg: implements:: [[openspec:what-now#Time hint]]
+// @tg: implements:: [[openspec:planning-boards#Timetable placement rule]]
 export function taskLength(t: TaskNode, durationTags: readonly DurationTag[]): number | null {
   const time = taskTime(t);
-  if (time.estimate > 0) return Math.max(MIN_REMAINING, time.estimate - time.spent);
+  return time.estimate > 0 ? Math.max(MIN_REMAINING, time.estimate - time.spent) : plannedLength(t, durationTags);
+}
+
+/** The whole planned length of a task, whatever was spent: its estimate, else its shortest duration tag, else null */
+// @tg: implements:: [[openspec:planning-boards#Timetable placement rule]]
+export function plannedLength(t: TaskNode, durationTags: readonly DurationTag[]): number | null {
+  const { estimate } = taskTime(t);
+  if (estimate > 0) return estimate;
   const tags = new Set((t.tags || []).map((x) => x.toLowerCase()));
   let best: number | null = null;
   for (const d of durationTags) if (tags.has(d.tag.toLowerCase()) && (best === null || d.minutes < best)) best = d.minutes;
