@@ -17,6 +17,7 @@
   import { matchesDeep } from "@quiet-tasks/task-query";
   import { personDrop } from "#obsidian-plugin/view/task/dragDrop";
   import { waitingCards } from "#obsidian-plugin/view/task/waiting";
+  import { hostSupports } from "#obsidian-plugin/hostFeatures";
 
   // @tg: implements:: [[openspec:waiting-for#Waiting for board]] {reviewed: "fp:34eeddf9ecc6"}
   // @tg: implements:: [[openspec:waiting-for#Waiting for board on phones]] {reviewed: "fp:34eeddf9ecc6"}
@@ -54,7 +55,7 @@
         <SelectAll {ctx} ids={rowIds} />
         <span class="qx-col-head-ic" {@attach icon("hourglass")}></span>
         <span class="qx-col-name"
-          >{#if c.person.path}<a class="qx-waiting-person internal-link" href={c.person.path} onclick={(ev) => {
+          >{#if c.person.path && hostSupports("openNotes")}<a class="qx-waiting-person internal-link" href={c.person.path} onclick={(ev) => {
                 ev.preventDefault();
                 ctx.openFile(c.person.path!);
               }}>{c.person.display}</a

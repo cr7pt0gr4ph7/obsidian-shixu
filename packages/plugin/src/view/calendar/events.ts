@@ -8,16 +8,16 @@ import { tr } from "@quiet-tasks/i18n";
 /** Sections that show calendar events */
 export const EVENT_SECTIONS = ["day", "week", "month", "schedule"] as const;
 
-/** Whether the header offers the events button: a planning board while at least one feed exists */
+/** Whether the header offers the events button: a planning board while at least one feed exists and the host has calendars */
 // @tg: implements:: [[openspec:calendar-events#Events button]]
 export function hasEventsButton(ctx: QxViewContext): boolean {
-  return (EVENT_SECTIONS as readonly string[]).includes(ctx.section) && (ctx.store.getSettings().calendarFeeds?.length ?? 0) > 0;
+  return !!ctx.calendar && (EVENT_SECTIONS as readonly string[]).includes(ctx.section) && (ctx.store.getSettings().calendarFeeds?.length ?? 0) > 0;
 }
 
 /** Whether calendar events are shown (the events button's choice), on a board that shows them */
 export function eventsShown(ctx: QxViewContext): boolean {
   void ctx.rev;
-  return hasEventsButton(ctx) && ctx.store.getSettings().showEvents !== false && !!ctx.calendar;
+  return hasEventsButton(ctx) && ctx.store.getSettings().showEvents !== false;
 }
 
 /** Show or hide calendar events on the planning boards; the choice is saved */

@@ -15,6 +15,7 @@
   import { goalDrop, taskDrag } from "#obsidian-plugin/view/task/dragDrop";
   import { openTaskMenu, taskMeta } from "#obsidian-plugin/view/task/row";
   import { extendGoal, newTaskForGoal, openGoalMenu, openGoalNote, setGoalState } from "./actions";
+  import { hostSupports } from "#obsidian-plugin/hostFeatures";
 
   // @tg: implements:: [[openspec:goals#Goal card]]
   let { ctx, goal, figures, past = false }: { ctx: QxViewContext; goal: Goal; figures: GoalFigures; past?: boolean } = $props();
@@ -88,8 +89,12 @@
   {@attach pressMenu}
 >
   <div class="qx-goal-head">
-    <!-- svelte-ignore a11y_click_events_have_key_events -->
-    <span class="qx-goal-name" role="link" tabindex="0" {@attach tooltip(tr("goals.openNote"))} onclick={() => openGoalNote(ctx, goal)}>{goal.name}</span>
+    {#if hostSupports("openNotes")}
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <span class="qx-goal-name is-link" role="link" tabindex="0" {@attach tooltip(tr("goals.openNote"))} onclick={() => openGoalNote(ctx, goal)}>{goal.name}</span>
+    {:else}
+      <span class="qx-goal-name">{goal.name}</span>
+    {/if}
     {#if past}<span class="qx-goal-state">{goal.state === "reached" ? tr("goals.reached") : tr("goals.dropped")}</span>{/if}
     <span class="qx-goal-when">
       {#if period}<span class="qx-goal-period">{period}</span>{/if}{#if left}<span class="qx-goal-left" class:is-ended={left.ended}>{left.text}</span>{/if}

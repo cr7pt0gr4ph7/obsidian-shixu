@@ -126,12 +126,14 @@
 
 .qx-goal-name {
   font-weight: 600;
-  cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  &:hover {
-    text-decoration: underline;
+  &.is-link {
+    cursor: pointer;
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }
 

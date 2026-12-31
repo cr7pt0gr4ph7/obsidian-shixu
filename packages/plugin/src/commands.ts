@@ -47,6 +47,7 @@ import { openWhatNow } from "#obsidian-plugin/view/whatnow/screen";
 import { AddTaskModal } from "#obsidian-plugin/view/modals/addTask";
 import { pickTaskTemplate, pickTemplateToOpen } from "#obsidian-plugin/view/templates";
 import type { FocusTimer } from "#obsidian-plugin/focus/timer";
+import { hostSupports, type HostFeature } from "./hostFeatures";
 import { isOpenStatus } from "./statuses";
 
 /** What the commands need from the plugin */
@@ -87,6 +88,8 @@ interface AnywhereCommand {
   scope: "anywhere";
   id: string;
   name: () => string;
+  /** Without this feature of the host, there is no such command */
+  needs?: HostFeature;
   available?(host: CommandHost): boolean;
   run(host: CommandHost): Promise<unknown> | unknown;
 }
@@ -96,6 +99,7 @@ interface ViewCommand {
   scope: "view";
   id: string;
   name: () => string;
+  needs?: HostFeature;
   available?(ctx: QxViewContext): boolean;
   run(ctx: QxViewContext): Promise<unknown> | unknown;
 }
@@ -108,6 +112,7 @@ interface TaskCommand {
   scope: "task";
   id: string;
   name: () => string;
+  needs?: HostFeature;
   single: {
     available?(ctx: QxViewContext, task: TaskNode, list: ListInfo): boolean;
     run(ctx: QxViewContext, task: TaskNode, list: ListInfo): Promise<unknown> | unknown;
@@ -209,6 +214,7 @@ export const COMMANDS: readonly CommandDef[] = [
     scope: "anywhere",
     id: "open-template",
     name: () => tr("command.openTemplate"),
+    needs: "openNotes",
     // @tg: implements:: [[openspec:templates#Opening a template]]
     async run(host) {
       await host.ensureTasksLoaded();
@@ -331,6 +337,7 @@ export const COMMANDS: readonly CommandDef[] = [
     scope: "task",
     id: "task-open-in-file",
     name: () => tr("command.openInFile"),
+    needs: "openNotes",
     single: { run: (ctx, t) => openInFile(ctx, t.id) },
   },
 
@@ -449,7 +456,7 @@ export async function runInView(def: ViewCommand | TaskCommand, ctx: QxViewConte
 
 /** Obsidian commands for the table: commands available everywhere get a callback, the others a check of the active view */
 export function obsidianCommands(host: CommandHost): Command[] {
-  return COMMANDS.map((def): Command => {
+  return COMMANDS.filter((def) => !def.needs || hostSupports(def.needs)).map((def): Command => {
     const name = def.name();
     if (def.scope === "anywhere") {
       const available = def.available;

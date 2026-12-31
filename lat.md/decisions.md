@@ -2274,6 +2274,28 @@ Shipping the icons with the package: the plugin uses the icons Obsidian has, so 
 
 </option>
 
+## Host names the features it supports
+
+A program that runs the plugin outside Obsidian calls `setHostFeatures()` once with the features it supports, before it creates the plugin. Without the call all are supported, so Obsidian needs no configuration.
+
+- motivated_by:: [[decisions#Icon renderer set by the host]] {weight: secondary}
+
+The list names what is there, not what is missing: a feature added later is left out in other hosts until they say they support it. There is one host per program, so a single setting is enough, and code asks `hostSupports()` where it registers or shows something.
+
+Notes that cannot be opened keep their links as plain text, because the text is part of the task. Everything else of a missing feature is left out.
+
+<option outcome="rejected">
+
+Checking whether the functions a feature needs exist in the host's `obsidian` module: a host has to supply stand-ins for most of them so that the plugin loads, so their existence says nothing.
+
+</option>
+
+<option outcome="rejected">
+
+A user setting per feature: the user cannot know what the host supports, and a stored value would follow the vault into Obsidian.
+
+</option>
+
 ## Interface packages in layers
 
 Shared interface code goes into the lowest package that has what it needs: `ui-controls` with Svelte only, `ui-obsidian` with Obsidian and the interface texts, and the plugin with the task store and its views.

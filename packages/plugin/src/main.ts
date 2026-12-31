@@ -15,6 +15,7 @@ import { TextPromptModal } from "@quiet-tasks/ui-obsidian/modals/prompt";
 import { createListDashboard, dashboardPath } from "./dashboard";
 import { copyDailyReport } from "#obsidian-plugin/view/header/actions";
 import { obsidianCommands, type CommandHost } from "./commands";
+import { hostSupports } from "./hostFeatures";
 import {
   DEFAULT_SETTINGS,
   FOCUS_RANGES,
@@ -75,20 +76,22 @@ import { lastSegment } from "@quiet-tasks/utilities/paths";
 export default class QxPlugin extends Plugin implements CommandHost, CaptureHost, LinkHost {
   settings: QxSettings = { ...DEFAULT_SETTINGS };
   store!: TaskStore;
-  /** Calendar feeds and their events, shown read-only on the planning boards */
-  calendar!: CalendarStore;
-  /** The API for other plugins and scripts (see `src/plugin-api/api.ts`); only what docs/plugin-api.md documents is promised */
-  api!: QxApi;
+  /** Calendar feeds and their events, shown read-only on the planning boards; null if the host has no calendars */
+  calendar: CalendarStore | null = null;
+  /** The API for other plugins and scripts (see `src/plugin-api/api.ts`); only what docs/plugin-api.md documents is promised. Missing if the host has no other plugins */
+  api?: QxApi;
   private apiHandle: ApiHandle | null = null;
-  /** The local server for other applications; null on phones */
+  /** The local server for other applications; null on phones and if the host does not support it */
   externalApps: ExternalApps | null = null;
   /** Query functions for other plugins: `app.plugins.plugins["quiet-tasks"].queries` (see docs/internals/search.md) */
-  readonly queries: QxQueryApi<TaskNode> = createQueryApi(
-    () => this.store?.lists ?? [],
-    () => today(),
-    () => this.settings.contexts || [],
-    () => (this.store ? queryFacts(this.store) : undefined)
-  );
+  readonly queries: QxQueryApi<TaskNode> | undefined = hostSupports("pluginApi")
+    ? createQueryApi(
+        () => this.store?.lists ?? [],
+        () => today(),
+        () => this.settings.contexts || [],
+        () => (this.store ? queryFacts(this.store) : undefined)
+      )
+    : undefined;
   private reloadTimer: number | null = null;
   /** The first load of the task lists, with its automatic postponing; null until it starts */
   private firstLoad: Promise<void> | null = null;
@@ -164,10 +167,12 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       );
     }
     this.setupFocusTimer();
-    this.setupCalendars();
-    this.apiHandle = createApi(this);
-    this.api = this.apiHandle.api;
-    this.externalApps = ExternalApps.create(this, () => this.settingTab?.refreshIfShown());
+    if (hostSupports("calendars")) this.setupCalendars();
+    if (hostSupports("pluginApi")) {
+      this.apiHandle = createApi(this);
+      this.api = this.apiHandle.api;
+    }
+    if (hostSupports("externalApps")) this.externalApps = ExternalApps.create(this, () => this.settingTab?.refreshIfShown());
 
     this.registerView(
       VIEW_TYPE_QX,
@@ -202,28 +207,32 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
       menu.showAtMouseEvent(ev);
     });
     this.addCommands();
-    // Capture from notes: the editor's context menu and the file menu (see src/features/capture/captureUi.ts)
-    this.registerEvent(this.app.workspace.on("editor-menu", (menu, editor, info) => addEditorMenuEntry(this, menu, editor, info.file)));
-    // Tasks dragged from the view onto a note (see src/noteDrop.ts)
-    this.registerEvent(this.app.workspace.on("editor-drop", (ev, editor, info) => void dropTasksOnNote(this, ev, editor, info.file)));
-    this.registerDomEvent(document, "dragover", allowTaskOverNote);
-    this.registerEvent(this.app.workspace.on("window-open", (_, win) => this.registerDomEvent(win.document, "dragover", allowTaskOverNote)));
-    this.registerEvent(this.app.workspace.on("file-menu", (menu, file) => addFileMenuEntry(this, menu, file)));
+    if (hostSupports("noteEditor")) {
+      // Capture from notes: the editor's context menu and the file menu (see src/features/capture/captureUi.ts)
+      this.registerEvent(this.app.workspace.on("editor-menu", (menu, editor, info) => addEditorMenuEntry(this, menu, editor, info.file)));
+      // Tasks dragged from the view onto a note (see src/noteDrop.ts)
+      this.registerEvent(this.app.workspace.on("editor-drop", (ev, editor, info) => void dropTasksOnNote(this, ev, editor, info.file)));
+      this.registerDomEvent(document, "dragover", allowTaskOverNote);
+      this.registerEvent(this.app.workspace.on("window-open", (_, win) => this.registerDomEvent(win.document, "dragover", allowTaskOverNote)));
+      this.registerEvent(this.app.workspace.on("file-menu", (menu, file) => addFileMenuEntry(this, menu, file)));
+    }
     // `obsidian://quiet-tasks?…` links (see src/features/obsidian-links/uri.ts)
     // @tg: implements:: [[openspec:obsidian-links#Link action]]
-    this.registerObsidianProtocolHandler("quiet-tasks", (params) => void handleQxLink(this, params));
+    if (hostSupports("obsidianLinks")) this.registerObsidianProtocolHandler("quiet-tasks", (params) => void handleQxLink(this, params));
 
     // Today's progress in the status bar: follows every change of the tasks and a new day
-    this.registerEvent(this.store.on("update", () => this.updateStatusBar()));
-    this.registerEvent(this.store.on("day-change", () => this.updateStatusBar()));
-    this.register(() => this.removeStatusBar());
+    if (hostSupports("statusBar")) {
+      this.registerEvent(this.store.on("update", () => this.updateStatusBar()));
+      this.registerEvent(this.store.on("day-change", () => this.updateStatusBar()));
+      this.register(() => this.removeStatusBar());
+    }
 
     const onVaultChange = (file: TAbstractFile, oldPath?: string) => {
       // A vault file that a calendar feed reads changed: read it again
       // @tg: implements:: [[openspec:calendar-events#Refreshing feeds]]
-      for (const feed of this.settings.calendarFeeds) {
+      for (const feed of this.calendar ? this.settings.calendarFeeds : []) {
         if (feed.enabled && sourceKind(feed.source) === "file" && (normalizePath(feed.source) === file.path || normalizePath(feed.source) === oldPath)) {
-          void this.calendar.refreshFeed(feed);
+          void this.calendar?.refreshFeed(feed);
         }
       }
       if (this.store.isSelfWrite(file.path) || (oldPath && this.store.isSelfWrite(oldPath))) return;
@@ -258,7 +267,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
         this.focus.restore();
         this.updateStatusBar();
         // Calendars after the tasks, so a board is shown before the feeds are read
-        void this.calendar.loadCache().then(() => {
+        void this.calendar?.loadCache().then(() => {
           if (this.settings.calendarRefreshInterval !== "manual") void this.refreshCalendars(false);
         });
       });
@@ -272,7 +281,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
         this.updateStatusBar();
       }, 60000)
     );
-    this.registerInterval(window.setInterval(() => this.refreshCalendarsIfDue(true), REFRESH_CHECK_INTERVAL));
+    if (this.calendar) this.registerInterval(window.setInterval(() => this.refreshCalendarsIfDue(true), REFRESH_CHECK_INTERVAL));
   }
 
   /**
@@ -297,13 +306,15 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     this.registerEvent(this.store.on("update", () => this.focus.followStore()));
     this.registerEvent(this.focus.on("away", () => this.showAway()));
     // The timer shares Quiet Tasks' one status bar item with today's progress (desktop only, see `updateStatusBar`)
-    this.focusStatusBar = new FocusStatusBar(this.focus, {
-      enabled: () => this.settings.focusStatusBar !== false,
-      open: () => void this.openFocusedTask(),
-      showAway: () => this.showAway(),
-    });
-    this.registerEvent(this.focus.on("change", () => this.updateStatusBar()));
-    this.registerEvent(this.focus.on("tick", () => this.updateStatusBar()));
+    if (hostSupports("statusBar")) {
+      this.focusStatusBar = new FocusStatusBar(this.focus, {
+        enabled: () => this.settings.focusStatusBar !== false,
+        open: () => void this.openFocusedTask(),
+        showAway: () => this.showAway(),
+      });
+      this.registerEvent(this.focus.on("change", () => this.updateStatusBar()));
+      this.registerEvent(this.focus.on("tick", () => this.updateStatusBar()));
+    }
     this.registerInterval(window.setInterval(() => void this.focus.tick(), 1000));
   }
 
@@ -370,7 +381,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
   // @tg: implements:: [[openspec:calendar-events#Refresh interval]]
   private refreshCalendarsIfDue(viewOnly: boolean) {
     const interval = refreshIntervalMs(this.settings.calendarRefreshInterval);
-    if (interval === null || this.calendar.refreshing || Date.now() - this.calendar.lastRefresh < interval) return;
+    if (!this.calendar || interval === null || this.calendar.refreshing || Date.now() - this.calendar.lastRefresh < interval) return;
     if (this.firstLoad === null || !this.settings.calendarFeeds.some((f) => f.enabled)) return;
     if (viewOnly && this.app.workspace.getLeavesOfType(VIEW_TYPE_QX).length === 0) return;
     void this.refreshCalendars(false);
@@ -383,6 +394,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
   // @tg: implements:: [[openspec:calendar-events#Refreshing feeds]]
   // @tg: implements:: [[openspec:calendar-events#Feed errors]]
   async refreshCalendars(manual: boolean): Promise<void> {
+    if (!this.calendar) return;
     const failed = await this.calendar.refreshAll();
     this.settingTab?.refreshCalendarStatus();
     if (!manual) return;
@@ -446,7 +458,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     // @tg: implements:: [[openspec:task-capture#Add to Quiet Tasks]]
     // @tg: implements:: [[openspec:commands#Commands and their ids]]
     // @tg: implements:: [[openspec:commands#Command availability]]
-    add({
+    if (hostSupports("noteEditor")) add({
       id: "capture-selection",
       name: tr("capture.addToQuietTasks"),
       checkCallback: (checking) => {
@@ -458,7 +470,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     });
     // @tg: implements:: [[openspec:task-capture#Add task about this note]]
     // @tg: implements:: [[openspec:task-capture#Not offered in list files]]
-    add({
+    if (hostSupports("noteEditor")) add({
       id: "capture-note",
       name: tr("capture.addTaskAboutNote"),
       checkCallback: (checking) => {
@@ -478,7 +490,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
         return true;
       },
     });
-    add({
+    if (hostSupports("bases")) add({
       id: "create-list-dashboard",
       name: tr("command.createListDashboard"),
       checkCallback: (checking) => {
@@ -497,7 +509,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
         })();
       },
     });
-    add({ id: "refresh-calendars", name: tr("calendar.refreshCommand"), callback: () => void this.refreshCalendars(true) });
+    if (hostSupports("calendars")) add({ id: "refresh-calendars", name: tr("calendar.refreshCommand"), callback: () => void this.refreshCalendars(true) });
     // The commands added later: section, search and report commands, and those for the view and its selected task
     for (const command of obsidianCommands(this)) add(command);
   }
@@ -961,6 +973,7 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
   // @tg: implements:: [[decisions#Status bar item with a chosen click action]]
   // @tg: implements:: [[openspec:focus-timer#Status bar item]] {confidence: partial}
   updateStatusBar() {
+    if (!hostSupports("statusBar")) return;
     // While a focus session or break exists the item shows the timer in place of today's progress
     const focusText = this.focusStatusBar?.text() ?? "";
     if (Platform.isMobile || (!focusText && (this.settings.statusBarProgress === false || this.firstLoad === null))) {

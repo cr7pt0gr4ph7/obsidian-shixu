@@ -40,6 +40,14 @@ It creates the [[api#API object]] as `plugin.api` and removes its change callbac
 
 Realizes: [[openspec:main-view#Opening the view]], [[openspec:main-view#Day rollover]], [[openspec:task-operations#Automatic postponing of overdue tasks]], [[openspec:settings#Initial values of unsaved settings]].
 
+### Features of the host
+
+[[packages/plugin/src/hostFeatures.ts#setHostFeatures]] sets which features the program running the plugin supports; Obsidian supports all. The plugin leaves out the others.
+
+The plugin asks [[packages/plugin/src/hostFeatures.ts#hostSupports]] where it registers a command, handler or timer, builds a menu or a settings page, or shows a link to a note. A command names its feature in `needs`. Stores of missing features are `null`: `plugin.calendar`, `plugin.externalApps`; `plugin.api` and `plugin.queries` are undefined.
+
+Realizes: [[decisions#Host names the features it supports]].
+
 ## Task store
 
 The in-memory model of all lists and the only code that writes list files. It offers every task and list operation, each saving the affected files and recording an undo step.

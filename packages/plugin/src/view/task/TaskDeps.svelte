@@ -12,6 +12,7 @@
   import { peopleOf } from "./waiting";
   import { suggester } from "@quiet-tasks/ui-obsidian/suggest/picker";
   import RemovablePill from "@quiet-tasks/ui-controls/RemovablePill.svelte";
+  import { hostSupports } from "#obsidian-plugin/hostFeatures";
 
   // @tg: implements:: [[openspec:task-dependencies#Blockers in the detail drawer]] {reviewed: "fp:8ddb9c8708a5"}
   // @tg: implements:: [[openspec:waiting-for#Waiting in the detail drawer]] {reviewed: "fp:8ddb9c8708a5"}
@@ -27,6 +28,9 @@
       since: task.since,
     };
   });
+
+  /** Whether a blocker can be opened: a task in another note only where the host can show notes */
+  const canOpenBlocker = (b: (typeof info.blockers)[number]) => b.target?.kind !== "note" || hostSupports("openNotes");
 
   /** Open a blocker: a task in a list in the drawer, a task in another note in its file at its line */
   function openBlocker(b: (typeof info.blockers)[number]) {
@@ -72,11 +76,11 @@
   <div class="qx-detail-deps qx-field-tag-box qx-deps-blockers">
     {#each info.blockers as b (b.link)}
       <RemovablePill
-        class={["qx-dep-chip", { "is-done": !!b.target && !b.open, "is-unknown": !b.target }]}
+        class={["qx-dep-chip", { "is-done": !!b.target && !b.open, "is-unknown": !b.target, "is-plain": !canOpenBlocker(b) }]}
         data-link={b.link}
         label={b.label}
         labelClass="qx-dep-chip-label"
-        onOpen={() => openBlocker(b)}
+        onOpen={canOpenBlocker(b) ? () => openBlocker(b) : undefined}
         removeClass="qx-tag-rm qx-dep-rm"
         onRemove={info.open ? () => void ctx.store.removeBlocker(task.id, b.link) : undefined}
       >
@@ -101,10 +105,10 @@
   <div class="qx-detail-deps qx-field-tag-box qx-deps-people">
     {#each info.people as p (p.key)}
       <RemovablePill
-        class={["qx-dep-chip qx-person-chip", { "has-note": !!p.path }]}
+        class={["qx-dep-chip qx-person-chip", { "has-note": !!p.path && hostSupports("openNotes") }]}
         label={p.display}
         labelClass="qx-dep-chip-label"
-        onOpen={() => p.path && ctx.openFile(p.path)}
+        onOpen={hostSupports("openNotes") ? () => p.path && ctx.openFile(p.path) : undefined}
         removeClass="qx-tag-rm qx-dep-rm"
         onRemove={info.open ? () => void ctx.store.removeWaiting(task.id, p.entry) : undefined}
       />

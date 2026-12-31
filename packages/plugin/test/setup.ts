@@ -6,6 +6,7 @@ import { setLang } from "@quiet-tasks/i18n";
 import { LEGACY_FIELD_NAMES } from "@quiet-tasks/task-parser/fieldNames";
 import { setDayEmoji, setEditorUsesTabs, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji, setSubtaskIndent } from "@quiet-tasks/task-parser/format/options";
 import { setStableSuggestPopups } from "@quiet-tasks/ui-obsidian/suggest/placement";
+import { HOST_FEATURES, setHostFeatures } from "#obsidian-plugin/hostFeatures";
 import { defaultTaskStatuses, setTaskStatuses } from "#obsidian-plugin/statuses";
 
 // The source modules keep their configuration in module-level state.
@@ -24,6 +25,8 @@ beforeEach(() => {
   setStableSuggestPopups("on");
   // As the plugin does when it loads; component tests mount without it
   setIconRenderer(setIcon);
+  // Obsidian supports everything
+  setHostFeatures(HOST_FEATURES);
 });
 
 // Tests in jsdom (test/ui, test/view): give the elements Obsidian's DOM helpers (installs only once)
