@@ -6,9 +6,10 @@ export type ProblemCode = "missing-value" | "bad-value" | "unsupported" | "unkno
 
 export type TextField = "title" | "note" | "content" | "line";
 export type ListBy = "name" | "file" | "path";
-export type StatusValue = "open" | "done" | "failed" | "closed";
-export type IsFlag = "important" | "urgent" | "repeating" | "shelved" | "postponed" | "overdue" | "waiting" | "blocked" | "actionable" | "subtask";
-export type HasWhat = "note" | "subtasks" | "tag" | "date" | "start" | "time" | "deadline" | "goal" | "link" | "estimate";
+/** `in-progress` and `waiting`: the types of the task's status, so custom statuses count too */
+export type StatusValue = "open" | "done" | "failed" | "closed" | "in-progress" | "waiting";
+export type IsFlag = "important" | "urgent" | "repeating" | "shelved" | "postponed" | "overdue" | "waiting" | "blocked" | "actionable" | "favorite" | "subtask";
+export type HasWhat = "note" | "subtasks" | "tag" | "date" | "start" | "time" | "deadline" | "goal" | "link" | "estimate" | "context";
 export type NumberField = "postponed" | "subtasks" | "estimate";
 export type DateField = "date" | "start" | "deadline" | "completed" | "created";
 /**
@@ -17,9 +18,9 @@ export type DateField = "date" | "start" | "deadline" | "completed" | "created";
  */
 export type Reach = "auto" | "any" | "self";
 
-export const STATUS_VALUES: StatusValue[] = ["open", "done", "failed", "closed"];
-export const IS_FLAGS: IsFlag[] = ["important", "urgent", "repeating", "shelved", "postponed", "overdue", "waiting", "blocked", "actionable", "subtask"];
-export const HAS_WHAT: HasWhat[] = ["note", "subtasks", "tag", "date", "start", "time", "deadline", "goal", "link", "estimate"];
+export const STATUS_VALUES: StatusValue[] = ["open", "done", "failed", "closed", "in-progress", "waiting"];
+export const IS_FLAGS: IsFlag[] = ["important", "urgent", "repeating", "shelved", "postponed", "overdue", "waiting", "blocked", "actionable", "favorite", "subtask"];
+export const HAS_WHAT: HasWhat[] = ["note", "subtasks", "tag", "date", "start", "time", "deadline", "goal", "link", "estimate", "context"];
 export const TEXT_FIELDS: TextField[] = ["title", "note", "content", "line"];
 export const LIST_BY: ListBy[] = ["name", "file", "path"];
 export const NUMBER_FIELDS: NumberField[] = ["postponed", "subtasks", "estimate"];
@@ -97,8 +98,11 @@ export type QueryNode =
   | { type: "has"; what: HasWhat }
   | { type: "number"; field: NumberField; value: NumberValue }
   | { type: "repeat"; term: TextTerm }
-  /** The tasks that count for a goal, by its name (a word or phrase), case ignored */
-  | { type: "goal"; term: WordNode | PhraseNode }
+  /**
+   * The tasks that count for a goal, by its name (a word or phrase), case ignored; with `reach: "self"` (`goal-self:`)
+   * the tasks whose own line names it. The field is left out otherwise, as in trees stored before it existed
+   */
+  | { type: "goal"; term: WordNode | PhraseNode; reach?: "self" }
   /** The tasks that wait for a person whose name contains the text */
   | { type: "waiting"; term: TextTerm }
   /** The tasks with a link that contains the text (a note's name, a title or a web address) */

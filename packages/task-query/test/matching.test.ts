@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
 import { setFieldNames } from "@quiet-tasks/task-parser/format/options";
 import { ENGLISH_FIELD_NAMES } from "@quiet-tasks/task-parser/fieldNames";
-import { parseQuery, readDateValue, resolveDateValue, serializeQuery } from "#task-query/index";
+import { parseQuery, queryShowsClosed, readDateValue, resolveDateValue, serializeQuery } from "#task-query/index";
 import { dated, lists, matching, NOW, shown } from "./helpers";
 
 describe("words and phrases", () => {
@@ -389,6 +389,23 @@ describe("status and flag operators", () => {
     for (const q of ["has:goal", "has:goals"]) expect(matching(q, files), q).toEqual(["b"]);
     expect(matching("has:estimate", files)).toEqual(["c"]);
     for (const q of ["has:link", "has:links"]) expect(matching(q, files), q).toEqual(["d"]);
+  });
+
+  // @tg: verifies:: [[openspec:search-query#Status and flag operators#Status types]]
+  it("matches the type of the status, apart from is:waiting", () => {
+    const files = { Home: "- [/] a\n- [&] b\n- [ ] c [waiting::Bob]\n- [ ] d" };
+    for (const q of ["status:in-progress", "is:in-progress"]) expect(matching(q, files), q).toEqual(["a"]);
+    expect(matching("status:waiting", files)).toEqual(["b"]);
+    expect(parseQuery("is:waiting")).toEqual({ type: "is", flag: "waiting" });
+    for (const q of ["status:in-progress", "status:waiting"]) expect(queryShowsClosed(parseQuery(q)), q).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:search-query#Status and flag operators#Any context]]
+  it("matches has:context by the task's own tags", () => {
+    const files = { Home: "- [ ] a #work\n- [ ] b\n  - [ ] c #home\n- [ ] d #x" };
+    const contexts = ["work", "home"].map((tag) => ({ name: tag, tags: [{ tag, includeSubtags: false }] }));
+    for (const q of ["has:context", "has:contexts"]) expect(matching(q, files, NOW, contexts), q).toEqual(["a", "c"]);
+    expect(matching("is:(-has:(has:context))", files, NOW, contexts)).toEqual(["d"]);
   });
 
   // @tg: verifies:: [[openspec:search-query#Status and flag operators#Presence]]

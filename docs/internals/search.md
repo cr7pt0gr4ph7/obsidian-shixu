@@ -2,7 +2,8 @@
 
 How the query language of the search box is read, stored and evaluated, with the edge cases. The
 user-facing description is [../search-syntax.md](../search-syntax.md); this page is for people who
-work on the plugin or call its query functions.
+work on the plugin or call its query functions. Where the search and the filters differ is on the page
+[Inconsistencies and limitations](inconsistencies-and-limitations.md).
 
 The examples assume that today is Saturday, 2026-12-19.
 
@@ -150,12 +151,12 @@ Details:
 | `list-tag` | `tag` (without `#`); `nested` | `list:(tag:#work)`, `list:(tag:#work/)` |
 | `context` | `term` (a `word` or `phrase`: the context's name as typed); `reach`: `auto`, `any` or `self` | `context:Work`, `context-any:"Deep work"`, `context-self:Work` |
 | `tag` | `tag` (a valid tag, without `#`); `nested`; `reach`: `auto`, `any` or `self` | `tag:#work`, `tag-any:#work/`, `tag-self:#work` |
-| `status` | `value`: `open`, `done`, `failed` or `closed` | `status:open` |
-| `is` | `flag`: `important`, `urgent`, `repeating`, `shelved`, `postponed`, `overdue`, `waiting`, `blocked`, `actionable` or `subtask` | `is:important` |
-| `has` | `what`: `note`, `subtasks`, `tag`, `date`, `start`, `time`, `deadline`, `goal`, `link` or `estimate` | `has:note` |
+| `status` | `value`: `open`, `done`, `failed`, `closed`, `in-progress` or `waiting` | `status:open` |
+| `is` | `flag`: `important`, `urgent`, `repeating`, `shelved`, `postponed`, `overdue`, `waiting`, `blocked`, `actionable`, `favorite` or `subtask` | `is:important` |
+| `has` | `what`: `note`, `subtasks`, `tag`, `date`, `start`, `time`, `deadline`, `goal`, `link`, `estimate` or `context` | `has:note` |
 | `number` | `field`: `postponed`, `subtasks` or `estimate`; `value` | `postponed:>2`, `estimate:<=1h30m` |
 | `repeat` | `term` (a `word`, `phrase` or `regex`) | `repeat:week` |
-| `goal` | `term` (a `word` or `phrase`: the goal's name as typed) | `goal:"Ship v2"` |
+| `goal` | `term` (a `word` or `phrase`: the goal's name as typed); `reach`: `self`, or left out | `goal:"Ship v2"`, `goal-self:"Ship v2"` |
 | `waiting`, `link` | `term` (a `word`, `phrase` or `regex`) | `waiting:Alice`, `link:example.com` |
 | `date` | `field`: `date`, `start`, `deadline`, `completed` or `created`; `value` | `date:this-week` |
 
@@ -257,11 +258,11 @@ when it or any task below it matches; this is the same rule the tag filter follo
 | `list-tag` | The frontmatter of the list's file has the tag, in `tags` or `tag` (`QueryFacts.listTags`), exactly or with `nested` below it |
 | `context` | One of the tags of the context of that name (ignoring case) is on the task, or on a task below it as the reach says. A name that is no context matches nothing |
 | `tag` | The task has exactly that tag (ignoring case), or with `nested` a tag that starts with it and `/`; or a task below it does, as the reach says |
-| `status` | The task's status. `closed` is `done` or `failed` |
-| `is` | `postponed`: the postponed count is above zero. `overdue`: the task is open and its date or deadline is before today. `waiting`, `blocked`, `actionable`: as the view's icons and filters say, from the [facts](#facts). `subtask`: the task has a parent |
-| `has` | `subtasks`: at least one direct subtask. `date`: the task has its date, whether or not it has a start date. `goal`: the task's own line names one, also when its note is missing. `estimate`: an own estimate or one on a subtask |
+| `status` | The task's status. `closed` is `done` or `failed`; `in-progress` and `waiting` ask for the type of the status, so custom statuses of that type count. `status:waiting` is the status, `is:waiting` a person waited for |
+| `is` | `postponed`: the postponed count is above zero. `overdue`: the task is open and its date or deadline is before today. `waiting`, `blocked`, `actionable`: as the view's icons and filters say, from the [facts](#facts). `favorite`: the list is in "My favorites", also a fact. `subtask`: the task has a parent |
+| `has` | `subtasks`: at least one direct subtask. `date`: the task has its date, whether or not it has a start date. `goal`: the task's own line names one, also when its note is missing. `estimate`: an own estimate or one on a subtask. `context`: the task itself has a tag of any context |
 | `number` | `subtasks` counts direct subtasks, open and closed. `estimate` is the time the row shows: the task's own, or the sum of its subtasks'; without one no value matches, `<` and `0m` included |
-| `goal` | As the goal filter: the task or a task below it names the goal (ignoring case), or the list is linked to it (not for a subtask). Under an odd number of `not` nodes only the task's own line counts; inside a `scope` node only the one task tested |
+| `goal` | As the goal filter: the task or a task below it names the goal (ignoring case), or the list is linked to it (not for a subtask). Under an odd number of `not` nodes only the task's own line counts; inside a `scope` node only the one task tested, and the list's goal for the top-level task. With `reach: "self"` always the task's own line alone |
 | `waiting` | The task is open and waits for a person whose name contains the text |
 | `link` | One of the task's links, as written in the file (`[[Note]]`, `[Title](address)`), contains the text |
 | `repeat` | The task has a repeat rule and the rule's text (`every 2 weeks`) matches the term |
@@ -311,7 +312,8 @@ Consequences worth knowing:
 
 Goals, people and blockers are links into other notes and lists, which a task's own fields do not
 resolve. `compileQuery` takes functions that answer for them (`QueryFacts`): the goals a task and a
-list name, the people an open task waits for, and whether a task is blocked or actionable.
+list name, the people an open task waits for, whether a task is blocked or actionable, and whether a
+list is a favorite.
 `src/queryFacts.ts` answers from the task store, with the same functions the view uses, and the search
 box and `queryTasks` pass it along. Without facts no task has a goal or a person and none is blocked.
 
@@ -383,7 +385,7 @@ A feature that stores queries decides for itself and says so in its own specific
   value is about to be typed.
 - **Combination with the filters.** The query, the tag and list filters, the quick filters and the
   matrix filters are separate and all must pass. The filters are not part of the tree and not
-  written into the box.
+  written into the box; [The filter as a query](#the-filter-as-a-query) converts between the two.
 - **The pill** shows the text as typed, not the canonical text.
 - **"Hide completed".** The list boards, "Unscheduled" and "Matrix" show closed tasks during a
   search when the tree without its errors contains, anywhere, a `word`, `phrase` or `regex` that is not the value of
@@ -394,6 +396,43 @@ A feature that stores queries decides for itself and says so in its own specific
 - **Memos.** The memo list uses only the nodes that work on a name: `all`, `and`, `or`, `not`,
   `word`, `phrase`, `regex` and `case`. Errors are left out as on the boards. Any other node counts as true, and a note below the box
   says that operators do not apply to memos.
+
+## The filter as a query
+
+`src/view/filterQuery.ts` in the plugin converts the whole filter of a view into one search text and back. It is internal: nothing
+in the interface uses it yet, and it is not part of the API for other plugins.
+
+| Function | Does |
+| --- | --- |
+| `filterToQuery(ctx)` | The filter as a text: the chosen contexts, the tag, list and goal pills in their order, the active quick filter or matrix filters of the shown board, then the search |
+| `readFilterQuery(ctx, text)` | What a text says: `contexts`, `filters`, and the rest as `query`. Changes nothing |
+| `applyFilterQuery(ctx, text)` | Makes the text the whole filter: replaces the pills, the search, the filters of the shown board and the saved choice of contexts. The section stays |
+
+**The guarantee** is the same tasks, not the same text: the filter, its text typed into the search box, and the filter read from
+the text show the same tasks. A test checks this with random filters. A term becomes a control only if it means exactly that.
+
+| Control | Written as |
+| --- | --- |
+| Tag, context or goal | `tag:#x`, `context:Work`, `goal:"Ship v2"` |
+| The same next to a search that depends on the subtask | `is:(has:(tag:#x)) call` |
+| Hidden tag, context or goal | `is:(-tag:#x)`, `is:(-context:Work)`, `is:(-goal-self:"Ship v2")` |
+| Lists, hidden list | `(list:Work OR list:Home)`, `-list:Work` |
+| "Unassigned", hidden "Unassigned" | `is:(-has:(has:context))`, `is:(has:(has:context))` |
+| Quick filters | `is:(date:today)`, `is:(is:overdue)`, `is:(status:in-progress)`, `is:favorite`, … |
+
+Edge cases:
+
+- **Order.** Contexts come first and the search last. The pills keep their order, but the shown lists are one term at the place of
+  the first. A text that was written and read once stays the same from then on.
+- **Spelling.** The search is kept as typed when nothing else filters, or when no term becomes a control. Otherwise it is written
+  in its canonical form.
+- **Terms with a problem** stay in the search as typed.
+- **Names.** `list:` ignores case; if two lists differ only in case, the text says `match-case:(list:Work)`. A pill for a list that
+  no longer exists filters nothing and is left out.
+- **"Hide completed"** gives the same result either way: none of the written terms makes a search show closed tasks.
+
+What can't be expressed, and why `-tag:#x` stays in the search, is in
+[Inconsistencies and limitations](inconsistencies-and-limitations.md#search-and-filters).
 
 ## Speed
 

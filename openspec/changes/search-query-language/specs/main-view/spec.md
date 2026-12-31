@@ -341,3 +341,53 @@ box, not into the list.
 - **GIVEN** "Memos" is shown
 - **WHEN** the user focuses the empty search box
 - **THEN** no operator list is shown
+
+### Requirement: Filter as a search text
+
+The view SHALL offer, as an internal function, one search text for its whole filter: the chosen
+contexts, the tag, list and goal filters, the quick filter or the matrix filters of the shown board,
+and the text of the search box. The text SHALL find the same tasks as the filter does. The section,
+"Hide completed" and filters on lists that do not exist SHALL be left out. The order of the filters
+SHALL be kept as far as the text allows. Without another filter, the search SHALL be returned as typed.
+
+#### Scenario: Pills and contexts
+- **GIVEN** the contexts `Work` and `Home` are chosen and the filters `House`, `#x`, `Side projects` and `-Office` are active
+- **THEN** the text is `(context:Work OR context:Home) (list:House OR list:"Side projects") tag:#x -list:Office`; the filter `-#x` alone is `is:(-tag:#x)`
+
+#### Scenario: Filter together with text
+- **GIVEN** the task `Trip #x` with the subtask `pack`, the filter `#x` and the search `bank OR pack`
+- **THEN** the text is `is:(has:(tag:#x)) (bank OR pack)`, and finds `Trip` as the filter does
+
+#### Scenario: Only a search text
+- **GIVEN** no filter is active and the search box holds `bank  "or" date:tomorow`
+- **THEN** the text is the same, character for character
+
+#### Scenario: Filters of the board
+- **GIVEN** the quick filter "Waiting" is chosen in "All" and "This week" in "Matrix"
+- **THEN** the text has the quick filter in "All", "This week" in "Matrix" and neither in "My day"
+
+### Requirement: Filter from a search text
+
+The view SHALL offer, as an internal function, to make a search text its whole filter. A term that
+means exactly what a chosen context or a tag, list or goal filter means SHALL become that control;
+every other term SHALL stay in the search box. The text SHALL replace the search, the tag, list and
+goal filters, the filters of the shown board and the saved choice of contexts. The shown section
+SHALL stay.
+
+#### Scenario: Terms that are controls
+- **WHEN** the text `list:(house OR "side projects") tag:X` is read
+- **THEN** the filters are `House`, `Side projects` and `#x`, in the spelling of the lists and tags, and the search is empty
+
+#### Scenario: Terms that stay in the search
+- **WHEN** a text such as `-tag:#x`, `tag:#x call`, `tag:#x OR tag:#y` or `list:Gone` (no such list) is read
+- **THEN** there is no filter, and the search is the text as given
+
+#### Scenario: Applying replaces the whole filter
+- **GIVEN** the context `Home`, the filter `#x`, the quick filter "Today" and the search `bank`
+- **WHEN** the text `context:Work list:Office is:(is:overdue)` is applied
+- **THEN** the context `Work` is chosen and saved, the filter `Office` is active, the search is `is:(is:overdue)` and the quick filter is "All"
+
+#### Scenario: Round trip
+- **GIVEN** any combination of contexts, filters, a quick filter and a search
+- **WHEN** its text is applied
+- **THEN** the same tasks are shown as before

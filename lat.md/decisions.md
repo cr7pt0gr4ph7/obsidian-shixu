@@ -2518,9 +2518,30 @@ Never match list names, since `list:` does it exactly: typing the name of a list
 
 </option>
 
+## A filter becomes a query only where both mean the same
+
+The whole filter of a view can be written as one search text and read back. Controls and text must show the same tasks, so a hidden tag is written as `is:(-tag:#x)`, and a typed `-tag:#x` stays in the search. Decided by the user.
+
+A search matches when one of the task's subtasks matches, the pills look at the top-level task; `docs/internals/inconsistencies-and-limitations.md` lists the differences. Filters without an operator got one (`goal-self:`, `has:context`, `is:favorite`, `status:in-progress`, `status:waiting`), also decided by the user. The conversion never happens on a click, so the box and the controls stay separate.
+
+- motivated_by:: [[decisions#Query and filter controls stay separate]] {weight: primary}
+- motivated_by:: [[decisions#Queries test one task at a time]] {weight: primary}
+
+<option id="readable-filter-text" outcome="rejected">
+
+Writing `-tag:#x` for the pill `-#x`: shorter, but the text shows more tasks than the pill.
+
+</option>
+
+<option id="change-negated-terms" outcome="rejected">
+
+Making `-tag:` in the search work like the pill: short and exact, but existing searches would change their results.
+
+</option>
+
 ## Query facts come from the store
 
-Goals, people and blockers are links that only the task store resolves, so compiling a query takes functions that answer for them ([[packages/plugin/src/queryFacts.ts#queryFacts]]); `@quiet-tasks/task-query` keeps no import of the store.
+Goals, people, blockers and favorite lists are known only to the task store, so compiling a query takes functions that answer for them ([[packages/plugin/src/queryFacts.ts#queryFacts]]); `@quiet-tasks/task-query` keeps no import of the store.
 
 `goal:` follows the goal filter and `is:actionable` the "Actionable" filter, through the same functions, so typed and clicked filters cannot drift apart.
 

@@ -31,7 +31,7 @@
     // search looks at the waiting task itself
     return waitingCards(
       ctx,
-      (t, l, top) => matchesFilters(ctx, top, l.name) && (!ctx.searching || matchesDeep(ctx.compiledQuery, t, listRef(ctx, l.name)))
+      (t, l, top) => matchesFilters(ctx, top, l.name) && (!ctx.searching || matchesDeep(ctx.compiledQuery, t, listRef(ctx, l.name), { subtask: t !== top, root: top }))
     );
   });
 

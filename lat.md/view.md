@@ -211,7 +211,7 @@ The board of repeating tasks, in columns by their rule: every day, weekday, week
 
 The board of tasks that wait for people: one card per person, "Alice · 3 tasks · oldest 9 days", the longest waiting first; a card lists its tasks as rows in the current sort mode.
 
-A task waiting for two people is in both cards. Waiting subtasks are listed too, with their task's title in the meta, and counted in the sidebar ([[decisions#Waiting for counts subtasks]]). The heading of a person with a note links to it. The chosen context and the list and tag filters apply through the top-level task, the search to the waiting task itself. On phones the cards stack in one column like the other single-column boards.
+A task waiting for two people is in both cards. Waiting subtasks are listed too, with their task's title in the meta, and counted in the sidebar ([[decisions#Waiting for counts subtasks]]). The heading of a person with a note links to it. The chosen context and the list and tag filters apply through the top-level task, the search to the waiting task itself, with `is:(…)` on its top-level task. On phones the cards stack in one column like the other single-column boards.
 
 With "Hide completed" off, completed tasks that still name the person follow in a "Completed (n)" group ([[decisions#Waiting for follows the sort mode]]); the rows are a task group like those of the list boards.
 
@@ -709,6 +709,8 @@ A search for text also reaches completed tasks, so the full history stays findab
 
 Several tag and list filters can be active at once, kept in `ctx.filters` (`activeTag` is the first tag among them). A task needs every filtered tag but only one of the filtered lists, since it is in exactly one list. A click on a tag or list in a task row replaces the filters, a Shift+click adds or removes one. A negative filter (`-#tag`, `-List`, from a Ctrl/Cmd+click) hides the tasks tagged with the tag themselves, so a project with one tagged subtask stays visible. They are checked by [[packages/plugin/src/view/filters.ts#matchesFilters]].
 
+The whole filter can be written as one search text and read back, for features that store or share a filter: [[packages/plugin/src/view/filterQuery.ts#filterToQuery]] and [[packages/plugin/src/view/filterQuery.ts#applyFilterQuery]]. Nothing in the interface uses them yet. A term becomes a pill or a chosen context only if it shows exactly the same tasks ([[decisions#A filter becomes a query only where both mean the same]]).
+
 Lists and tags in the sidebar take the same clicks ([[packages/plugin/src/view/rail/filterClicks.ts#toggleRailFilter]]), except that Ctrl/Cmd+click adds the negative filter to the active ones ([[decisions#Ctrl+click in the sidebar adds]]) and a plain click on a list opens its page, which turns into a list filter in "All" when another list is added ([[decisions#A list page turns into a list filter]]). On phones and tablets the menus of the entries offer "Show tasks …" and "Hide tasks …" instead (`addShowHideItems` in `packages/plugin/src/view/rail/menus.ts`).
 
 Goal filters (`◎ Goal`, `-◎ Goal`) come from clicks on goal chips and work like tag filters: a task needs every filtered goal, named by itself or a subtask or inherited from its list, and a negative one hides the tasks that name the goal themselves. "New task" opened while goal filters are active has their goals chosen ([[goals#Goal filter]]).
@@ -725,6 +727,8 @@ The filter bar lies over the top of the board, which pads its content by the bar
 
 - defines:: [[openspec:main-view#Search]]
 - defines:: [[openspec:main-view#Search problems]]
+- defines:: [[openspec:main-view#Filter as a search text]]
+- defines:: [[openspec:main-view#Filter from a search text]]
 - defines:: [[openspec:main-view#Search operator list]]
 - defines:: [[openspec:main-view#Matches in other views]]
 - defines:: [[openspec:main-view#Nothing matches the search or filters]]

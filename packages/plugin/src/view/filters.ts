@@ -38,7 +38,7 @@ export interface ViewFilter {
 }
 
 /** Whether two filters are about the same list, goal or tag; the case of a tag doesn't matter */
-const sameTarget = (a: ViewFilter, b: ViewFilter) => a.kind === b.kind && (a.kind === "tag" ? sameTag(a.value, b.value) : a.value === b.value);
+export const sameTarget = (a: ViewFilter, b: ViewFilter) => a.kind === b.kind && (a.kind === "tag" ? sameTag(a.value, b.value) : a.value === b.value);
 
 export function sameFilter(a: ViewFilter, b: ViewFilter): boolean {
   return sameTarget(a, b) && a.negated === b.negated;

@@ -92,8 +92,9 @@ function write(n: QueryNode, place: Place): string {
       return `has:${n.what}`;
     case "number":
       return `${n.field}:${writeNumber(n.field, n.value)}`;
-    case "repeat":
     case "goal":
+      return `goal${reachSuffix(n.reach ?? "auto")}:${write(n.term, "other")}`;
+    case "repeat":
     case "waiting":
     case "link":
       return `${n.type}:${write(n.term, "other")}`;
