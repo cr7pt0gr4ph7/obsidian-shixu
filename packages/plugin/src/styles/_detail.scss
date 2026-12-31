@@ -354,6 +354,44 @@
   }
 }
 
+// The name of a tag in its chip, which a double-click turns into a field
+.qx-detail-tag-pill > span:first-child,
+:is(.qx-detail, .qx-tags-modal, .qx-context-modal) .qx-batch-pill-label {
+  // No zoom, so that a double tap is a double-click
+  touch-action: manipulation;
+}
+
+.qx-tag-edit {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  &.is-invalid {
+    color: var(--text-error);
+    text-decoration: underline wavy;
+  }
+}
+
+:is(.qx-detail, .qx-tags-modal, .qx-context-modal) .qx-detail-tags.qx-field-tag-box input.qx-tag-edit-input {
+  width: calc(var(--qx-tag-chars) * 1ch);
+  // As wide as the text, where the browser can do that
+  @supports (field-sizing: content) {
+    field-sizing: content;
+    width: auto;
+  }
+  min-width: 2ch;
+  max-width: 100%;
+  height: auto !important;
+  min-height: 0;
+  padding: 0 !important;
+  font-size: inherit !important;
+  line-height: inherit;
+  color: inherit;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0;
+  box-shadow: none !important;
+}
+
 .qx-detail-note {
   min-height: 82px;
   resize: vertical;

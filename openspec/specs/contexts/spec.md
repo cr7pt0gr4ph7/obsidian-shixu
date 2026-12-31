@@ -50,7 +50,8 @@ The tags SHALL be shown as badges like in "Modify tags" (see task-detail), follo
 tag suggestions (parent paths of nested tags included, the context's own tags left out). Picking a
 suggestion, or Enter with a typed tag, SHALL add a badge and empty the input. Each badge SHALL have an
 "Include sub-tags" toggle (on for added tags) and a remove button; with sub-tags included the badge
-SHALL end in `/…`. Removing a tag SHALL take its badge away at once. Nothing SHALL change before "Save",
+SHALL end in `/…`. Removing a tag SHALL take its badge away at once. A double-click on a
+badge's name SHALL edit it (see task-detail "Editing a tag in its chip"), keeping its "Include sub-tags" setting. Nothing SHALL change before "Save",
 which SHALL also take over a tag still in the input. A leading `#` SHALL be ignored, and a tag the
 context already has (case ignored) SHALL not be added again.
 "Save" SHALL be refused with a notice when the name is empty, another context has the same name
@@ -108,6 +109,11 @@ Escape SHALL cancel.
 - **GIVEN** the context `Work` with the tags `work` and `office`
 - **WHEN** the user clicks the remove button of `#work`
 - **THEN** only the badge `#office` is left; "Save" removes the tag from the context, "Cancel" keeps it
+
+#### Scenario: Edit a tag in its badge
+- **GIVEN** the context `Work` with the tag `work` without its sub-tags
+- **WHEN** the user double-clicks `#work` in its badge, types `job`, presses Enter and saves
+- **THEN** the context has the tag `job` without its sub-tags in the place of `work`
 
 #### Scenario: Save with a typed tag
 - **WHEN** the user types `#work` in the tag input and saves without pressing Enter there

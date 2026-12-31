@@ -5874,6 +5874,23 @@ A submenu that checks and unchecks tags: it has no field to type in, so no autoc
 
 </option>
 
+## Tags edited in their chips
+
+A double-click on a tag chip changes the tag of the tasks or context being edited, in its place. It does not rename the tag elsewhere. The user asked for editing by double-click.
+
+For several tasks, the new name goes only to the tasks that have the old one. Removing one tag and adding another would give it to every task, so `SetEdit` has `replace` besides `add` and `remove`.
+
+While the field has the focus it pushes a key scope of its own: Obsidian's keymap would otherwise close the dialog on Escape before the field sees the key. The field offers no suggestions until the name is changed, so that Enter right after the double-click can't swap the tag for a similar one.
+
+- motivated_by:: [[decisions#Tags dialog in the task menu]]
+- motivated_by:: [[decisions#Context tags as badges]]
+
+<option outcome="rejected">
+
+An empty name removes the tag: the chip has a `×` for that, and leaving a field that was emptied by mistake would lose the tag.
+
+</option>
+
 ## Choosing an older action undoes the newer ones too
 
 In the list at the header's "Undo" button, choosing an action undoes it and every action above it, as the undo lists of word processors do. The list highlights them and counts them before the click.

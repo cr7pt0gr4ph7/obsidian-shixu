@@ -541,6 +541,16 @@ export class FakeApp {
   metadataCache = new FakeMetadataCache(this.vault);
   workspace: FakeWorkspace;
   scope = new Scope();
+  /** The scopes pushed on top of those of the view or dialog; the harness hands key presses to the last one */
+  keymap = {
+    scopes: [] as Scope[],
+    pushScope(scope: Scope) {
+      this.scopes = [...this.scopes.filter((s) => s !== scope), scope];
+    },
+    popScope(scope: Scope) {
+      this.scopes = this.scopes.filter((s) => s !== scope);
+    },
+  };
   /** Obsidian's settings window (not public API): records which tab was opened */
   setting = {
     opened: false,

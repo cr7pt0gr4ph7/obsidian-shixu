@@ -1211,6 +1211,8 @@
     "addSubtaskKeys": "**{{enter}}** to create subtask · **{{shift}}** or **{{mod}}** to create & go back to tasks",
     "addSubtaskKeysOnly": "**{{enter}}** to create subtask",
     "addTag": "+ tag",
+    "editTag": "Edit {{tag}}",
+    "editTagTip": "Double-click to edit",
     "addTask": "Add task",
     "addTaskKeys": "**{{enter}}** to create task · **{{shift}}** or **{{mod}}** to create & add subtasks",
     "allDayNoTime": "All day / no time",

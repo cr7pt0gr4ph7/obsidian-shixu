@@ -3,12 +3,14 @@
   // one. Looks like the tag field of the "Modify tags" dialog (`BatchSet.svelte`), but edits a plain list of tags
   import { Notice, type App } from "obsidian";
   import { tr } from "@quiet-tasks/i18n";
-  import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
+  import { isValidTag, sameTag } from "@quiet-tasks/task-parser/text/tags";
   import { cleanContextTag, type ContextTag } from "@quiet-tasks/task-views/contexts";
+  import { tooltip } from "@quiet-tasks/ui-controls/attach";
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import { isImeEvent } from "@quiet-tasks/ui-controls/ime";
   import { suggester } from "@quiet-tasks/ui-obsidian/suggest/picker";
   import type { TaskStore } from "#obsidian-plugin/store";
+  import TagEdit from "#obsidian-plugin/view/controls/TagEdit.svelte";
   import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
 
   // @tg: implements:: [[openspec:contexts#Context dialog]]
@@ -39,8 +41,24 @@
     (s) => (suggest = s)
   );
 
-  /** Take over a tag typed but not entered yet; false, with a notice, when it can't be a tag */
+  /** The tag being edited in its badge */
+  let editing = $state<string | null>(null);
+  let editor = $state<ReturnType<typeof TagEdit>>();
+
+  /** Give the edited tag its new name; if the context has that tag already, the edited one goes */
+  function edited(to: string | null, byKey: boolean) {
+    const i = tags.findIndex((t) => t.tag === editing);
+    editing = null;
+    if (to && i >= 0) {
+      if (tags.some((t, j) => j !== i && sameTag(t.tag, to))) tags.splice(i, 1);
+      else tags[i].tag = to;
+    }
+    if (byKey) inputEl.focus();
+  }
+
+  /** Take over a tag typed or edited but not entered yet; false, with a notice, when it can't be a tag */
   export function commitText(): boolean {
+    if (editing !== null && editor && !editor.commit()) return false;
     const tag = cleanContextTag(inputEl.value);
     if (tag && !isValidTag(tag)) {
       new Notice(tr("view.invalidContextTag", { tag }));
@@ -65,7 +83,12 @@
 <div class="qx-detail-tags qx-field-tag-box qx-batch-set">
   {#each tags as t, i (t.tag)}
     <span class="qx-batch-pill" data-key={t.tag}>
-      <span class="qx-batch-pill-label">#{t.tag}</span>{#if t.includeSubtags}<span class="qx-context-tag-sub" aria-hidden="true">/…</span>{/if}
+      {#if t.tag === editing}
+        <TagEdit bind:this={editor} {app} {store} tag={t.tag} parents exclude={() => tags.map((x) => x.tag)} onDone={edited} />
+      {:else}
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
+        <span class="qx-batch-pill-label" ondblclick={() => (editing = t.tag)} {@attach tooltip(tr("view.editTagTip"), { placement: "top" })}>#{t.tag}</span>
+      {/if}{#if t.includeSubtags}<span class="qx-context-tag-sub" aria-hidden="true">/…</span>{/if}
       <IconButton
         class="qx-batch-pill-btn qx-context-subtags {t.includeSubtags ? 'is-on' : ''}"
         icon="diagram-flow-vertical"

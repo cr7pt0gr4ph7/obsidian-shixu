@@ -82,7 +82,7 @@
     apply();
   }
   function onTyped(ev: Event) {
-    if (ev.target instanceof HTMLInputElement) typed = !!ev.target.value.trim();
+    if (ev.target instanceof HTMLInputElement) typed = tags.pending();
   }
 </script>
 

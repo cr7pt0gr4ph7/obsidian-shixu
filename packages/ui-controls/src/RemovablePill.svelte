@@ -8,6 +8,8 @@
     label,
     labelClass,
     onOpen,
+    onEdit,
+    editTip,
     onRemove,
     removeClass = "qx-tag-rm",
     removeTip,
@@ -17,6 +19,9 @@
     label: string;
     labelClass?: ClassValue;
     onOpen?: () => void;
+    /** Called for a double-click on the label */
+    onEdit?: () => void;
+    editTip?: string;
     /** Without it, the pill has no × */
     onRemove?: () => void;
     removeClass?: string;
@@ -28,7 +33,7 @@
 
 <span {...rest}>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <span class={labelClass} onclick={onOpen}>{label}</span>
+  <span class={labelClass} onclick={onOpen} ondblclick={onEdit} {@attach tooltip(editTip)}>{label}</span>
   {@render children?.()}
   {#if onRemove}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->

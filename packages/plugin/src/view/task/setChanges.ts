@@ -19,4 +19,7 @@ export function addEntry(entries: Counted, changes: SetChanges, key: string, lab
 }
 
 export const keysOf = (changes: SetChanges, op: SetChange["op"]) => [...changes].filter(([, c]) => c.op === op).map(([k]) => k);
-export const setEdit = (changes: SetChanges): SetEdit => ({ add: keysOf(changes, "add"), remove: keysOf(changes, "remove") });
+export function setEdit(changes: SetChanges): SetEdit {
+  const replace = [...changes].flatMap(([k, c]): [string, string][] => (c.op === "replace" ? [[k, c.to]] : []));
+  return { add: keysOf(changes, "add"), remove: keysOf(changes, "remove"), ...(replace.length ? { replace } : {}) };
+}

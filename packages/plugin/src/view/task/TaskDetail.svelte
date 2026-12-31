@@ -23,6 +23,8 @@
   import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
   import { chevron, icon, longPress, swipeClose, tooltip } from "@quiet-tasks/ui-controls/attach";
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
+  import { editTags } from "@quiet-tasks/task-store/batchEdit";
+  import TagEdit from "#obsidian-plugin/view/controls/TagEdit.svelte";
   import RemovablePill from "@quiet-tasks/ui-controls/RemovablePill.svelte";
   import { describeLink, linkFromText } from "@quiet-tasks/task-parser/text/links";
   import { taskItems, linkKey } from "@quiet-tasks/task-parser/taskLinks";
@@ -506,6 +508,16 @@
     void ctx.store.update(task.id, { tags: (task.tags || []).filter((x) => !sameTag(x, tg)) });
   }
 
+  // Editing a tag in its pill
+  let editingTag = $state<string | null>(null);
+  let tagEl: HTMLInputElement | undefined = $state();
+  function tagEdited(to: string | null, byKey: boolean) {
+    const from = editingTag;
+    editingTag = null;
+    if (from !== null && to) void ctx.store.update(task.id, { tags: editTags(task.tags || [], { replace: [[from, to]] }) });
+    if (byKey) tagEl?.focus();
+  }
+
   // While a suggestion list is open, key presses are handled by its own Scope: let Ctrl/Cmd(+Shift)+Enter save and close there too
   function registerModEnter(s: PickerSuggest<unknown> | null) {
     if (!s) return;
@@ -932,9 +944,15 @@
     <div class="qx-detail-label">{tr("common.tags")}</div>
     <div class="qx-detail-tags qx-field-tag-box">
       {#each t.tags as tg (tg)}
-        <RemovablePill class="qx-detail-tag-pill" label="#{tg}" onRemove={() => removeTag(tg)} />
+        {#if tg === editingTag}
+          <span class="qx-detail-tag-pill">
+            <TagEdit app={ctx.app} store={ctx.store} tag={tg} exclude={() => task.tags || []} attach={(make) => suggester<TagSuggest>(make, registerModEnter)} onDone={tagEdited} />
+          </span>
+        {:else}
+          <RemovablePill class="qx-detail-tag-pill" label="#{tg}" onEdit={() => (editingTag = tg)} editTip={tr("view.editTagTip")} onRemove={() => removeTag(tg)} />
+        {/if}
       {/each}
-      <input class="qx-tag-input" type="text" placeholder={tr("view.addTag")} data-focus-key="tag-input" onkeydown={onTagKey} {@attach tagInput} />
+      <input class="qx-tag-input" type="text" placeholder={tr("view.addTag")} data-focus-key="tag-input" bind:this={tagEl} onkeydown={onTagKey} {@attach tagInput} />
     </div>
 
     <div class="qx-detail-label">{tr("goals.goals")}</div>
