@@ -19,12 +19,12 @@ Every function except `on` returns a promise: use `await`.
 | `version` | `2`. Raised only when a documented call changes its behavior. Version 2 names statuses by their ID (`"completed"` instead of version 1's `"done"`). |
 | `ready()` | Resolves once the lists are loaded. |
 | `lists()` | The names of the lists, in the sidebar's order. |
-| `addTask(text, options?)` | Adds a task from text typed like in "New task" (dates, times, repeat rules, `#tags` and priorities are recognized). `options`: `list` (otherwise the one chosen under **Settings → Adding & editing tasks → Default list for incoming tasks**), `parent` (a task reference: the new task becomes its last subtask) and `defaults` (fields used where the text gives none). Resolves to the new task. |
+| `addTask(text, options?)` | Adds a task from text typed like in "New task" (dates, times, repeat rules, `#tags` and priorities are recognized). `options`: `list` (otherwise the one chosen under **Settings → Quiet Tasks → Adding & editing tasks → Default list for incoming tasks**), `parent` (a task reference: the new task becomes its last subtask) and `defaults` (fields used where the text gives none). Resolves to the new task. |
 | `addTask(fields)` | Adds a task from fields: `title` (required, taken as it is), `list`, `parent`, `date`, `startDate`, `deadline`, `time`, `repeat`, `important`, `urgent`, `tags`, `note`, `subtasks` (titles) and the [deadline, times and links](#deadline-times-and-links) below. |
 | `tasks(query?)` | The tasks matching every filter of `query` (see below). |
 | `get(ref)` | One task, or `null`. |
 | `complete(ref, done = true)` | Completes the task (a repeating task gets its next occurrence), or reopens it with `false`. |
-| `setStatus(ref, status)` | Sets the status with that ID: `"open"`, `"in-progress"`, `"waiting"`, `"scheduled"`, `"unclear"`, `"completed"`, `"failed"` or one added in **Settings → Folders & files → Task statuses**. |
+| `setStatus(ref, status)` | Sets the status with that ID: `"open"`, `"in-progress"`, `"waiting"`, `"scheduled"`, `"unclear"`, `"completed"`, `"failed"` or one added in **Settings → Quiet Tasks → Folders & files → Task statuses**. |
 | `update(ref, changes)` | Changes `title`, `list` (moves the task to the end of that list), `date`, `startDate`, `deadline`, `time`, `repeat`, `important`, `urgent`, `shelved`, `tags`, `note` and the [times and links](#deadline-times-and-links) below. `null` removes a date, time or repeat rule. A later date counts as postponed, as in the view. |
 | `remove(ref)` | Deletes the task with its subtasks and note. |
 | `pin(ref)` | Gives the task a block id (`^qx-k3m9q2`), so that its `ref` survives renaming. The only other block ids Quiet Tasks writes are those of tasks you choose as blockers. |

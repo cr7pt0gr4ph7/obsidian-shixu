@@ -54,7 +54,7 @@ color: teal
 
 Any other single character in the box, such as `- [!]`, is kept as written and shown with that character in the circle.
 
-**Settings → Folders & files → Task statuses** defines which boxes each status uses (the first one is written), its symbol
+**Settings → Quiet Tasks → Folders & files → Task statuses** defines which boxes each status uses (the first one is written), its symbol
 and its type. Lines whose box belongs to a status of the type *Non-task* are kept in the file but not shown as tasks.
 
 ## Task fields
@@ -125,7 +125,7 @@ For several goals, blockers or links, repeat the emoji or separate the links wit
 
 ### How fields are written
 
-You can change this under **Settings → Folders & files**:
+You can change this under **Settings → Quiet Tasks → Folders & files**:
 
 - **Date emoji:** `📅` or `⏳`.
 - **Subtask indentation:** by default a tab or four spaces, as set in Obsidian's editor.
