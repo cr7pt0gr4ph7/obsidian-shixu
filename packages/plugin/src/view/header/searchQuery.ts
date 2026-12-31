@@ -26,6 +26,7 @@ export const OPERATOR_LIST = [
   "completed",
   "created",
   "goal",
+  "goal-self",
   "waiting",
   "link",
   "title",

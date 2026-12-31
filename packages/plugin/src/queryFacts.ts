@@ -23,6 +23,7 @@ export function queryFacts(store: TaskStore): QueryFacts {
     goals: (t, list: QueryList) => (t.goals.length ? store.goalLinks(task(t), list as ListInfo).map((g) => g.name) : []),
     listGoals: (list) => store.listGoals(list.name).map((g) => g.name),
     listTags: (list) => frontmatterTags(store.list(list.name)?.frontmatter ?? ""),
+    isFavorite: (list) => store.isListPinned(list.name),
     changes: () => store.changes,
     people: (t, list) => {
       if (!isWaiting(task(t))) return [];

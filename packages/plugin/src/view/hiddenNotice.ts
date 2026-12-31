@@ -84,7 +84,7 @@ function hiddenBy(ctx: QxViewContext, task: TaskNode, list: ListInfo, was: Shown
   /** Hides the task as it is now, and would with its former day and list too */
   const hides = (lets: (t: TaskNode, listName: string) => boolean, t: TaskNode) => !lets(t, list.name) && !lets(asBefore(t), was.list);
 
-  if (ctx.searching && hides((t, l) => matchesDeep(ctx.compiledQuery, t, listRef(ctx, l)), searched)) return tr("view.hiddenBySearch");
+  if (ctx.searching && hides((t, l) => matchesDeep(ctx.compiledQuery, t, listRef(ctx, l), t.id === top.id ? {} : { subtask: true, root: top }), searched)) return tr("view.hiddenBySearch");
   // Several lists to show are one filter: a task is in one of them
   const lists = ctx.filters.filter((f) => f.kind === "list" && !f.negated);
   for (const group of [...ctx.filters.filter((f) => !lists.includes(f)).map((f) => [f]), ...(lists.length ? [lists] : [])]) {

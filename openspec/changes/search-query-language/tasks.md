@@ -110,3 +110,10 @@
       `docs/agents/performance.md`); matching must not be the visible cost.
 - [x] 6.4 Run `tg check`, `tg ontology check`, and `tg trace search-query --gaps`,
       `tg trace main-view --gaps` and `tg trace memos --gaps`, and close every gap they report.
+
+## 7. The filter as a search text
+
+- [x] 7.1 Add `status:in-progress`, `status:waiting`, `is:favorite`, `has:context` and `goal-self:`.
+- [x] 7.2 Convert the whole filter into a search text and back (`src/view/filterQuery.ts`), with a
+      test that compares the shown tasks for random filters.
+- [x] 7.3 Record what differs in `docs/internals/inconsistencies-and-limitations.md`.

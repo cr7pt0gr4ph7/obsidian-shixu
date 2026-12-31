@@ -241,14 +241,16 @@ on the contexts that exist.
 
 ### Requirement: Status and flag operators
 
-`status:` SHALL take `open`, `done`, `failed` and `closed` (done or failed). `is:` SHALL take the
-same four values with the same meaning, and `important`, `urgent`, `repeating` (has a repeat rule),
+`status:` SHALL take `open`, `done`, `failed` and `closed` (done or failed), and `in-progress` and
+`waiting` for the tasks whose status has that type. `is:` SHALL take the same values with the same
+meaning except `waiting`, and `important`, `urgent`, `repeating` (has a repeat rule),
 `shelved`, `postponed` (postponed at least once), `overdue` (open, with a date or deadline before
 today), `waiting` (open, waiting for somebody), `blocked` (has an open blocker), `actionable` (open,
-neither blocked nor waiting, see task-dependencies "Actionable tasks") and `subtask` (has a parent
-task). `has:` SHALL take `note`, `subtasks` or `subtask` (at
+neither blocked nor waiting, see task-dependencies "Actionable tasks"), `favorite` (in a list of "My
+favorites") and `subtask` (has a parent task). `has:` SHALL take `note`, `subtasks` or `subtask` (at
 least one direct subtask), `tag` or `tags` (any tag), `date`, `start`, `deadline`, `time`, `goal` or
-`goals` (the task names a goal itself), `link` or `links` (to a note or web page) and `estimate`.
+`goals` (the task names a goal itself), `link` or `links` (to a note or web page), `estimate`, and
+`context` or `contexts` (the task itself has a tag of any context).
 
 #### Scenario: Status
 - **GIVEN** the tasks `- [ ] a`, `- [x] b` and `- [-] c`
@@ -277,6 +279,18 @@ least one direct subtask), `tag` or `tags` (any tag), `date`, `start`, `deadline
 #### Scenario: Presence of the newer fields
 - **GIVEN** the tasks `a 🗓️ 2026-12-20`, `b [goal::[[Ship v2]]]`, `c [estimate::1h]`, `d` with the link `[[Plan]]`, and `e`
 - **THEN** `has:deadline` matches `a`, `has:goal` and `has:goals` match `b`, `has:estimate` matches `c`, and `has:link` and `has:links` match `d`
+
+#### Scenario: Status types
+- **GIVEN** the tasks `- [/] a`, `- [&] b`, `- [ ] c [waiting::Bob]` and `- [ ] d`
+- **THEN** `status:in-progress` and `is:in-progress` match `a`, `status:waiting` matches `b`, and `is:waiting` matches `c`
+
+#### Scenario: Any context
+- **GIVEN** the contexts `Work` (`#work`) and `Home` (`#home`), and the tasks `a #work`, `b` with the subtask `c #home`, and `d #x`
+- **THEN** `has:context` matches `a` and `c`, and `is:(-has:(has:context))` shows only `d`
+
+#### Scenario: Favorite lists
+- **GIVEN** the list `Work` in "My favorites" with the task `a`, and the list `Home` with the task `b`
+- **THEN** `is:favorite` shows `a`
 
 ### Requirement: Number operators
 
@@ -317,12 +331,17 @@ with one, or a range of two. A task without an estimate SHALL match none of them
 `goal:` SHALL take the exact name of a goal, ignoring case, and match as the goal filter does: tasks
 that name the goal themselves or on a subtask, and the tasks of lists linked to it; under an odd number
 of `-` only a goal the task names itself counts, and inside `is:(…)` and `has:(…)` only the one task
-tested. `waiting:` SHALL match an open task that waits for somebody whose name contains the value.
+tested. `goal-self:` SHALL match only the tasks whose own line names the goal, wherever it stands.
+`waiting:` SHALL match an open task that waits for somebody whose name contains the value.
 `link:` SHALL match a task with a link that contains the value, in its address, note name or title.
 
 #### Scenario: Goal
 - **GIVEN** the list `Website` linked to the goal `Ship v2` with the task `a`, and the list `Work` with `b [goal::[[Ship v2]]]`, `c` with the subtask `c1 [goal::[[Ship v2]]]`, and `d [goal::[[Learn piano]]]`
 - **THEN** `goal:"ship v2"` shows `a`, `b` and `c`, and `-goal:"ship v2"` shows `a`, `c` and `d`
+
+#### Scenario: Goal of the task itself
+- **GIVEN** the lists of the scenario "Goal"
+- **THEN** `is:(goal-self:"Ship v2")` shows only `b`, and `is:(-goal-self:"Ship v2")` shows `a`, `c` and `d`
 
 #### Scenario: Person
 - **GIVEN** the tasks `- [ ] a [waiting::[[Alice Smith]]]`, `- [ ] b [waiting::Bob]` and `- [x] c [waiting::Bob]`
@@ -501,6 +520,11 @@ presence values.
 - **GIVEN** the same contexts and tasks
 - **WHEN** the query is `has:(is:subtask context:Work)`
 - **THEN** only `b` is shown, and `a` is not
+
+#### Scenario: In Waiting for
+- **GIVEN** the task `a` with the subtask `b #x [waiting::Bob]`
+- **WHEN** "Waiting for" is searched for `is:(tag:#x)`
+- **THEN** `b` is not shown, and with `is:(title:a)` it is
 
 ### Requirement: Subtasks in queries
 

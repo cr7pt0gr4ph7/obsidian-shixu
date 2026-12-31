@@ -5,7 +5,7 @@ import { undatedCompletionDay } from "@quiet-tasks/task-parser/taskDates";
 import { taskTime } from "@quiet-tasks/utilities/duration";
 import { resolveDateValue, ResolvedDates } from "./dateValue";
 import type { DateField, QueryNode, Reach, TextField, TextTerm } from "./types";
-import { isCompletedStatus, isDueStatus, isFailedStatus, isOpenStatus } from "@quiet-tasks/task-parser/statuses";
+import { isCompletedStatus, isDueStatus, isFailedStatus, isOpenStatus, statusTypeOf } from "@quiet-tasks/task-parser/statuses";
 
 /** What a query reads of a task (a `TaskNode` of the store has all of it) */
 export interface QueryTask {
@@ -56,6 +56,8 @@ export interface QueryFacts {
   listGoals(list: QueryList): string[];
   /** The tags in the frontmatter of the list's file, without `#` */
   listTags(list: QueryList): string[];
+  /** Whether the list is in "My favorites" */
+  isFavorite(list: QueryList): boolean;
   /** Counts the changes made since the query was compiled: what it found out about a list holds until the next one */
   changes(): number;
   /** The names of the people an open task waits for, with the alias a link gives them; none for a task that does not wait */
@@ -69,6 +71,7 @@ const NO_FACTS: QueryFacts = {
   goals: () => [],
   listGoals: () => [],
   listTags: () => [],
+  isFavorite: () => false,
   changes: () => 0,
   people: () => [],
   isBlocked: () => false,
@@ -330,6 +333,9 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
           return (t) => isFailedStatus(t.status);
         case "closed":
           return (t) => !isOpenStatus(t.status);
+        case "in-progress":
+        case "waiting":
+          return (t) => statusTypeOf(t.status) === n.value;
       }
       break;
     case "is":
@@ -353,6 +359,8 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
           return (t) => cx.facts.isBlocked(t);
         case "actionable":
           return (t) => cx.facts.isActionable(t);
+        case "favorite":
+          return (_t, env) => cx.facts.isFavorite(env.list);
         case "subtask":
           return (_t, env) => env.subtask;
       }
@@ -379,6 +387,8 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
           return (t) => t.links.length > 0;
         case "estimate":
           return (t) => taskTime(t).estimate > 0;
+        case "context":
+          return (t) => cx.contexts.some((c) => hasContextTag(t, c));
       }
       break;
     case "number": {
@@ -413,7 +423,7 @@ function compile(n: QueryNode, sensitive: boolean, cx: Compile): Test {
       // of `-` only the task's own line counts. Inside `is:(…)` and `has:(…)`: the one task tested
       const name = n.term.value.toLowerCase();
       const own = (t: QueryTask, env: Env) => cx.facts.goals(t, env.list).some((g) => g.toLowerCase() === name);
-      if (cx.negated && !cx.single) return own;
+      if (n.reach === "self" || (cx.negated && !cx.single)) return own;
       const linked = (env: Env) => !env.subtask && cx.facts.listGoals(env.list).some((g) => g.toLowerCase() === name);
       const deep = (t: QueryTask, env: Env): boolean => own(t, env) || (!cx.single && t.children.some((c) => deep(c, env)));
       return (t, env) => linked(env) || deep(t, env);
@@ -476,7 +486,7 @@ export function queryShowsClosed(tree: QueryNode): boolean {
     case "regex":
       return true;
     case "status":
-      return tree.value !== "open";
+      return tree.value === "done" || tree.value === "failed" || tree.value === "closed";
     case "date":
       return tree.field === "completed";
     case "and":

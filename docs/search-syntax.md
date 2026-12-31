@@ -138,15 +138,17 @@ tagged `#work` themselves. Two variants say it explicitly:
 | | `done` | Completed tasks (`- [x]`) |
 | | `failed` | Failed tasks (`- [-]`) |
 | | `closed` | Completed or failed tasks |
-| `is:` | `open`, `done`, `failed`, `closed` | The same as `status:`, so `is:done` is `status:done` |
+| | `in-progress`, `waiting` | Tasks whose status has the type In progress or Waiting/Blocked (`- [/]`, `- [&]`) |
+| `is:` | `open`, `done`, `failed`, `closed`, `in-progress` | The same as `status:`, so `is:done` is `status:done` |
 | | `important`, `urgent` | Tasks with that flag |
 | | `repeating` | Tasks with a repeat rule |
 | | `shelved` | Tasks on the shelf of "My day" and "My week" |
 | | `postponed` | Tasks that were postponed at least once |
 | | `overdue` | Open tasks whose date or deadline is before today, as the "Overdue" quick filter |
-| | `waiting` | Open tasks that wait for somebody |
+| | `waiting` | Open tasks that wait for somebody, whatever their status |
 | | `blocked` | Tasks blocked by an open task |
 | | `actionable` | Open tasks that are neither blocked nor waiting |
+| | `favorite` | Tasks in a list of "My favorites" |
 | | `subtask` | Subtasks. `-is:subtask` keeps only top-level tasks |
 | `has:` | `note` | Tasks that have a note |
 | | `subtasks` or `subtask` | Tasks that have subtasks |
@@ -155,6 +157,7 @@ tagged `#work` themselves. Two variants say it explicitly:
 | | `goal` or `goals` | Tasks that name a goal themselves |
 | | `link` or `links` | Tasks with a link to a note or web page |
 | | `estimate` | Tasks with an estimated time, their own or their subtasks' |
+| | `context` or `contexts` | Tasks that have a tag of one of your contexts themselves. `is:(-has:(has:context))` shows what "Unassigned" shows |
 
 Obsidian's task operators work too. They take a query as their value:
 
@@ -172,6 +175,7 @@ questions.
 | Operator | Example | Matches |
 | --- | --- | --- |
 | `goal:` | `goal:"Ship v2"` | Tasks that count for the goal with this name (ignoring case): they or a subtask name it, or their list is linked to it. `-goal:` hides only the tasks that name it themselves |
+| `goal-self:` | `goal-self:"Ship v2"` | Tasks that name the goal themselves, without their subtasks and the goals of their list |
 | `waiting:` | `waiting:Alice` | Open tasks that wait for somebody whose name contains the text |
 | `link:` | `link:example.com` | Tasks with a link whose address, note name or title contains the text |
 

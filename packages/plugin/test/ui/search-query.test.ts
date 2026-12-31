@@ -70,6 +70,37 @@ describe("search query", () => {
       expect(h.titles()).toEqual(["d"]);
     });
 
+    // @tg: verifies:: [[openspec:search-query#Goal, waiting and link operators#Goal of the task itself]]
+    it("matches goal-self: by the task's own line only", async () => {
+      const { h, find } = await finder({
+        Website: "- [ ] a",
+        Work: "- [ ] b [goal::[[Ship v2]]]\n- [ ] c\n  - [ ] c1 [goal::[[Ship v2]]]\n- [ ] d [goal::[[Learn piano]]]",
+      });
+      await h.store.setListGoals("Website", [h.store.goalByName("Ship v2")!]);
+      expect(find('is:(goal-self:"Ship v2")')).toEqual(["b"]);
+      expect(find('is:(-goal-self:"Ship v2")').sort()).toEqual(["a", "c", "d"]);
+    });
+
+    // @tg: verifies:: [[openspec:search-query#Status and flag operators#Favorite lists]]
+    it("matches is:favorite by the pinned lists", async () => {
+      const { h, find } = await finder({ Work: "- [ ] a", Home: "- [ ] b" });
+      expect(find("is:favorite")).toEqual([]);
+      await h.store.setListPinned("Work", true);
+      expect(find("is:favorite")).toEqual(["a"]);
+    });
+
+    // @tg: verifies:: [[openspec:search-query#Top-level and whole-tree groups#In Waiting for]]
+    it("tests is:(…) on the top-level task in Waiting for", async () => {
+      const { h } = await finder({ Work: "- [ ] a\n  - [ ] b #x [waiting::Bob]" });
+      h.ctx.setSection("waiting");
+      await h.type(search(h), "is:(tag:#x)");
+      expect(h.titles()).toEqual([]);
+      await h.type(search(h), "is:(title:a)");
+      expect(h.titles()).toEqual(["b"]);
+      await h.type(search(h), "is:subtask");
+      expect(h.titles()).toEqual(["b"]);
+    });
+
     // @tg: verifies:: [[openspec:search-query#Goal, waiting and link operators#Person]]
     it("matches waiting: by a part of the person's name, on open tasks", async () => {
       const { find } = await finder({ Work: "- [ ] a [waiting::[[Alice Smith]]]\n- [ ] b [waiting::Bob]\n- [x] c [waiting::Bob]" });

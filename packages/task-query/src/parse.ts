@@ -33,7 +33,7 @@ const define = (names: string[], acceptsSubexpressions: boolean): OperatorDefini
 const OPERATORS: OperatorDefinition[] = [
   ...define([...QUERY_OPERATORS, "is", "has", "list", "section", "block"], true),
   ...define(["file", "path", "context", "context-any", "context-self", "tag", "tag-any", "tag-self", "status"], false),
-  ...define(["postponed", "subtasks", "estimate", "repeat", "goal", "waiting", "link"], false),
+  ...define(["postponed", "subtasks", "estimate", "repeat", "goal", "goal-self", "waiting", "link"], false),
   ...define(["date", "scheduled", "start", "deadline", "due", "completed", "created"], false),
 ];
 export const OPERATOR_NAMES = new Set(OPERATORS.map((o) => o.name));
@@ -149,6 +149,7 @@ function interpretOperator(n: OperatorSyntax): QueryNode {
   if (value.type === "regex") return errorOf(n, "bad-value");
   if (name.startsWith("context")) return { type: "context", term: value, reach: reachOf(name) };
   if (name === "goal") return { type: "goal", term: value };
+  if (name === "goal-self") return { type: "goal", term: value, reach: "self" };
   return interpretValue(ALIASES[name] ?? name, value.value) ?? errorOf(n, "bad-value");
 }
 
@@ -259,14 +260,15 @@ function interpretValue(name: string, v: string): QueryNode | null {
     case "status":
     case "is": {
       const lv = v.toLowerCase();
-      if ((STATUS_VALUES as string[]).includes(lv)) return { type: "status", value: lv as StatusValue };
+      // A flag first: `is:waiting` asks for a person waited for, `status:waiting` for the status
       if (name === "is" && (IS_FLAGS as string[]).includes(lv)) return { type: "is", flag: lv as IsFlag };
+      if ((STATUS_VALUES as string[]).includes(lv)) return { type: "status", value: lv as StatusValue };
       return null;
     }
     case "has": {
       let lv = v.toLowerCase();
       if (lv === "subtask") lv = "subtasks";
-      if (["tags", "goals", "links"].includes(lv)) lv = lv.slice(0, -1);
+      if (["tags", "goals", "links", "contexts"].includes(lv)) lv = lv.slice(0, -1);
       return (HAS_WHAT as string[]).includes(lv) ? { type: "has", what: lv as HasWhat } : null;
     }
     case "postponed":
