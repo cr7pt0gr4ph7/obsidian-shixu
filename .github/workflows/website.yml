@@ -6,11 +6,8 @@ on:
   push:
     branches: [v2]
     paths: &paths
-      - docs/website/**
-      # The docs pages, their images, and the files whose headings they link to
-      - docs/*.md
-      - docs/images/**
-      - docs/internals/**
+      # The site itself, the docs pages it shows, their images, and the files they link to
+      - docs/**
       # The site runs the plugin's parser
       - packages/task-parser/**
       - packages/utilities/**

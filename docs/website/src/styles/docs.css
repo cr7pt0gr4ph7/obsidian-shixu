@@ -195,6 +195,10 @@
   padding-right: 0;
 }
 
+.doc td p + p {
+  margin-top: 8px;
+}
+
 .doc th {
   padding-block: 10px;
   border-bottom: 1.5px solid var(--ink);
