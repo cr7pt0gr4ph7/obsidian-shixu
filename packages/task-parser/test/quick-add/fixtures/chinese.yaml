@@ -21,6 +21,14 @@ groups:
       - input: Fix outage !!
         expect: { title: Fix outage, important: true, urgent: true }
 
+  # @tg: verifies:: [[openspec:quick-add-parsing#Dates#Chinese number of days before the text]]
+  - name: In N days
+    cases:
+      - input: [5天后交报告, 5 天后 交报告, 交报告 5天后, 5天之后交报告]
+        expect: { title: 交报告, due: 2026-12-10 }
+      - input: [3天后端开发, 开会5天后, 交报告 0天后, 交报告 366天后]
+        expect: {}
+
   # @tg: verifies:: [[openspec:quick-add-parsing#Weekday dates]]
   - name: Weekdays
     cases:

@@ -1,7 +1,7 @@
 // Quick add: natural-language parsing of task input (mixed Chinese/English/German keywords, prefix date/time/repeat without spaces, #tags) and the enabled parsing languages
 import { maskLinks } from "#task-parser/text/links";
 import { extractTags, isValidTag, TAG_IN_TEXT_RE } from "#task-parser/text/tags";
-import { fmtDate, pad, parseDate, today } from "@quiet-tasks/utilities/dates";
+import { addDays, fmtDate, pad, parseDate, today } from "@quiet-tasks/utilities/dates";
 import { DATE_WORDS, monthDayDate, resolveDayWord, resolveWeekday, WEEKDAY_KEYS } from "./dateWords";
 import { maskFields } from "#task-parser/text/fields";
 import { maskPlaceholders } from "#task-parser/text/placeholders";
@@ -108,11 +108,23 @@ const QUICK_ADD_KEYWORDS: Record<QuickAddLang, QuickAddKeywords> = {
   },
 };
 
-/** Example combinations shown in the settings description (weekday prefixes, every N units, time and date formats) */
-const QUICK_ADD_EXAMPLES: Record<QuickAddLang, { weekdays: string[]; repeat: string[]; times: string[] }> = {
-  zh: { weekdays: ["下周五", "本周五"], repeat: ["每周一", "每2天", "每3周", "每2个月", "每2年"], times: ["下午3点半", "晚上8点15分", "9点", "12月9日"] },
-  en: { weekdays: ["next friday", "this friday", "coming friday"], repeat: ["every monday", "every 2 days", "every 3 weeks", "every 2 months", "every 2 years"], times: ["3pm", "9:30am", "12 pm"] },
-  de: { weekdays: ["nächsten freitag", "diesen freitag", "kommenden freitag", "am freitag"], repeat: ["jeden montag", "alle 2 tage", "alle 3 wochen", "alle 2 monate", "alle 2 jahre"], times: ["15 uhr", "um 9:30 uhr", "9.12.", "9.12.2026"] },
+/**
+ * "In N days" per language, the number being the only group. "3天后端" is left alone: there "后端" (backend) is a word
+ * of the title
+ */
+const DAYS_AHEAD: Record<QuickAddLang, string> = {
+  zh: "(\\d+)\\s*天之?后(?!端)",
+  en: "in\\s+(\\d+)\\s+days?",
+  de: "in\\s+(\\d+)\\s+tag(?:en)?",
+};
+/** The furthest day "in N days" reaches, as for the default date of a list */
+const MAX_DAYS_AHEAD = 365;
+
+/** Example combinations shown in the settings description (in N days, weekday prefixes, every N units, time and date formats) */
+const QUICK_ADD_EXAMPLES: Record<QuickAddLang, { dates: string[]; weekdays: string[]; repeat: string[]; times: string[] }> = {
+  zh: { dates: ["5天后"], weekdays: ["下周五", "本周五"], repeat: ["每周一", "每2天", "每3周", "每2个月", "每2年"], times: ["下午3点半", "晚上8点15分", "9点", "12月9日"] },
+  en: { dates: ["in 5 days"], weekdays: ["next friday", "this friday", "coming friday"], repeat: ["every monday", "every 2 days", "every 3 weeks", "every 2 months", "every 2 years"], times: ["3pm", "9:30am", "12 pm"] },
+  de: { dates: ["in 5 tagen"], weekdays: ["nächsten freitag", "diesen freitag", "kommenden freitag", "am freitag"], repeat: ["jeden montag", "alle 2 tage", "alle 3 wochen", "alle 2 monate", "alle 2 jahre"], times: ["15 uhr", "um 9:30 uhr", "9.12.", "9.12.2026"] },
 };
 
 /**
@@ -163,7 +175,7 @@ export function quickAddHelp(l: QuickAddLang): QuickAddHelpLine[] {
     ...KEYWORD_GROUPS.map(({ group, keys }) => ({
       group,
       words: keys.filter((k) => !structural.has(k)).flatMap((k) => kw[k]),
-      examples: group === "weekdays" || group === "repeat" ? QUICK_ADD_EXAMPLES[l][group] : [],
+      examples: group !== "priority" ? QUICK_ADD_EXAMPLES[l][group] : [],
     })),
     { group: "times", words: QUICK_ADD_EXAMPLES[l].times, examples: [] },
     { group: "deadlines", words: DEADLINE_KEYWORDS[l].examples, examples: [] },
@@ -180,7 +192,7 @@ const alt = (words: string[]) =>
 
 /**
  * Flagship natural-language smart parsing (Chinese, English and/or German keywords can be enabled in settings):
- * - Dates: 今天 / 明天 / 后天 / 大后天 / 周末 / 月底 / 本周五 / 周五 / 下周一 / coming friday / 12/9 / 12月9日 / 2026-12-09
+ * - Dates: 今天 / 明天 / 后天 / 大后天 / in 5 days / 5天后 / 周末 / 月底 / 本周五 / 周五 / 下周一 / coming friday / 12/9 / 12月9日 / 2026-12-09
  * - Times: 9:30 / 09:30 / 3pm / 3:30 pm / 9点 / 9点半 / 上午9点 / 下午3点半 / 晚上8点15分
  * - Repeat: 每天 / 每个工作日 / 工作日 / 每周 / 每月 / 每年 / 每2天 / 每2周 / 每3个月 / 每2年
  * - Weekly repeat on a weekday: 每周一 / 每星期天 / every monday (repeat every week, date on the next such weekday)
@@ -437,6 +449,11 @@ function parseInput(raw: string, now: string, onCut?: OnCut): { parsed: Omit<Par
   });
 
   // 3. Date detection (standalone words and Chinese prefix concatenation)
+  takePattern(["due"], quickAddLangs.map((l) => DAYS_AHEAD[l]).join("|"), (m) => {
+    const days = Number(m.slice(1).find(Boolean));
+    if (days < 1 || days > MAX_DAYS_AHEAD) return false;
+    due = fmtDate(addDays(t, days));
+  });
   takeWords("due", kw.inThreeDays, () => {
     due = fmtDate(resolveDayWord("inThreeDays", t));
   });

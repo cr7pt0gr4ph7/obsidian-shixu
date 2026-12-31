@@ -519,7 +519,7 @@ describe("quick add parsing", () => {
     it("lists English keywords and examples in the English toggle's description", async () => {
       const h = await boot();
       const d = desc(h, "English");
-      for (const k of ["tomorrow", "tmr", "next friday", "this friday", "coming friday", "every 3 weeks", "important", "3pm"]) expect(d, k).toContain(k);
+      for (const k of ["tomorrow", "tmr", "in 5 days", "next friday", "this friday", "coming friday", "every 3 weeks", "important", "3pm"]) expect(d, k).toContain(k);
     });
 
     // @tg: verifies:: [[openspec:quick-add-parsing#Weekly repeat on a weekday#Listed in the keyword help]]

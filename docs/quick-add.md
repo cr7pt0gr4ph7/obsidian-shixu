@@ -17,7 +17,8 @@ This makes a task called "Send slides", planned for tomorrow at 15:00, important
 | You type | You get |
 | --- | --- |
 | `today`, `tomorrow`, `tmr` | That day |
-| `day after tomorrow`, `in 3 days` | Two or three days from today. Other numbers of days are not recognized. |
+| `day after tomorrow` | Two days from today |
+| `in 5 days` | That many days from today, up to 365 |
 | `friday`, `this friday` | The coming Friday, today included |
 | `coming friday` | The next Friday after today |
 | `next friday` | Friday of next week. Weeks start on Monday. |

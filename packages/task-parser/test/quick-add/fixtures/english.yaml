@@ -91,6 +91,22 @@ groups:
       - input: [Call Bob eom, eom Call Bob]
         expect: { title: Call Bob, due: 2026-12-31 }
 
+  - name: In N days
+    cases:
+      - input: [Call Bob in 5 days, in 5 days Call Bob, Call in 5 days Bob]
+        expect: { title: Call Bob, due: 2026-12-10 }
+      - input: Call Bob due in 10 days
+        expect: { title: Call Bob, deadline: 2026-12-15 }
+      - input: Water plants every 3 days in 5 days
+        expect: { title: Water plants, repeat: every 3 days, due: 2026-12-10 }
+      - input: Report waiting for Alice in 5 days
+        expect: { title: Report, waiting: [Alice], due: 2026-12-10 }
+      # @tg: verifies:: [[openspec:quick-add-parsing#Dates#Number of days out of range]]
+      - input: [Call Bob in 0 days, Call Bob in 366 days]
+        expect: {}
+      - input: [Finish in 5 daysies, Login 5 days, Check in5 days, Done in five days]
+        expect: {}
+
   - name: Date keywords on a Sunday
     today: 2026-12-06
     cases:

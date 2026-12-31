@@ -14,6 +14,18 @@ groups:
       - input: [in 3 days, 大后天]
         expect: { due: 2026-12-08 }
 
+  # @tg: verifies:: [[openspec:quick-add-parsing#Dates#Any number of days]]
+  - name: Any number of days
+    cases:
+      - input: [in 1 day, 1天后]
+        expect: { due: 2026-12-06 }
+      - input: [in 5 days, In 5 Days, 5天后, 5 天后, 5天之后]
+        expect: { due: 2026-12-10 }
+      - input: in 30 days
+        expect: { due: 2027-01-04 }
+      - input: in 365 days
+        expect: { due: 2027-12-05 }
+
   # @tg: verifies:: [[openspec:quick-add-parsing#Dates#Weekend on a Saturday]]
   - name: Weekend on a Saturday
     cases:

@@ -82,6 +82,8 @@ Keywords exist in English, Chinese and German (German is opt-in) and only count 
 
 A click on a chip switches it off, so that its words stay in the title, or on again ([[decisions#Preview chips switched off keep their words]]). The field holds what is off and passes it on when the task is saved.
 
+`in 5 days` / `5天后` / `in 5 Tagen` counts from today, for 1 to 365 days like the default date of a list; another number stays in the title.
+
 Weekday names take a prefix: `this friday` / `本周五` / `diesen Freitag` is the coming Friday, today included; `coming friday` / `kommenden Freitag` the next one after today; `next friday` / `下周五` / `nächsten Freitag` the Friday of the next Monday-to-Sunday week.
 
 `每周一` or `every monday` makes a weekly task on that weekday: it sets the rule `every week` and the date to the next such weekday, today included.

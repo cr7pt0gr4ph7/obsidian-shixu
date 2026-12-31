@@ -159,6 +159,18 @@ groups:
       - input: [Bericht ende des monats, ende des monats Bericht]
         expect: { title: Bericht, due: 2026-12-31 }
 
+  # @tg: verifies:: [[openspec:quick-add-parsing#German keywords and formats#German number of days]]
+  - name: In N days
+    cases:
+      - input: [Bericht in 1 tag, in 1 Tag Bericht]
+        expect: { title: Bericht, due: 2026-12-06 }
+      - input: [Bericht in 10 tagen, in 10 Tagen Bericht]
+        expect: { title: Bericht, due: 2026-12-15 }
+      - input: Bericht bis in 10 tagen
+        expect: { title: Bericht, deadline: 2026-12-15 }
+      - input: [Bericht in 0 tagen, Bericht in 366 tagen, Bericht in 10 days]
+        expect: {}
+
   - name: Date keywords in the middle of the title
     cases:
       - input: Bericht heute later

@@ -108,12 +108,15 @@ The plugin SHALL recognize these dates relative to today:
 | `today` | `今天` | today |
 | `tomorrow`, `tmr` | `明天` | +1 day |
 | `day after tomorrow` | `后天` | +2 days |
-| `in 3 days` | `大后天` | +3 days |
+| | `大后天` | +3 days |
+| `in N days`, `in 1 day` | `N天后`, `N天之后` | +N days, N from 1 to 365 |
 | `weekend` | `周末` | the coming Saturday (today if Saturday) |
 | `this weekend` | `本周末`, `这周末` | today on a Saturday or Sunday, otherwise the coming Saturday |
 | `coming weekend` | | the next Saturday after today (1–7 days ahead) |
 | `next weekend` | `下周末`, `下个周末` | the same as `next saturday`: Saturday of the next calendar week (Monday to Sunday) |
 | `end of month`, `eom` | `月底` | last day of the month |
+
+Another number of days SHALL be left in the title.
 
 #### Scenario: End of month
 - **GIVEN** today is 2026-12-05
@@ -123,6 +126,19 @@ The plugin SHALL recognize these dates relative to today:
 #### Scenario: Relative dates
 - **GIVEN** today is Saturday 2026-12-05
 - **THEN** `today` and `今天` give 2026-12-05, `tomorrow`, `tmr` and `明天` give 2026-12-06, `day after tomorrow` and `后天` give 2026-12-07, and `in 3 days` and `大后天` give 2026-12-08
+
+#### Scenario: Any number of days
+- **GIVEN** today is Saturday 2026-12-05
+- **THEN** `in 1 day` and `1天后` give 2026-12-06, `in 5 days`, `5天后`, `5 天后` and `5天之后` give 2026-12-10, `in 30 days` gives 2027-01-04 and `in 365 days` gives 2027-12-05
+
+#### Scenario: Number of days out of range
+- **WHEN** the user enters `Call Bob in 0 days` or `Call Bob in 366 days`
+- **THEN** no date is set and the text stays the title
+
+#### Scenario: Chinese number of days before the text
+- **GIVEN** today is Saturday 2026-12-05
+- **WHEN** the user enters `5天后交报告`
+- **THEN** the title is `交报告` and the date 2026-12-10, while `3天后端开发` sets no date, as `后端` is a word of its own
 
 #### Scenario: Weekend on a Saturday
 - **GIVEN** today is Saturday 2026-12-05
@@ -439,7 +455,7 @@ the same keyword table the parser uses.
 
 #### Scenario: English description
 - **WHEN** the user opens the settings
-- **THEN** the English toggle's description lists e.g. `tomorrow`, `tmr`, `next friday`, `this friday`, `coming friday`, `every 3 weeks`, `important` and `3pm`
+- **THEN** the English toggle's description lists e.g. `tomorrow`, `tmr`, `in 5 days`, `next friday`, `this friday`, `coming friday`, `every 3 weeks`, `important` and `3pm`
 
 #### Scenario: Chinese description
 - **WHEN** the user opens the settings
@@ -489,7 +505,7 @@ their English counterparts. Umlauts MAY also be written as `ae`, `oe`, `ue` (e.g
 
 | Meaning | German |
 | --- | --- |
-| today, tomorrow, +2 days, +3 days | `heute`, `morgen`, `übermorgen`, `in 3 tagen` |
+| today, tomorrow, +2 days, +N days | `heute`, `morgen`, `übermorgen`, `in N tagen`/`in 1 tag` |
 | weekend, this weekend, coming weekend, next weekend | `wochenende`/`am wochenende`, `dieses wochenende`, `kommendes wochenende`, `nächstes wochenende` |
 | end of month | `monatsende`, `ende des monats` |
 | weekdays | `montag` … `samstag`/`sonnabend`, `sonntag`; prefixes `diesen`/`dieser`/`diese`/`am` (this), `kommenden`/`kommender`/`kommende` (coming) and `nächsten`/`nächster`/`nächste` (next) |
@@ -510,6 +526,10 @@ Out-of-range or invalid values SHALL be left in the title.
 #### Scenario: German weekdays
 - **GIVEN** German is enabled and today is Wednesday 2026-12-09
 - **THEN** `freitag`, `diesen freitag`, `am freitag` and `kommenden freitag` give 2026-12-11, and `nächsten freitag` and `nächster freitag` give 2026-12-18
+
+#### Scenario: German number of days
+- **GIVEN** German is enabled and today is Saturday 2026-12-05
+- **THEN** `in 1 tag` gives 2026-12-06 and `in 10 tagen` gives 2026-12-15
 
 #### Scenario: German repeat
 - **GIVEN** German is enabled and today is Saturday 2026-12-05
