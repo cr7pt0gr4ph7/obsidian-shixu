@@ -118,7 +118,7 @@ export function followListInFilters(ctx: QxViewContext, from: string, to: string
 // @tg: implements:: [[openspec:main-view#Nothing matches the search or filters]]
 export function emptyState(ctx: QxViewContext, text: string): { text: string; icon?: string } {
   const quick = (ctx.section === "all" || ctx.section === "single-list") && !ctx.matrixShown() && ctx.quickFilter !== "all" && ctx.quickFilter !== "favorites";
-  const narrowed = ctx.searching || ctx.filters.length > 0 || quick || (ctx.matrixShown() && anyFilterActive(ctx)) || !!ctx.activeChoice();
+  const narrowed = ctx.searching || ctx.filters.length > 0 || quick || (ctx.matrixShown() && anyFilterActive(ctx)) || ctx.chosenContexts().length > 0;
   return narrowed ? { text: tr("history.noMatches"), icon: "search" } : { text };
 }
 

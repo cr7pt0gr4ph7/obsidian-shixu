@@ -21,7 +21,7 @@ import type { BatchSelectionScope, BoardLayout, Grouping, PlanLayout } from "#ob
 import { type UndoStep } from "@quiet-tasks/task-store/store";
 import { TaskStore } from "#obsidian-plugin/store";
 import { TaskNode, type ListInfo } from "@quiet-tasks/task-parser/model";
-import { contextTagToAdd, inContext, sortContexts, validChoice, type ContextChoice, type TaskContext } from "@quiet-tasks/task-views/contexts";
+import { clickContextChoice, contextTagToAdd, inContext, savedChoice, sameContextChoice, sortContexts, type ContextChoice, type ContextFilter, type TaskContext } from "@quiet-tasks/task-views/contexts";
 import { isHistorySection, type Section } from "./sections";
 import type { DeletedEntry } from "@quiet-tasks/task-store/history/deleted";
 import type { LogDay } from "@quiet-tasks/task-store/history/log";
@@ -396,7 +396,7 @@ export class QxViewContext extends TaskHost {
     this.expanded.add(id);
     this.showList(hit.list.name);
     if (!row()) clearAllFilters(this);
-    if (!row() && this.activeChoice()) await this.setActiveContext(null);
+    if (!row() && this.chosenContexts().length) await this.setChosenContexts([]);
     const el = row();
     if (!el) return this.showTask(id);
     el.tabIndex = -1;
@@ -676,12 +676,12 @@ export class QxViewContext extends TaskHost {
 
   /** Every tag with its open count inside the chosen context or "Unassigned" (see `TaskStore.allTags`) */
   allTags(): { tag: string; count: number }[] {
-    return this.activeChoice() ? this.store.allTags((t) => this.inActiveContext(t)) : this.store.allTags();
+    return this.chosenContexts().length ? this.store.allTags((t) => this.inActiveContext(t)) : this.store.allTags();
   }
 
   /** The open tasks and subtasks with each tag, inside the chosen context or "Unassigned" (see `TaskStore.openTasksByTag`) */
   openTasksByTag(): Map<string, TaskNode[]> {
-    return this.activeChoice() ? this.store.openTasksByTag((t) => this.inActiveContext(t)) : this.store.openTasksByTag();
+    return this.chosenContexts().length ? this.store.openTasksByTag((t) => this.inActiveContext(t)) : this.store.openTasksByTag();
   }
 
   /**
@@ -702,12 +702,34 @@ export class QxViewContext extends TaskHost {
     return open;
   }
 
-  /** Choose a context or "Unassigned" (null: nothing); the choice is saved */
-  async setActiveContext(choice: ContextChoice | null) {
-    const st = this.store.getSettings();
-    st.activeContext = validChoice(choice, st.contexts || []);
+  /** Choose these entries of "My contexts" (none: nothing); the choice is saved */
+  async setChosenContexts(chosen: ContextFilter[]) {
+    this.store.getSettings().activeContext = savedChoice(chosen);
     await this.saveSettings();
     this.refresh();
+  }
+
+  /**
+   * A click on an entry of "My contexts": show only its tasks, or everything again if it is the only one chosen. With
+   * Shift its tasks are shown too, with Ctrl/Cmd they are hidden; the same click again takes that back
+   */
+  // @tg: implements:: [[openspec:contexts#Choosing a context]]
+  // @tg: implements:: [[openspec:contexts#Several and excluded contexts]]
+  async clickContext(ev: MouseEvent, choice: ContextChoice) {
+    const negated = negateKey(ev);
+    await this.setChosenContexts(clickContextChoice(this.chosenContexts(), { ...choice, negated }, ev.shiftKey || negated));
+  }
+
+  /** Add an entry of "My contexts" to the chosen ones, or take it out if it is chosen like this already */
+  async toggleContextFilter(f: ContextFilter) {
+    await this.setChosenContexts(clickContextChoice(this.chosenContexts(), f, true));
+  }
+
+  /** A click on the pill or chip of an entry: take it out if it is chosen, shown or hidden; otherwise choose only it */
+  async clickContextPill(choice: ContextChoice) {
+    const chosen = this.chosenContexts();
+    const rest = chosen.filter((f) => !sameContextChoice(f, choice));
+    await this.setChosenContexts(rest.length < chosen.length ? rest : [{ ...choice, negated: false }]);
   }
 
   // ---------- Row host ----------

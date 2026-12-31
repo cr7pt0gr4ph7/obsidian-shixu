@@ -14,8 +14,7 @@ import { tr } from "@quiet-tasks/i18n";
 import { smartSort } from "@quiet-tasks/task-views/order";
 import { isTagHidden, validHiddenTags } from "@quiet-tasks/task-views/hiddenTags";
 import { activeGroupingRules, GROUP_BY_LIST, groupByContext, groupByRules, type RowGrouper, type TaskGrouping } from "@quiet-tasks/task-views/grouping";
-import { matchesChoice, validChoice, type ContextChoice, type TaskContext } from "@quiet-tasks/task-views/contexts";
-import { findContext } from "@quiet-tasks/task-store/contexts";
+import { chosenContexts, matchesChoice, type ContextFilter } from "@quiet-tasks/task-views/contexts";
 import { AddTaskModal } from "./modals/addTask";
 import { showNewTaskNotice } from "./newTaskNotice";
 import type { ViewFilter } from "./filters";
@@ -730,21 +729,15 @@ export class TaskHost {
     }
   }
 
-  /** What is chosen in "My contexts" (a context or "Unassigned"), or null; read `rev` to follow changes */
-  activeChoice(): ContextChoice | null {
+  /** What is chosen in "My contexts": contexts and "Unassigned", shown or hidden; read `rev` to follow changes */
+  chosenContexts(): ContextFilter[] {
     const st = this.store.getSettings();
-    return validChoice(st.activeContext, st.contexts || []);
-  }
-
-  /** The chosen context, or null (also while "Unassigned" is chosen) */
-  activeContext(): TaskContext | null {
-    const choice = this.activeChoice();
-    return choice?.kind === "context" ? findContext(this.store.getSettings().contexts, choice.name) : null;
+    return chosenContexts(st.activeContext, st.contexts || []);
   }
 
   /** Whether a top-level task passes the choice in "My contexts"; every task does while nothing is chosen */
   inActiveContext(t: TaskNode): boolean {
-    return matchesChoice(t, this.activeChoice(), this.store.getSettings().contexts || []);
+    return matchesChoice(t, this.chosenContexts(), this.store.getSettings().contexts || []);
   }
 
   sortRows<T extends { task: TaskNode }>(rows: T[]): T[] {

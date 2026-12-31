@@ -206,7 +206,7 @@ export interface View {
   /** The list of the view `list`, otherwise null */
   list: string | null;
   today: string;
-  /** The context chosen in Obsidian, which narrows every view; null if none is */
+  /** The contexts chosen in Obsidian, which narrow every view, as text (`Work, -Errands`: `-` hides its tasks); null if none is */
   context: string | null;
   /** The open tasks in the plugin's order */
   tasks: Task[];

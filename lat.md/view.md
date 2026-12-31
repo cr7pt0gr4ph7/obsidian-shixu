@@ -327,13 +327,13 @@ Every row puts its icon in a slot of the list icons' width (17px), whether a sec
 
 A context ("Work", "Home") is a named set of tags, listed under "My contexts" in the sidebar. Choosing one narrows every board, the sidebar counts and the statistics to the tasks in it.
 
-A top-level task is in a context when it or a subtask has one of its tags, case ignored; a tag with "Include sub-tags" also covers the tags nested below it ([[packages/task-query/src/contextTags.ts#inContext]], a module without imports that the search shares). The search reaches them with `context:Work` (a task, or a task with a subtask in it), whether or not a context is chosen; `-context:Work` hides the tasks in it themselves, and `-context-any:Work` also those with a subtask in it. One context at a time is chosen, by a click on its entry, and kept in the settings; a second click or the `×` in the group heading clears it. The chosen context is checked first in [[packages/plugin/src/view/filters.ts#matchesFilters]], so it applies wherever the tag and list filters do, and by [[packages/plugin/src/view/searchMatches.svelte.ts#otherMatches]]; it is not one of `ctx.filters`, so "Remove all filters" and a click on a tag in a row leave it alone. Counts go through [[packages/plugin/src/view/host.svelte.ts#TaskHost#inActiveContext]] and [[packages/plugin/src/view/context.svelte.ts#QxViewContext#allTags]]; each context entry counts its own tasks, whichever is chosen.
+A top-level task is in a context when it or a subtask has one of its tags, case ignored; a tag with "Include sub-tags" also covers the tags nested below it ([[packages/task-query/src/contextTags.ts#inContext]], a module without imports that the search shares). The search reaches them with `context:Work` (a task, or a task with a subtask in it), whether or not a context is chosen; `-context:Work` hides the tasks in it themselves, and `-context-any:Work` also those with a subtask in it. A click on an entry chooses only that context, a second click or the `×` in the group heading clears the choice; Shift+click adds a context and Ctrl/Cmd+click hides one. The choice is kept in the settings: a task must be in one of the shown contexts and must not have a tag of a hidden one itself ([[packages/task-views/src/contexts.ts#matchesChoice]]). The chosen context is checked first in [[packages/plugin/src/view/filters.ts#matchesFilters]], so it applies wherever the tag and list filters do, and by [[packages/plugin/src/view/searchMatches.svelte.ts#otherMatches]]; it is not one of `ctx.filters`, so "Remove all filters" and a click on a tag in a row leave it alone. Counts go through [[packages/plugin/src/view/host.svelte.ts#TaskHost#inActiveContext]] and [[packages/plugin/src/view/context.svelte.ts#QxViewContext#allTags]]; each context entry counts its own tasks, whichever is chosen.
 
-While contexts exist, the group ends with "Unassigned", chosen like a context, for the top-level tasks in no context ([[packages/task-views/src/contexts.ts#inNoContext]]). The choice is a [[packages/task-views/src/contexts.ts#ContextChoice]], so a context may itself be called "Unassigned"; deleting the last context clears it.
+While contexts exist, the group ends with "Unassigned", chosen like a context, for the top-level tasks in no context ([[packages/task-views/src/contexts.ts#inNoContext]]). The choice is a set of [[packages/task-views/src/contexts.ts#ContextFilter]], so a context may itself be called "Unassigned"; deleting the last context clears it.
 
 The filter bar of "All" repeats the choice: after its tag pills come a pill per context and one for "Unassigned" (`packages/plugin/src/view/header/FilterBar.svelte`), so the context can be switched without the sidebar, which phones hide in a drawer.
 
-Every other filter bar shows the choice as one removable pill (`Work ×`) before the filter pills, so a board narrowed by a context says so; clicking it clears the choice. "Memos", "Goals" and "Activity" are not narrowed and show none.
+Every other filter bar shows the choice as removable pills (`Work ×`, `-Home ×`) before the filter pills, so a board narrowed by contexts says so; clicking one takes that context out of the choice. "Memos", "Goals" and "Activity" are not narrowed and show none.
 
 An entry's tooltip lists the context's tags, marking those that include their sub-tags ([[packages/task-views/src/contexts.ts#contextTagsLabel]]); "Unassigned" explains itself in its tooltip. Its `inbox` icon is drawn like a context icon, in the neutral slate color, but opens nothing.
 
@@ -354,6 +354,7 @@ Tasks dropped on a context get its first tag, unless they have one of its tags t
 - defines:: [[openspec:contexts#Default list of a context]]
 - defines:: [[openspec:contexts#New task in a context]]
 - defines:: [[openspec:contexts#Choosing a context]]
+- defines:: [[openspec:contexts#Several and excluded contexts]]
 - defines:: [[openspec:contexts#Chosen context narrows every board]]
 - defines:: [[openspec:contexts#Counts in a chosen context]]
 - defines:: [[openspec:contexts#Context menu]]
@@ -364,7 +365,7 @@ Tasks dropped on a context get its first tag, unless they have one of its tags t
 - defines:: [[openspec:contexts#Dropping tasks on a context]]
 - defines:: [[openspec:contexts#Context sort order]]
 
-See [[decisions#Chosen context as a saved filter]], [[decisions#Counts follow the chosen context]] and [[decisions#Contexts stored in the settings]].
+See [[decisions#Chosen context as a saved filter]], [[decisions#Several contexts in one saved choice]], [[decisions#Counts follow the chosen context]] and [[decisions#Contexts stored in the settings]].
 
 ## Header
 
@@ -708,6 +709,8 @@ A search for text also reaches completed tasks, so the full history stays findab
 
 Several tag and list filters can be active at once, kept in `ctx.filters` (`activeTag` is the first tag among them). A task needs every filtered tag but only one of the filtered lists, since it is in exactly one list. A click on a tag or list in a task row replaces the filters, a Shift+click adds or removes one. A negative filter (`-#tag`, `-List`, from a Ctrl/Cmd+click) hides the tasks tagged with the tag themselves, so a project with one tagged subtask stays visible. They are checked by [[packages/plugin/src/view/filters.ts#matchesFilters]].
 
+Lists and tags in the sidebar take the same clicks ([[packages/plugin/src/view/rail/filterClicks.ts#toggleRailFilter]]), except that Ctrl/Cmd+click adds the negative filter to the active ones ([[decisions#Ctrl+click in the sidebar adds]]) and a plain click on a list opens its page, which turns into a list filter in "All" when another list is added ([[decisions#A list page turns into a list filter]]). On phones and tablets the menus of the entries offer "Show tasks …" and "Hide tasks …" instead (`addShowHideItems` in `packages/plugin/src/view/rail/menus.ts`).
+
 Goal filters (`◎ Goal`, `-◎ Goal`) come from clicks on goal chips and work like tag filters: a task needs every filtered goal, named by itself or a subtask or inherited from its list, and a negative one hides the tasks that name the goal themselves. "New task" opened while goal filters are active has their goals chosen ([[goals#Goal filter]]).
 
 List filters follow the list: renaming or deleting it in the view renames or drops them ([[packages/plugin/src/view/filters.ts#followListInFilters]]), and a filter on a list the store doesn't hold is ignored. The matrix's own list selector does the same; its bar adds pills for the filters its selectors don't show.
@@ -729,6 +732,8 @@ The filter bar lies over the top of the board, which pads its content by the bar
 - defines:: [[openspec:main-view#Tag filter]]
 - defines:: [[openspec:main-view#List filter]]
 - defines:: [[openspec:main-view#Filtering from a task row]]
+- defines:: [[openspec:sidebar#Filtering from the sidebar]]
+- defines:: [[openspec:sidebar#Show and hide in the menus on phones and tablets]]
 - defines:: [[openspec:main-view#Filter pills]]
 - defines:: [[openspec:main-view#List pill menu]]
 - defines:: [[openspec:main-view#Tag pill menu]]

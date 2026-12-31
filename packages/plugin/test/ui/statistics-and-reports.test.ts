@@ -814,15 +814,28 @@ describe("statistics and reports", () => {
       const h = await setup({ ...FRI, files: { Inbox: APART }, settings: CONTEXTS });
       await h.click(tab(h, "Contexts"));
       await h.click(contextRow(h, "Work"));
-      expect(h.ctx.activeChoice()).toEqual({ kind: "context", name: "Work" });
+      expect(h.ctx.chosenContexts()).toEqual([{ kind: "context", name: "Work", negated: false }]);
       expect(h.$('.qx-rail-contexts [data-rail-key="contexts:Work"]')!.classList).toContain("is-active");
       expect(summary(h)).toBe("2 done");
       expect(contextRows(h)).toEqual(["Work: 2"]);
       expect(contextRow(h, "Work").classList).toContain("is-selected");
       expect(contextRow(h, "Work").getAttribute("aria-label")).toBe("Show all tasks (clear context)");
       await h.click(contextRow(h, "Work"));
-      expect(h.ctx.activeChoice()).toBeNull();
+      expect(h.ctx.chosenContexts()).toEqual([]);
       expect(contextRows(h)).toEqual(["Work: 2", "Home: 1", "Unassigned: 1"]);
+    });
+
+    // @tg: verifies:: [[openspec:statistics-and-reports#Completed by contexts#Hide a context from its row]]
+    it("hides a context with a Ctrl+click on its row and says so in the tooltip", async () => {
+      const h = await setup({ ...FRI, files: { Inbox: APART }, settings: CONTEXTS });
+      await h.click(tab(h, "Contexts"));
+      contextRow(h, "Work").dispatchEvent(new MouseEvent("mouseenter", { ctrlKey: true }));
+      await settle();
+      expect(contextRow(h, "Work").getAttribute("aria-label")).toBe("Show only tasks not in Work");
+      expect(contextRow(h, "Unassigned").getAttribute("aria-label")).toBe("Show only tasks that belong to a context");
+      await h.click(contextRow(h, "Work"), { ctrlKey: true });
+      expect(h.ctx.chosenContexts()).toEqual([{ kind: "context", name: "Work", negated: true }]);
+      expect(contextRows(h)).toEqual(["Home: 1", "Unassigned: 1"]);
     });
 
     // @tg: verifies:: [[openspec:statistics-and-reports#Completed by contexts#Choose Unassigned from its row]]
@@ -830,7 +843,7 @@ describe("statistics and reports", () => {
       const h = await setup({ ...FRI, files: { Inbox: APART }, settings: CONTEXTS });
       await h.click(tab(h, "Contexts"));
       await h.click(contextRow(h, "Unassigned"));
-      expect(h.ctx.activeChoice()).toEqual({ kind: "unassigned" });
+      expect(h.ctx.chosenContexts()).toEqual([{ kind: "unassigned", negated: false }]);
       expect(logTitles(h)).toEqual(["d"]);
       expect(contextRow(h, "Unassigned").classList).toContain("is-selected");
     });

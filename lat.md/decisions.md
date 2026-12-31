@@ -2081,7 +2081,7 @@ Keep the first placement while it fits: the popup's anchored edge (the top below
 
 The chosen context is kept in the settings by name and checked before the tag and list filters; it is not one of the per-session filters in `ctx.filters`.
 
-A context is a mode the user works in for hours or days ("at work"), so it survives restarts and is not dropped by "Remove all filters" or by the next click on a tag in a task row, which replaces the filters. Only one context is chosen at a time, so choosing one is a single click with nothing to combine.
+A context is a mode the user works in for hours or days ("at work"), so it survives restarts and is not dropped by "Remove all filters" or by the next click on a tag in a task row, which replaces the filters. Choosing one is a single click that replaces the choice; combining contexts takes a modifier key ([[decisions#Several contexts in one saved choice]]).
 
 <option outcome="rejected">
 
@@ -2109,6 +2109,37 @@ Keeping the choice for the session only: reopening Obsidian at work should still
 
 - motivated_by:: [[view#Contexts]] {weight: primary}
 - motivated_by:: [[view#Filters]] {note: "the tag filter is per session and replaced by row clicks"}
+
+## Several contexts in one saved choice
+
+Shift+click and Ctrl/Cmd+click make the saved choice a set of shown and hidden contexts, which lasts and applies everywhere just as a single one does. Decided by the user.
+
+The shown contexts are alternatives, since a task is rarely in two of them, while tag filters narrow each other. A single shown context is still saved as `{kind, name}`, so older versions of the plugin read it; several or hidden ones are saved as a list ([[packages/task-views/src/contexts.ts#savedChoice]]). A hidden context looks only at the task's own tags, like a negative tag filter, so one subtask does not hide a project.
+
+<option outcome="rejected">
+
+Making the added contexts filters of the session: the first one would survive a restart and "Remove all filters" while the others would not.
+
+</option>
+
+- motivated_by:: [[decisions#Chosen context as a saved filter]] {weight: primary}
+- motivated_by:: [[view#Contexts]]
+
+## Ctrl+click in the sidebar adds
+
+Ctrl/Cmd+click on a list, tag or context in the sidebar adds the negative filter to the active ones, while the same click in a task row replaces them. Decided by the user.
+
+In the sidebar the modifiers mean "also" and "not", so several entries can be hidden one after the other without a third key. Task rows keep their rule, in which Shift alone decides whether a filter is added. Ctrl+Shift+click does the same as Ctrl+click in the sidebar.
+
+- motivated_by:: [[view#Filters]] {weight: primary}
+
+## A list page turns into a list filter
+
+On the page of a list, Shift+click on another list in the sidebar shows "All" filtered to both, and Ctrl/Cmd+click shows "All" without the clicked list. Decided by the user.
+
+A list's page shows one file and cannot hold a second list, so it counts as a filter for its list once another one joins. When a list is hidden the page's list is not kept as a filter, because hiding another list beside it would change nothing. On every other task board the filter applies in place.
+
+- motivated_by:: [[view#Filters]] {weight: primary}
 
 ## Counts follow the chosen context
 
@@ -5523,7 +5554,7 @@ Recognizing any tag that looks like a duration without a setting: nothing to con
 
 The context chips on the screen choose the same context the sidebar chooses, and the choice stays after the screen closes.
 
-One chosen context narrows every board and count. A second, screen-only context would be a filter the user cannot see anywhere else.
+One choice of contexts narrows every board and count. A second, screen-only context would be a filter the user cannot see anywhere else.
 
 - motivated_by:: [[decisions#Chosen context as a saved filter]] {weight: primary}
 

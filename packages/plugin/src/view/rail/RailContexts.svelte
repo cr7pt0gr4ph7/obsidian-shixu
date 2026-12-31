@@ -1,7 +1,7 @@
 <script lang="ts">
-  // Sidebar "My contexts": named sets of tags, then "Unassigned"; clicking one chooses it, which narrows every board to its tasks
+  // Sidebar "My contexts": named sets of tags, then "Unassigned"; clicking one chooses it, which narrows every board to its tasks; Shift and Ctrl/Cmd add and exclude others
   import { tr } from "@quiet-tasks/i18n";
-  import { contextTagsLabel, inNoContext } from "@quiet-tasks/task-views/contexts";
+  import { contextTagsLabel, inNoContext, sameContextChoice, type ContextChoice } from "@quiet-tasks/task-views/contexts";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
   import { openContextDialog, openRailGroupMenu } from "./menus";
@@ -18,16 +18,19 @@
     void ctx.rev;
     const st = ctx.store.getSettings();
     const contexts = st.contexts || [];
+    const chosen = ctx.chosenContexts();
+    const state = (c: ContextChoice) => {
+      const f = chosen.find((o) => sameContextChoice(o, c));
+      return { active: f?.negated === false, negated: f?.negated === true };
+    };
     // Each entry counts its own open top-level tasks, whatever is chosen
-    const items = ctx.orderedContexts().map(({ context: c, open }) => ({ name: c.name, color: c.color, icon: c.icon, tip: contextTagsLabel(c), open }));
-    const choice = ctx.activeChoice();
+    const items = ctx.orderedContexts().map(({ context: c, open }) => ({ name: c.name, color: c.color, icon: c.icon, tip: contextTagsLabel(c), open, ...state({ kind: "context", name: c.name }) }));
     return {
       items,
       sort: railSort(ctx, "contexts"),
       unassigned: ctx.countOpen((t) => inNoContext(t, contexts)),
-      active: choice?.kind === "context" ? choice.name : null,
-      unassignedActive: choice?.kind === "unassigned",
-      anyActive: !!choice,
+      unassignedState: state({ kind: "unassigned" }),
+      anyActive: chosen.length > 0,
       collapsed: isRailGroupCollapsed(ctx, "contexts"),
     };
   });
@@ -35,7 +38,7 @@
   // @tg: implements:: [[openspec:contexts#Choosing a context]] {reviewed: "fp:b5d12695e2e3"}
   function clear() {
     ctx.mobileNavOpen = false;
-    void ctx.setActiveContext(null);
+    void ctx.setChosenContexts([]);
   }
 </script>
 
@@ -56,9 +59,9 @@
       <div class="qx-rail-empty-context">{tr("view.noContextsYet")}</div>
     {:else}
       {#each info.items as c, i (c.name)}
-        <RailContextItem {ctx} name={c.name} color={c.color} iconId={c.icon} tip={c.tip} count={c.open} active={info.active === c.name} index={i} draggable={info.sort === "manual"} />
+        <RailContextItem {ctx} name={c.name} color={c.color} iconId={c.icon} tip={c.tip} count={c.open} active={c.active} negated={c.negated} index={i} draggable={info.sort === "manual"} />
       {/each}
-      <RailUnassignedItem {ctx} count={info.unassigned} active={info.unassignedActive} />
+      <RailUnassignedItem {ctx} count={info.unassigned} {...info.unassignedState} />
     {/if}
   </div>
 {/if}

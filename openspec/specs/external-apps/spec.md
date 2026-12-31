@@ -185,7 +185,7 @@ and the number of their open top-level tasks, and the list a new task would go t
 (see today-panel "Today panel content"), with the overdue ones; `/v1/views/overdue` SHALL give the overdue
 ones among them; `/v1/views/list` SHALL give the open tasks of one list in the order of the list's
 section. With `completed=true` the first SHALL also give the closed tasks of today, those planned for
-it and those closed on it, and the last those of the list. Every view SHALL be narrowed by the context chosen in Obsidian, and name it, but not by the search
+it and those closed on it, and the last those of the list. Every view SHALL be narrowed by the contexts chosen and hidden in Obsidian, and name them (several joined by `, `, a hidden one with a `-` before it), but not by the search
 and the filters of the Quiet Tasks view. Every view SHALL give the plugin's current day and today's progress as
 the Today panel counts it. Which tasks are open, closed or overdue SHALL follow from the type of their status
 (see task-statuses "Status types").

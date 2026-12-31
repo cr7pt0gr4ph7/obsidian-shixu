@@ -103,7 +103,7 @@ goals. "My week", "My month" and "Statistics" SHALL show no count.
 
 "My lists" SHALL show every list with its icon in its color, its name, the number of open top-level
 tasks, a pin button and a `⋯` menu button (both shown on hover; a pinned entry always shows its pin).
-Clicking a list SHALL show it; clicking its icon SHALL open "Edit list"; right-click or `⋯`
+Clicking a list SHALL show it (with Shift or Ctrl held see "Filtering from the sidebar"); clicking its icon SHALL open "Edit list"; right-click or `⋯`
 SHALL open the list menu. In the manual order (see "List and tag sort order") lists SHALL be
 draggable to reorder them (not on touch devices, see mobile "Touch gestures"), and tasks dropped on a list SHALL move to it. The group header SHALL
 have buttons for search, tree display, the sort order and "New list".
@@ -184,7 +184,7 @@ it for the session. Without tree display the full list names SHALL be shown in o
 it (hidden when zero), in the chosen order (see "List and tag sort order"), at first by that number,
 highest first, and then by name, alphabetically; with no tags it SHALL show a hint on
 how to add one. Each tag SHALL have a pin button and a `⋯` menu ("Pin to favorites" / "Unpin from
-favorites").
+favorites"; on phones and tablets also "Show tasks with this tag" and "Hide tasks with this tag", see "Show and hide in the menus on phones and tablets").
 
 #### Scenario: Tag counts
 - **GIVEN** `#a` is used by two open tasks and `#b` only by a completed task
@@ -205,6 +205,96 @@ favorites").
 #### Scenario: Pin a tag
 - **WHEN** the user clicks the pin button of `#work`, or chooses "Pin to favorites" in its `⋯` menu
 - **THEN** `work` is shown in "My favorites", and the menu then offers "Unpin from favorites"
+
+### Requirement: Filtering from the sidebar
+
+A click on a list or tag in the sidebar SHALL select only it: a list opens its page without a list filter, and a tag SHALL
+replace the active tag, list and goal filters, or clear them while it is the only one. A Shift+click SHALL instead add the list or tag to the
+active filters, and with Ctrl (Cmd on macOS) held a click and a Shift+click SHALL add it as a negative filter, which
+hides its tasks; the same click again SHALL remove the filter, and either SHALL replace its opposite. The filters SHALL
+combine as those from task rows do (see main-view "Filtering from a task row"): the tasks of any of the lists and with
+all of the tags. Contexts SHALL behave the same (see contexts "Several and excluded contexts").
+
+On the page of a list, a list added with Shift SHALL show "All", filtered to the list of the page and the
+added one, and a list added with Ctrl SHALL show "All" without the tasks of that list. On "Memos", "Goals"
+and "Activity", which the filters do not narrow, "All" SHALL be shown as well; every other board SHALL stay. On phones the
+sidebar drawer SHALL close.
+
+The entry of a list or tag filtered for SHALL be marked active, and that of a negative filter SHALL be shown in red with a `-`
+before its name. While Ctrl or Cmd is held, the entry under the pointer SHALL be marked in red.
+
+#### Scenario: Add a list with Shift
+- **GIVEN** "All" is shown, filtered to the list `Work`
+- **WHEN** the user Shift+clicks the list `Home` in the sidebar
+- **THEN** "All" shows the tasks of `Work` and `Home`, and both entries are marked active
+
+#### Scenario: Add a tag with Shift
+- **GIVEN** "My day" is filtered to `#x`
+- **WHEN** the user Shift+clicks the tag `y` in the sidebar
+- **THEN** only tasks tagged `#x` and `#y` are shown
+- **WHEN** the user Shift+clicks `x`
+- **THEN** only the filter `#y` stays active
+
+#### Scenario: Hide with Ctrl
+- **GIVEN** "My day" is filtered to `#x`
+- **WHEN** the user Ctrl+clicks the list `Work` and then the tag `y` in the sidebar
+- **THEN** the filters `#x`, `-Work` and `-#y` are active, and the entries read `-Work` and `-y` in red
+
+#### Scenario: Opposite replaced
+- **GIVEN** the filter `-#x` is active
+- **WHEN** the user Shift+clicks the tag `x` in the sidebar
+- **THEN** the filter `#x` is active instead
+
+#### Scenario: Add a list on the page of another
+- **GIVEN** the page of the list `Work` is shown
+- **WHEN** the user Shift+clicks the list `Home`
+- **THEN** "All" is shown, filtered to `Work` and `Home`
+
+#### Scenario: Hide a list on the page of another
+- **GIVEN** the page of the list `Work` is shown
+- **WHEN** the user Ctrl+clicks the list `Home`
+- **THEN** "All" is shown with the tasks of every list but `Home`
+
+#### Scenario: A click selects only one
+- **GIVEN** "All" is filtered to `Work`, `Home` and `#x`
+- **WHEN** the user clicks the tag `y` in the sidebar
+- **THEN** only the filter `#y` is active
+- **WHEN** the user Shift+clicks the list `Home` and then clicks the list `Work`
+- **THEN** the page of `Work` is shown, and only the filter `#y` is active
+
+#### Scenario: From a board without filters
+- **GIVEN** "Memos" is shown
+- **WHEN** the user Ctrl+clicks the tag `x` in the sidebar
+- **THEN** "All" is shown without the tasks tagged `#x`
+
+### Requirement: Show and hide in the menus on phones and tablets
+
+On phones and tablets, which have no Shift and Ctrl keys, the menu of a list, tag or context in the sidebar SHALL offer
+"Show tasks from this list" and "Hide tasks from this list" ("… with this tag", "… in this context"), set apart by
+separators, as the last entries before "Delete list" or "Delete context". "Show …" SHALL do what a Shift+click on the
+entry does and "Hide …" what a Ctrl+click does, and the one that is active SHALL be ticked. On computers, in "Unassigned", which has no menu, and in the
+menus of a list outside the sidebar the entries SHALL NOT appear.
+
+#### Scenario: End of a list's menu
+- **GIVEN** a phone
+- **WHEN** the user opens the menu of the list `Work` in the sidebar
+- **THEN** it ends with a separator, "Show tasks from this list", "Hide tasks from this list", a separator and "Delete list"
+
+#### Scenario: End of a context's menu
+- **GIVEN** a phone
+- **WHEN** the user opens the menu of the context `Work`
+- **THEN** it ends with a separator, "Show tasks in this context", "Hide tasks in this context", a separator and "Delete context"
+
+#### Scenario: Hide a tag from its menu
+- **GIVEN** a phone and the tag `x`
+- **WHEN** the user chooses "Hide tasks with this tag" in the menu of `x` in the sidebar
+- **THEN** the filter `-#x` is active, the sidebar drawer is closed, and the entry is ticked in the menu
+- **WHEN** the user chooses it again
+- **THEN** no filter is active
+
+#### Scenario: Not on computers
+- **GIVEN** a computer
+- **THEN** the menus of lists, tags and contexts in the sidebar have no "Show tasks …" and "Hide tasks …"
 
 ### Requirement: Tags in different cases
 

@@ -15,7 +15,7 @@
   const sections = $derived.by(() => {
     void ctx.rev;
     const filtering =
-      !!ctx.activeChoice() || ctx.searching || ctx.filters.length > 0 || (ctx.quickFilter !== "all" && ctx.quickFilter !== "favorites");
+      ctx.chosenContexts().length > 0 || ctx.searching || ctx.filters.length > 0 || (ctx.quickFilter !== "all" && ctx.quickFilter !== "favorites");
     return visibleLists(ctx)
       .map((l) => {
         const rows = listRows(ctx, l);

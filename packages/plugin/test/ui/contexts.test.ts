@@ -1032,4 +1032,105 @@ describe("contexts", () => {
       expect(h.lines("Inbox")).toEqual(["- [ ] a #work"]);
     });
   });
+
+  describe("several and excluded contexts", () => {
+    const FILES = { Inbox: "- [ ] a #work\n- [ ] b #home\n- [ ] c" };
+    const SHIFT = { shiftKey: true };
+    const CTRL = { ctrlKey: true };
+    const on = (h: Harness) => h.$$(".qx-rail-contexts .qx-rail-item.is-active").map((el) => text(el.querySelector(".qx-rail-label")));
+    const hidden = (h: Harness) => h.$$(".qx-rail-contexts .qx-rail-item.is-negated").map((el) => text(el.querySelector(".qx-rail-label")));
+    const open = (settings = {}) => setup({ files: FILES, settings: { contexts: [WORK, HOME], defaultSection: "all", ...settings } });
+    const both = { activeContext: [{ kind: "context" as const, name: "Work", negated: false }, { kind: "context" as const, name: "Home", negated: true }] };
+
+    // @tg: verifies:: [[openspec:contexts#Several and excluded contexts#Add a context with Shift]]
+    it("adds a context with Shift+click and takes it out with another", async () => {
+      const h = await open({ activeContext: "Work" });
+      await h.click(contextItem(h, "Home"), SHIFT);
+      expect(on(h)).toEqual(["Work", "Home"]);
+      expect(h.titles()).toEqual(["a", "b"]);
+      expect(badge(h.railItem("All"))).toBe("2");
+      await h.click(contextItem(h, "Work"), SHIFT);
+      expect(on(h)).toEqual(["Home"]);
+      // A single one is saved as before
+      expect(h.saved.activeContext).toEqual({ kind: "context", name: "Home" });
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Several and excluded contexts#Hide a context with Ctrl]]
+    it("hides contexts with Ctrl+click, one after the other", async () => {
+      const h = await open();
+      await h.click(contextItem(h, "Work"), CTRL);
+      expect(hidden(h)).toEqual(["-Work"]);
+      expect(h.titles()).toEqual(["b", "c"]);
+      await h.click(contextItem(h, "Home"), { metaKey: true, shiftKey: true });
+      expect(hidden(h)).toEqual(["-Work", "-Home"]);
+      expect(h.titles()).toEqual(["c"]);
+      await h.click(unassigned(h)!, CTRL);
+      expect(hidden(h)).toEqual(["-Work", "-Home", "-Unassigned"]);
+      expect(h.titles()).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Several and excluded contexts#Opposite replaced]]
+    it("replaces the chosen context by its opposite", async () => {
+      const h = await open({ activeContext: "Work" });
+      await h.click(contextItem(h, "Work"), CTRL);
+      expect(on(h)).toEqual([]);
+      expect(hidden(h)).toEqual(["-Work"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Several and excluded contexts#A plain click leaves one context]]
+    it("chooses only the clicked context without a modifier", async () => {
+      const h = await open(both);
+      await h.click(contextItem(h, "Work"));
+      expect(on(h)).toEqual(["Work"]);
+      expect(hidden(h)).toEqual([]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Several and excluded contexts#Subtask in a hidden context]]
+    it("keeps a task with only a subtask in the hidden context", async () => {
+      const h = await setup({ files: { Inbox: "- [ ] project\n  - [ ] step #work\n- [ ] a #work" }, settings: { contexts: [WORK], defaultSection: "all" } });
+      await h.click(contextItem(h, "Work"), CTRL);
+      expect(h.titles().filter((t) => t !== "step")).toEqual(["project"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Several and excluded contexts#Several contexts kept after a restart]]
+    it("keeps the whole choice after a restart", async () => {
+      const h = await open({ activeContext: "Work" });
+      await h.click(unassigned(h)!, CTRL);
+      await h.restart();
+      expect(on(h)).toEqual(["Work"]);
+      expect(hidden(h)).toEqual(["-Unassigned"]);
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Several and excluded contexts#Rename and delete with several contexts]]
+    it("follows a renamed context and drops a deleted one", async () => {
+      const h = await open(both);
+      await contextMenu(h, "Work", "Edit context");
+      await h.type(nameField(h), "Job");
+      await h.click(h.button("Save", h.modal.contentEl));
+      await contextMenu(h, "Home", "Delete context");
+      await h.click(h.button("Delete", h.modal.contentEl));
+      expect(h.saved.activeContext).toEqual({ kind: "context", name: "Job" });
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Context pills in All#Pills of several contexts]]
+    it("takes one context out with its pill in All", async () => {
+      const h = await open(both);
+      const pill = h.byText(".qx-filterbar .qx-filter-context", "-Home");
+      expect(pill.classList).toContain("is-negated");
+      await h.click(pill);
+      expect(h.saved.activeContext).toEqual({ kind: "context", name: "Work" });
+    });
+
+    // @tg: verifies:: [[openspec:contexts#Pill of the chosen context#Pill per context]]
+    it("shows a removable pill per context on My day", async () => {
+      const h = await open({ ...both, defaultSection: "day" });
+      const pills = () => h.$$(".qx-filterbar .qx-filter-context").map(text);
+      expect(pills()).toEqual(["Work ×", "-Home ×"]);
+      const work = h.byText(".qx-filterbar .qx-filter-context", "Work ×");
+      expect(work.getAttribute("aria-label")).toBe("Remove 'Work' filter");
+      await h.click(work);
+      expect(pills()).toEqual(["-Home ×"]);
+      expect(h.$(".qx-filterbar .qx-filter-context")!.getAttribute("aria-label")).toBe("Show all tasks (clear context)");
+    });
+  });
 });

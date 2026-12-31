@@ -108,7 +108,7 @@ export function whatNowView(ctx: QxViewContext, now = Date.now()): WhatNowView {
     const row = shownRow(ctx, ordered) ?? ordered[0];
     return { kind: "task", row, reasons: reasons(row, ordered, o), unscheduled: false };
   }
-  return { kind: "empty", reason: emptyReason(lists, o, !!ctx.activeChoice()), canPull: unscheduled.length > 0 };
+  return { kind: "empty", reason: emptyReason(lists, o, ctx.chosenContexts().length > 0), canPull: unscheduled.length > 0 };
 }
 
 /** Remember the task the screen shows, so it stays while the suggestions change */

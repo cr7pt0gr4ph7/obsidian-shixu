@@ -249,8 +249,8 @@ without tags SHALL contain no task.
 ### Requirement: Choosing a context
 
 Clicking a context in the sidebar SHALL choose it and mark its entry; clicking the chosen context
-again SHALL clear the choice. Only one context SHALL be chosen at a time: choosing another one
-replaces it. While a context is chosen, the heading of "My contexts" SHALL show a `×` button that
+again SHALL clear the choice. A plain click SHALL choose only that context: it replaces whatever is
+chosen. For Shift+click and Ctrl+click see "Several and excluded contexts". While a context is chosen, the heading of "My contexts" SHALL show a `×` button that
 clears the choice. The choice SHALL be saved and kept after Obsidian restarts. Choosing a context
 on "Memos" or "Statistics" SHALL NOT switch the board. On phones choosing a context SHALL close the
 sidebar drawer.
@@ -278,6 +278,56 @@ sidebar drawer.
 - **GIVEN** `Work` is chosen
 - **WHEN** Obsidian restarts
 - **THEN** `Work` is still chosen
+
+### Requirement: Several and excluded contexts
+
+A Shift+click on a context in the sidebar SHALL add it to the chosen ones, and with Ctrl (Cmd on macOS) held
+a click and a Shift+click SHALL add it as a hidden one; the same click again SHALL take it out, and either SHALL replace
+its opposite. Every place narrowed by the choice SHALL show the tasks that are in at least one of the
+contexts chosen, or all tasks if none is, without the tasks of the hidden contexts. A task SHALL count as one of a hidden
+context only if it has one of its tags itself, not if only a subtask does. "Unassigned" SHALL be chosen and hidden
+in the same way. The entry of a hidden context SHALL be shown in red with a `-` before its name, and while Ctrl or Cmd is
+held the entry under the pointer SHALL be marked in red. The whole choice SHALL be
+saved, SHALL follow a renamed context and SHALL lose a deleted one.
+
+#### Scenario: Add a context with Shift
+- **GIVEN** the contexts `Work` and `Home`, the tasks `- [ ] a #work`, `- [ ] b #home` and `- [ ] c`, and `Work` is chosen
+- **WHEN** the user Shift+clicks `Home` in "My contexts"
+- **THEN** both entries are marked as chosen, and `a` and `b` are shown
+- **WHEN** the user Shift+clicks `Work`
+- **THEN** only `Home` is chosen
+
+#### Scenario: Hide a context with Ctrl
+- **GIVEN** the contexts `Work` and `Home`, and the tasks `- [ ] a #work`, `- [ ] b #home` and `- [ ] c`
+- **WHEN** the user Ctrl+clicks `Work` in "My contexts"
+- **THEN** its entry reads `-Work` in red, and `b` and `c` are shown
+- **WHEN** the user Ctrl+clicks `Home`
+- **THEN** both contexts are hidden and only `c` is shown
+
+#### Scenario: Opposite replaced
+- **GIVEN** `Work` is chosen
+- **WHEN** the user Ctrl+clicks `Work`
+- **THEN** `Work` is hidden and no longer chosen
+
+#### Scenario: A plain click leaves one context
+- **GIVEN** `Work` is chosen and `Home` is hidden
+- **WHEN** the user clicks `Work`
+- **THEN** only `Work` is chosen
+
+#### Scenario: Subtask in a hidden context
+- **GIVEN** the context `Work` with the tag `work`, and the task `- [ ] project` with the subtask `- [ ] step #work`
+- **WHEN** `Work` is hidden
+- **THEN** `project` is shown
+
+#### Scenario: Several contexts kept after a restart
+- **GIVEN** `Work` is chosen and "Unassigned" is hidden
+- **WHEN** Obsidian restarts
+- **THEN** the choice is the same
+
+#### Scenario: Rename and delete with several contexts
+- **GIVEN** `Work` is chosen and `Home` is hidden
+- **WHEN** the user renames `Work` to `Job`, then deletes `Home`
+- **THEN** only `Job` is chosen
 
 ### Requirement: Unassigned tasks
 
@@ -323,8 +373,8 @@ have no menu and no `⋯` button. Deleting the last context while
 While at least one context exists, the filter bar of "All" SHALL end with a separator followed by
 one pill per context, in the order of "My contexts", and a pill "Unassigned", each with the icon
 `shapes` before its name. Clicking a pill SHALL
-choose that context or "Unassigned" exactly like its sidebar entry, and clicking the chosen pill
-again SHALL clear the choice. The chosen pill SHALL be shown active. The pills SHALL NOT appear in
+choose only that context or "Unassigned", like a click on its sidebar entry; clicking the pill of a chosen or hidden one
+SHALL take it out of the choice. The pills of the chosen ones SHALL be shown active, those of the hidden ones in red with a `-` before the icon. The pills SHALL NOT appear in
 the Matrix layout of "All", in a single list or on other boards, which show only
 the pill of the chosen context (see below), and "Remove all filters" SHALL leave the choice alone.
 
@@ -343,6 +393,11 @@ the pill of the chosen context (see below), and "Remove all filters" SHALL leave
 - **WHEN** the user clicks the pill `Unassigned`
 - **THEN** nothing is chosen
 
+#### Scenario: Pills of several contexts
+- **GIVEN** `Work` is chosen and `Home` is hidden
+- **WHEN** the user clicks the pill `-Home` in "All"
+- **THEN** `Work` is still chosen and `Home` is no longer hidden
+
 #### Scenario: No pills without contexts or outside All
 - **GIVEN** no context is defined, or a single list is shown while nothing is chosen
 - **THEN** the filter bar shows no context pills
@@ -350,10 +405,10 @@ the pill of the chosen context (see below), and "Remove all filters" SHALL leave
 ### Requirement: Pill of the chosen context
 
 While a context or "Unassigned" is chosen, every filter bar without the context pills of "All" SHALL show
-the choice as a removable pill with the icon `shapes`, `Work ×` or `Unassigned ×`, before the pills of the tag, list and goal filters: on the
+the choice as one removable pill with the icon `shapes` per chosen or hidden entry, such as `Work ×`, `-Home ×` or `Unassigned ×`, before the pills of the tag, list and goal filters: on the
 boards whose bar shows only the active filters (such as "My day" and "My week"), whose bar SHALL then be shown even
 without another filter, in "Statistics", in a single list and in the matrix. The pill SHALL have the tooltip
-"Show all tasks (clear context)", and clicking it SHALL clear only the choice. "Memos", "Goals" and
+"Show all tasks (clear context)", or "Remove '-Home' filter" as one of several, and clicking it SHALL take only that entry out of the choice. "Memos", "Goals" and
 "Activity", which the context does not narrow, SHALL NOT show it.
 
 #### Scenario: Pill on a planning board
@@ -368,6 +423,13 @@ without another filter, in "Statistics", in a single list and in the matrix. The
 - **THEN** the filter bar shows the pills `Work ×` and `#urgent ×`, in that order
 - **WHEN** the user clicks `Work ×`
 - **THEN** only the filter `#urgent` stays active
+
+#### Scenario: Pill per context
+- **GIVEN** `Work` is chosen and `Home` is hidden
+- **WHEN** "My day" is shown
+- **THEN** the filter bar shows the pills `Work ×` and `-Home ×`
+- **WHEN** the user clicks `Work ×`
+- **THEN** only `Home` is still hidden
 
 #### Scenario: Pill for Unassigned
 - **GIVEN** "Unassigned" is chosen
@@ -545,7 +607,8 @@ SHALL be draggable only in the manual order. "Unassigned" SHALL stay last.
 Right-clicking a context or clicking its `⋯` button SHALL open a menu that starts with "New task" (see
 "New task in a context") and a separator, followed by "Edit context", which opens the "Edit context" dialog, "Move up" and "Move down", which swap the context with the one above
 or below it (offered only in the manual order, see "Context sort order"), and "Delete context", which asks for confirmation and then removes
-the context. Deleting the chosen context SHALL clear the choice. Deleting a context SHALL NOT change
+the context. On phones and tablets "Show tasks in this context" and "Hide tasks in this context" SHALL come between
+separators before "Delete context" (see sidebar "Show and hide in the menus on phones and tablets"). Deleting the only chosen context SHALL clear the choice. Deleting a context SHALL NOT change
 any task.
 
 #### Scenario: New task at the top

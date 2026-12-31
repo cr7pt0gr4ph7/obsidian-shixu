@@ -517,7 +517,7 @@ list's own page) SHALL offer:
 "New task" in that list, "Paste tasks from clipboard" into that list (see task-clipboard "Clipboard controls"), except in the sidebar "Select all" (see task-rows "Select all from a card's menu"), "Edit list" (opens the dialog with the list's
 name, appearance, goals and defaults, see "List appearance dialog"), "Move up / left", "Move down / right",
 "Pin to favorites" or "Unpin from favorites", "Save as template…" (see templates "Saving a list as a template"), "Open file" (opens the list file in the editor) and
-"Delete list". Separators SHALL set apart "New task", the paste, "Select all", the entries from "Edit list" to "Open file", and "Delete list". Once the page's header shows its own `⋯` button (on phones and in narrow views), that
+"Delete list", in the sidebar on phones and tablets preceded by "Show tasks from this list" and "Hide tasks from this list" (see sidebar "Show and hide in the menus on phones and tablets"). Separators SHALL set apart "New task", the paste, "Select all", the entries from "Edit list" to "Open file", and "Delete list". Once the page's header shows its own `⋯` button (on phones and in narrow views), that
 menu SHALL hold these entries instead of a second `⋯` beside the title (see mobile "Mobile overflow
 menu").
 

@@ -17,6 +17,7 @@
   import TaskDetail from "#obsidian-plugin/view/task/TaskDetail.svelte";
   import { openTaskMenu } from "#obsidian-plugin/view/task/row";
   import { toggleComplete } from "#obsidian-plugin/view/task/actions";
+  import { contextFilterLabel } from "@quiet-tasks/task-views/contexts";
   import { hintLabel, TIME_HINTS, whyLine } from "@quiet-tasks/task-views/whatNow";
   import {
     closeWhatNow,
@@ -98,9 +99,9 @@
     void ctx.rev;
     return ctx.orderedContexts().map((c) => c.context);
   });
-  const choice = $derived.by(() => {
+  const chosen = $derived.by(() => {
     void ctx.rev;
-    return ctx.activeChoice();
+    return ctx.chosenContexts();
   });
 
   // A session or break exists: its time and buttons take the place of "Start focus"
@@ -132,7 +133,7 @@
       case "hint":
         return tr("whatNow.emptyHint", { hint: hintLabel(ctx.whatNow?.hint ?? 0) });
       case "context":
-        return tr("whatNow.emptyContext", { name: choice?.kind === "context" ? choice.name : tr("view.unassigned") });
+        return tr("whatNow.emptyContext", { name: chosen.map(contextFilterLabel).join(", ") });
       case "skipped":
         return tr("whatNow.emptySkipped");
       case "blocked":
@@ -168,19 +169,20 @@
       {#if contexts.length}
         <span class="qx-wn-chip-sep"></span>
         {#each contexts as c (c.name)}
-          {@const on = choice?.kind === "context" && choice.name === c.name}
+          {@const f = chosen.find((o) => o.kind === "context" && o.name === c.name)}
           <button
             class="qx-wn-chip qx-wn-context {listColorClass(c.color)}"
             style:--qx-c={listColorVar(c.color)}
-            class:is-on={on}
-            aria-pressed={on}
-            onclick={() => void ctx.setActiveContext(on ? null : { kind: "context", name: c.name })}
-            ><span class="qx-wn-chip-ic" {@attach icon(c.icon)}></span>{c.name}</button
+            class:is-on={!!f}
+            class:is-negated={f?.negated}
+            aria-pressed={!!f}
+            onclick={() => void ctx.clickContextPill({ kind: "context", name: c.name })}
+            ><span class="qx-wn-chip-ic" {@attach icon(c.icon)}></span>{f?.negated ? "-" : ""}{c.name}</button
           >
         {/each}
-        {#if choice?.kind === "unassigned"}
-          <button class="qx-wn-chip qx-wn-context is-on" aria-pressed="true" onclick={() => void ctx.setActiveContext(null)}>{tr("view.unassigned")}</button>
-        {/if}
+        {#each chosen.filter((f) => f.kind === "unassigned") as f (f.kind)}
+          <button class="qx-wn-chip qx-wn-context is-on" class:is-negated={f.negated} aria-pressed="true" onclick={() => void ctx.clickContextPill(f)}>{contextFilterLabel(f)}</button>
+        {/each}
       {/if}
     </div>
   {/if}
@@ -265,7 +267,7 @@
         {#if view.reason === "hint"}
           {@render btn("qx-wn-any-length", null, tr("whatNow.anyLength"), () => setWhatNowHint(ctx, null))}
         {:else if view.reason === "context"}
-          {@render btn("qx-wn-all-contexts", null, tr("whatNow.allContexts"), () => void ctx.setActiveContext(null))}
+          {@render btn("qx-wn-all-contexts", null, tr("whatNow.allContexts"), () => void ctx.setChosenContexts([]))}
         {:else if view.reason === "skipped"}
           {@render btn("qx-wn-start-over", null, tr("whatNow.startOver"), () => void whatNowStartOver(ctx))}
         {/if}
