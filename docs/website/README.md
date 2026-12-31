@@ -1,8 +1,9 @@
 # Website
 
-The source of [quiet-tasks.md](https://quiet-tasks.md): one page, built with [Astro](https://astro.build) as plain HTML. Two
-small scripts run on it: the box "Type it the way you would say it", which uses the plugin's own parser from `packages/task-parser`,
-and the tasks next to their file, which can be checked off.
+The source of [quiet-tasks.md](https://quiet-tasks.md), built with [Astro](https://astro.build) as plain HTML: the landing page, and
+the docs, which are made from the Markdown files in [`docs/`](..). Small scripts run on them: on the landing page the box "Type it the
+way you would say it", which uses the plugin's own parser from `packages/task-parser`, and the tasks next to their file, which can be
+checked off; in the docs the search, which needs no server.
 
 ```bash
 pnpm install
@@ -18,12 +19,36 @@ pnpm -C docs/website build    # checks the types and writes docs/website/dist
 | A link, such as a store page | `src/links.ts` |
 | The logo, also as favicon and in the preview picture for links | `src/logo.ts` |
 | A color or a font | `src/styles/global.css` |
-| A section of the page | its component in `src/components`; `LandingPage.astro` has the order |
+| A page of the docs | its Markdown file in `docs/` |
+| The list of docs pages, with their titles and descriptions | `src/docs/pages.ts` |
+| How the docs look | `src/layouts/DocsPage.astro`, `src/components/docs` and `src/styles/docs.css` |
+| How Markdown becomes a page | `src/docs/render.ts` |
+| A section of the landing page | its component in `src/components`; `LandingPage.astro` has the order |
 | A view of the app | see [Screens](#screens) |
 | The view in the preview picture for links | `src/assets/my-day.png` |
 
 **Another language:** add a file like `src/i18n/en.ts`, name it in `src/i18n/index.ts` and in `locales` of `astro.config.mjs`, and
-add a page such as `src/pages/de/index.astro` that shows `<LandingPage lang="de" />`. English keeps its address.
+add a page such as `src/pages/de/index.astro` that shows `<LandingPage lang="de" />`. English keeps its address. The docs are in English only.
+
+## Docs pages
+
+`src/docs/pages.ts` lists the pages in their order. The page of `docs/<name>.md` is at `/docs/<name>/`. A page in the list whose file
+doesn't exist yet is left out everywhere, and so is a group without pages: both appear once the file is there. A file that isn't in
+the list gets no page.
+
+Write the files so that they read well on GitHub too:
+
+- **Start:** one `#` title, then a paragraph that introduces the page. The site shows the title from the list instead.
+- **Links:** link to other files relatively, such as `file-format.md#goal-files`. On the site this leads to the page; a link to a file
+  that isn't a page leads to GitHub. Headings have the same anchors as on GitHub.
+- **Images:** put them in `docs/images/` and use them as `![What it shows](images/name.png)`. For a smaller one, write
+  `<img src="images/name.png" alt="What it shows" width="300">`.
+- **Box:** a quote that starts with a bold title, `> **Title** text`.
+- **Button:** a paragraph that is only a bold link, `**[Text](address)**`. The first on a page is filled, the others are outlined.
+- **Caption of a code block:** a title after the language, such as `` ```md title="Work.md" ``.
+
+A link to a file or heading that doesn't exist, and a missing image, make the build fail with a list of what is wrong. A page from
+the list that isn't written yet is no error: the link leads to GitHub until the file is there.
 
 ## Screens
 
@@ -54,8 +79,8 @@ Obsidian and the plugin write to the vault while it is open: discard changes you
 
 ## Publishing
 
-The [Website workflow](../../.github/workflows/website.yml) builds the site for every pull request that touches it, and publishes
-it when the change reaches `v2`. This needs, once:
+The [Website workflow](../../.github/workflows/website.yml) builds the site for every pull request that touches it or the docs, and
+publishes it when the change reaches `v2`. This needs, once:
 
 1. In the repository's settings under **Pages**, set the source to **GitHub Actions** and the custom domain to `quiet-tasks.md`.
 2. At the domain's DNS provider, point `quiet-tasks.md` to GitHub Pages, as described in

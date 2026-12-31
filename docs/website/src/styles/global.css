@@ -13,6 +13,10 @@
   --accent: #ffc39b;
   --accent-hover: #ffd4b6;
   --line: #c9d4e4;
+  --body: #33445f;
+  --outline: #c5d2e6;
+  --rule: #d3ddec;
+  --field: #7a89a4;
   --line-dusk: #8fa3c4;
   --sans: "Figtree Variable", "Segoe UI", system-ui, sans-serif;
   --mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;

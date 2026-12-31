@@ -1618,6 +1618,32 @@ A change to the plugin's look reaches the website only when someone runs `pnpm w
 
 </consequence>
 
+## Website docs from the Markdown files
+
+The docs on the website are built from the Markdown files in `docs/`, which stay readable on GitHub. Asked for by the user.
+
+- motivated_by:: [[decisions#Website as a package of the workspace]] {weight: primary, note: "the site can read the files of the repository"}
+
+Each text exists once, and a pull request that changes the plugin can change its docs. What Markdown has no syntax for, such as a box or a button, is written as ordinary Markdown that GitHub shows sensibly too. The titles, descriptions and order of the pages are in one list on the side of the site, so the files need no frontmatter. A listed page without a file is left out, so pages can be written one by one.
+
+<option outcome="rejected">
+
+Astro's Starlight theme: it brings its own look, menu and search, and most of them would have to be replaced to fit the landing page.
+
+</option>
+
+<option outcome="rejected">
+
+MDX or files inside `docs/website/`: the components in them would show up as code on GitHub, and links to the current addresses would break.
+
+</option>
+
+<consequence kind="bad">
+
+Renaming a heading that another file in `docs/` links to fails the build of the site until the link is changed too.
+
+</consequence>
+
 ## Tooltips from aria-label
 
 Controls in the view get their tooltip text as an `aria-label` attribute instead of a `title` attribute.

@@ -1,0 +1,58 @@
+---
+import { addressOf, GROUPS, PAGES } from "../../docs";
+import { TEXTS } from "../../i18n";
+import DocsPage from "../../layouts/DocsPage.astro";
+
+const { docs } = TEXTS.en;
+---
+
+<DocsPage
+  title={docs.title}
+  windowTitle={docs.title}
+  description={docs.intro}
+  intro={docs.intro}
+  contents={GROUPS.map(({ id, title }) => ({ id, text: title, depth: 2 }))}
+  source="docs/website/src/docs/pages.ts"
+  next={PAGES[0]}
+>
+  {
+    GROUPS.map(({ id, title, pages }) => (
+      <>
+        <h2 id={id}>{title}</h2>
+        <div class="entries">
+          {pages.map((page) => (
+            <div>
+              <a href={addressOf(page)}>{page.title}</a>
+              <p>{page.description}</p>
+            </div>
+          ))}
+        </div>
+      </>
+    ))
+  }
+</DocsPage>
+
+<style>
+  .entries {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 24px 40px;
+  }
+  .entries div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .entries a {
+    font: 600 19px/1.35 var(--sans);
+    letter-spacing: -0.01em;
+    text-decoration: underline 1.5px #9db2d3;
+    text-underline-offset: 5px;
+  }
+  .entries p {
+    color: var(--soft);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+</style>

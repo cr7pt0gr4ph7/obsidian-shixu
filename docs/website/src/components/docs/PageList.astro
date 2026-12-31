@@ -1,0 +1,78 @@
+---
+import { addressOf, GROUPS } from "../../docs";
+import type { Texts } from "../../i18n";
+
+interface Props {
+  t: Texts;
+}
+const { t } = Astro.props;
+---
+
+<nav aria-label={t.docs.pages}>
+  {
+    GROUPS.map(({ title, pages }) => (
+      <div>
+        <p>{title}</p>
+        <ul role="list">
+          {pages.map((page) => (
+            <li>
+              <a href={addressOf(page)} aria-current={Astro.url.pathname === addressOf(page) ? "page" : undefined}>
+                {page.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    margin-inline: -12px;
+  }
+  p {
+    margin-bottom: 4px;
+    padding-inline: 12px;
+    font: 600 16px/1.6 var(--sans);
+  }
+  ul {
+    display: grid;
+    gap: 1px;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    color: var(--soft);
+    font: 400 16px/1.35 var(--sans);
+    text-decoration: none;
+  }
+  a:hover,
+  a:focus-visible {
+    background: var(--pale);
+  }
+  a[aria-current] {
+    background: var(--band);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  /* In "All pages" */
+  @media (max-width: 819.98px) {
+    nav {
+      gap: 18px;
+      margin-inline: 0;
+      padding: 4px 4px 16px;
+    }
+    a {
+      min-height: 44px;
+    }
+  }
+</style>

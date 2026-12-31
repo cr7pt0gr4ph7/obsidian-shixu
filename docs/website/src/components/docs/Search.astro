@@ -1,0 +1,172 @@
+---
+import { searchIndex } from "../../docs/searchIndex";
+import type { Texts } from "../../i18n";
+
+interface Props {
+  t: Texts;
+}
+const { search } = Astro.props.t.docs;
+// In the page itself, so that the search needs no request. `<` could end the script
+const index = JSON.stringify(searchIndex(search.section)).replaceAll("<", "\\u003c");
+---
+
+<search id="docs-search">
+  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5l5 5"></path></svg>
+  <input type="search" aria-label={search.label} placeholder={search.label} autocomplete="off" />
+  <div class="results" hidden>
+    <ul role="list"></ul>
+    <p role="status" data-empty={search.empty}></p>
+  </div>
+  <script is:inline type="application/json" set:html={index} />
+  <template><li><a><span class="name"></span><span class="about"></span></a></li></template>
+</search>
+<noscript><style is:inline>#docs-search { display: none; }</style></noscript>
+
+<script>
+  import type { SearchEntry } from "../../docs/searchIndex";
+
+  const MOST = 6;
+  const search = document.getElementById("docs-search")!;
+  const entries: SearchEntry[] = JSON.parse(search.querySelector("script")!.textContent!);
+  const input = search.querySelector("input")!;
+  const results = search.querySelector<HTMLElement>(".results")!;
+  const list = results.querySelector("ul")!;
+  const status = results.querySelector("p")!;
+  const row = search.querySelector("template")!;
+
+  /** Pages by their name, then by their description, then sections by their name */
+  function find(query: string): SearchEntry[] {
+    const words = query.toLowerCase().split(/\s+/);
+    const has = (text: string) => words.every((word) => text.toLowerCase().includes(word));
+    const pages = entries.filter((entry) => !entry.section);
+    const named = pages.filter(({ name }) => has(name));
+    const described = pages.filter((page) => !named.includes(page) && has(`${page.name} ${page.about}`));
+    const sections = entries.filter(({ section, name }) => section && has(name));
+    return [...named, ...described, ...sections].slice(0, MOST);
+  }
+
+  function show() {
+    const query = input.value.trim();
+    const found = query ? find(query) : [];
+    list.replaceChildren(
+      ...found.map(({ name, about, href }) => {
+        const item = row.content.cloneNode(true) as DocumentFragment;
+        item.querySelector("a")!.href = href;
+        item.querySelector(".name")!.textContent = name;
+        item.querySelector(".about")!.textContent = about;
+        return item;
+      }),
+    );
+    status.textContent = query && !found.length ? status.dataset.empty! : "";
+    results.hidden = !query;
+  }
+  function clear() {
+    input.value = "";
+    show();
+  }
+
+  input.addEventListener("input", show);
+  input.addEventListener("focus", show);
+  // A result can be on the page that is open
+  list.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("a") && !event.ctrlKey && !event.metaKey && !event.shiftKey) clear();
+  });
+  search.addEventListener("keydown", (event) => {
+    const links = [...list.querySelectorAll("a")];
+    const at = links.indexOf(document.activeElement as HTMLAnchorElement);
+    if (event.key === "Escape") {
+      clear();
+      input.focus();
+    } else if (event.key === "ArrowDown") (links[at + 1] ?? links[at])?.focus();
+    else if (event.key === "ArrowUp" && at >= 0) (links[at - 1] ?? input).focus();
+    else if (event.key === "Enter" && at < 0 && !event.isComposing) links[0]?.click();
+    else return;
+    event.preventDefault();
+  });
+  // Elsewhere on the page the results would cover the text
+  document.addEventListener("pointerdown", (event) => {
+    if (!search.contains(event.target as Node)) results.hidden = true;
+  });
+  search.addEventListener("focusout", (event) => {
+    if (event.relatedTarget && !search.contains(event.relatedTarget as Node)) results.hidden = true;
+  });
+</script>
+
+<style>
+  search {
+    position: relative;
+    z-index: 3;
+    display: block;
+  }
+  svg {
+    position: absolute;
+    top: 13px;
+    left: 14px;
+    color: var(--soft);
+    pointer-events: none;
+  }
+  input {
+    width: 100%;
+    height: 46px;
+    padding: 0 16px 0 42px;
+    border: 1.5px solid var(--field);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--ink);
+    font: 500 16px/1.3 var(--sans);
+    appearance: none;
+  }
+  input::placeholder {
+    color: var(--soft);
+    opacity: 1;
+  }
+  input:focus-visible {
+    border-radius: 12px;
+    outline-offset: 1px;
+  }
+  .results {
+    position: absolute;
+    top: 54px;
+    left: 0;
+    width: max(100%, min(360px, 86vw));
+    padding: 8px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 40px rgb(31 51 82 / 28%);
+  }
+  .results[hidden] {
+    display: none;
+  }
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+  }
+  a:hover,
+  a:focus-visible {
+    background: var(--pale);
+  }
+  a:focus-visible {
+    outline-offset: -3px;
+  }
+  .name {
+    font: 600 16px/1.35 var(--sans);
+    overflow-wrap: anywhere;
+  }
+  .about,
+  p {
+    color: var(--soft);
+    font: 400 15px/1.4 var(--sans);
+  }
+  p:not(:empty) {
+    padding: 10px 12px;
+    font-size: 16px;
+  }
+</style>

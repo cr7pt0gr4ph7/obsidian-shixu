@@ -1,6 +1,6 @@
 ---
 import type { Texts } from "../i18n";
-import { LINKS } from "../links";
+import { resolveLink } from "../docs";
 import Ring from "./Ring.astro";
 
 interface Props {
@@ -18,7 +18,7 @@ const { files } = Astro.props.t;
       </div>
       <div class="intro">
         <p class="text">{files.text}</p>
-        <a class="link" href={LINKS.fileFormat}>{files.link}</a>
+        <a class="link" href={resolveLink("file-format.md")}>{files.link}</a>
       </div>
     </div>
   </div>

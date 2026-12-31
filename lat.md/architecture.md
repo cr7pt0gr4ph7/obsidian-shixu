@@ -345,15 +345,17 @@ Realizes: [[decisions#One pnpm workspace for all packages]], [[decisions#Build s
 
 ### Website
 
-The site at `https://quiet-tasks.md` is an Astro project in `docs/website/`: one page of plain HTML, with small scripts for two demos: the quick add box, and tasks next to their Markdown.
+The site at `https://quiet-tasks.md` is an Astro project in `docs/website/`: plain HTML for a landing page with two small demos, and for the docs, made from the Markdown files in `docs/`.
 
 [[docs/website/src/quickAdd.ts#readQuickAdd]] reads and writes the visitor's text with the plugin's own `packages/task-parser`, also for the line of a task checked off in the box, so the box can't promise something the plugin doesn't do. Its checkbox "Use emoji shorthands" is the plugin's setting "Emoji shorthands", on at first like there. A selector sets the language that quick add reads (English, German or Chinese), apart from the language of the page: it changes the samples and the text in the box, but not a text the visitor typed. In `src/components/Files.astro`, a click on a task or on the box of its line checks it off on both sides, and a field and the detail made from it light up together; its rows are fixed texts, not read by the parser. The texts are in `src/i18n/`, one file per language, the addresses in `src/links.ts`. [[docs/website/src/logo.ts#logoSvg]] draws the logo for the page, the favicon and the picture that apps show with a link. Fonts are served from the site itself: opening the page contacts no other server.
 
 `docs/website/example-vault/` is a vault with made-up tasks. `pnpm website:screens` opens it with the plugin's own components in the setup of the UI tests, and writes the HTML and the rules of the stylesheet that apply to it to `src/screens/`: these are the views on the page, which `src/components/Screen.astro` scales to their place. The code is in `packages/plugin/test/website/`. `docs/website/README.md` says how to open it, and how to add a language.
 
-The root `build` and `check` leave the site out: its scripts have other names than the ones they run. `.github/workflows/website.yml` builds it on pull requests that touch it or the parser, and publishes it to GitHub Pages when they reach `v2`.
+The docs start at `/docs/`, and `docs/<name>.md` is shown at `/docs/<name>/`. `src/docs/pages.ts` lists the pages with their groups, titles and descriptions; [[docs/website/src/docs/index.ts#PAGES]] keeps those whose file exists, and the page list, the start page, the links to the previous and next page and the search all use it. [[docs/website/src/docs/render.ts#renderDoc]] turns a file into the HTML of its page: quotes with a bold title become boxes, a paragraph that is only a bold link a button. [[docs/website/src/docs/index.ts#resolveLink]] leads links between the files to the pages, and others to GitHub; a target that doesn't exist fails the build. The search runs in the page on a list of pages and sections that the page contains. `docs/website/README.md` says how to write a page.
 
-Realizes: [[decisions#Website as a package of the workspace]], [[decisions#Website screens rendered by the plugin]].
+The root `build` and `check` leave the site out: its scripts have other names than the ones they run. `.github/workflows/website.yml` builds it on pull requests that touch it, the docs or the parser, and publishes it to GitHub Pages when they reach `v2`.
+
+Realizes: [[decisions#Website as a package of the workspace]], [[decisions#Website screens rendered by the plugin]], [[decisions#Website docs from the Markdown files]].
 
 ### Interface packages
 

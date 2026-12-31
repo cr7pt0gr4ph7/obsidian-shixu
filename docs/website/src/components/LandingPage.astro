@@ -7,6 +7,7 @@ import Footer from "./Footer.astro";
 import Hero from "./Hero.astro";
 import Overview from "./Overview.astro";
 import QuickAdd from "./QuickAdd.astro";
+import SkipLink from "./SkipLink.astro";
 import Start from "./Start.astro";
 import Views from "./Views.astro";
 import WhatNow from "./WhatNow.astro";
@@ -19,7 +20,7 @@ const t = TEXTS[lang];
 ---
 
 <Page lang={lang} title={t.meta.title} description={t.meta.description}>
-  <a class="skip" href="#content">{t.skip}</a>
+  <SkipLink t={t} />
   <Hero t={t} />
   <main id="content" tabindex="-1">
     <Overview t={t} />
@@ -36,18 +37,5 @@ const t = TEXTS[lang];
 <style>
   main {
     outline: none;
-  }
-  .skip {
-    position: absolute;
-    z-index: 3;
-    top: -80px;
-    left: 12px;
-    padding: 14px 20px;
-    border-radius: 0 0 14px 14px;
-    background: var(--accent);
-    font-weight: 600;
-  }
-  .skip:focus {
-    top: 0;
   }
 </style>
