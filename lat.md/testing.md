@@ -33,6 +33,8 @@ Each package keeps its own config and `test` script, so `pnpm -C packages/<name>
 
 The UI tests take most of the time, about 80 ms each, because every test boots the plugin and mounts the whole view. The stylesheet is imported through Vite, which compiles it at most once per run; Sass took about a second in every file that needed it. How it is cached between runs: [[testing#Testing#Stylesheet cache between test runs]].
 
+An open view renders again after every change of its state. A test that goes through many states and compares only the state, such as the round trip of 100 filters in `packages/plugin/test/ui/filter-query.test.ts`, therefore keeps `h.ctx` and closes the view first: that test took 2 seconds with the view open, 0.2 without.
+
 <option outcome="rejected">
 
 Svelte's production build in tests: about 6% faster, but it drops the errors Svelte reports only in development.
