@@ -63,7 +63,7 @@ One file per task with properties in frontmatter: richer metadata, but hundreds 
 
 Dates, time, repeat and status dates use the Tasks plugin's emoji markers; attributes without one (postponed, order) use Dataview-style `[key::value]` fields.
 
-Priorities, the shelved flag, goals, blockers and links have both forms, `⏫` and `[important::yes]`, and both are always read. [[decisions#Emoji shorthands on by default]] says which one is written. Users can switch the date to `⏳`, so files can match a vault already using the Tasks plugin.
+Every attribute with an emoji also has a field, `⏫` and `[important::yes]`, and both are always read. The emoji is written by default; [[decisions#Emoji or field is chosen per field]] says how that is changed, and [[decisions#Date fields are named as in Dataview]] what the fields of dates are called. Users can switch the date to `⏳`, so files can match a vault already using the Tasks plugin.
 
 <option outcome="chosen">
 
@@ -3565,7 +3565,7 @@ Lines get longer, and a task counts once for every goal it names.
 
 A new installation writes `⏫`, `🔺`, `📑`, `🎯`, `⛔`, `🔗` and `↪️` instead of fields such as `[important::yes]`. The user decided this on 2026-12-30.
 
-`emojiShorthands` is true unless the saved settings say false. The plugin saves all settings at once, so vaults that already use it have a saved false and keep writing fields, whether or not the user chose that: the two cases look the same in `data.json`.
+Fields that got an emoji choice later (dates, time and repeat rule) start with their emoji too. Since [[decisions#Emoji or field is chosen per field]] the choice is saved per field.
 
 <option outcome="rejected">
 
@@ -3576,9 +3576,39 @@ Turning the setting on in existing vaults too: it would override those who turne
 - motivated_by:: [[decisions#Tasks plugin emoji syntax with inline fields]]
 - motivated_by:: [[constraints#Tasks plugin task format]]
 
+## Emoji or field is chosen per field
+
+Every field with an emoji has its own toggle on the page "Field names". It replaced the one setting for all of them; "Use emoji shorthands" now only switches all toggles. The user decided this on 2026-12-31.
+
+- motivated_by:: [[decisions#Emoji shorthands on by default]]
+- motivated_by:: [[decisions#Date fields are named as in Dataview]] {note: "dates got fields too, which not everyone who writes [important::yes] wants"}
+
+The choices are saved as `emojiFields`, one true or false per field; missing ones are true. The old `emojiShorthands` is read only from the settings of Shixu, where false turns off the seven fields it applied to and leaves dates as emojis ([[packages/plugin/src/features/migration/shixu.ts]]). "Reset to defaults" restores names only.
+
+<option outcome="rejected">
+
+Converting `emojiShorthands` in the settings of Quiet Tasks itself: the plugin was not released yet, and the user wanted the old setting handled only in the move from Shixu.
+
+</option>
+
+## Date fields are named as in Dataview
+
+`[created::…]`, `[start::…]`, `[scheduled::…]`, `[due::…]` and `[completion::…]` are the names Dataview gives the Tasks plugin's emojis; `repeat` and `cancelled` come from the Tasks plugin, and `time` is our own. The user decided this on 2026-12-31.
+
+- motivated_by:: [[constraints#Tasks plugin task format]]
+- motivated_by:: [[decisions#Read leniently, write canonically]]
+
+`[scheduled::…]` is always the date and `[due::…]` always the deadline, whichever date emoji is selected. The names are the same in every language, unlike `important` and `重要`, because other plugins read them. If the emoji and the field of one attribute stand in one line, the emoji is read and the field stays in the title, like a second `📅`. A custom repeat rule that could not be read back from a field (it holds a `]`, for example) keeps `🔁`.
+
+<option outcome="rejected">
+
+Reading `[due::…]` as the date while `📅` is the date emoji, as Dataview maps `📅` to `due`: the same field would mean different things depending on a setting.
+
+</option>
+
 ## Goal emoji shorthand 🎯
 
-With "Emoji shorthands" on, each goal link is written as `🎯[[Ship v2]]`; both forms are always read, like `⏫` and `[important::yes]`.
+With the emoji of the goal field on, each goal link is written as `🎯[[Ship v2]]`; both forms are always read, like `⏫` and `[important::yes]`.
 
 <option outcome="rejected">
 
@@ -4257,7 +4287,7 @@ The Tasks plugin does not see these dependencies; its own `⛔ abc123` stays in 
 
 ## Two written forms of blockers
 
-Both `[blockedBy::[[a]], [[b]]]` and `⛔[[a]] ⛔[[b]]` are read; "Emoji shorthands" decides which one is written, as for important, urgent and shelved.
+Both `[blockedBy::[[a]], [[b]]]` and `⛔[[a]] ⛔[[b]]` are read; the emoji choice of the field decides which one is written, as for important, urgent and shelved.
 
 The field form is one field with all links; the emoji form repeats `⛔` per link, without a space. A `⛔` without a link stays in the title, so a line written for the Tasks plugin is not half read. Links are kept as written, path and alias included; only links the plugin creates get the shortest link text Obsidian resolves.
 

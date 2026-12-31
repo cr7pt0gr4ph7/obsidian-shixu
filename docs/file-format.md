@@ -47,7 +47,8 @@ color: teal
 Apart from the status, fields follow the title in any order. When Quiet Tasks saves a list, it puts them into a fixed order. Fields with a long
 name can also be written as `[name::value]`. Dates are written as `YYYY-MM-DD`.
 
-> **Emoji or long form?** Quiet Tasks reads both. It writes the emoji unless **Emoji shorthands** is off in the settings.
+> **Emoji or long form?** Quiet Tasks reads both. It writes the emoji unless you turn that off for a field under
+> **Settings → Folders & files → Field names**.
 
 ### How fields are written
 
@@ -58,22 +59,25 @@ These settings are under **Settings → Quiet Tasks → Folders & files**:
 
 - **Date emoji:** `📅` or `⏳`.
 - **Subtask indentation:** by default a tab or four spaces, as set in Obsidian's editor.
-- **Field names:** the long names of fields. After you rename a field, its built-in English and Chinese names (`important`,
+- **Field names:** the long names of fields, and for each field whether it is written as its emoji. After you rename a field, its built-in English and Chinese names (`important`,
   `重要`) are still read, unless you gave the name to another field. The names of list and goal properties can be changed
   there too.
 
 ### Dates
 
-| Field | Meaning |
-| --- | --- |
-| `🛫 2026-12-08` | Start date. Together with `📅`, the task spans every day from start to end. |
-| `📅 2026-12-10` | Date the task is planned for. `⏳` means the same. |
-| `🗓️ 2026-12-11` | Deadline: the day the task must be done by. |
-| `⏰ 14:00` | Time of day. |
-| `🔁 every 2 weeks` | Repeats: `every`, an optional number, then `day`, `weekday`, `week`, `month` or `year`. |
-| `➕ 2026-12-01` | Day the task was created. |
-| `✅ 2026-12-10` | Day the task was completed. |
-| `❌ 2026-12-10` | Day the task was marked as failed. |
+| Field | Long name | Meaning |
+| --- | --- | --- |
+| `🛫 2026-12-08` | `start` | Start date. Together with `📅`, the task spans every day from start to end. |
+| `📅 2026-12-10` | `scheduled` | Date the task is planned for. `⏳` means the same. |
+| `🗓️ 2026-12-11` | `due` | Deadline: the day the task must be done by. |
+| `⏰ 14:00` | `time` | Time of day. |
+| `🔁 every 2 weeks` | `repeat` | Repeats: `every`, an optional number, then `day`, `weekday`, `week`, `month` or `year`. |
+| `➕ 2026-12-01` | `created` | Day the task was created. |
+| `✅ 2026-12-10` | `completion` | Day the task was completed. |
+| `❌ 2026-12-10` | `cancelled` | Day the task was marked as failed. |
+
+The long names are those of Dataview and the Tasks plugin, so `[scheduled::2026-12-10]` is the date and
+`[due::2026-12-11]` the deadline, whichever emoji you use for the date.
 
 Additions of the Tasks plugin to a repeat rule, such as `on the 15th` or `when done`, are kept but do not change the next
 date yet. Any other text after `🔁` repeats daily.

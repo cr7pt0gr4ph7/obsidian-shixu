@@ -470,6 +470,10 @@ for "yes" SHALL mean the flag is set, and `null` or `no` that it is not.
 - **GIVEN** the field name for "important" is configured as `prio`, and the tasks `a [prio::yes]` and `b`
 - **THEN** `[prio]`, `[重要]` and `[important]` match only `a`
 
+#### Scenario: Date fields copied from a task line
+- **GIVEN** the deadline field is configured as `by`, and the tasks `a [scheduled::2026-12-05] [by::2026-12-09]` and `b 📅 2026-12-06`
+- **THEN** `[scheduled::2026-12-05]` and `[by::2026-12-09]` match only `a`, and `[scheduled]` matches both
+
 ### Requirement: Obsidian task operators
 
 `task:` SHALL match its value as a query, `task-todo:` its value on open tasks only, and

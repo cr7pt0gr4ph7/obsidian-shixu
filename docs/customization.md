@@ -13,7 +13,7 @@ These settings are under **Settings → Quiet Tasks → Folders & files**. The [
 | **Where files are kept** | Lists in `Work/Tasks` instead of `Projects/Tasks` | **Task folder**, **Goal folder**, **Memo folder** and **Template folder** |
 | **Names of fields** | `[prio::yes]` instead of `[important::yes]` | **Field names** |
 | **Names of list and goal properties** | `list-color` instead of `color` | **Field names** |
-| **Emojis or names** | `[important::yes]` instead of `⏫` | **Emoji shorthands** |
+| **Emoji or name, for each field** | `[important::yes]` instead of `⏫` | The switches under **Field names** |
 | **The emoji for the date** | `⏳ 2026-12-10` instead of `📅 2026-12-10` | **Date emoji** |
 | **Task statuses** | A status "In review" for `[r]` | **Task statuses** |
 | **Spacing** | Subtasks indented by two spaces instead of a tab | **Subtask indentation**, **Space after date emojis** |

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/planning-boards/spec.md
 import { describe, expect, it, vi } from "vitest";
+import { EMOJIS } from "../emojiFields";
 import { flushSync } from "svelte";
 import type { Harness } from "./harness";
 import { css, TASKS, settle, setup, text } from "./harness";
@@ -523,7 +524,7 @@ describe("planning boards", () => {
 
     // @tg: verifies:: [[openspec:planning-boards#Shelving from My day and My week#Move out of shelf]]
     it("takes a task out of the shelf back onto its day", async () => {
-      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-06 📑" }, settings: { emojiShorthands: true } });
+      const h = await setup({ files: { Home: "- [ ] a 📅 2026-12-06 📑" }, settings: { emojiFields: EMOJIS } });
       await h.contextmenu(line(h.row("a", shelf(h))));
       expect(h.menu.titles()).not.toContain("Move to shelf");
       await h.chooseMenu("Move out of shelf");

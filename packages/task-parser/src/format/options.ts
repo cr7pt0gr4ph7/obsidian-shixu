@@ -1,14 +1,14 @@
 // How task attributes are written in list files: field names, emojis and indentation. The current choices are module
 // state set from the settings; reading recognizes every form
 import { MASKED_SRC, MASKED_VALUE_SRC, NOT_CONTINUED_SRC } from "#task-parser/text/placeholders";
-import { BUILTIN_FIELD_NAMES, type FieldNames, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames } from "#task-parser/fieldNames";
+import { allEmojis, BUILTIN_FIELD_NAMES, EMOJI_FIELDS, type EmojiChoices, type FieldNames, LEGACY_FIELD_NAMES, NAMED_FIELDS, recognizedNames } from "#task-parser/fieldNames";
 import { TASK_LINK_SRC } from "#task-parser/text/links";
 import { escapeRe, uniq } from "@quiet-tasks/utilities/text";
 
 const BUILTIN_YES = ["是", "true", "yes", "1"];
 
 export let fieldNames: FieldNames = { ...LEGACY_FIELD_NAMES };
-export let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, proposed: /$^/g, postponed: /$^/, order: /$^/, goal: /$^/g, blockedBy: /$^/g, waiting: /$^/, since: /$^/, estimate: /$^/g, spent: /$^/g, link: /$^/g, source: /$^/g };
+export let fieldRe = { important: /$^/g, urgent: /$^/g, shelved: /$^/g, proposed: /$^/g, postponed: /$^/, order: /$^/, goal: /$^/g, blockedBy: /$^/g, waiting: /$^/, since: /$^/, estimate: /$^/g, spent: /$^/g, link: /$^/g, source: /$^/g, created: /$^/, start: /$^/, scheduled: /$^/, due: /$^/, time: /$^/, repeat: /$^/, completion: /$^/, cancelled: /$^/ };
 
 /**
  * The names recognized for a field: its configured name and its built-in names, except built-in names that are configured
@@ -67,9 +67,18 @@ export function wikilinkInner(text: string): string | null {
   return m ? m[1] : null;
 }
 
+const DATE_SRC = "\\d{4}-\\d{1,2}-\\d{1,2}";
+const TIME_SRC = "\\d{1,2}:\\d{2}";
+/** A repeat rule as a field value: any text without what would be read on its own after `🔁` (brackets, tags, emojis) */
+const REPEAT_FIELD_SRC = "[^\\s[\\]#\\p{Extended_Pictographic}](?:[^[\\]#\\n\\p{Extended_Pictographic}]*[^\\s[\\]#\\p{Extended_Pictographic}])?";
+const REPEAT_FIELD_RE = new RegExp(`^${REPEAT_FIELD_SRC}$`, "u");
+/** Whether a repeat rule can be written as a field and read back the same */
+export const isRepeatFieldValue = (rule: string) => REPEAT_FIELD_RE.test(rule);
+
 function buildFieldRegexes() {
   const yes = uniq([fieldNames.yes, ...BUILTIN_YES]).map(escapeRe).join("|");
   const names = (key: (typeof NAMED_FIELDS)[number]) => recognizedFieldNames(key).map(escapeRe).join("|");
+  const single = (key: (typeof NAMED_FIELDS)[number], value: string) => new RegExp(`\\s*\\[(?:${names(key)})::\\s*(${value})\\s*\\]`, "iu");
   fieldRe = {
     important: new RegExp(`\\[(?:${names("important")})::\\s*(?:${yes})\\s*\\]`, "gi"),
     urgent: new RegExp(`\\[(?:${names("urgent")})::\\s*(?:${yes})\\s*\\]`, "gi"),
@@ -90,6 +99,14 @@ function buildFieldRegexes() {
     link: new RegExp(`\\s*(?:\\[(?:${names("link")})::\\s*(${TASK_LINK_SRC}(?:\\s*,\\s*${TASK_LINK_SRC})*)\\s*,?\\s*\\]|${EMOJI_LINK}\\uFE0F?\\s*(${TASK_LINK_SRC}))`, "giu"),
     // The same for source links: `[source::[[Note]]]`, or `↪️` (U+21AA, with or without the variation selector) and one link
     source: new RegExp(`\\s*(?:\\[(?:${names("source")})::\\s*(${TASK_LINK_SRC}(?:\\s*,\\s*${TASK_LINK_SRC})*)\\s*,?\\s*\\]|\\u21AA\\uFE0F?\\s*(${TASK_LINK_SRC}))`, "giu"),
+    created: single("created", DATE_SRC),
+    start: single("start", DATE_SRC),
+    scheduled: single("scheduled", DATE_SRC),
+    due: single("due", DATE_SRC),
+    time: single("time", TIME_SRC),
+    repeat: single("repeat", REPEAT_FIELD_SRC),
+    completion: single("completion", DATE_SRC),
+    cancelled: single("cancelled", DATE_SRC),
   };
 }
 buildFieldRegexes();
@@ -107,20 +124,19 @@ export const EMOJI_SHELVED = "📑";
 export const EMOJI_GOAL = "🎯";
 export const EMOJI_GOAL_RE = /\u{1F3AF}\uFE0F?\s*\[\[([^[\]]+)\]\]/gu;
 export const EMOJI_RE = { important: /\s*\u23EB\uFE0F?/gu, urgent: /\s*\u{1F53A}\uFE0F?/gu, shelved: /\s*\u{1F4D1}\uFE0F?/gu };
-export let emojiShorthands = true;
+/** Which fields are written as their emoji (`⏫`, `📅 2026-12-10`), the others as `[name::value]` */
+export let emojiFields: EmojiChoices = allEmojis(true);
 
 /**
- * When enabled, "important", "urgent" and "shelved" are written as ⏫ / 🔺 / 📑, otherwise as fields. Both forms are always recognized when reading,
- * so existing files need not be rewritten after changing the setting. "Days postponed" is always written as a field.
+ * Choose per field with an emoji whether it is written as the emoji or as a field; one left out is written as its emoji.
+ * Both forms are always recognized when reading, so existing files need not be rewritten after a change. Fields without
+ * an emoji, such as the days postponed, are always written as fields.
  */
-// @tg: implements:: [[openspec:task-file-format#Emoji shorthands for priority]]
+// @tg: implements:: [[openspec:task-file-format#Emoji or field per attribute]]
 // @tg: implements:: [[openspec:task-file-format#Shelved marker]]
-export function setEmojiShorthands(on: boolean) {
-  emojiShorthands = on;
-}
-
-export function getEmojiShorthands(): boolean {
-  return emojiShorthands;
+// @tg: implements:: [[decisions#Emoji or field is chosen per field]]
+export function setEmojiFields(choices: Partial<EmojiChoices>) {
+  emojiFields = Object.fromEntries(EMOJI_FIELDS.map((k) => [k, choices[k] !== false])) as EmojiChoices;
 }
 
 /** Set the field names used when writing files (parsing also recognizes the built-in Chinese and English field names, see `recognizedFieldNames`) */
@@ -145,7 +161,7 @@ export const DAY_EMOJIS: DayEmoji[] = ["📅", "⏳"];
 /** The deadline emoji, written with the variation selector (Dataview reads it with and without) */
 export const EMOJI_DEADLINE = "\u{1F5D3}\uFE0F";
 /** An emoji (a regex fragment) and its value in masked text: a date or, for `⏰`, a time, or a placeholder */
-const emojiValueRe = (emoji: string, value = "\\d{4}-\\d{1,2}-\\d{1,2}") => new RegExp(`${emoji}\\s*(${value}${NOT_CONTINUED_SRC}|${MASKED_VALUE_SRC})`, "u");
+const emojiValueRe = (emoji: string, value = DATE_SRC) => new RegExp(`${emoji}\\s*(${value}${NOT_CONTINUED_SRC}|${MASKED_VALUE_SRC})`, "u");
 export const VALUE_RE = {
   created: emojiValueRe("➕"),
   start: emojiValueRe("🛫"),
@@ -153,7 +169,7 @@ export const VALUE_RE = {
   deadline: emojiValueRe("\\u{1F5D3}\\uFE0F?"),
   "📅": emojiValueRe("📅"),
   "⏳": emojiValueRe("⏳"),
-  time: emojiValueRe("⏰", "\\d{1,2}:\\d{2}"),
+  time: emojiValueRe("⏰", TIME_SRC),
   completed: emojiValueRe("✅"),
   failed: emojiValueRe("❌"),
 };

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/task-links/spec.md
 import { linkTo } from "@quiet-tasks/task-parser/text/links";
+import { EMOJIS } from "../emojiFields";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Menu } from "obsidian";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
@@ -66,7 +67,7 @@ describe("task links", () => {
 
     // @tg: verifies:: [[openspec:task-links#Links in a task line#Written as emojis]]
     it("writes one 🔗 per link with emoji shorthands on", async () => {
-      expect(await roundTrip("- [ ] a [link::[[Plan]], [[Plan#Budget|Budget]]]", { settings: { emojiShorthands: true } })).toEqual(["- [ ] a 🔗[[Plan]] 🔗[[Plan#Budget|Budget]]"]);
+      expect(await roundTrip("- [ ] a [link::[[Plan]], [[Plan#Budget|Budget]]]", { settings: { emojiFields: EMOJIS } })).toEqual(["- [ ] a 🔗[[Plan]] 🔗[[Plan#Budget|Budget]]"]);
     });
 
     // @tg: verifies:: [[openspec:task-links#Links in a task line#Mail link]]
@@ -145,7 +146,7 @@ describe("task links", () => {
     it("writes every link on its own line once one follows a subtask", async () => {
       expect(await roundTrip(MIXED.join("\n"))).toEqual(MIXED);
       expect(await roundTrip("- [ ] a [link::[[L1]]]\n  - [ ] s1\n  - 🔗[[L2]]\n  - [ ] s2\n  - [link::[[L3]]]")).toEqual(MIXED);
-      const emoji = await roundTrip(MIXED.join("\n"), { settings: { emojiShorthands: true } });
+      const emoji = await roundTrip(MIXED.join("\n"), { settings: { emojiFields: EMOJIS } });
       expect(emoji).toEqual(MIXED.map((l) => l.replace(/\[link::(.*)\]$/, "🔗$1")));
     });
 
@@ -434,7 +435,7 @@ describe("source links", () => {
   });
 
   it("writes source links as ↪️ with emoji shorthands, and under a configured name", async () => {
-    expect(await roundTrip("- [ ] a [source::[[N1]], [[N2]]]", { settings: { emojiShorthands: true } })).toEqual(["- [ ] a ↪️[[N1]] ↪️[[N2]]"]);
+    expect(await roundTrip("- [ ] a [source::[[N1]], [[N2]]]", { settings: { emojiFields: EMOJIS } })).toEqual(["- [ ] a ↪️[[N1]] ↪️[[N2]]"]);
     const fieldNames = { important: "important", urgent: "urgent", shelved: "shelved", postponed: "postponed", order: "order", goal: "goal", blockedBy: "blockedBy", waiting: "waiting", since: "since", link: "link", source: "from", yes: "yes" };
     expect(await roundTrip("- [ ] a ↪️[[N1]]", { settings: { fieldNames } })).toEqual(["- [ ] a [from::[[N1]]]"]);
   });

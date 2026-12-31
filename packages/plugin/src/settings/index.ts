@@ -13,7 +13,7 @@ import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } fr
 import type { Retention } from "@quiet-tasks/task-store/history/file";
 import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, type DateChip } from "#obsidian-plugin/dateChips";
 import { DEFAULT_DURATION_TAGS, type DurationTag, type ManualOrderChoice, type WhatNowSkips } from "@quiet-tasks/task-views/whatNow";
-import { BUILTIN_FIELD_NAMES, type FieldNames, isValidFieldName, LEGACY_FIELD_NAMES, NAMED_FIELDS } from "@quiet-tasks/task-parser/fieldNames";
+import { allEmojis, BUILTIN_FIELD_NAMES, EMOJI_FIELDS, type EmojiChoices, type FieldNames, isValidFieldName, LEGACY_FIELD_NAMES, NAMED_FIELDS } from "@quiet-tasks/task-parser/fieldNames";
 import { type DayEmoji, DEFAULT_SUBTASK_INDENT, type SubtaskIndent } from "@quiet-tasks/task-parser/format/options";
 import { PLATFORM_CHOICES, type PlatformChoice } from "@quiet-tasks/ui-obsidian/platform";
 import { WEEKDAYS, type Weekday } from "@quiet-tasks/expression-parser";
@@ -114,8 +114,8 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   fieldNames: FieldNames;
   /** The task statuses of the "Task statuses" page, in their order (see `statuses.ts`) */
   taskStatuses: TaskStatusDef[];
-  /** Write ⏫, 🔺, 📑, 🎯, ⛔, 🔗 and ↪️ instead of fields such as `[important::yes]` (read: always both) */
-  emojiShorthands: boolean;
+  /** Per field with an emoji: write `📅 2026-12-10` or `⏫` instead of `[scheduled::2026-12-10]` or `[important::yes]` (read: always both) */
+  emojiFields: EmojiChoices;
   insertSpaceAfterDateEmoji: boolean;
   quickAddLanguages: QuickAddLang[];
   /** On which devices an open suggestion popup keeps its side of the input and its horizontal position while it fits (elsewhere: Obsidian's own placement) */
@@ -298,6 +298,14 @@ export const DEFAULT_SETTINGS: QxSettings = {
       spent: tr("defaults.fields.spent"),
       link: tr("defaults.fields.link"),
       source: tr("defaults.fields.source"),
+      created: tr("defaults.fields.created"),
+      start: tr("defaults.fields.start"),
+      scheduled: tr("defaults.fields.scheduled"),
+      due: tr("defaults.fields.due"),
+      time: tr("defaults.fields.time"),
+      repeat: tr("defaults.fields.repeat"),
+      completion: tr("defaults.fields.completion"),
+      cancelled: tr("defaults.fields.cancelled"),
       yes: tr("defaults.fields.yes"),
     };
   },
@@ -311,7 +319,7 @@ export const DEFAULT_SETTINGS: QxSettings = {
   listBoardGroupingField: DEFAULT_STORE_SETTINGS.listBoardGroupingField,
   storeListAppearanceInFrontmatter: false,
   listFiguresInFrontmatter: false,
-  emojiShorthands: true,
+  emojiFields: allEmojis(true),
   setCreatedDate: false,
   insertSpaceAfterDateEmoji: true,
   quickAddLanguages: [...DEFAULT_QUICK_ADD_LANGS],
@@ -458,6 +466,12 @@ const CHINESE_DEFAULT_TEMPLATE_FOLDER = "项目/模板";
 /** The focus log path that goes with the Chinese folders */
 export const CHINESE_FOCUS_LOG_FILE = "时序/专注记录.md";
 
+/** The saved choices of the fields written as emojis; a field without one, or with anything but `false`, is written as its emoji */
+export function toEmojiChoices(saved: unknown): EmojiChoices {
+  const own = (saved && typeof saved === "object" ? saved : {}) as Partial<Record<string, unknown>>;
+  return Object.fromEntries(EMOJI_FIELDS.map((k) => [k, own[k] !== false])) as EmojiChoices;
+}
+
 type InitialSettings = Pick<
   QxSettings,
   "folder" | "memoFolder" | "goalFolder" | "templateFolder" | "templateTaskFolderName" | "templateListFolderName" | "fieldNames" | "goalNames" | "quickAddLanguages" | "focusLogFile" | "incomingTaskList"
@@ -512,7 +526,8 @@ export async function resolveInitialSettings(
       const taken = NAMED_FIELDS.filter((o) => o !== k).map((o) => merged[o].toLowerCase());
       if (taken.includes(merged[k].toLowerCase())) {
         const alt = BUILTIN_FIELD_NAMES.map((f) => f[k]).find((n) => !taken.includes(n.toLowerCase()));
-        if (alt) merged[k] = alt;
+        // Names that are the same in every language have no other one: `time` taken by a custom name becomes `task-time`
+        merged[k] = alt ?? `task-${merged[k]}`;
       }
     }
     out.fieldNames = merged;

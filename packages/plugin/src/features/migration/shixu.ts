@@ -3,6 +3,7 @@
 // `openspec/specs/shixu-migration/`, the decision "Shixu migration in one removable module" in `lat.md/decisions.md`
 // with the links to it, and "Upgrading from Shixu" in the README. Nothing else knows the old names.
 import { normalizePath, type Plugin } from "obsidian";
+import { allEmojis, type EmojiField } from "@quiet-tasks/task-parser/fieldNames";
 import { FOCUS_STORAGE_KEY } from "#obsidian-plugin/focus/timer";
 import { pluginFolder } from "@quiet-tasks/task-store/history/file";
 
@@ -10,6 +11,16 @@ const OLD_PLUGIN_ID = "shixu";
 const OLD_FOCUS_STORAGE_KEY = "shixu-focus";
 /** Files in the plugin's folder besides the settings. The calendar cache is left out: feeds are fetched again */
 const HISTORY_FILES = ["deleted-tasks.md", "activity-log.md"];
+
+/** The fields that the former setting "Emoji shorthands" switched all at once; dates were always written as emojis */
+const SHORTHAND_FIELDS: EmojiField[] = ["important", "urgent", "shelved", "goal", "blockedBy", "source", "link"];
+
+/** The old settings with "Emoji shorthands" turned into the choice of each field it applied to */
+// @tg: implements:: [[openspec:shixu-migration#Emoji shorthands of the former plugin]]
+function withEmojiChoices({ emojiShorthands, ...settings }: Record<string, unknown>): Record<string, unknown> {
+  if (emojiShorthands !== false || settings.emojiFields) return settings;
+  return { ...settings, emojiFields: { ...allEmojis(true), ...Object.fromEntries(SHORTHAND_FIELDS.map((k) => [k, false])) } };
+}
 
 /**
  * On the first start under the new id (there are no settings yet), copy the settings, the deleted tasks file, the activity
@@ -30,11 +41,12 @@ export async function migrateFromShixu(plugin: Plugin): Promise<void> {
   const oldDir = pluginFolder(app, { id: OLD_PLUGIN_ID });
   const newDir = pluginFolder(app, manifest);
   const oldSettings = normalizePath(`${oldDir}/data.json`);
-  let settings: unknown;
+  let settings: Record<string, unknown>;
   try {
     if (!(await adapter.exists(oldSettings))) return;
-    settings = JSON.parse(await adapter.read(oldSettings));
-    if (!settings || typeof settings !== "object") return;
+    const read: unknown = JSON.parse(await adapter.read(oldSettings));
+    if (!read || typeof read !== "object") return;
+    settings = withEmojiChoices(read as Record<string, unknown>);
   } catch (e) {
     console.error(`[Quiet Tasks] Could not read ${oldSettings}, its settings are not carried over:`, e);
     return;

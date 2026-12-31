@@ -1,6 +1,6 @@
 // What the typing box shows for a text: read and written with the plugin's own code
-import { ENGLISH_FIELD_NAMES } from "@quiet-tasks/task-parser/fieldNames";
-import { setEmojiShorthands, setFieldNames } from "@quiet-tasks/task-parser/format/options";
+import { allEmojis, ENGLISH_FIELD_NAMES } from "@quiet-tasks/task-parser/fieldNames";
+import { setEmojiFields, setFieldNames } from "@quiet-tasks/task-parser/format/options";
 import { applyQuickFields, serializeTask } from "@quiet-tasks/task-parser/format/taskLine";
 import { blankNode } from "@quiet-tasks/task-parser/model";
 import { completedBox } from "@quiet-tasks/task-parser/statuses";
@@ -58,7 +58,8 @@ interface QuickAddOptions {
 // @tg: implements:: [[decisions#Website as a package of the workspace]]
 export function readQuickAdd(text: string, lang: Lang, chips: Texts["quickAdd"]["chips"], { input = ["en"], from, off, done = false, emoji = true }: QuickAddOptions = {}): QuickAddResult {
   setQuickAddLanguages(input);
-  setEmojiShorthands(emoji);
+  // Dates keep their emojis either way, as in most vaults
+  setEmojiFields({ ...allEmojis(true), important: emoji, urgent: emoji });
   const read = (off?: PartsOff) => (from === undefined ? parseSmartInput(text, today(), off) : parseTitleEdit(from, text, today(), off));
   const p = read(off);
   const task = { ...blankNode(), title: p.title, due: p.due, deadline: p.deadline, time: p.time, repeat: p.repeat, important: p.important, urgent: p.urgent, tags: p.tags };

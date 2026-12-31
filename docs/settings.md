@@ -27,10 +27,9 @@ Open **Settings → Quiet Tasks** in Obsidian. The first page has the general se
 | Setting | Default | What it does |
 | --- | --- | --- |
 | **Date emoji** | `📅` | `📅` or `⏳` for the day a task is planned for. Choose `⏳` if you also use the Tasks plugin. |
-| **Emoji shorthands** | On | Writes `⏫` instead of `[important::yes]`, and the same for the other fields. |
 | **Subtask indentation** | Like Obsidian | How subtasks are indented in your task lists.<br><br>**Like Obsidian** uses what Obsidian's editor uses for nested lists: a tab or 4 spaces, depending on its setting "Indent using tabs".<br><br>**1 tab**<br><br><pre>- [ ] Plan the trip<br>→   - [ ] Book the train</pre><br><br>**2 spaces**<br><br><pre>- [ ] Plan the trip<br>··- [ ] Book the train</pre><br><br>**4 spaces**<br><br><pre>- [ ] Plan the trip<br>····- [ ] Book the train</pre> |
 | **Task statuses** | Seven built-in statuses | The boxes of task lines, such as `[/]` for in progress. You can add your own. |
-| **Field names** | Built-in names | The names of fields and properties in your files. |
+| **Field names** | Built-in names, written as emoji | The names of fields and properties in your files, and for each field whether it is written as its emoji (`⏫`) or with its name (`[important::yes]`).<br><br>**Use emoji shorthands** switches all fields at once. |
 | **Store list appearance in frontmatter** | Off | Keeps the icon, color and layout of a list in its file. |
 | **Write list figures to frontmatter** | Off | Adds open and completed tasks, progress and the next date for Bases and Dataview. |
 

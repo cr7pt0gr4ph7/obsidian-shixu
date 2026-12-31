@@ -673,6 +673,15 @@ describe("fields in square brackets", () => {
     expect(parseQuery("[important]")).toEqual({ type: "is", flag: "urgent" });
     expect(parseQuery("[order:1]")).toMatchObject({ type: "error", code: "unknown-field" });
   });
+
+  // @tg: verifies:: [[openspec:search-query#Fields in square brackets#Date fields copied from a task line]]
+  it("reads the date fields of a task line, also under configured names", () => {
+    setFieldNames({ ...ENGLISH_FIELD_NAMES, due: "by" });
+    const files = { Home: "- [ ] a [scheduled::2026-12-05] [by::2026-12-09]\n- [ ] b 📅 2026-12-06" };
+    expect(matching("[scheduled::2026-12-05]", files)).toEqual(["a"]);
+    expect(matching("[by::2026-12-09]", files)).toEqual(["a"]);
+    expect(matching("[scheduled]", files)).toEqual(["a", "b"]);
+  });
 });
 
 describe("Obsidian task operators", () => {

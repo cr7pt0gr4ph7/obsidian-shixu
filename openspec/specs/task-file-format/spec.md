@@ -144,7 +144,8 @@ task-statuses "Unknown boxes").
 ### Requirement: Date attributes in a task line
 
 The plugin SHALL read the following date attributes from a task line, remove them from the title, and
-treat the remaining text (with runs of whitespace collapsed) as the title:
+treat the remaining text (with runs of whitespace collapsed) as the title. Each also has a field (see
+"Date, time and repeat fields"):
 
 | Syntax | Attribute |
 | --- | --- |
@@ -180,14 +181,72 @@ treat the remaining text (with runs of whitespace collapsed) as the title:
 - **WHEN** the plugin reads `- [ ] Report 📅 2026-12-08 🗓️ 2026-12-11`
 - **THEN** the title is `Report`, the date is 2026-12-08 and the deadline is 2026-12-11
 
+### Requirement: Date, time and repeat fields
+
+Each date attribute, the time and the repeat rule SHALL also have a field, with a configurable name
+(see "Configurable field names"):
+
+| Emoji | Field | Attribute |
+| --- | --- | --- |
+| `➕` | `[created::YYYY-MM-DD]` | created date |
+| `🛫` | `[start::YYYY-MM-DD]` | start date |
+| `📅` or `⏳` | `[scheduled::YYYY-MM-DD]` | date (the day the task is planned for) |
+| `🗓️` | `[due::YYYY-MM-DD]` | deadline |
+| `⏰` | `[time::HH:MM]` | time |
+| `🔁` | `[repeat::<rule>]` | repeat rule |
+| `✅` | `[completion::YYYY-MM-DD]` | completion date |
+| `❌` | `[cancelled::YYYY-MM-DD]` | failure date |
+
+The plugin SHALL always read both forms and remove them from the title, whichever date emoji is
+selected; the values have the same formats (see "Attribute value formats"). If a line has the emoji and
+the field of one attribute, the emoji SHALL win and the field SHALL stay in the title. With `⏳`
+selected, `[scheduled::…]` SHALL count as the `⏳` date for a `📅` date beside it (see "Selectable date
+emoji"). A field whose value does not fit SHALL stay in the title. When writing, a field SHALL take the
+place of its emoji in the line. A custom repeat rule that could not be read back from a field SHALL be
+written with `🔁`.
+
+#### Scenario: Date and deadline as fields
+- **WHEN** the plugin reads `- [ ] Report [scheduled::2026-12-08] [due::2026-12-11]`
+- **THEN** the title is `Report`, the date is 2026-12-08 and the deadline is 2026-12-11
+
+#### Scenario: Written as fields and back
+- **GIVEN** the default English field names and every field is written with its name
+- **WHEN** the plugin reads and writes `- [ ] a ➕ 2026-12-01 🛫 2026-12-02 📅 2026-12-03 🗓️ 2026-12-04 ⏰ 09:30 🔁 every week`
+- **THEN** the written line is `- [ ] a [created::2026-12-01] [start::2026-12-02] [scheduled::2026-12-03] [due::2026-12-04] [time::09:30] [repeat::every week]`
+- **WHEN** every field is written as its emoji and the plugin reads and writes that line
+- **THEN** the written line is the first one again
+
+#### Scenario: Emoji and field in one line
+- **WHEN** the plugin reads `- [ ] a 📅 2026-12-03 [scheduled::2026-12-04]`
+- **THEN** the date is 2026-12-03 and the title is `a [scheduled::2026-12-04]`
+
+#### Scenario: Value that does not fit
+- **WHEN** the plugin reads `- [ ] a [due::friday]`
+- **THEN** the task has no deadline and the title is `a [due::friday]`
+
+#### Scenario: Configured date names
+- **GIVEN** the date field is named `on`, the deadline field `by`, and every field is written with its name
+- **WHEN** the plugin reads and writes `- [ ] a [scheduled::2026-12-03] [by::2026-12-04]`
+- **THEN** the written line is `- [ ] a [on::2026-12-03] [by::2026-12-04]`
+
+#### Scenario: Rules in a field
+- **GIVEN** the repeat rule is written with its name
+- **WHEN** the plugin reads and writes `- [ ] a 🔁 every month on the 15th`
+- **THEN** the written line is `- [ ] a [repeat::every month on the 15th]`, which reads back as the same rule
+
+#### Scenario: Placeholders in date fields
+- **GIVEN** every field is written with its name
+- **WHEN** the plugin reads and writes `- [ ] a [scheduled::{{date+1d}}] [time::{{time}}]`
+- **THEN** the line is written unchanged
+
 ### Requirement: Status and field attributes
 
 The plugin SHALL also read and remove these attributes:
 
 | Syntax | Attribute |
 | --- | --- |
-| `✅ YYYY-MM-DD` | completion date |
-| `❌ YYYY-MM-DD` | failure date (stored as the completion date) |
+| `✅ YYYY-MM-DD` or `[completion::YYYY-MM-DD]` | completion date |
+| `❌ YYYY-MM-DD` or `[cancelled::YYYY-MM-DD]` | failure date (stored as the completion date) |
 | `[important::yes]` or `⏫` | important |
 | `[urgent::yes]` or `🔺` | urgent |
 | `[shelved::yes]` or `📑` | shelved (see "Shelved marker") |
@@ -523,7 +582,8 @@ date, the date with the selected date emoji, the `🗓️` deadline, `⏰` time,
 shelved, the proposed time marker, `[postponed::N]` (only when N > 0), `[order::N]` (only when set), the goal, blocker and
 waiting fields (see "Goal field", task-dependencies and waiting-for), `[estimate::…]` and `[spent::…]` (see
 "Time fields"; each only when more than zero), its links (unless one follows a subtask; see task-links
-"Links among subtasks"), and `✅` completion date (`❌` for failed tasks). A block id comes last (see "Block ids at the end of task lines"). Note lines SHALL be written as `> text` at the task's content column, and subtasks
+"Links among subtasks"), and `✅` completion date (`❌` for failed tasks). An attribute whose emoji is
+turned off is written as its field in the same place (see "Emoji or field per attribute"). A block id comes last (see "Block ids at the end of task lines"). Note lines SHALL be written as `> text` at the task's content column, and subtasks
 SHALL be indented per level as chosen in "Subtask indentation", notes before subtasks.
 
 #### Scenario: Round trip
@@ -642,11 +702,12 @@ block id SHALL be kept like any other (see "Block ids at the end of task lines")
 ### Requirement: Configurable field names
 
 The names used for the important, urgent, shelved, proposed, postponed, order, goal, blocked-by, waiting,
-since, estimate, spent and link fields and the word for "yes" SHALL
-be configurable. When reading, the plugin SHALL recognize for each field its configured name and its
+since, estimate, spent, link, source, created, start, scheduled (the date), due (the deadline), time, repeat, completion
+and cancelled fields and the word for "yes" SHALL be configurable. When reading, the plugin SHALL recognize for each field its configured name and its
 built-in English name (`important`, `urgent`, `shelved`, `proposed`, `postponed`, `order`, `goal`, `blockedBy`,
-`waiting`, `since`, `estimate`, `spent`, `link`) and Chinese name
-(`重要`, `紧急`, `搁置`, `建议`, `顺延`, `排序`, `目标`, `受阻于`, `等待`, `始于`, `预计`, `耗时`, `链接`), case-insensitively, except built-in names that are configured for another field: a
+`waiting`, `since`, `estimate`, `spent`, `link`, `source`) and Chinese name
+(`重要`, `紧急`, `搁置`, `建议`, `顺延`, `排序`, `目标`, `受阻于`, `等待`, `始于`, `预计`, `耗时`, `链接`, `来源`), case-insensitively. The names of the date, time and repeat fields (`created`, `start`,
+`scheduled`, `due`, `time`, `repeat`, `completion`, `cancelled`) SHALL be the same in both languages. A built-in name that is configured for another field SHALL NOT be recognized: a
 configured name SHALL only be recognized for the field it is configured for.
 
 #### Scenario: Built-in names are always read
@@ -715,19 +776,30 @@ saved.
 - **WHEN** the user changes the important field name to `prio`
 - **THEN** the file is unchanged until the list is saved again, and then contains `- [ ] a [prio::yes]`
 
-### Requirement: Emoji shorthands for priority
+### Requirement: Emoji or field per attribute
 
-With the setting "Emoji shorthands" on, the plugin SHALL write important as `⏫` and urgent as
-`🔺`; with it off it SHALL write the `[important::yes]` / `[urgent::yes]` fields. The setting SHALL be
-on by default; a saved choice SHALL be kept. Scenarios of all capabilities that show a written line with
-fields such as `[important::yes]` or `[goal::[[Ship v2]]]` have the setting off, unless they say
-otherwise. Both forms SHALL always be recognized when reading (the emojis with or without the variation selector
-U+FE0F). The postponed count SHALL always be written as a field.
+For each attribute that has an emoji and a field, the user SHALL choose which one the plugin writes
+(see settings "Emoji choice per field"): the created date, start date, date, deadline, time, repeat
+rule, important (`⏫`), urgent (`🔺`), shelved (`📑`), goal (`🎯`), blocked-by (`⛔`), source (`↪️`), link
+(`🔗`), completion date and failure date. All SHALL be written as emojis by default; a saved choice
+SHALL be kept. Both forms SHALL always be recognized when reading (the emojis with or without the
+variation selector U+FE0F). Fields without an emoji, such as the postponed count, SHALL always be
+written as fields.
+
+In scenarios of all capabilities, "emoji shorthands are on" or "off" SHALL mean this choice for
+the attributes other than dates, time and repeat rule, which are written as emojis unless a scenario says otherwise.
+Scenarios that show a written line with fields such as `[important::yes]` or `[goal::[[Ship v2]]]` have
+emoji shorthands off, unless they say otherwise.
 
 #### Scenario: Switching the form
 - **GIVEN** a file contains `- [ ] a [important::yes]`
-- **WHEN** the user turns emoji shorthands on and the list is saved again
+- **WHEN** the user turns the emoji of the important field on and the list is saved again
 - **THEN** the line becomes `- [ ] a ⏫`
+
+#### Scenario: Chosen per field
+- **GIVEN** the deadline and urgent are written with their names and all other fields as emojis
+- **WHEN** the plugin reads and writes `- [ ] a 📅 2026-12-03 🗓️ 2026-12-04 ⏫ 🔺`
+- **THEN** the written line is `- [ ] a 📅 2026-12-03 [due::2026-12-04] ⏫ [urgent::yes]`
 
 #### Scenario: On by default
 - **GIVEN** a new installation
@@ -735,9 +807,9 @@ U+FE0F). The postponed count SHALL always be written as a field.
 - **THEN** the line is `- [ ] a ⏫ 🔺`
 
 #### Scenario: Saved choice is kept
-- **GIVEN** the saved settings of an earlier version have "Emoji shorthands" off
+- **GIVEN** the saved settings have the emoji of the important field off
 - **WHEN** Obsidian starts and an important task `a` is written
-- **THEN** the setting is still off and the line is `- [ ] a [important::yes]`
+- **THEN** the emoji is still off and the line is `- [ ] a [important::yes]`
 
 #### Scenario: Variation selector
 - **WHEN** the plugin reads `- [ ] a ⏫️ 🔺️` (with U+FE0F after each emoji)
@@ -750,8 +822,8 @@ U+FE0F). The postponed count SHALL always be written as a field.
 
 ### Requirement: Shelved marker
 
-A shelved task SHALL be written as `📑` with the setting "Emoji shorthands" on, and as the
-`[shelved::yes]` field (with the configured field name) with it off. Both forms SHALL always be
+A shelved task SHALL be written as `📑` with emoji shorthands on, and as the `[shelved::yes]` field
+(with the configured field name) with them off. Both forms SHALL always be
 recognized when reading (the emoji with or without U+FE0F). It is written after urgent.
 
 #### Scenario: Shelved field
@@ -768,7 +840,7 @@ recognized when reading (the emoji with or without U+FE0F). It is written after 
 
 A task whose time was proposed by "Fit my day" SHALL be written with the field `[proposed::yes]`
 (with the configured field name and word for "yes") after shelved and before the postponed count.
-The marker has no emoji form: it SHALL be written as a field also with "Emoji shorthands" on.
+The marker has no emoji form: it SHALL be written as a field also with emoji shorthands on.
 On a task without a time the marker SHALL be ignored when reading and SHALL NOT be written.
 
 #### Scenario: Round trip of a proposed time
@@ -1004,9 +1076,9 @@ A goal link MAY also be written as the emoji `🎯` followed by a wikilink, `�
 goal. The plugin SHALL always read this form, with or without a space after the emoji and with or
 without the variation selector U+FE0F, and remove it from the title; it SHALL read it before tags
 and before a custom repeat rule takes in the rest of the line. A `🎯` that is not followed by a
-wikilink SHALL stay part of the title. With the setting "Emoji shorthands" on, the plugin SHALL
+wikilink SHALL stay part of the title. With emoji shorthands on (the default), the plugin SHALL
 write every goal link as `🎯[[link]]` without a space, in the place and order of the goal fields; with
-it off (the default) it SHALL write the goal fields. The two forms MAY be mixed in one line when
+them off it SHALL write the goal fields. The two forms MAY be mixed in one line when
 reading.
 
 #### Scenario: Shorthand is read
@@ -1057,7 +1129,7 @@ reading.
 
 #### Scenario: Setting does not rewrite files
 - **GIVEN** a list file contains `- [ ] a [goal::[[Ship v2]]]`
-- **WHEN** the user turns "Emoji shorthands" on
+- **WHEN** the user turns the emoji of the goal field on
 - **THEN** the file is unchanged until the list is saved again, and then contains `- [ ] a 🎯[[Ship v2]]`
 
 ### Requirement: Time fields
@@ -1193,7 +1265,8 @@ stay where it is in the text. The plugin SHALL NOT fill in placeholders.
 
 A task MAY have a deadline in addition to, or without, its date. The plugin SHALL read it from
 `🗓️ YYYY-MM-DD`, with or without the variation selector (U+FE0F) after `🗓` and with or without a
-space before the date, and SHALL write it as `🗓️`, following "Space after date emojis". The date
+space before the date, and SHALL write it as `🗓️`, following "Space after date emojis", or as the field `[due::YYYY-MM-DD]` (see
+"Date, time and repeat fields"). The date
 emoji setting SHALL NOT change how the deadline is written. Subtasks MAY have a deadline too. A
 second `🗓️` date in a line SHALL stay in the title.
 

@@ -45,7 +45,7 @@ Quiet Tasks should stay readable by the Tasks plugin and by users who know it.
 
 - constrains:: [[openspec:task-file-format#Date attributes in a task line]] {strength: should, source: "Obsidian Tasks plugin"}
 - constrains:: [[openspec:task-file-format#Selectable date emoji]] {strength: should}
-- constrains:: [[openspec:task-file-format#Emoji shorthands for priority]] {strength: should}
+- constrains:: [[openspec:task-file-format#Emoji or field per attribute]] {strength: should}
 - constrains:: [[decisions#Tasks plugin emoji syntax with inline fields]] {strength: should}
 
 <exception id="deadline-with-due-emoji">
