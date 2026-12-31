@@ -21,6 +21,8 @@ The phone layout is pure CSS, so `setup({ width })` loads the compiled styleshee
 
 `packages/plugin/test/dev-page.test.ts` opens the page of `pnpm dev:web` in Chromium: it completes a task, drags one to another list, and checks where menus and tooltips open, that dialogs lie on top and keep the focus, the settings window, the page on a phone, and that the page reports no errors.
 
+`docs/website/test/demo.test.ts` does the same for the demo on the website, but on the built site: it adds and completes a task, opens every section, and checks that nothing is left after a reload, that no request goes to another server, and what the page says without the script. It needs the build, so `pnpm test` leaves it out and the Website workflow runs it, on pull requests also in Firefox and WebKit.
+
 The [[import]] tool is a Node script rather than a view, so `packages/plugin/test/ui/import.test.ts` runs it on a temporary export directory and vault and reads its output and the files it writes.
 
 ## One test run for all packages

@@ -231,9 +231,18 @@ importers:
       '@types/hast':
         specifier: ^3.0.5
         version: 3.0.5
+      '@types/node':
+        specifier: ^22
+        version: 22.20.7
+      playwright-core:
+        specifier: ^1.55.0
+        version: 1.66.1
       typescript:
         specifier: ^6.0.0
         version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.7)(jsdom@31.3.0)(vite@8.4.4(@types/node@22.20.7)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
 
   packages/app-client:
     devDependencies:

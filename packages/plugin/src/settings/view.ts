@@ -434,6 +434,7 @@ export class QxSettingTab extends PluginSettingTab {
   // @tg: implements:: [[decisions#One page per settings area]]
   private pageLinks(): SettingDefinitionGroup {
     const capture = this.captureDefinitions();
+    const files = hostSupports("vaultFiles");
     return {
       type: "group",
       heading: tr("settings.morePages"),
@@ -446,21 +447,24 @@ export class QxSettingTab extends PluginSettingTab {
           desc: tr("settings.accessibilityPageDesc"),
           items: this.accessibilityDefinitions(),
         },
-        {
-          type: "page",
-          id: "files",
-          name: tr("settings.filesPage"),
-          desc: tr("settings.filesPageDesc"),
-          displayValue: () => this.folderSummary(),
-          items: [this.folderDefinitions(), this.specialFileDefinitions(), ...this.fieldDefinitions()],
-        },
+        // The statuses are also in menus and on the board, so they stay without the page they are linked from
+        files
+          ? {
+              type: "page",
+              id: "files",
+              name: tr("settings.filesPage"),
+              desc: tr("settings.filesPageDesc"),
+              displayValue: () => this.folderSummary(),
+              items: [this.folderDefinitions(), this.specialFileDefinitions(), ...this.fieldDefinitions()],
+            }
+          : this.taskStatusesPage(),
         {
           type: "page",
           id: "history",
-          name: tr("settings.historyPage"),
-          desc: tr("settings.historyPageDesc"),
+          name: tr(files ? "settings.historyPage" : "settings.history"),
+          desc: tr(files ? "settings.historyPageDesc" : "settings.historyPageDescNoFiles"),
           displayValue: () => this.historySummary(),
-          items: [this.historyDefinitions(), this.backupDefinitions()],
+          items: [this.historyDefinitions(), ...(files ? [this.backupDefinitions()] : [])],
         },
         {
           type: "page",
@@ -1527,10 +1531,10 @@ export class QxSettingTab extends PluginSettingTab {
     ];
     // Phones have no status bar, and a plugin cannot notify while Obsidian's mobile app is in the background
     if (!Platform.isMobile) {
-      items.push({ name: tr("settings.focusNotification"), desc: tr("settings.focusNotificationDesc"), control: { type: "toggle", key: "focusNotification" } });
+      if (hostSupports("notifications")) items.push({ name: tr("settings.focusNotification"), desc: tr("settings.focusNotificationDesc"), control: { type: "toggle", key: "focusNotification" } });
       if (hostSupports("statusBar")) items.push({ name: tr("settings.focusStatusBar"), desc: tr("settings.focusStatusBarDesc"), control: { type: "toggle", key: "focusStatusBar" } });
     }
-    items.push(this.focusLogFileSetting());
+    if (hostSupports("vaultFiles")) items.push(this.focusLogFileSetting());
     return { type: "group", heading: tr("settings.focusHeading"), items };
   }
 
@@ -2478,7 +2482,7 @@ export class QxSettingTab extends PluginSettingTab {
         : logDays === null
           ? tr("settings.historySummary.logForever")
           : tr("settings.historySummary.logDays", { days: logDays }),
-      settingsBackups ? tr("settings.historySummary.backups", { count: settingsBackups }) : tr("settings.historySummary.backupsOff"),
+      ...(hostSupports("vaultFiles") ? [settingsBackups ? tr("settings.historySummary.backups", { count: settingsBackups }) : tr("settings.historySummary.backupsOff")] : []),
     ].join("\n");
   }
 
@@ -2490,16 +2494,13 @@ export class QxSettingTab extends PluginSettingTab {
       desc,
       control: { type: "dropdown", key, defaultValue: DEFAULT_SETTINGS[key], options: retentionOptions() },
     });
+    const deleted = retention("keepDeletedTasks", tr("settings.keepDeletedTasks"), tr("settings.keepDeletedTasksDesc"));
+    const log = retention("keepActivityLog", tr("settings.keepActivityLog"), tr("settings.keepActivityLogDesc"));
+    if (!hostSupports("vaultFiles")) return { type: "group", items: [deleted, log] };
     return {
       type: "group",
       heading: tr("settings.history"),
-      items: [
-        groupDescription(tr("settings.historyDesc")),
-        retention("keepDeletedTasks", tr("settings.keepDeletedTasks"), tr("settings.keepDeletedTasksDesc")),
-        this.deletedTasksFileSetting(),
-        retention("keepActivityLog", tr("settings.keepActivityLog"), tr("settings.keepActivityLogDesc")),
-        this.activityLogFileSetting(),
-      ],
+      items: [groupDescription(tr("settings.historyDesc")), deleted, this.deletedTasksFileSetting(), log, this.activityLogFileSetting()],
     };
   }
 

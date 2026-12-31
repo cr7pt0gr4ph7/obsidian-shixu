@@ -16,6 +16,7 @@ const parts = (text: string) => text.split("`");
     <div>
       <p class="showcase">{start.label}</p>
       <h2 class="h2">{start.title}</h2>
+      <p class="text text-large demo">{start.demo} <a href="/demo/">{start.demoLink}</a></p>
     </div>
     <div class="cols ways">
       <div class="way">
@@ -42,6 +43,9 @@ const parts = (text: string) => text.split("`");
   }
   .showcase {
     margin-bottom: 14px;
+  }
+  .demo {
+    margin-top: 18px;
   }
   .ways {
     --gap: 44px 72px;

@@ -1,4 +1,5 @@
 // Sound and system notification at the end of a countdown or break
+import { hostSupports } from "../hostFeatures";
 import type { FocusEffects } from "./timer";
 
 /** A short two-tone chime, generated with the Web Audio API (no sound file is shipped) */
@@ -51,10 +52,11 @@ export function showNotification(title: string, body: string) {
 }
 
 export function defaultEffects(isMobile: boolean): FocusEffects {
+  const notifications = hostSupports("notifications");
   return {
     sound: playChime,
-    notify: showNotification,
-    allowNotify: allowNotifications,
+    notify: notifications ? showNotification : () => {},
+    allowNotify: notifications ? allowNotifications : undefined,
     hasFocus: () => document.hasFocus(),
     isMobile,
   };
