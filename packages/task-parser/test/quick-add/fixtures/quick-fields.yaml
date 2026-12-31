@@ -111,8 +111,42 @@ groups:
         expect: { title: Bericht, estimate: 90 }
       - input: "Bericht warten auf [[Anna]] blockiert durch [[Plan]]"
         expect: { title: Bericht, waiting: ["[[Anna]]"], blockedBy: [Plan] }
-      - input: Warten auf Antwort
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links#People in German]]
+  - name: People in German
+    languages: [de]
+    cases:
+      - input: [Bericht warten auf Anna morgen, Bericht morgen warte auf Anna, Bericht wartet auf Anna morgen, "Bericht morgen wartet auf: Anna"]
+        expect: { title: Bericht, due: 2026-12-06, waiting: [Anna] }
+      - input: "Bericht wartet auf Jörg Müller, [[Ben]]"
+        expect: { title: Bericht, waiting: [Jörg Müller, "[[Ben]]"] }
+      - input: "Bericht wartet auf [[Anna]] und Folien"
+        expect: { title: Bericht und Folien, waiting: ["[[Anna]]"] }
+      # Names that end like a word of the list, and a noun that is not in it
+      - input: Bericht warten auf Ismail
+        expect: { title: Bericht, waiting: [Ismail] }
+      - input: Bericht warten auf Handwerker
+        expect: { title: Bericht, waiting: [Handwerker] }
+      - input: Warten auf Anna
+        expect: { waiting: [Anna] }
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links#Waiting for something else in German]]
+  - name: Waiting for something else in German
+    languages: [de]
+    cases:
+      - input: [Lesen beim Warten auf den Bus, Warten auf Antwort von Anna, Warten auf die Antwort, Bericht erwartet auf Papier]
         expect: {}
+
+  # @tg: verifies:: [[openspec:quick-add-parsing#Estimate, people, blockers and links#German words that are no people]]
+  - name: German words that are no people
+    languages: [de]
+    cases:
+      - input: [Warten auf Antwort, Angebot warten auf Antwort, Angebot wartet auf Rückmeldung, Bau wartet auf Baugenehmigung, Umzug warten auf Antworten, Test warten auf Ergebnisse, Antrag warten auf Mail, Antrag warten auf Freigabe Budget, "Antrag warten auf Anna, Unterlagen"]
+        expect: {}
+      - input: "Angebot warten auf [[Antwort]]"
+        expect: { title: Angebot, waiting: ["[[Antwort]]"] }
+      - input: Angebot warten auf Antwort morgen
+        expect: { title: Angebot warten auf Antwort, due: 2026-12-06 }
 
   - name: Keywords of languages that are off
     languages: [de]

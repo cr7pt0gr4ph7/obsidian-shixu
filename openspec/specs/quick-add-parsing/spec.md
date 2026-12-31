@@ -611,15 +611,17 @@ MAY be followed by a colon:
 | --- | --- | --- | --- | --- |
 | English | `estimate`, `est`, `takes` | `waiting for`, `waiting on` | `blocked by` | `link:` |
 | Chinese | `预计`, `预估` | `等待` | `受阻于` | `链接：` |
-| German | `dauert`, `dauer`, `schätzung` | `warten auf`, `warte auf` | `blockiert durch`, `blockiert von` | `link:` |
+| German | `dauert`, `dauer`, `schätzung` | `warten auf`, `warte auf`, `wartet auf` | `blockiert durch`, `blockiert von` | `link:` |
 
 - An estimate SHALL be a duration with its unit directly after the keyword (`2h`, `1h30m`, `1.5 hours`,
   `30 min`, `2小时`, `1个半小时`, `半小时`, `2 std`) or hours and minutes (`1:30`). A number alone SHALL stay in
   the title.
 - People SHALL be wikilinks anywhere in the text, or plain names at its end once dates, times, priority,
-  tags and the other fields are taken out: in English one or more words with a capital first letter, in
-  Chinese one word after a space or colon. In German, where every noun has a capital letter, only
-  wikilinks SHALL count. The task SHALL wait since today unless `[since::…]` says otherwise.
+  tags and the other fields are taken out: in English and German one or more words with a capital first
+  letter, in Chinese one word after a space or colon. In German, where every noun has a
+  capital letter, plain names SHALL NOT count if one of their words is a common thing to wait for, such as
+  `Antwort`, `Rückmeldung`, `Freigabe` or `Lieferung`, its plural or a compound ending in it
+  (`Baugenehmigung`); other nouns do count. The task SHALL wait since today unless `[since::…]` says otherwise.
 - Blockers SHALL be wikilinks; links SHALL be wikilinks, Markdown links to web pages and web addresses.
 - Several people, blockers or links SHALL be separated by commas (`,`, `，` or `、`).
 
@@ -677,8 +679,23 @@ language's keyword help in the settings SHALL list examples of all four.
 
 #### Scenario: German
 - **GIVEN** only German is enabled
-- **WHEN** the user enters `Bericht dauert 1 stunde 30 min` or `Warten auf Antwort`
-- **THEN** the first task is titled `Bericht` and estimated at 1h30m, the second keeps its title and waits for nobody
+- **WHEN** the user enters `Bericht dauert 1 stunde 30 min` or `Bericht warten auf [[Anna]] blockiert durch [[Plan]]`
+- **THEN** both tasks are titled `Bericht`, the first is estimated at 1h30m, the second waits for `[[Anna]]` and is blocked by `[[Plan]]`
+
+#### Scenario: People in German
+- **GIVEN** only German is enabled
+- **WHEN** the user enters `Bericht wartet auf Anna morgen` or `Bericht warten auf Jörg Müller, [[Ben]]`
+- **THEN** the first task is titled `Bericht`, dated tomorrow and waits for Anna, the second waits for Jörg Müller and `[[Ben]]`
+
+#### Scenario: German words that are no people
+- **GIVEN** only German is enabled
+- **WHEN** the user enters `Angebot warten auf Antwort`, `Bau wartet auf Baugenehmigung` or `Antrag warten auf Anna, Unterlagen`
+- **THEN** the title is the whole text and the task waits for nobody
+
+#### Scenario: Waiting for something else in German
+- **GIVEN** only German is enabled
+- **WHEN** the user enters `Lesen beim Warten auf den Bus` or `Warten auf Antwort von Anna`
+- **THEN** the title is the whole text and the task waits for nobody
 
 #### Scenario: Preview chips of the fields
 - **WHEN** the user types `Report est 90m waiting for Alice, [[People/Bob|Bob]] link: [[Notes/Plan]]` in the "New task" dialog
