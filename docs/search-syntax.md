@@ -1,9 +1,10 @@
 # Search syntax
 
-The search box in the top right of the Quiet Tasks view filters the tasks of the current board. Plain
-words work as in any search field. On top of that the box understands a query language modeled
-after [Obsidian's search](https://obsidian.md/help/plugins/search): phrases, `OR`, exclusion,
-parentheses, regular expressions and operators such as `tag:#work` or `date:this-week`.
+The search box in the top right filters the tasks you are looking at. Plain words work as in any
+search field, and operators such as `tag:#work` or `date:this-week` narrow it down.
+
+If you know [Obsidian's search](https://obsidian.md/help/plugins/search), you know most of this
+already.
 
 The examples on this page assume that today is Saturday, 2026-12-19.
 

@@ -1,13 +1,13 @@
-# API for scripts
-
-English | [简体中文](plugin-api.zh.md)
+# Plugin API
 
 Other plugins and scripts (QuickAdd, Templater, Dataview JS, the developer console) can add, find, change and open
-tasks through the plugin's `api` object. The [README](../README.md#-api-for-scripts) has a short introduction; this
-page describes every function.
+tasks through the plugin's `api` object.
+
+This page is also available in Chinese: [简体中文](plugin-api.zh.md).
 
 ```js
-const api = app.plugins.plugins["quiet-tasks"]?.api; // undefined while Quiet Tasks is disabled or not loaded yet
+// undefined while Quiet Tasks is disabled or not loaded yet
+const api = app.plugins.plugins["quiet-tasks"]?.api;
 ```
 
 Every function except `on` returns a promise: use `await`.
@@ -78,7 +78,7 @@ A title can match several tasks of a list (subtasks included). Of several, the o
 | `date` | `"today"`, `"tomorrow"`, `"YYYY-MM-DD"` or `{ from, to }`: tasks whose date, or range from start date to date, covers one of these days. A task with only a deadline counts by its deadline. |
 | `unscheduled` | `true`: tasks with neither date, start date nor deadline. |
 | `important`, `urgent`, `shelved` | Tasks with that flag set (`true`) or not set (`false`). |
-| `text` | Tasks whose title, note, tags or list name contain the text, ignoring case. For the search box's query language, use `queries.queryTasks` (see [`docs/internals/search.md`](internals/search.md)). |
+| `text` | Tasks whose title, note, tags or list name contain the text, ignoring case. For the search box's query language, use `queries.queryTasks` ([search syntax](search-syntax.md)). |
 | `subtasks` | `true`: match subtasks too, and return them as results of their own (with `parent`). |
 
 ## Errors
@@ -87,7 +87,7 @@ A failing call rejects with an `Error` whose `code` is `not-found` (no task matc
 
 ## What stays the same
 
-The functions, arguments, task fields, reference forms, section names and error codes above keep working while `api.version` is `2`. Later versions may add functions, optional arguments, filters, task fields, `status` and `statusType` values and section names. The query language's functions are a separate object, `app.plugins.plugins["quiet-tasks"].queries` (`parseQuery`, `serializeQuery`, `problemsOf`, `queryTasks`; see [`docs/internals/search.md`](internals/search.md)). Nothing else on the plugin object (`store`, `settings`, …) is part of the API. TypeScript declarations (`QxApi`, `QxTask`, `QxTaskQuery`, …) are in [`packages/plugin/src/plugin-api/api.ts`](../packages/plugin/src/plugin-api/api.ts).
+The functions, arguments, task fields, reference forms, section names and error codes above keep working while `api.version` is `2`. Later versions may add functions, optional arguments, filters, task fields, `status` and `statusType` values and section names. The query language's functions are a separate object, `app.plugins.plugins["quiet-tasks"].queries` (`parseQuery`, `serializeQuery`, `problemsOf`, `queryTasks`; see [how search works inside](internals/search.md)). Nothing else on the plugin object (`store`, `settings`, …) is part of the API. TypeScript declarations (`QxApi`, `QxTask`, `QxTaskQuery`, …) are in [`packages/plugin/src/plugin-api/api.ts`](../packages/plugin/src/plugin-api/api.ts).
 
 A change callback that changes tasks is called again by its own change: avoid such loops in your script.
 

@@ -3,7 +3,7 @@
 What applications outside Obsidian need to talk to the Quiet Tasks plugin: the contract as TypeScript types, a small
 client without dependencies for browser extensions, a mock server, and tests that any server of the contract must pass.
 The plugin's HTTP server, [`packages/app-server/`](../app-server/README.md), speaks the same contract. [`docs/external-apps-api.md`](../../docs/external-apps-api.md)
-describes it for any language, with `curl` and GJS examples.
+describes it for any language, with `curl` examples and [one for GNOME Shell](../../docs/examples/gnome-shell-client.md).
 
 | Import | Contents |
 | --- | --- |
