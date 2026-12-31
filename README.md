@@ -45,6 +45,8 @@ Most task plugins force a trade-off: either raw text lists that lack visual plan
 | **Recently Deleted** (`最近删除`) | Undo a deletion days later | A view of **Activity**, chosen in its header. Tasks deleted in the plugin, by day, with their subtasks and notes: **Restore** to their list (created again if it is gone), **Restore to list**, **Delete forever** or **Empty** |
 | **Activity** (`活动记录`) | See what changed, and when | Opened with the icon beside the gear at the bottom of the sidebar. Its header switches between **Changes** and **Recently deleted**. Every change made in the plugin, auto-postpone included, by day; batch entries expand to their tasks, a title opens its task, and date, status and list changes can be **Reverted**, also after a restart |
 
+See [Views](docs/views.md) for pictures and what each view is for.
+
 ## 🔥 Standout Capabilities
 
 ### 🪄 Fit My Day
@@ -54,6 +56,8 @@ The **Fit my day** button in the Schedule's **All day / no time** area proposes 
 The proposal is a preview of dashed blocks; nothing is written until you click **Apply**, and **Discard** drops it. Drag a block to another hour, remove it with `✕`, or use its menu (**Earlier**, **Later**, **Morning**, **Afternoon**, **Not today**; on phones, tap the block). Tasks that do not fit are listed under **Did not fit** with a **Move to tomorrow** button. **Apply** writes each time as `⏰ 10:10 [proposed::yes]` in one undo step and never changes dates.
 
 A proposed time belongs to its day: it is removed when the task's date changes (auto-postpone, **Tomorrow**, a drop on another day) and is not copied to the next occurrence of a repeating task. Once you set the time yourself (in the detail drawer or by dropping the task on an hour), the marker is removed and the time counts as fixed. On a day with proposed times the button reads **Re-fit** (**Re-fit from now** on today) and plans those tasks again. The working hours, task length and break are set under **Settings → Planning, focus & motivation → Day planning**.
+
+See the [Fit my day](docs/fit-my-day.md) guide.
 
 ### 🎯 What Now?
 
@@ -65,6 +69,8 @@ Too many rows to choose from? Press **What now?** in the header (the ✨ button,
 * **Start focus** runs the focus timer on the shown task. When nothing is left, the screen says why and offers to **Pull something from Unscheduled**.
 * Keys: `Space` done, `→` not now, `L` later today, `Enter` open, `F` focus, `Esc` close. The order of suggestions is fixed rules, not scores: the focused task, a time that is coming up, a near deadline, importance and urgency, postponed days, the last day of a multi-day task, the day's manual order (**Settings → Planning, focus & motivation → What now? → Manual order**: only as a tie-breaker, or always first), then the time and the file order.
 
+See the [What now?](docs/what-now.md) guide.
+
 ### 📅 Multi-Day Continuous Tasks
 
 Assign both a **start date (`🛫`)** and a **date (`📅`)** to any task. Quiet Tasks automatically projects the task across every covered day in **My Day**, **My Week**, **My Month**, **Hourly Schedule**, and **Eisenhower Matrix**, complete with a live progress badge (e.g. `12/8~12/10 · Day 1/3`).
@@ -72,6 +78,8 @@ Assign both a **start date (`🛫`)** and a **date (`📅`)** to any task. Quiet
 ### 🗓️ Dates and Deadlines
 
 The date (`📅`) is the day you plan to work on a task; it moves when you reschedule the task or when it is postponed automatically. The **deadline (`🗓️`)** is the day the task must be done by, and only you change it. A row marks the deadline ("Due Fri") and highlights it as it comes near (**Settings → Planning, focus & motivation → Warn N days before deadline**). A task with only a deadline appears on that day in the planning views.
+
+See [Dates and deadlines](docs/dates-and-deadlines.md), also for overdue, multi-day and repeating tasks.
 
 ### 🌱 Gentle Motivation (no points, no badges)
 
@@ -82,9 +90,11 @@ Optional encouragement under **Settings → Planning, focus & motivation**, work
 * **Days off**: set a **Day-off tag**, e.g. `off`, and write `- [ ] Vacation #off 🛫 2026-12-24 📅 2026-12-31`. Every day the task covers counts as a rest day. The task stays on its days, is never moved to today and doesn't count as work. Overdue tasks moved to today after a vacation are not counted as postponed for its days, so `[postponed::N]` counts only the days you were not off.
 * **Daily goal**: choose 1 to 10 tasks a day. A small ring in today's card header fills with the top-level tasks completed today and closes at the goal; **My Month** marks the days that reached it, and the streak card names the goal streak ("Goal reached 4 days in a row"). Past days follow the goal as it is set now.
 
+See [Streaks and rest days](docs/streaks.md).
+
 ### ⚡ Frictionless Capture & Polished Detail Drawer
 
-* **Natural-Language Quick Add**: Type dates, deadlines (`due friday`), times, priorities, repeat rules, and `#tags` with real-time parsed preview (click a part of it to keep the words as text instead), and also an estimate (`est 2h`), people you wait for (`waiting for Alice`), blockers (`blocked by [[Plan slides]]`, by the title of the other task) and links (`link: [[Note]]`). Other links (`[[Plan 12/9 review]]`, `[text](address)`, `https://…`) stay in the title as they are. The same syntax works when you double-click a task's title to edit it: `#tags` count anywhere, everything else in the text you add at the end.
+* **Natural-Language Quick Add**: Type dates, deadlines (`due friday`), times, priorities, repeat rules, and `#tags` with real-time parsed preview (click a part of it to keep the words as text instead), and also an estimate (`est 2h`), people you wait for (`waiting for Alice`), blockers (`blocked by [[Plan slides]]`, by the title of the other task) and links (`link: [[Note]]`). Other links (`[[Plan 12/9 review]]`, `[text](address)`, `https://…`) stay in the title as they are. The same syntax works when you double-click a task's title to edit it: `#tags` count anywhere, everything else in the text you add at the end. See [Quick add](docs/quick-add.md) for all the words it understands.
 
 * **Create as done (`✓ 创建并完成`)**: Backfill a task you already finished today in a single click—no need to create and then check it off.
 
@@ -223,6 +233,8 @@ These keys work while the Quiet Tasks view has focus. For other keys, bind hotke
 * **While the Quiet Tasks view is the active tab:** New task in current section, Next / Previous section, Toggle sidebar (on desktop this hides the sidebar; a handle at the left edge shows it again), Toggle hide completed, Toggle batch mode, Switch to the next layout (All, lists, My day and My week), Paste tasks, Undo last change.
 * **On the task shown in the detail drawer** or, in batch mode, on all ticked tasks: Complete or reopen, Move to today / tomorrow (for a completed task, "today" sets its completion date), Postpone one week, Shelve or unshelve, Move to list… (with a searchable list picker), Move up / down, Indent / Unindent, Cut, Copy, Delete. Not in batch mode: Mark failed, Toggle important / urgent, Start focus, Open in its file.
 
+See [Keyboard shortcuts](docs/keyboard-shortcuts.md) for the keys by topic.
+
 ## 🧩 API for Scripts
 
 Other plugins and scripts (QuickAdd, Templater, Dataview JS, the developer console) can add, find, change and open tasks through `app.plugins.plugins["quiet-tasks"].api`. Changes made through it are saved like changes made in the view: an open view shows them at once, and **Ctrl/Cmd+Z** in the view takes them back.
@@ -256,6 +268,8 @@ Every function except `on` returns a promise, also the ones that only read: **us
 
 3. Reload Obsidian and enable **Quiet Tasks** under **Settings → Community plugins**.
 
+See [Installation](docs/installation.md) for your first list and the language.
+
 ### Upgrading from Shixu
 
 Quiet Tasks was called **Shixu** before. Obsidian sees it as a new plugin with the id `quiet-tasks`:
@@ -269,7 +283,11 @@ Quiet Tasks was called **Shixu** before. Obsidian sees it as a new plugin with t
    * **CSS snippets**: classes and variables start with `qx-` instead of `sx-`.
    * **List figures**: `shixu_open`, `shixu_next_due` etc. are now `tasks-open`, `tasks-next-due` etc. The old properties stay in your list files and are no longer updated. Create the list dashboard again, or change the names in your own bases.
 
+See [Upgrade from Shixu](docs/upgrade-from-shixu.md) for a table of the old and new names.
+
 ### ⚙️ Key Settings
+
+See [Settings](docs/settings.md) for an overview of all pages.
 
 * **Default View**: Choose which view opens first (default: `My Day`).
 
