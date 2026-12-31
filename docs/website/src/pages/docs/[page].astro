@@ -1,5 +1,7 @@
 ---
-import { addressOf, DOCS_HOME, PAGES } from "../../docs";
+import QuickAddDemos from "../../components/docs/QuickAddDemos.astro";
+import Tabs from "../../components/docs/Tabs.astro";
+import { addressOf, DOCS_HOME, PAGES, plainTitle } from "../../docs";
 import { renderDoc } from "../../docs/render";
 import DocsPage from "../../layouts/DocsPage.astro";
 
@@ -10,12 +12,12 @@ export const getStaticPaths = () =>
   }));
 
 const { page, previous, next } = Astro.props;
-const { titleId, intro, body, contents } = await renderDoc(page.file);
+const { titleId, intro, body, contents, tabs, demos } = await renderDoc(page.file);
 ---
 
 <DocsPage
   title={page.title}
-  windowTitle={`${page.title} · Quiet Tasks`}
+  windowTitle={`${plainTitle(page)} · Quiet Tasks`}
   description={page.description}
   titleId={titleId}
   intro={intro}
@@ -26,4 +28,6 @@ const { titleId, intro, body, contents } = await renderDoc(page.file);
   next={next}
 >
   <Fragment set:html={body} />
+  {tabs && <Tabs />}
+  {demos && <QuickAddDemos />}
 </DocsPage>

@@ -16,6 +16,9 @@ export const GROUPS = PAGE_LIST.map((group) => ({ ...group, id: group.title.toLo
 );
 export const PAGES = GROUPS.flatMap(({ title, pages }) => pages.map((page) => ({ ...page, group: title })));
 
+/** The title of a page without the backticks around code in it */
+export const plainTitle = ({ title }: DocPage) => title.replaceAll("`", "");
+
 export const addressOf = ({ file }: DocPage) => `${DOCS_HOME}${file.replace(/\.md$/, "")}/`;
 
 const parsed = new Map<string, Parsed>();
@@ -30,15 +33,19 @@ export function contentOf(file: string): Parsed {
 
 /** The folder of the repository. Astro runs in docs/website */
 const ROOT = resolve(process.cwd(), "../..");
-/** GitHub drops links with `obsidian://`, so the Markdown files have the plugin's page on the web */
-const PLUGIN_PAGE = "https://obsidian.md/plugins?id=quiet-tasks";
+/** GitHub drops links with `obsidian://`, so the Markdown files have the page of the plugin, or of BRAT, on the web */
+const IN_OBSIDIAN = new Map([
+  ["https://obsidian.md/plugins?id=quiet-tasks", LINKS.obsidian],
+  ["https://obsidian.md/plugins?id=obsidian42-brat", LINKS.brat],
+]);
 
 /**
  * The address for a link in a file of docs/: a page of the site if the target is one, otherwise the file on GitHub.
  * Throws if the target or its heading doesn't exist, so that a broken link fails the build.
  */
 export function resolveLink(href: string, from?: string): string {
-  if (href === PLUGIN_PAGE) return LINKS.obsidian;
+  const inObsidian = IN_OBSIDIAN.get(href);
+  if (inObsidian) return inObsidian;
   if (/^([a-z][a-z\d+.-]*:|\/\/)/i.test(href)) return href;
   const [, path, query = "", hash = ""] = /^([^?#]*)(\?[^#]*)?(#.*)?$/s.exec(href)!;
   const anchor = decodeURIComponent(hash.slice(1));

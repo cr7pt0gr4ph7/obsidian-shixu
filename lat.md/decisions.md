@@ -1684,6 +1684,28 @@ Renaming a heading that another file in `docs/` links to fails the build of the 
 
 </consequence>
 
+## Parts of the app in the docs
+
+A code block with the language `app` puts a working part of the app into a docs page, described in YAML. The first part is a box to try quick add in. Asked for by the user.
+
+- motivated_by:: [[decisions#Website docs from the Markdown files]]
+
+The block names the part and what it starts with, so the Markdown files stay free of HTML and scripts, and GitHub shows the block as readable text with the same examples. The build draws the box with the plugin's parser, so the page is complete without scripts, and a script makes it work. An unknown part, key or switched-off word fails the build, because it would have no effect that anybody notices.
+
+Tabs are written in the same spirit: two HTML comments around ordinary headings, which GitHub shows one below the other.
+
+<option outcome="rejected">
+
+MDX for the pages with a box, which the user asked to evaluate: GitHub would show its imports and components as text, the page would need another file extension than its neighbors, and only one component would use it.
+
+</option>
+
+<option outcome="rejected">
+
+A picture of the input: it can't be tried out, and shows a fixed date.
+
+</option>
+
 ## Tooltips from aria-label
 
 Controls in the view get their tooltip text as an `aria-label` attribute instead of a `title` attribute.

@@ -4,6 +4,7 @@
 export interface DocPage {
   /** File name in docs/ */
   file: string;
+  /** Backticks mark code */
   title: string;
   /** Shown on the start page and in the search, and the description for search engines */
   description: string;
@@ -13,7 +14,7 @@ export const PAGE_LIST: { title: string; pages: DocPage[] }[] = [
   {
     title: "Getting started",
     pages: [
-      { file: "installation.md", title: "Installation", description: "Install from Obsidian's community plugins, or copy three files by hand." },
+      { file: "installation.md", title: "Installation", description: "Install from Obsidian's community plugins, with BRAT or by hand." },
       { file: "settings.md", title: "Settings", description: "Folders, the view that opens first, working hours and everything else you can change." },
       { file: "upgrade-from-shixu.md", title: "Upgrade from Shixu", description: "What moves over by itself, and what you change by hand." },
     ],
@@ -33,6 +34,7 @@ export const PAGE_LIST: { title: string; pages: DocPage[] }[] = [
   {
     title: "Reference",
     pages: [
+      { file: "customization.md", title: "Customization", description: "Field names, statuses, folders and other parts of your files and the app that you can change." },
       { file: "file-format.md", title: "File format", description: "Every field and property in your Markdown files." },
       { file: "search-syntax.md", title: "Search syntax", description: "Phrases, exclusions and operators such as tag:#work." },
     ],
@@ -43,6 +45,7 @@ export const PAGE_LIST: { title: string; pages: DocPage[] }[] = [
       { file: "external-apps.md", title: "Chrome, Thunderbird and GNOME", description: "Install and connect the extensions, and fix a connection that fails." },
       { file: "plugin-api.md", title: "Plugin API", description: "Add, find and change tasks from scripts and other plugins." },
       { file: "external-apps-api.md", title: "External apps API", description: "Write an app of your own that shows and completes tasks." },
+      { file: "obsidian-links.md", title: "`obsidian://` links", description: "Open a view or add a task from a shortcut, a launcher or a bookmark." },
     ],
   },
 ];

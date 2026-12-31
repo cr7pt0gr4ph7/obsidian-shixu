@@ -1,5 +1,6 @@
 ---
 import { addressOf, GROUPS, PAGES } from "../../docs";
+import PageTitle from "../../components/docs/PageTitle.astro";
 import { TEXTS } from "../../i18n";
 import DocsPage from "../../layouts/DocsPage.astro";
 
@@ -22,7 +23,7 @@ const { docs } = TEXTS.en;
         <div class="entries">
           {pages.map((page) => (
             <div>
-              <a href={addressOf(page)}>{page.title}</a>
+              <a href={addressOf(page)}><PageTitle title={page.title} /></a>
               <p>{page.description}</p>
             </div>
           ))}

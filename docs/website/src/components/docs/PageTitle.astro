@@ -1,0 +1,26 @@
+---
+// The title of a page from docs/pages.ts, where backticks mark code
+interface Props {
+  title: string;
+}
+const parts = Astro.props.title.split("`");
+---
+
+<span class="title">{parts.map((part, i) => (i % 2 ? <code>{part}</code> : part))}</span>
+
+<style>
+  code {
+    padding: 0.1em 0.28em;
+    border-radius: 0.28em;
+    background: var(--pale);
+    font: 500 0.88em/1.2 var(--mono);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  /* The page list marks the current page with a darker background, and the one under the pointer with this one */
+  :global(a[aria-current]) > .title code,
+  :global(a:hover) > .title code,
+  :global(a:hover) > strong > .title code {
+    background: #fff;
+  }
+</style>

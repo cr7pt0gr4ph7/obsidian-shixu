@@ -1,0 +1,48 @@
+---
+// Makes the tabs that docs/render.ts writes work. Without scripts, everything is shown one below the other
+---
+
+<noscript>
+  <style is:inline>
+    .doc .tab-list { display: none; }
+    .doc .tab-panel[hidden] { display: flex; }
+    .doc .tab-panel > .tab-title { display: block; }
+  </style>
+</noscript>
+
+<script>
+  for (const list of document.querySelectorAll<HTMLElement>(".doc .tab-list")) {
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+    const panelOf = (tab: Element) => document.getElementById(tab.getAttribute("aria-controls")!)!;
+
+    function select(chosen: HTMLButtonElement) {
+      for (const tab of tabs) {
+        const on = tab === chosen;
+        tab.setAttribute("aria-selected", String(on));
+        tab.tabIndex = on ? 0 : -1;
+        panelOf(tab).hidden = !on;
+      }
+    }
+    /** An address can lead to a tab that is not shown */
+    function follow() {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      const tab = target && tabs.find((tab) => panelOf(tab).contains(target));
+      if (!tab || tab.ariaSelected === "true") return;
+      select(tab);
+      list.scrollIntoView();
+    }
+
+    for (const tab of tabs) tab.addEventListener("click", () => select(tab));
+    list.addEventListener("keydown", (event) => {
+      const at = tabs.indexOf(document.activeElement as HTMLButtonElement);
+      const to = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: tabs.length - 1 }[event.key];
+      if (at < 0 || to === undefined) return;
+      event.preventDefault();
+      const tab = tabs[(to + tabs.length) % tabs.length];
+      select(tab);
+      tab.focus();
+    });
+    window.addEventListener("hashchange", follow);
+    follow();
+  }
+</script>

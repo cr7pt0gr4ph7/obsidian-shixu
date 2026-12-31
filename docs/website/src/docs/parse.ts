@@ -9,6 +9,8 @@ export interface Heading {
   text: string;
   /** Has code in it, such as `GET /v1/hello` */
   code: boolean;
+  /** Is the name of a tab */
+  tab?: boolean;
 }
 
 export interface Parsed {
@@ -40,6 +42,9 @@ export function* elementsIn(nodes: Node[]): Generator<Element> {
   }
 }
 
+/** Name of the element for a group of tabs, which render.ts turns into HTML */
+export const TABS = "docs-tabs";
+
 /** The tree of a file, with its HTML such as `<kbd>` as elements too */
 function treeOf(markdown: string): RootContent[] {
   const tree = markdownToHast(markdown) as Root;
@@ -50,6 +55,32 @@ function treeOf(markdown: string): RootContent[] {
     if (title) el.properties = { ...el.properties, dataTitle: title };
   }
   return (htmlToHast(hastToHtml(tree as Parameters<typeof hastToHtml>[0]), { fragment: true }) as Root).children;
+}
+
+/**
+ * What stands between `<!-- tabs: Label -->` and `<!-- /tabs -->` becomes one element with a `<section>` for each tab,
+ * which starts with a heading. GitHub shows the headings one below the other.
+ */
+function groupTabs(nodes: RootContent[]): RootContent[] {
+  const out: RootContent[] = [];
+  let group: Element | undefined;
+  for (const node of nodes) {
+    const marker = node.type === "comment" ? node.value.trim() : "";
+    const label = /^tabs:\s*(.+)$/.exec(marker)?.[1];
+    if (label) {
+      if (group) throw new Error(`"<!-- ${marker} -->" stands inside other tabs`);
+      group = { type: "element", tagName: TABS, properties: { ariaLabel: label }, children: [] };
+      out.push(group);
+    } else if (marker === "/tabs") {
+      if (!group?.children.length) throw new Error('"<!-- /tabs -->" has no tabs before it');
+      group = undefined;
+    } else if (!group) out.push(node);
+    else if (isElement(node, "h2", "h3")) group.children.push({ type: "element", tagName: "section", properties: {}, children: [node] });
+    else if (group.children.length) (group.children.at(-1) as Element).children.push(node as ElementContent);
+    else if (!isBlank(node)) throw new Error("Tabs start with a heading");
+  }
+  if (group) throw new Error('"<!-- /tabs -->" is missing');
+  return out;
 }
 
 function outline(nodes: RootContent[]) {
@@ -69,14 +100,22 @@ function outline(nodes: RootContent[]) {
   return { headings, ids };
 }
 
+/** "Name (Note)" of a tab */
+export function splitTab(text: string) {
+  const [, name, note] = /^(.*?)(?:\s*\(([^()]+)\))?$/.exec(text)!;
+  return { name, note };
+}
+
 export const idsOf = (markdown: string) => outline(treeOf(markdown)).ids;
 
 /** The line at the top of a file that links to its translations, such as `plugin-api.zh.md`: they aren't on the site */
 const isLanguages = (node: RootContent) => isElement(node, "p") && [...elementsIn([node])].some((el) => el.tagName === "a" && /^[^/:]+\.[a-z]{2}\.md$/.test(String(el.properties.href)));
 
 export function parse(markdown: string): Parsed {
-  const nodes = treeOf(markdown);
+  const nodes = groupTabs(treeOf(markdown));
   const { headings, ids } = outline(nodes);
+  const inTabs = new Set(nodes.filter((node) => isElement(node, TABS)).flatMap((node) => (node as Element).children.map((tab) => String(((tab as Element).children[0] as Element).properties.id))));
+  for (const heading of headings) if (inTabs.has(heading.id)) Object.assign(heading, { tab: true, text: splitTab(heading.text).name });
   const body = nodes.filter((node) => !isBlank(node));
   const title = isElement(body[0], "h1") ? (body.shift() as Element) : undefined;
   if (body[0] && isLanguages(body[0])) body.shift();

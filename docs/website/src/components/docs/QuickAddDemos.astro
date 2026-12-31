@@ -1,0 +1,59 @@
+---
+// Makes the boxes to try quick add in work, which docs/app.ts draws
+---
+
+<script>
+  import type { QuickAddDemo } from "../../docs/app";
+  import { TEXTS } from "../../i18n";
+  import { readQuickAdd, type QuickAddResult } from "../../quickAdd";
+
+  const { docs, quickAdd } = TEXTS.en;
+  type Part = QuickAddResult["chips"][number]["part"];
+
+  for (const box of document.querySelectorAll<HTMLElement>(".quick-add")) {
+    const { keep, languages, title, text: start }: QuickAddDemo = JSON.parse(box.dataset.demo!);
+    const input = box.querySelector("input")!;
+    const chips = box.querySelector(".chips")!;
+    const line = box.querySelector("code")!;
+    const tries = box.querySelectorAll<HTMLButtonElement>(".try");
+    let off = new Set(keep as Part[]);
+
+    function show() {
+      const result = readQuickAdd(input.value, "en", quickAdd.chips, { input: languages, from: title, off });
+      line.textContent = result.line;
+      for (const button of tries) button.ariaPressed = String(button.textContent === input.value);
+      chips.replaceChildren(
+        ...result.chips.map(({ part, text }, i) => {
+          const on = !off.has(part);
+          const chip = document.createElement("button");
+          const words = document.createElement("span");
+          chip.type = "button";
+          chip.className = "chip";
+          chip.ariaPressed = String(on);
+          chip.title = on ? docs.demo.keep : docs.demo.use;
+          words.textContent = text;
+          chip.append(words);
+          chip.addEventListener("click", () => {
+            if (!off.delete(part)) off.add(part);
+            show();
+            (chips.children[i] as HTMLElement | undefined)?.focus();
+          });
+          return chip;
+        }),
+      );
+    }
+    /** Another text is another task, so all of its parts count, unless it is the one the box starts with */
+    function use(text: string) {
+      input.value = text;
+      off = new Set(text === start ? (keep as Part[]) : []);
+      show();
+    }
+
+    input.addEventListener("input", show);
+    for (const button of tries) button.addEventListener("click", () => use(button.textContent!));
+    // The browser may have kept a typed text when the page is loaded again
+    input.value = start;
+    // The build drew the dates of the day it ran on
+    show();
+  }
+</script>

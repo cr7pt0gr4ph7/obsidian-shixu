@@ -5,20 +5,58 @@ running.
 
 | App | New tasks from | Shows |
 | --- | --- | --- |
-| [Chrome extension](#chrome) | Selected text or the page you are on | Today or one list, in Chrome's side panel |
-| [Thunderbird add-on](#thunderbird) | A mail or text selected in it | Today or all open tasks, in a popup |
-| [GNOME Shell extension](#gnome) | A text field in the top bar | Today, in the top bar's menu |
+| **Chrome Extension**<br>[Plugin Page](../packages/integrations/chrome-extension/README.md) · [Installation instructions](#chrome) | Selected text or the page you are on | Today or one list, in Chrome's side panel |
+| **Thunderbird Add-on**<br>[Plugin Page](../packages/integrations/thunderbird-addon/README.md) · [Installation instructions](#thunderbird) | A mail or text selected in it | Today or all open tasks, in a popup |
+| **GNOME Shell Extension**<br>[Plugin Page](../packages/integrations/gnome-extension/README.md) · [Installation instructions](#gnome) | A text field in the top bar | Today, in the top bar's menu |
 
 Tasks you add while Obsidian is closed [wait in the app](#when-obsidian-is-closed). Phones and tablets are not supported.
 
-For now you build the apps yourself from the source code, see [Build the apps](#build-the-apps).
+## Install the extension
 
-## Connect an app
+For now you build the extensions yourself from the source code, see [Build the apps](#build-the-apps).
+
+### Chrome
+
+Needs Chrome 140 or later.
+
+[Build it](#build-the-apps), open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and
+select the folder `packages/integrations/chrome-extension/dist`. Chrome loads it from there, so keep the folder.
+
+### Thunderbird
+
+Needs Thunderbird 153 or later.
+
+[Build it](#build-the-apps), open **Add-ons and Themes** in Thunderbird, choose **Install Add-on From File…** in
+the gear menu and select `packages/integrations/thunderbird-addon/dist/quiet-tasks-thunderbird-<version>.xpi`.
+
+### GNOME
+
+Needs GNOME Shell 46 to 51.
+
+Run in the folder of the source code:
+
+```bash
+pnpm install
+pnpm -C packages/integrations/gnome-extension build
+gnome-extensions install --force packages/integrations/gnome-extension/dist/quiet-tasks@cr7pt0gr4ph7.github.io.shell-extension.zip
+```
+
+Log out and in again, then turn it on:
+
+```bash
+gnome-extensions enable quiet-tasks@cr7pt0gr4ph7.github.io
+```
+
+## Connecting an app to Obsidian
 
 You do this once for each app.
 
 1. Open your vault in Obsidian and turn on **Settings → Quiet Tasks → External apps → Allow external apps**.
-2. [Install the app](#build-the-apps) and choose **Connect** in it. Where the button is, is described for each app below.
+2. Choose **Connect** in the app:
+   - **Chrome:** click the Quiet Tasks icon in Chrome's toolbar. The side panel opens; choose **Connect**.
+   - **Thunderbird:** click the Quiet Tasks icon in Thunderbird's toolbar, then **Connect**. Until then a notification reminds you when
+     Thunderbird starts; click it to open the add-on's settings.
+   - **GNOME:** click the Quiet Tasks icon in the top bar, choose **Settings**, then **Connect…** next to **Vault**.
 3. The app shows a code of six digits, and Obsidian asks whether the app may connect. Choose **Allow** if both show the same
    code. If you did not just start this yourself, choose **Don't allow**.
 
@@ -31,14 +69,9 @@ you disconnect in the app while Obsidian is closed, remove it in Obsidian as wel
 **What a connected app may do:** read, complete, reopen and add tasks in this vault. Web pages, other computers and programs
 that you have not allowed have no access. The setting applies to this vault on this device only.
 
-## Chrome
+## Add and complete tasks
 
-Needs Chrome 140 or later.
-
-**Install:** [build it](#build-the-apps), open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and
-select the folder `packages/integrations/chrome-extension/dist`. Chrome loads it from there, so keep the folder.
-
-**Connect:** click the Quiet Tasks icon in Chrome's toolbar. The side panel opens; choose **Connect**.
+### In Chrome
 
 **Add a task:** select text on a page, right-click it and choose **New task from selection**, or press
 `Alt + Shift + Q`. The "New task" dialog opens in Obsidian:
@@ -57,15 +90,7 @@ complete a task, and **Undo** to take that back.
 **Change the icon:** right-click the toolbar icon, choose **Options** and pick a square, a circle or a calendar under **Icon**. The settings of
 the side panel have the same choice.
 
-## Thunderbird
-
-Needs Thunderbird 153 or later.
-
-**Install:** [build it](#build-the-apps), open **Add-ons and Themes** in Thunderbird, choose **Install Add-on From File…** in
-the gear menu and select `packages/integrations/thunderbird-addon/dist/quiet-tasks-thunderbird-<version>.xpi`.
-
-**Connect:** click the Quiet Tasks icon in Thunderbird's toolbar, then **Connect**. Until then a notification reminds you when
-Thunderbird starts; click it to open the add-on's settings.
+### In Thunderbird
 
 **Add a task:** open a mail and choose **Add to Quiet Tasks** above it or in its context menu, or press
 `Ctrl + Shift + Y`. The "New task" dialog opens in Obsidian:
@@ -95,25 +120,7 @@ ones. Check a task to complete it; until you close the popup, clearing the check
 **Change the icon:** right-click the Quiet Tasks icon in the toolbar, choose **Settings for Quiet Tasks…** and pick a square, a circle or a calendar
 under **Icon**.
 
-## GNOME
-
-Needs GNOME Shell 46 to 51.
-
-**Install:** run in the folder of the source code:
-
-```bash
-pnpm install
-pnpm -C packages/integrations/gnome-extension build
-gnome-extensions install --force packages/integrations/gnome-extension/dist/quiet-tasks@cr7pt0gr4ph7.github.io.shell-extension.zip
-```
-
-Log out and in again, then turn it on:
-
-```bash
-gnome-extensions enable quiet-tasks@cr7pt0gr4ph7.github.io
-```
-
-**Connect:** click the Quiet Tasks icon in the top bar, choose **Settings**, then **Connect…** next to **Vault**.
+### In GNOME
 
 **Add a task:** open the menu, or press `Super + Alt + N` in any window, type the task and press
 `Enter`. The text is read like quick add in Obsidian, so `Call Anna tomorrow 14:00 #work` sets the date, time and tag.
@@ -171,7 +178,7 @@ pnpm -C packages/integrations/chrome-extension build
 pnpm -C packages/integrations/thunderbird-addon build
 ```
 
-For GNOME, see [its section](#gnome). If the settings of Quiet Tasks have no **External apps**, your version of the plugin is
+For GNOME, see [above](#gnome). If the settings of Quiet Tasks have no **External apps**, your version of the plugin is
 too old: build the plugin from the same source.
 
 Developers can connect programs of their own, see the [External apps API](external-apps-api.md).

@@ -3,7 +3,7 @@
 The source of [quiet-tasks.md](https://quiet-tasks.md), built with [Astro](https://astro.build) as plain HTML: the landing page, and
 the docs, which are made from the Markdown files in [`docs/`](..). Small scripts run on them: on the landing page the box "Type it the
 way you would say it", which uses the plugin's own parser from `packages/task-parser`, and the tasks next to their file, which can be
-checked off; in the docs the search, which needs no server.
+checked off; in the docs the search, which needs no server, the tabs, and the boxes to try quick add in.
 
 ```bash
 pnpm install
@@ -22,7 +22,7 @@ pnpm -C docs/website build    # checks the types and writes docs/website/dist
 | A page of the docs | its Markdown file in `docs/` |
 | The list of docs pages, with their titles and descriptions | `src/docs/pages.ts` |
 | How the docs look | `src/layouts/DocsPage.astro`, `src/components/docs` and `src/styles/docs.css` |
-| How Markdown becomes a page | `src/docs/render.ts` |
+| How Markdown becomes a page | `src/docs/render.ts`, and `src/docs/app.ts` for the boxes to try out |
 | A section of the landing page | its component in `src/components`; `LandingPage.astro` has the order |
 | A view of the app | see [Screens](#screens) |
 | The view in the preview picture for links | `src/assets/my-day.png` |
@@ -46,9 +46,33 @@ Write the files so that they read well on GitHub too:
 - **Box:** a quote that starts with a bold title, `> **Title** text`.
 - **Button:** a paragraph that is only a bold link, `**[Text](address)**`. The first on a page is filled, the others are outlined.
 - **Two paragraphs in a table cell:** write `<br><br>` between them.
+- **Code in a table cell:** `<pre>`, with `<br>` between its lines, and `<br><br>` before and after it. A `→` stands for a tab and `·` for a space.
+- **Colors in code:** code blocks with the language `ts` or `js` are colored by `src/docs/highlight.ts`.
 - **Caption of a code block:** a title after the language, such as `` ```md title="Work.md" ``.
+- **Tabs:** headings with their text between `<!-- tabs: Label -->` and `<!-- /tabs -->`. The label is for screen readers. A note in
+  brackets at the end of a heading, as in `## Install (Recommended)`, becomes a chip.
+- **Box to try quick add in:** a code block with the language `app`, in YAML. It runs the plugin's own parser:
 
-A link to a file or heading that doesn't exist, and a missing image, make the build fail with a list of what is wrong. A page from
+  ````md
+  ```app
+  part: quick-add
+  text: "Call Anna tomorrow"
+  examples:
+    - "Water the plants in 3 days"
+  ```
+  ````
+
+  | Key | Meaning |
+  | --- | --- |
+  | `text` | What the box starts with |
+  | `examples` | More texts to click |
+  | `keep` | Parts that are switched off at first, so that their words stay in the title, such as `[due]` |
+  | `languages` | What is read: `en` (used if you leave it out), `de` and `zh` |
+  | `title` | The title before, to show how an edited title is read |
+
+In the list of pages, backticks mark code in a title.
+
+A link to a file or heading that doesn't exist, a missing image and a mistake in an `app` block make the build fail with a list of what is wrong. A page from
 the list that isn't written yet is no error: the link leads to GitHub until the file is there.
 
 ## Screens
