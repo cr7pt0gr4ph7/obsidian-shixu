@@ -23,6 +23,8 @@ The phone layout is pure CSS, so `setup({ width })` loads the compiled styleshee
 
 `docs/website/test/demo.test.ts` does the same for the demo on the website, but on the built site: it adds and completes a task, opens every section, and checks that changes survive a reload, resetting, the export, two tabs, a browser whose storage is blocked, full or damaged, that no request goes to another server, and what the page says without the script. It also checks when the landing page offers the demo. It needs the build, so `pnpm test` leaves it out and the Website workflow runs it, on pull requests also in Firefox and WebKit.
 
+The web app has tests of its own: [[testing#Web app on a folder]].
+
 The [[import]] tool is a Node script rather than a view, so `packages/plugin/test/ui/import.test.ts` runs it on a temporary export directory and vault and reads its output and the files it writes.
 
 ## One test run for all packages
@@ -96,6 +98,26 @@ Vitest's `--changed` and `related`: every UI test imports the whole plugin, so t
 `tg impact --tests` reads the same comments, but takes one and a half to two minutes per call in this repository.
 
 </option>
+
+## Vault storages
+
+Every `VaultStorage` runs the same cases, from `packages/obsidian-browser/test/storageCases.ts`: the one in memory, and the one on a folder.
+
+- motivated_by:: [[decisions#Checks right before the file is exchanged]]
+
+`storage.test.ts` runs them in Vitest and Chromium. There the folder is one of the browser's own file system, because Chrome gives access to a real one only after a click in its own dialog.
+
+`test/browser/realFolder.mjs` runs them on a real folder that it makes itself, with `xdotool` for the click, and adds what only a disk has: changes at the last moment, names the browser refuses, a read-only file and a folder that is moved away. It is run by hand on Linux after a change to [[packages/obsidian-browser/src/vault/folder.ts#FolderStorage]].
+
+## Web app on a folder
+
+`docs/website/test/app.test.ts` opens the built web app on a copy of the example vault and compares all files before and after. Never use a real vault in a test.
+
+- motivated_by:: [[decisions#Web app on a folder]] {weight: primary}
+
+It proves that opening changes nothing and completing a task only its line, and tries changes by others, refused and withdrawn permission, a folder that is gone, a second tab, missing and newer settings, reopening, and closing while it saves. In Firefox and WebKit only the explanation is checked.
+
+`docs/website/test/browser/realVault.mjs` does the main steps on a real folder with 10,000 notes and 10,000 tasks and measures them. Like `realFolder.mjs` it is run by hand.
 
 ## File change fixtures
 

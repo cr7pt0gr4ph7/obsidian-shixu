@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tooltip } from "@quiet-tasks/ui-controls/attach";
   // Editor of one memo: title (renames the file), text area or Markdown preview, status line and actions
-  import type { TFile } from "obsidian";
+  import { Notice, type TFile } from "obsidian";
   import { onDestroy, untrack } from "svelte";
   import { lang, tr } from "@quiet-tasks/i18n";
   import { withShortcut } from "@quiet-tasks/ui-obsidian/shortcuts";
@@ -9,6 +9,8 @@
   import MarkdownPreview from "./MarkdownPreview.svelte";
   import { categoryLabel, confirmDeleteMemo, moveMemoTo, openMemoNote, renameMemo } from "./memo";
   import { fmtTime } from "@quiet-tasks/utilities/dates";
+  import { changedFile, checksWrites, replaceText } from "@quiet-tasks/task-store/checkedWrites";
+  import { freePath } from "@quiet-tasks/task-store/lists/undo";
   import { hostSupports } from "#obsidian-plugin/hostFeatures";
 
   // @tg: implements:: [[openspec:memos#Editing memos]] {reviewed: "fp:96ac6b536ae9"}
@@ -17,6 +19,16 @@
   let content: string | null = $state(null);
   let status = $state(tr("view.memoSynced"));
   let dirty = false;
+  /** The text the file had when it was last read or written here */
+  let known = "";
+  /** The save under way */
+  let saving: Promise<void> = Promise.resolve();
+  let closed = false;
+  /** Goes up with each checked save that begins or ends: a text that was read across it may be older than the editor's */
+  let saves = 0;
+  let isSaving = false;
+  /** Told about once, not with every attempt */
+  let isFailureShown = false;
   let saveTimer: number | null = null;
   let textarea: HTMLTextAreaElement | undefined = $state();
 
@@ -25,9 +37,13 @@
     void ctx.rev;
     untrack(() => {
       if (dirty || (textarea && document.activeElement === textarea)) return;
+      if (isSaving) return;
+      const before = saves;
       ctx.app.vault.read(file).then(
         (txt) => {
-          if (!dirty) content = txt;
+          if (dirty || saves !== before) return;
+          content = txt;
+          known = txt;
         },
         () => {},
       );
@@ -48,14 +64,68 @@
       saveTimer = null;
     }
     if (!dirty || content === null) return;
+    if (checksWrites(ctx.app.vault)) return (saving = saving.then(saveChecked));
     dirty = false;
     await ctx.app.vault.modify(file, content);
     status = tr("view.memoSaved", { hm: fmtTime(new Date()) });
+  }
+
+  /**
+   * Save where other programs may have written the memo meanwhile: then what was typed goes into a memo of its own. What
+   * can't be written stays in the editor, and is tried again until it is saved if the editor closed meanwhile
+   */
+  // @tg: implements:: [[decisions#Text replaces only the text it came from]]
+  async function saveChecked(): Promise<void> {
+    if (!dirty || content === null) return;
+    const { vault } = ctx.app;
+    const text = content;
+    dirty = false;
+    isSaving = true;
+    saves++;
+    try {
+      await ctx.store.writes.track(() => replaceText(vault, file, known, text));
+      known = text;
+      isFailureShown = false;
+      status = tr("view.memoSaved", { hm: fmtTime(new Date()) });
+    } catch (err) {
+      try {
+        const gone = !vault.getAbstractFileByPath(file.path);
+        const isChanged = changedFile(err) !== null || gone;
+        // What never can be saved, e.g. in a file with another encoding, stays in the editor as long as there is one
+        const isRefused = (err as { code?: unknown } | null)?.code === "denied";
+        if (!isChanged && !(closed && isRefused)) throw err;
+        const path = freePath(file.path, vault.getMarkdownFiles().map((f) => f.path));
+        const copy = gone ? file.path : path === file.path ? file.path.replace(/\.md$/, " 2.md") : path;
+        await vault.create(copy, text);
+        new Notice(tr(isChanged ? "view.memoChanged" : "view.memoKept", { name: file.basename, copy: copy.slice(copy.lastIndexOf("/") + 1, -".md".length) }), 0);
+        if (dirty || gone) return;
+        const theirs = await vault.read(file);
+        // With more typed meanwhile, the next save has to notice as well that the file is another
+        if (dirty) return;
+        known = theirs;
+        content = theirs;
+      } catch (reason) {
+        dirty = true;
+        content ??= text;
+        status = tr("view.memoNotSaved");
+        const refused = (reason as { code?: unknown } | null)?.code === "denied";
+        const willRetry = closed && !refused;
+        if (!willRetry || !isFailureShown) new Notice(tr(willRetry ? "view.memoSaveWaits" : "view.memoSaveFailed", { name: file.basename }), 10_000);
+        if (!willRetry) return;
+        isFailureShown = true;
+        await ctx.store.writes.track(() => new Promise((resolve) => setTimeout(resolve, 3000)));
+        return saveChecked();
+      }
+    } finally {
+      isSaving = false;
+      saves++;
+    }
   }
   $effect.pre(() => {
     ctx.pendingMemoFlush = flushSave;
   });
   onDestroy(() => {
+    closed = true;
     // Leaving the memo another way than through ctx.pendingMemoFlush (e.g. switching sections) still saves it
     if (dirty) void flushSave();
     if (ctx.pendingMemoFlush === flushSave) ctx.pendingMemoFlush = null;

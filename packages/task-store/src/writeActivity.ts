@@ -32,6 +32,11 @@ export class WriteActivity {
     return this.shown;
   }
 
+  /** Whether any write is in progress, also a quick one */
+  get isWriting(): boolean {
+    return this.pending > 0;
+  }
+
   /** Runs `work` and counts it as a write in progress until it settles */
   async track<T>(work: () => Promise<T>): Promise<T> {
     this.begin();

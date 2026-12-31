@@ -34,7 +34,8 @@ export class App {
   navBar: NavBar | null = null;
   private bars: { ribbon: HTMLElement; status: HTMLElement } | null = null;
 
-  constructor(vault: Vault) {
+  /** `deviceKey` names what the app keeps in the browser for the vault: two vaults can have the same name */
+  constructor(vault: Vault, private readonly deviceKey = vault.getName()) {
     this.vault = vault;
     this.metadataCache = this.createMetadataCache();
     this.fileManager = this.createFileManager();
@@ -59,7 +60,7 @@ export class App {
 
   /** Not in the vault, which may be shared between devices, but in this browser */
   private storageKey(key: string): string {
-    return `${this.vault.getName()}-${key}`;
+    return `${this.deviceKey}-${key}`;
   }
   loadLocalStorage(key: string): any {
     const value = window.localStorage.getItem(this.storageKey(key));
@@ -119,9 +120,9 @@ export class App {
   }
 
   /** Reads the vault. Plugins are enabled before, after or while it does */
-  async load() {
+  async load(onProgress?: (done: number, all: number) => void) {
     await this.vault.load();
-    await this.metadataCache.load();
+    await this.metadataCache.load(onProgress);
     try {
       Object.assign(this.hotkeyManager.customKeys, JSON.parse(await this.vault.adapter.read(`${this.vault.configDir}/hotkeys.json`)));
     } catch {

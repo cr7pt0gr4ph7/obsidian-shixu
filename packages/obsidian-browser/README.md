@@ -14,6 +14,9 @@ await app.load();
 await app.enablePlugin(MyPlugin, manifest);
 ```
 
+`FolderStorage` from `vault/folder` takes the place of `MemoryStorage` for a vault on the computer, in desktop Chromium
+browsers. Its tests on a real folder are run by hand: `node test/browser/realFolder.mjs`, on Linux with `xvfb-run` and `xdotool`.
+
 A bundler or Vitest puts it in place of `obsidian`:
 
 - `src/index.ts` for a page: with all Lucide icons

@@ -52,7 +52,7 @@ jobs:
       - name: Build
         run: pnpm -C docs/website build
 
-      - name: Check the demo
+      - name: Check the demo and the web app
         run: pnpm -C docs/website test
 
       - name: Upload the site
@@ -93,7 +93,7 @@ jobs:
       - name: Unpack the site
         run: mkdir docs/website/dist && tar -xf artifact.tar -C docs/website/dist
 
-      - name: Check the demo
+      - name: Check the demo and the web app
         run: pnpm -C docs/website test
         env:
           BROWSER: ${{ matrix.browser }}

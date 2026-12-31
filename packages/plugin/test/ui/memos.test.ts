@@ -641,3 +641,83 @@ describe("memos and the history files", () => {
     expect(h.store.memoFiles().map((f) => f.path)).toEqual(["Notes/idea.md"]);
   });
 });
+
+describe("memos in a vault that other programs change", () => {
+  /** The vault of the web app checks that the file still has the text that was edited */
+  async function edited(theirs: string | null) {
+    const h = await memos({ "a.md": "one" });
+    const { vault } = h.app as unknown as { vault: { read(f: unknown): Promise<string>; modify(f: unknown, text: string): Promise<void>; getAbstractFileByPath(p: string): unknown } };
+    Object.assign(vault, {
+      checksWrites: true,
+      replaceText: async (f: { path: string }, before: string, next: string) => {
+        if ((await vault.read(f)) !== before) throw Object.assign(new Error("changed"), { code: "changed", path: f.path });
+        await vault.modify(f, next);
+      },
+    });
+    await h.type(editor(h), "mine");
+    if (theirs !== null) await vault.modify(vault.getAbstractFileByPath(M("a.md")), theirs);
+    await h.advance(700);
+    return { h, read: (name: string) => vault.read(vault.getAbstractFileByPath(M(name))) };
+  }
+
+  // @tg: [[decisions#Text replaces only the text it came from]]
+  it("saves as usual if nothing else changed the memo", async () => {
+    const { read } = await edited(null);
+    expect(await read("a.md")).toBe("mine");
+  });
+  it("puts what was typed into a memo of its own if the file was changed", async () => {
+    const { h, read } = await edited("theirs");
+    expect(await read("a.md")).toBe("theirs");
+    expect(await read("a 2.md")).toBe("mine");
+    expect(editor(h).value).toBe("theirs");
+  });
+  it("keeps the other program's text if more is typed right after", async () => {
+    const h = await memos({ "a.md": "one" });
+    const { vault } = h.app as unknown as { vault: Record<string, (...args: any[]) => any> };
+    const file = vault.getAbstractFileByPath(M("a.md"));
+    const [read, create] = [vault.read.bind(vault), vault.create.bind(vault)];
+    let typeMore = false;
+    Object.assign(vault, {
+      checksWrites: true,
+      replaceText: async (f: { path: string }, before: string, next: string) => {
+        if ((await read(f)) !== before) throw Object.assign(new Error("changed"), { code: "changed", path: f.path });
+        await vault.modify(f, next);
+      },
+      create: async (...args: unknown[]) => ((typeMore = true), create(...args)),
+      read: async (f: unknown) => {
+        if (typeMore) {
+          typeMore = false;
+          await h.type(editor(h), "mine and more");
+        }
+        return read(f);
+      },
+    });
+    await h.type(editor(h), "mine");
+    await vault.modify(file, "theirs");
+    await h.advance(2000);
+    expect(await read(file)).toBe("theirs");
+    const others = vault.getMarkdownFiles().filter((f: { path: string }) => /a \d\.md$/.test(f.path));
+    expect(await Promise.all(others.map(read))).toContain("mine and more");
+  });
+  it("saves what was typed after the editor closed, as soon as the file can be written again", async () => {
+    const h = await memos({ "a.md": "one" });
+    const { vault } = h.app as unknown as { vault: Record<string, (...args: any[]) => any> };
+    let isLocked = true;
+    Object.assign(vault, {
+      checksWrites: true,
+      replaceText: async (f: unknown, _before: string, next: string) => {
+        if (isLocked) throw Object.assign(new Error("in use"), { code: "failed" });
+        await vault.modify(f, next);
+      },
+    });
+    await h.type(editor(h), "mine");
+    await h.click(h.railItem("All"));
+    await h.advance(3500);
+    expect(h.vault.text(M("a.md"))).toBe("one");
+    expect(h.store.writes.isWriting).toBe(true);
+    isLocked = false;
+    await h.advance(3500);
+    expect(h.vault.text(M("a.md"))).toBe("mine");
+    expect(h.store.writes.isWriting).toBe(false);
+  });
+});

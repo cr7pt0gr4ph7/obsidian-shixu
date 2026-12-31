@@ -368,9 +368,16 @@ The demo at `/demo/` is the plugin on a copy of the example vault. [[packages/pl
 
 [[packages/plugin/dev/demoState.ts#DemoState]] keeps the demo in the browser: it saves the snapshot of a `MemoryStorage` together with what the app puts into `localStorage`, which `demoStorage.ts` replaces before anything else is loaded. The inline script of the page resets the demo and keeps the keys from the app while a dialog of the page is open. The export is a script of its own, made from [[packages/obsidian-browser/src/vault/zip.ts#zipVault]].
 
+The web app at `/app/` is built in the same way by [[packages/plugin/dev/build.mjs#buildVaultApp]], as `virtual:vault-app`. `packages/plugin/dev/vaultApp.ts` runs the start page and opens the vault; `src/pages/app/index.astro` has the elements it fills. Beside it in `packages/plugin/dev/`:
+
+- `vaultCheck.ts` reads the version and settings in the vault and says whether it may be opened or changed.
+- `guardedStorage.ts` lies over the folder and refuses changes to a read-only vault.
+- `vaultPlugin.ts` is the plugin with its own way to read and save settings.
+- `vaultList.ts` remembers the opened folders and allows one tab per vault.
+
 The root `build`, `check` and `test` leave the site out. `.github/workflows/website.yml` builds and tests it on pull requests that touch it, the docs, or the plugin and its packages, and publishes it to GitHub Pages when they reach `v2`.
 
-Realizes: [[decisions#Website as a package of the workspace]], [[decisions#Website screens rendered by the plugin]], [[decisions#Demo of the plugin on the website]], [[decisions#Demo keeps its state in one entry]], [[decisions#Demo exports the visible files as ZIP]], [[decisions#Demo offered after clicks on the pictures]], [[decisions#Website docs from the Markdown files]], [[decisions#Parts of the app in the docs]].
+Realizes: [[decisions#Website as a package of the workspace]], [[decisions#Website screens rendered by the plugin]], [[decisions#Demo of the plugin on the website]], [[decisions#Demo keeps its state in one entry]], [[decisions#Demo exports the visible files as ZIP]], [[decisions#Web app on a folder]], [[decisions#Web app keeps settings usable for the installed version]], [[decisions#Demo offered after clicks on the pictures]], [[decisions#Website docs from the Markdown files]], [[decisions#Parts of the app in the docs]].
 
 ### User guides
 
@@ -382,16 +389,18 @@ The pictures in `docs/images/` are the website's screens from `docs/website/src/
 
 ### Obsidian in a browser
 
-`packages/obsidian-browser/` provides what the plugin and its packages import from `obsidian`, with real behavior on an ordinary web page. Only tests, the development page and the website's demo use it; the plugin's bundle keeps `obsidian` external.
+`packages/obsidian-browser/` provides what the plugin and its packages import from `obsidian`, with real behavior on an ordinary web page.
+
+Only tests, the development page, and the demo and web app of the website use it; the plugin's bundle keeps `obsidian` external.
 
 - `src/index.ts` is the module for a page and brings all Lucide icons; `src/module.ts` is the same without them, which loads faster in tests.
 - `src/ui/` has menus, dialogs, notices, suggestion popups and settings; `src/workspace/` the app, the tabs, the hotkeys and the settings window.
 - `src/vault/` has the vault, its adapter and the metadata cache. They read and write through [[packages/obsidian-browser/src/vault/storage.ts#VaultStorage]], and [[packages/obsidian-browser/src/vault/memory.ts#MemoryStorage]] keeps the files in memory and can be saved and restored as a snapshot. [[packages/obsidian-browser/src/vault/zip.ts#zipVault]] packs the files of any storage; nothing else imports it, so a page can load it on demand.
 - `src/app.css` has the package's own look, light and dark, under the names of Obsidian's CSS classes and variables. Its text has a contrast of at least 4.5, its controls of 3.
 
-The storage is asynchronous and reports changes made by others, so a folder on disk can take the place of the one in memory. The vault knows its own writes from foreign ones, and `process` reads again if the file changed in between.
+[[packages/obsidian-browser/src/vault/folder.ts#FolderStorage]] keeps them in a folder on the computer instead, see [[decisions#Checks right before the file is exchanged]]. Both pass the same tests: [[testing#Vault storages]]. The storage is asynchronous and reports changes made by others. The vault knows its own writes from foreign ones, and `process` reads again if the file changed in between.
 
-`pnpm dev:web` builds and serves the page in `packages/plugin/dev/`: the plugin on a copy of `docs/website/example-vault/`. `packages/plugin/dev/webApp.svelte.ts` sets the plugin up as an app of its own and takes the storage; `page.ts` only adds the example vault. Each page names the features it has, see [[decisions#Host names the features it supports]]: the development page has notes, the files of the vault and notifications, the website's demo only notes. Missing are splits, further windows, a command palette and secret storage.
+`pnpm dev:web` builds and serves the page in `packages/plugin/dev/`: the plugin on a copy of `docs/website/example-vault/`. `packages/plugin/dev/webApp.svelte.ts` sets the plugin up as an app of its own and takes the storage; `page.ts` only adds the example vault. Each page names the features it has, see [[decisions#Host names the features it supports]]: the development page has notes, the files of the vault and notifications, the web app too, the website's demo only notes. Missing are splits, further windows, a command palette and secret storage.
 
 `App.mount()` shows Obsidian's frame, with ribbon, tabs, sidebars and status bar, or with `frame: false` the plugin's view alone. A note then lies over the view, with a button that leads back.
 

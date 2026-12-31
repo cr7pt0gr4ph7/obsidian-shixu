@@ -21,6 +21,7 @@ import { hasTag, mergeTags, sameTag, tagKey } from "@quiet-tasks/task-parser/tex
 import { tagSpellings, tagsOfLists } from "@quiet-tasks/task-parser/tagSpellings";
 import { freePath, putBackListSettings, takeListSettings, type DeletedListSettings } from "./lists/undo";
 import { WriteActivity } from "./writeActivity";
+import { changedFile, checksWrites, replaceText, replaceTexts } from "./checkedWrites";
 import { DependencyIndex, parseLink } from "./blockers/dependencies";
 import { isWaiting } from "./blockers/waiting";
 import { formatDuration } from "@quiet-tasks/utilities/duration";
@@ -657,17 +658,14 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
       await this.writes.track(async () => {
         if (entry.deletedList) renamed = await this.bringBackList(entry, entry.deletedList);
         else
-          for (const snap of entry.snapshots) {
-            this.markSelfWrite(snap.path);
-            const file = this.app.vault.getAbstractFileByPath(snap.path);
-            if (file instanceof TFile) await this.app.vault.modify(file, snap.content);
-            else await this.createFile(snap.path, snap.content);
-          }
+          await this.writeSnapshots(entry.snapshots);
         await this.readLists();
       });
-    } catch {
+    } catch (err) {
       // The step holds what could not be written: keep it, so it can be tried again
       this.undoStack.push(entry);
+      const changed = changedFile(err);
+      if (changed !== null) this.forgetUndo(changed);
       await this.readLists();
       this.trigger("update");
       this.trigger("undo-failed", entry.label);
@@ -683,6 +681,54 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     }
     this.trigger("update");
     return entry.label;
+  }
+
+  /** Write the files of an undo step as they were before it */
+  private async writeSnapshots(snapshots: UndoEntry["snapshots"]) {
+    const { vault } = this.app;
+    const changes: { file: TFile; before: string; text: string }[] = [];
+    for (const snap of snapshots) {
+      this.markSelfWrite(snap.path);
+      const file = vault.getAbstractFileByPath(snap.path);
+      if (!(file instanceof TFile)) await this.createFile(snap.path, snap.content);
+      else if (checksWrites(vault)) changes.push({ file, before: this.knownText(snap.path) ?? (await vault.read(file)), text: snap.content });
+      else await vault.modify(file, snap.content);
+    }
+    await replaceTexts(vault, changes);
+  }
+
+  /** The text of a list file or goal note as last read or written */
+  private knownText(path: string): string | undefined {
+    return (this.lists.find((l) => l.path === path) ?? this.goals.find((g) => g.path === path))?.source;
+  }
+
+  /**
+   * Another program changed the file. The change is read even right after the app's own write, which would otherwise pass
+   * for it, and the undo steps of the file go. For hosts that can tell such changes from the app's own; Obsidian can't
+   */
+  // @tg: implements:: [[decisions#Outside changes end the undo steps of a file]]
+  changedOutside(path: string) {
+    this.selfWriteTimestamps.delete(normalizePath(path));
+    this.forgetUndo(path);
+  }
+
+  /**
+   * Another program changed the file: undoing a step would write over that, so the steps that touch the file go. So do
+   * older steps on the other files of those steps, as undoing them would take back only a part of a step that is gone,
+   * such as a task moved between two lists
+   */
+  // @tg: implements:: [[decisions#Outside changes end the undo steps of a file]]
+  forgetUndo(path: string) {
+    const touched = new Set([path]);
+    const before = this.undoStack.length;
+    for (const entry of [...this.undoStack].reverse()) {
+      // The list's file is gone: what has its path now is another file, which undoing leaves alone
+      if (entry.deletedList || !entry.snapshots.some((s) => touched.has(s.path))) continue;
+      for (const s of entry.snapshots) touched.add(s.path);
+      this.undoStack = this.undoStack.filter((e) => e !== entry);
+      this.discardUndo(entry);
+    }
+    if (this.undoStack.length !== before) this.trigger("update");
   }
 
   /**
@@ -1710,8 +1756,11 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
       }
     }
     await this.rereadList(list);
+    if (err instanceof SaveConflictError && checksWrites(this.app.vault)) this.forgetUndo(list.path);
     this.trigger("update");
     this.trigger("save-failed", list.name, err instanceof SaveConflictError);
+    // The rest of a step, e.g. the other list of a moved task, may be written. The host decides what to do about it
+    for (const entry of unsaved) if (entry.snapshots.length && this.undoStack.includes(entry)) this.trigger("half-saved", entry);
   }
 
   /** Read one list back from its file, keeping the ids of its tasks (also of tasks whose status differs) */
@@ -1866,6 +1915,18 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     return true;
   }
 
+  /** Remembers the settings that name lists; the function it returns brings them back */
+  private listSettingsNow(): () => void {
+    const s = this.getSettings();
+    const { listColors, listIcons, listLayouts, listOrder, pinnedLists, contexts, incomingTaskList } = s;
+    const before = JSON.stringify({ listColors, listIcons, listLayouts, listOrder, pinnedLists, contexts, incomingTaskList });
+    const { lastAddList } = this;
+    return () => {
+      Object.assign(s, JSON.parse(before));
+      this.lastAddList = lastAddList;
+    };
+  }
+
   // @tg: implements:: [[openspec:task-lists#Renaming lists]] {reviewed: "fp:7e59fb9f00fe"}
   async renameList(oldName: string, newName: string): Promise<boolean> {
     this.releaseHolds();
@@ -1880,6 +1941,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     if (!file) return false;
     if (this.app.vault.getAbstractFileByPath(targetPath)) return false;
     const s = this.getSettings();
+    const takeBack = this.listSettingsNow();
     if (s.listColors?.[oldName]) {
       s.listColors[safe] = s.listColors[oldName];
       delete s.listColors[oldName];
@@ -1902,11 +1964,20 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
       this.markSelfWrite(list.path);
       this.markSelfWrite(targetPath);
       await this.ensureParentFolder(targetPath);
-      await this.app.fileManager.renameFile(file, targetPath);
+      try {
+        await this.app.fileManager.renameFile(file, targetPath);
+      } catch (err) {
+        // The list keeps its old name, and with it its color, icon and place
+        if (file.path === list.path) {
+          takeBack();
+          await this.saveSettings().catch(() => {});
+        }
+        throw err;
+      }
       const f = this.app.vault.getAbstractFileByPath(targetPath);
       if (f instanceof TFile) {
         const content = await this.app.vault.read(f);
-        await this.app.vault.modify(f, content.replace(/^#.*$/m, `# ${listTitle(safe)}`));
+        await replaceText(this.app.vault, f, content, content.replace(/^#.*$/m, `# ${listTitle(safe)}`));
       }
       await this.load();
     });
@@ -3619,10 +3690,16 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
       }
       const next = fm + body;
       if (next === text) return;
-      this.undoStack.push({ label: tr("undo.editGoal", { name: goal.name }), snapshots: [{ path: goal.path, name: "", content: text }] });
+      const undo: UndoEntry = { label: tr("undo.editGoal", { name: goal.name }), snapshots: [{ path: goal.path, name: "", content: text }] };
+      this.undoStack.push(undo);
       if (this.undoStack.length > 30) this.undoStack.shift();
       this.markSelfWrite(goal.path);
-      await this.app.vault.modify(file, next);
+      try {
+        await replaceText(this.app.vault, file, text, next);
+      } catch (err) {
+        this.undoStack = this.undoStack.filter((e) => e !== undo);
+        throw err;
+      }
       await this.readGoals();
     });
     this.trigger("update");

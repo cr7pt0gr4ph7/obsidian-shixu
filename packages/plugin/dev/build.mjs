@@ -56,6 +56,15 @@ const options = (dev) => ({
   target: ["chrome120", "firefox121", "safari17"],
 });
 
+/** `inputs` of esbuild's metafiles as files on disk, without those of other packages */
+const sourcesOf = (metafiles) =>
+  [...new Set(metafiles.flatMap(({ inputs }) => Object.keys(inputs)))].filter((f) => !f.includes(":") && !f.includes("node_modules")).map((f) => path(`../${f}`));
+const outputOf = ({ outputFiles }, extension) => {
+  const found = outputFiles.find((f) => f.path.endsWith(extension));
+  return { name: basename(found.path), text: found.text };
+};
+const SMALL = { entryNames: "[name]-[hash]", minify: true, metafile: true };
+
 /** The development page, for `serve` and `watch` */
 export function pageContext(changes = {}) {
   return esbuild.context({ ...options(true), entryPoints: { page: path("page.ts") }, sourcemap: "inline", ...changes });
@@ -67,21 +76,17 @@ export function pageContext(changes = {}) {
  * the files of another version from a cache
  */
 export async function buildDemo() {
-  const small = { ...options(false), entryNames: "[name]-[hash]", minify: true, metafile: true };
-  const file = ({ outputFiles }, extension) => {
-    const found = outputFiles.find((f) => f.path.endsWith(extension));
-    return { name: basename(found.path), text: found.text };
-  };
+  const small = { ...options(false), ...SMALL };
   const zip = await esbuild.build({ ...small, entryPoints: { zip: "@quiet-tasks/obsidian-browser/vault/zip" } });
-  const zipScript = file(zip, ".js");
+  const zipScript = outputOf(zip, ".js");
   const app = await esbuild.build({ ...small, entryPoints: { app: path("demo.ts") }, define: { ZIP_SCRIPT: JSON.stringify(`./${zipScript.name}`) } });
-  const inputs = new Set([zip, app].flatMap(({ metafile }) => Object.keys(metafile.inputs)));
-  return {
-    script: file(app, ".js"),
-    styles: file(app, ".css"),
-    zipScript,
-    sources: [...inputs].filter((f) => !f.includes(":") && !f.includes("node_modules")).map((f) => path(`../${f}`)),
-  };
+  return { script: outputOf(app, ".js"), styles: outputOf(app, ".css"), zipScript, sources: sourcesOf([zip.metafile, app.metafile]) };
+}
+
+/** The website's app on a folder, in the same way */
+export async function buildVaultApp() {
+  const app = await esbuild.build({ ...options(false), ...SMALL, entryPoints: { app: path("vaultApp.ts") } });
+  return { script: outputOf(app, ".js"), styles: outputOf(app, ".css"), sources: sourcesOf([app.metafile]) };
 }
 
 export const PAGE_DIR = path(".");
