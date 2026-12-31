@@ -1,6 +1,7 @@
 ---
 import { TEXTS, type Lang } from "../i18n";
 import Page from "../layouts/Page.astro";
+import DemoNudge from "./DemoNudge.astro";
 import Extensions from "./Extensions.astro";
 import Files from "./Files.astro";
 import Footer from "./Footer.astro";
@@ -32,6 +33,7 @@ const t = TEXTS[lang];
     <Start t={t} />
   </main>
   <Footer t={t} />
+  <DemoNudge t={t} />
 </Page>
 
 <style>

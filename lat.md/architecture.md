@@ -362,11 +362,13 @@ The site at `https://quiet-tasks.md` is an Astro project in `docs/website/`: pla
 
 The docs start at `/docs/`, and `docs/<name>.md` is shown at `/docs/<name>/`. `src/docs/pages.ts` lists the pages with their groups, titles and descriptions; [[docs/website/src/docs/index.ts#PAGES]] keeps those whose file exists, and the page list, the start page, the links to the previous and next page and the search all use it. [[docs/website/src/docs/render.ts#renderDoc]] turns a file into the HTML of its page: quotes with a bold title become boxes, a paragraph that is only a bold link a button. [[docs/website/src/docs/index.ts#resolveLink]] leads links between the files to the pages, and others to GitHub; a target that doesn't exist fails the build. The search runs in the page on a list of pages and sections that the page contains. `docs/website/README.md` says how to write a page.
 
+`src/components/DemoNudge.astro` offers the demo after three clicks, taps or drags on these views, see [[decisions#Demo offered after clicks on the pictures]].
+
 The demo at `/demo/` is the plugin on a copy of the example vault in memory. [[packages/plugin/dev/build.mjs#buildDemo]] bundles `packages/plugin/dev/demo.ts`, and `docs/website/astro.config.mjs` offers the result as `virtual:demo-app`, which `src/pages/demo/[file].ts` writes to files named after their content. `src/pages/demo/index.astro` is the page around it, with the bar and what it says while the app loads or if it can't start. `packages/plugin/dev/forgetfulStorage.ts` replaces the browser's `localStorage`, and a content security policy forbids requests to other servers. `docs/website/test/demo.test.ts` opens the built page.
 
 The root `build`, `check` and `test` leave the site out. `.github/workflows/website.yml` builds and tests it on pull requests that touch it, the docs, or the plugin and its packages, and publishes it to GitHub Pages when they reach `v2`.
 
-Realizes: [[decisions#Website as a package of the workspace]], [[decisions#Website screens rendered by the plugin]], [[decisions#Demo of the plugin on the website]], [[decisions#Website docs from the Markdown files]].
+Realizes: [[decisions#Website as a package of the workspace]], [[decisions#Website screens rendered by the plugin]], [[decisions#Demo of the plugin on the website]], [[decisions#Demo offered after clicks on the pictures]], [[decisions#Website docs from the Markdown files]].
 
 ### User guides
 
