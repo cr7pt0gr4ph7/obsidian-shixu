@@ -7,15 +7,19 @@ How the plugin's behavior is checked against the OpenSpec specifications.
 
 ## UI tests against a fake Obsidian
 
-The views are tested in jsdom against a stubbed `obsidian` module and an in-memory vault, so every UI scenario in `openspec/specs` can run in Vitest.
+The views are tested in jsdom, with `packages/obsidian-browser/` in place of Obsidian and its vault in memory, so every UI scenario in `openspec/specs` can run in Vitest.
 
 Each test names the requirement or scenario it proves with a `verifies::` edge directly above `it(`. Tests that expose a known bug in the current implementation stay in place and fail, with a comment explaining the bug. `bugs-to-fix.md` lists these bugs, and the scenarios that jsdom can only check in part (layout, hover, focus moving on Tab).
 
-The harness lives in `packages/plugin/test/ui/`: `harness.ts` builds a plugin with seeded files, settings, language and a fixed "now"; `app.ts` fakes the vault, file manager and workspace; `dom.ts` adds Obsidian's DOM helpers and browser behaviors jsdom lacks (change on blur, focus on click, `matchMedia`, clipboard). `helpers.ts` holds what several test files need on top, such as booting in "All" and saving a list to read back its lines.
+The harness lives in `packages/plugin/test/ui/`: `harness.ts` builds a plugin with seeded files, settings, language and a fixed "now"; `app.ts` opens the app of that package and records what tests ask for; `dom.ts` adds browser behaviors jsdom lacks (change on blur, focus on click, `matchMedia`, clipboard). `helpers.ts` holds what several test files need on top, such as booting in "All" and saving a list to read back its lines.
 
 The harness's `lang` option only switches the translations. Default folders, field names and weekday names are computed when the modules load, as in Obsidian, where the language is fixed until a restart. Tests of those set `localStorage.language`, call `vi.resetModules()` and import a fresh copy of the harness, which stands in for starting Obsidian in that language.
 
 The phone layout is pure CSS, so `setup({ width })` loads the compiled stylesheet with each `@media (max-width: …)` block kept or dropped for that width (jsdom ignores media queries), and tests read `getComputedStyle`.
+
+`packages/plugin/test/obsidian-stub.ts` adds records for tests to the package, such as the last menu and the notices. What a page needs belongs in the package instead: [[decisions#One module in place of Obsidian for tests and web pages]].
+
+`packages/plugin/test/dev-page.test.ts` opens the page of `pnpm dev:web` in Chromium: it completes a task, and checks where menus open, that dialogs lie on top and keep the focus, and that the page reports no errors.
 
 The [[import]] tool is a Node script rather than a view, so `packages/plugin/test/ui/import.test.ts` runs it on a temporary export directory and vault and reads its output and the files it writes.
 
@@ -73,7 +77,7 @@ Leaving the stylesheet out of the cache in every run (the generator returns `fal
 
 - motivated_by:: [[testing#UI tests against a fake Obsidian]]
 
-`tools/affected-tests.mjs` compares the working tree with the merge base with `origin/v2`. For a changed source file it runs the tests of its package and of the packages that depend on it, which are quick, and of the plugin's UI tests those that verify a requirement the file implements, by the `@tg:` comments. A file without such comments counts as the nearest files that import it. A changed test runs itself; changed configuration or the UI harness runs everything they reach.
+`tools/affected-tests.mjs` compares the working tree with the merge base with `origin/v2`. For a changed source file it runs the tests of its package and of the packages that depend on it, which are quick, and of the plugin's UI tests those that verify a requirement the file implements, by the `@tg:` comments. A file without such comments counts as the nearest files that import it. A changed test runs itself; changed configuration or the UI harness runs everything they reach, and so does the package in place of Obsidian.
 
 The selection is a guess: a shared file can break a requirement it doesn't name. In 77 earlier commits, the changed source files led to 88% of the UI test files that the commit had to edit, with a median of 21% of all UI test files selected. A missing `implements::` or `verifies::` comment makes it worse.
 

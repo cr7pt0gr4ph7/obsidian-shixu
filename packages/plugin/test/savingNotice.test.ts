@@ -16,10 +16,10 @@ describe("savingNotice", () => {
     show(true);
     show(true);
     expect(Notice.instances).toHaveLength(1);
-    const n = Notice.instances[0] as Notice & { duration?: number; hidden: boolean; message: string; noticeEl: { attrs: Record<string, string> } };
+    const n = Notice.instances[0];
     expect(n.message).toBe("Saving changes to tasks…");
     expect(n.duration).toBe(0);
-    expect(n.noticeEl.attrs.role).toBe("status");
+    expect(n.noticeEl.getAttribute("role")).toBe("status");
     expect(n.hidden).toBe(false);
     show(false);
     expect(n.hidden).toBe(true);

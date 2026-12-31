@@ -29,4 +29,4 @@ new ConfirmModal(app, {
 | `suggest/path`, `suggest/folder` | Inputs for the path of a file or folder |
 | `suggest/match` | Matches and ranks names word by word |
 
-The tests in `test/` run without Obsidian: `obsidian-stub.ts` stands in for the parts of its API that the package uses.
+The tests in `test/` run without Obsidian: [`packages/obsidian-browser/`](../obsidian-browser/README.md) takes the place of its module.

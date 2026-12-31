@@ -330,6 +330,7 @@ The plugin is in `packages/plugin/`. These packages have no build of their own a
 - `packages/calendar/`: calendar feeds and their events, see [[architecture#Calendar store]]
 - `packages/expression-parser/`: template expressions
 - `packages/i18n/`: interface texts, see [[architecture#Localization]]
+- `packages/obsidian-browser/`: takes the place of the `obsidian` module in tests and on web pages, see [[architecture#Packages#Obsidian in a browser]]
 - `packages/query-parser/`: the core query syntax
 - `packages/task-parser/`: tasks as Markdown and quick add, see [[architecture#Task store#List file codec]]
 - `packages/task-query/`: the search query language, see [[architecture#Parsers#Query language]]
@@ -343,7 +344,7 @@ The plugin is in `packages/plugin/`. These packages have no build of their own a
 
 A package only imports packages listed in its `package.json`, and none imports the plugin. The apps for programs outside Obsidian are in `packages/integrations/`, each a package that is built on its own: [[chrome]] in `packages/integrations/chrome-extension/`, [[thunderbird]] in `packages/integrations/thunderbird-addon/` and [[gnome]] in `packages/integrations/gnome-extension/`.
 
-`pnpm-workspace.yaml` lists the folders of the packages; the root `package.json` forwards `dev` and `test:watch` to the plugin; `test` is explained in [[testing#Testing#One test run for all packages]]. `check` and `build` run the scripts `check:types`, `check:svelte` and `bundle` of the packages as a pipeline of pnpm, see [[decisions#Build steps at the same time, with TypeScript 7]]. One lockfile serves all packages, and each package can only import what its `package.json` lists. Each package extends the compiler options of `packages/tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. A package that `tsc -b` checks also lists the packages it imports as `references`; keep them equal to its `package.json`. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`. The apps are built into the `dist/` folder of their package. The other packages have no build output: their `build` only checks types, for which `tsc -b` keeps declarations in `dist/types/`, and the packages that use them bundle their TypeScript source.
+`pnpm-workspace.yaml` lists the folders of the packages; the root `package.json` forwards `dev`, `dev:web` and `test:watch` to the plugin; `test` is explained in [[testing#Testing#One test run for all packages]]. `check` and `build` run the scripts `check:types`, `check:svelte` and `bundle` of the packages as a pipeline of pnpm, see [[decisions#Build steps at the same time, with TypeScript 7]]. One lockfile serves all packages, and each package can only import what its `package.json` lists. Each package extends the compiler options of `packages/tsconfig.base.json` in its own `tsconfig.json`, and the root `tsconfig.json` lists the packages as project references for the editor. A package that `tsc -b` checks also lists the packages it imports as `references`; keep them equal to its `package.json`. The build writes `main.js`, `styles.css` and a copy of `manifest.json` into `packages/plugin/`. The apps are built into the `dist/` folder of their package. The other packages have no build output: their `build` only checks types, for which `tsc -b` keeps declarations in `dist/types/`, and the packages that use them bundle their TypeScript source.
 
 The address of the GitHub repository is the `repository` field of `packages/plugin/package.json`. The plugin imports that file and builds its links into the repository from it, such as [[packages/plugin/src/view/header/searchQuery.ts#SEARCH_SYNTAX_URL]].
 
@@ -372,6 +373,21 @@ The Markdown files in `docs/` describe the plugin for its users: a guide per top
 So they are plain GitHub Markdown, without HTML and frontmatter: one title, then the introduction as the first paragraph, and relative links to other pages. Three forms have a meaning for the website: a quote that starts with bold text is a callout, `title="…"` after the language of a code block is its caption, and a paragraph that is only one bold link is a button. Names of settings, views and buttons are the English ones of `packages/i18n`.
 
 The pictures in `docs/images/` are the website's screens from `docs/website/src/screens/` (see [[architecture#Packages#Website]]), taken with a browser at twice their size. They show the example vault, and no command renews them.
+
+### Obsidian in a browser
+
+`packages/obsidian-browser/` provides what the plugin and its packages import from `obsidian`, with real behavior on an ordinary web page. Only tests and the development page use it; the plugin's bundle keeps `obsidian` external.
+
+- `src/index.ts` is the module for a page and brings all Lucide icons; `src/module.ts` is the same without them, which loads faster in tests.
+- `src/ui/` has menus, dialogs, notices, suggestion popups and settings; `src/workspace/` the app, the tabs, the hotkeys and the settings window.
+- `src/vault/` has the vault, its adapter and the metadata cache. They read and write through [[packages/obsidian-browser/src/vault/storage.ts#VaultStorage]], and [[packages/obsidian-browser/src/vault/memory.ts#MemoryStorage]] keeps the files in memory.
+- `src/app.css` has the plain look of the page, with the names of Obsidian's CSS variables.
+
+The storage is asynchronous and reports changes made by others, so a folder on disk can take the place of the one in memory. The vault knows its own writes from foreign ones, and `process` reads again if the file changed in between.
+
+`pnpm dev:web` builds and serves the page in `packages/plugin/dev/`: the plugin on a copy of `docs/website/example-vault/`. Missing are splits, further windows, a command palette, secret storage and tooltips on hover.
+
+Realizes: [[decisions#One module in place of Obsidian for tests and web pages]].
 
 ### Interface packages
 

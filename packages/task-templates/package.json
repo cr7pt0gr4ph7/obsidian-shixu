@@ -28,8 +28,8 @@
     "@quiet-tasks/utilities": "workspace:*"
   },
   "devDependencies": {
+    "@quiet-tasks/obsidian-browser": "workspace:*",
     "@types/node": "^22",
-    "moment": "^2.31.0",
     "obsidian": "latest",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"

@@ -26,6 +26,7 @@
     "@quiet-tasks/utilities": "workspace:*"
   },
   "devDependencies": {
+    "@quiet-tasks/obsidian-browser": "workspace:*",
     "@types/node": "^22",
     "obsidian": "latest",
     "typescript": "^7.1.2",

@@ -225,6 +225,7 @@ describe("task operations", () => {
     it("appends a single line to the title, ignoring empty lines around it", async () => {
       const { h, store, id } = await start("- [ ] Call Anna #work");
       await store.completeWithNote(id, "\n  no answer \n\n");
+      await settle();
       expect(h.lines("Home")).toEqual(["- [x] Call Anna -> no answer #work ✅ 2026-12-05"]);
     });
 
@@ -232,6 +233,7 @@ describe("task operations", () => {
     it("adds several lines to the end of the note as a paragraph of their own", async () => {
       const { h, store, id } = await start("- [ ] Call Anna\n  > agenda");
       await store.completeWithNote(id, "no answer\ntry again on Monday");
+      await settle();
       expect(h.lines("Home")).toEqual(["- [x] Call Anna ✅ 2026-12-05", "  > agenda", "  > ✅ no answer", "  > try again on Monday"]);
       await store.load(); // `lines` leaves out the empty line between them
       expect(store.lists[0].tasks[0]).toMatchObject({ title: "Call Anna", note: ["agenda", "", "✅ no answer", "try again on Monday"] });
@@ -241,6 +243,7 @@ describe("task operations", () => {
     it("marks the paragraph of a failed task with a cross", async () => {
       const { h, store, id } = await start("- [ ] Call Anna");
       await store.completeWithNote(id, "no answer\nnumber is wrong", undefined, true);
+      await settle();
       expect(h.lines("Home")).toEqual(["- [-] Call Anna ❌ 2026-12-05", "  > ❌ no answer", "  > number is wrong"]);
     });
 
@@ -249,6 +252,7 @@ describe("task operations", () => {
       const { h, store, id } = await start("- [ ] a");
       await store.completeWithNote(id, " \n ", "2026-12-04");
       await store.completeWithNote(id, "late");
+      await settle();
       expect(h.lines("Home")).toEqual(["- [x] a ✅ 2026-12-04"]);
     });
 
@@ -257,9 +261,11 @@ describe("task operations", () => {
       const { h, store, id } = await start("- [ ] Review 📅 2026-12-05 🔁 every week");
       await store.completeWithNote(id, "all fine");
       const lines = ["- [x] Review -> all fine 📅 2026-12-05 🔁 every week ✅ 2026-12-05", "- [ ] Review 📅 2026-12-12 🔁 every week"];
+      await settle();
       expect(h.lines("Home")).toEqual(lines);
       await store.toggle(id);
       await store.toggle(id);
+      await settle();
       expect(h.lines("Home")).toEqual(lines);
     });
 
@@ -679,6 +685,7 @@ describe("task operations", () => {
         settings: { ...OFF, autoPostpone: false },
       });
       expect(await h.store.postponeAllOverdue()).toBe(1);
+      await settle();
       expect(h.lines("Home")).toEqual(["- [ ] a 📅 2026-12-21 [postponed::3]", "- [ ] Vacation #off 🛫 2026-12-19 📅 2026-12-20"]);
     });
   });

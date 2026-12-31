@@ -106,7 +106,7 @@ describe("Move to new task", () => {
     };
     const titles = () => [...r.container.querySelectorAll(".qx-task:not(.qx-is-subtask) > .qx-task-line .qx-title-text")].map((el) => el.textContent);
     const choose = async (title: string) => {
-      menuOf(title).find((i) => i.title === tr("view.moveToNewTask"))!.callback!();
+      menuOf(title).find((i) => i.title === tr("view.moveToNewTask"))!.handleEvent(new MouseEvent("click"));
       await vi.waitFor(() => expect(ctx.newTaskDraft).not.toBeNull());
       flushSync();
       return r.container.querySelector<HTMLInputElement>(".qx-newtask-input")!;

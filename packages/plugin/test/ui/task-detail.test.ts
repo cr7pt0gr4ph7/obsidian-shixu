@@ -1280,6 +1280,9 @@ describe("task detail", () => {
       ["Ctrl+Enter", { ctrl: true }],
       ["Cmd+Enter", { meta: true }],
     ])("saves the note and closes with %s in the note, without running Obsidian's command", async (_, mods) => {
+      // Cmd is the modifier of the shortcuts on a Mac only
+      const isMacOS = "meta" in mods;
+      Object.assign(Platform, { isMacOS });
       const h = await setup({ files: { Home: "- [ ] a" }, settings: ALL });
       await open(h, "a");
       // Obsidian's global hotkeys run after the active view's Scope (see the keymap in harness.ts) declined the key
@@ -1293,6 +1296,7 @@ describe("task detail", () => {
         await h.type(note, "remember");
         await h.press("Enter", mods, note);
       } finally {
+        Object.assign(Platform, { isMacOS: false });
         document.removeEventListener("keydown", globalHotkeys, true);
       }
       expect(h.detail).toBeNull();

@@ -13,7 +13,7 @@ const suggestionNames = () => suggestions().map((e) => text(e.querySelector(".qx
 async function pick(h: Harness, name: string) {
   const item = suggestions().find((e) => text(e.querySelector(".qx-person-suggestion-name")) === name);
   if (!item) throw new Error(`No suggestion "${name}" (have: ${suggestionNames().join(", ")})`);
-  item.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+  await h.click(item);
   await h.advance(0);
 }
 

@@ -409,8 +409,9 @@ describe("templates", () => {
       await h.type(listInput, "Garden");
       await h.press("ArrowDown", {}, listInput);
       const items = [...document.querySelectorAll<HTMLElement>(".suggestion-container .suggestion-item")];
-      items.find((i) => i.textContent?.includes("New list"))!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
-      await h.press("Escape", {}, listInput);
+      await h.click(items.find((i) => i.textContent?.includes("New list"))!);
+      // Choosing closed the suggestions: nothing is left for Escape to close but the dialog
+      expect(document.querySelector(".suggestion-container")).toBeNull();
       expect(h.file("Garden")).toBe("# Garden\n\n");
       expect(h.modals).toHaveLength(1);
     });

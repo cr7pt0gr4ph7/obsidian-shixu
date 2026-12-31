@@ -104,7 +104,7 @@ describe("host features", () => {
         files: { Home: "- [ ] a 📅 2026-12-21" },
         settings: { calendarFeeds: [FEED], calendarRefreshInterval: "15m" } as never,
       });
-      const handlers = (h.app.workspace as unknown as { _handlers: { name: string }[] })._handlers;
+      const handlers = (h.app.workspace as unknown as { _events: { name: string }[] })._events;
       const events = ["editor-menu", "editor-drop", "file-menu", "window-open"].filter((name) => handlers.some((x) => x.name === name));
       await h.advance(60 * 60000);
       return {

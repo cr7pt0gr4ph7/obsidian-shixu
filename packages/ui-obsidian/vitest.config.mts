@@ -8,8 +8,8 @@ export default defineConfig({
   plugins: [svelte({ compilerOptions: { css: "external" } }), svelteTesting()],
   resolve: {
     alias: {
-      // The real "obsidian" package only ships type declarations
-      obsidian: fileURLToPath(new URL("./test/obsidian-stub.ts", import.meta.url)),
+      // The real "obsidian" package only ships type declarations: the tests run on the module for browsers
+      obsidian: fileURLToPath(new URL("../obsidian-browser/src/module.ts", import.meta.url)),
     },
   },
   test: {

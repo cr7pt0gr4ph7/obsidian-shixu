@@ -1,7 +1,7 @@
 // UI test harness: boots the real plugin (src/main.ts) against a fake Obsidian app in jsdom, opens the Quiet Tasks view
 // and drives it with DOM events. Time is faked (default: Saturday 2026-12-05 10:00 local time).
 import { vi } from "vitest";
-import { MarkdownView, Menu, MenuItem, Modal, Notice, TFile, requestUrlMock, type FakeEditor } from "obsidian";
+import { MarkdownView, Menu, MenuItem, Modal, Notice, TFile, requestUrlMock, resetKeymap, type FakeEditor, type Scope } from "obsidian";
 import QxPlugin from "#obsidian-plugin/main";
 import { setLang } from "@quiet-tasks/i18n";
 import { QxSettings } from "#obsidian-plugin/settings/index";
@@ -76,6 +76,13 @@ export async function settle() {
   for (let i = 0; i < 10; i++) {
     await vi.advanceTimersByTimeAsync(0);
   }
+}
+
+/** Whether a scope uses a key up, so that neither Obsidian nor an element gets it */
+export function claims(scope: Scope, ev: KeyboardEvent): boolean {
+  if (scope.handleKey(ev) !== false) return false;
+  ev.preventDefault();
+  return true;
 }
 
 export type Mods = { ctrl?: boolean; shift?: boolean; alt?: boolean; meta?: boolean; repeat?: boolean };
@@ -223,7 +230,7 @@ export class Harness {
   }
   async restart(open = true) {
     await this.closeView();
-    this.plugin.onunload();
+    this.plugin.unload();
     const app = new FakeApp(this.data);
     // keep the vault
     (app as { vault: unknown }).vault = this.app.vault;
@@ -236,7 +243,7 @@ export class Harness {
     app.secretStorage = this.app.secretStorage;
     this.app = app;
     this.plugin = new QxPlugin(app as never, { id: "quiet-tasks" } as never);
-    await this.plugin.onload();
+    await this.plugin.load();
     if (open) await this.openView();
   }
 
@@ -409,7 +416,7 @@ export class Harness {
     return Menu.last;
   }
   menuItem(title: string | RegExp, menu: Menu = this.menu): MenuItem {
-    const items = menu.items.filter((i) => !i.isSeparator);
+    const items = menu.items.filter((i): i is MenuItem => !i.isSeparator);
     const hit = items.find((i) => (typeof title === "string" ? i.title === title : title.test(i.title)));
     if (!hit) throw new Error(`No menu item ${title} (have: ${items.map((i) => i.title).join(", ")})`);
     return hit;
@@ -423,7 +430,7 @@ export class Harness {
       if (item.submenu) menu = item.submenu;
     }
     Menu.last = null;
-    await item!.callback?.(new MouseEvent("click"));
+    await item!.handleEvent(new MouseEvent("click"));
     await settle();
   }
 
@@ -507,8 +514,8 @@ export class Harness {
     await settle();
   }
   /**
-   * Press a key with the focused element (or `el`) as target. Like Obsidian, the active view's Scope sees the key
-   * first (see the capturing listener in `setup`).
+   * Press a key with the focused element (or `el`) as target. As in Obsidian, the scope of the active view, or of the menu
+   * or dialog on top, sees the key first (packages/obsidian-browser/src/keymap.ts).
    */
   async press(key: string, mods: Mods = {}, el: Element | null = null) {
     const target = el ?? (document.activeElement as Element) ?? document.body;
@@ -747,7 +754,6 @@ function touchEvent(type: string, touches: { x: number; y: number }[], changed: 
   return ev;
 }
 
-let keymapInstalled = false;
 let currentHarness: Harness | null = null;
 
 /** Close the views of the previous test, so their document listeners don't see this test's events */
@@ -756,8 +762,8 @@ export async function teardown() {
   currentHarness = null;
   if (!prev) return;
   for (const leaf of [...prev.app.workspace.leaves]) await leaf.detach().catch(() => {});
-  prev.plugin?.onunload();
   prev.plugin?.unload();
+  resetKeymap();
   vi.useRealTimers();
 }
 
@@ -803,37 +809,8 @@ export async function setup(opts: SetupOptions = {}): Promise<Harness> {
     h.vault.seed(path, text);
   }
 
-  if (!keymapInstalled) {
-    keymapInstalled = true;
-    // Obsidian's keymap: the active view's Scope handles its hotkeys before element listeners see the key
-    document.addEventListener(
-      "keydown",
-      (ev) => {
-        const hh = currentHarness;
-        // A pushed scope without a parent keeps the keys from the scopes below it. Suggestion lists come before it: their
-        // stand-in handles its keys itself
-        const pushed = hh?.app.keymap.scopes.at(-1);
-        if (pushed) {
-          if (!(ev.target as Element).classList?.contains("is-suggesting") && pushed.handle(ev)) ev.stopImmediatePropagation();
-          return;
-        }
-        // An open modal's scope sees the keys pressed inside it, and the views' scopes none
-        const top = Modal.openModals[Modal.openModals.length - 1];
-        if (top) {
-          if (top.containerEl.contains(ev.target as Node) && top.scope.handle(ev)) ev.stopImmediatePropagation();
-          return;
-        }
-        const leaf = hh?.app.workspace.activeLeaf;
-        const view = leaf?.view as unknown as { scope?: { handle(ev: KeyboardEvent): boolean }; containerEl?: HTMLElement } | null;
-        if (!view?.scope || !view.containerEl?.contains(ev.target as Node)) return;
-        if (view.scope.handle(ev)) ev.stopImmediatePropagation();
-      },
-      true
-    );
-  }
-
   h.plugin = new QxPlugin(h.app as never, { id: "quiet-tasks" } as never);
-  await h.plugin.onload();
+  await h.plugin.load();
   if (opts.open !== false) await h.openView();
   return h;
 }

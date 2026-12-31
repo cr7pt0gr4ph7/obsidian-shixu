@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PLUGIN = "packages/plugin";
 const UI = `${PLUGIN}/test/ui/`;
+const BROWSER = "packages/obsidian-browser"; // what the UI tests have in place of Obsidian
 const CODE = /\.(ts|svelte|mts|mjs|js)$/;
 const TEST = /\.test\.ts$/;
 
@@ -151,11 +152,16 @@ for (const file of changedFiles()) {
     else select(file, files.filter((f) => f.startsWith(`${dir}/test/`) && TEST.test(f) && !f.startsWith(UI)));
     continue;
   }
+  if (file.startsWith(`${PLUGIN}/dev/`)) select(file, [`${PLUGIN}/test/dev-page.test.ts`]);
   if (!file.startsWith(`${dir}/src/`)) continue;
   // The tests of the package and of those that depend on it are quick, except the plugin's UI tests
   for (const d of withDependents(dir))
     for (const f of files) if (f.startsWith(`${d}/test/`) && TEST.test(f) && !f.startsWith(UI)) selected.add(f);
   if (!withDependents(dir).has(PLUGIN)) continue;
+  if (dir === BROWSER) {
+    select(file, [UI]);
+    continue;
+  }
   if (!CODE.test(file) || !existsSync(join(ROOT, file))) {
     // Styles, translations, deleted files: no comments to go by
     if (/\/locales\//.test(file)) select(file, [`${UI}localization.test.ts`]);

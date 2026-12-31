@@ -21,10 +21,12 @@
     "bundle": "node esbuild.config.mjs production",
     "website:screens": "vitest run -c vitest.website.config.mts",
     "dev": "node esbuild.config.mjs",
+    "dev:web": "node dev/serve.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "devDependencies": {
+    "@quiet-tasks/obsidian-browser": "workspace:*",
     "@sveltejs/ts-content-mapper": "^0.2.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@testing-library/svelte": "^5.4.2",
@@ -34,6 +36,7 @@
     "jsdom": "^31.3.0",
     "moment": "^2.31.0",
     "obsidian": "latest",
+    "playwright-core": "^1.55.0",
     "postcss": "^8.5.35",
     "postcss-selector-parser": "^7.2.1",
     "sass": "^1.109.0",

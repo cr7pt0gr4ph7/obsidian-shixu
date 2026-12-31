@@ -7,6 +7,7 @@
     "build": "pnpm pipeline build --full",
     "build:offline": "pnpm -r run \"/^(check:.*|bundle)$/\"",
     "dev": "pnpm --filter ./packages/plugin dev",
+    "dev:web": "pnpm --filter ./packages/plugin dev:web",
     "test": "vitest run",
     "test:affected": "node tools/affected-tests.mjs",
     "test:watch": "pnpm --filter ./packages/plugin test:watch",

@@ -178,6 +178,7 @@ describe("contexts", () => {
       await h.click(plusButton(h)!);
       await h.type(nameField(h), "Work");
       await h.type(tagInput(h), "#work");
+      nameField(h).focus();
       await h.press("Enter", {}, nameField(h));
       expect(h.modals).toHaveLength(0);
       expect(h.saved.contexts[0].tags).toEqual([{ tag: "work", includeSubtags: true }]);

@@ -1,37 +1,8 @@
-// Obsidian's DOM extensions (createDiv, setText, toggleClass, ...) and browser APIs that jsdom lacks
-// (matchMedia, clipboard, scrollIntoView, CSS.escape, requestAnimationFrame). Installed once per UI test file.
+// Browser APIs that jsdom lacks (matchMedia, clipboard, scrollIntoView, CSS.escape, requestAnimationFrame), installed once
+// per UI test file. Obsidian's own additions to elements come with its module (packages/obsidian-browser/src/dom.ts)
 
 // Compiled by Vite once per run, not in every test file: Sass takes about a second
 import compiledCss from "../../src/styles/main.scss?inline";
-
-type DomElementInfo = {
-  cls?: string | string[];
-  text?: string;
-  attr?: Record<string, string | number | boolean | null>;
-  title?: string;
-  value?: string;
-  type?: string;
-  placeholder?: string;
-  href?: string;
-  parent?: Node;
-  prepend?: boolean;
-};
-
-function applyInfo(el: HTMLElement, o?: DomElementInfo | string) {
-  if (o === undefined) return;
-  if (typeof o === "string") o = { cls: o };
-  if (o.cls) {
-    const classes = Array.isArray(o.cls) ? o.cls : o.cls.split(/\s+/);
-    for (const c of classes) if (c) el.classList.add(c);
-  }
-  if (o.text !== undefined) el.textContent = o.text;
-  if (o.attr) for (const [k, v] of Object.entries(o.attr)) if (v !== null && v !== undefined) el.setAttribute(k, String(v));
-  if (o.title !== undefined) el.title = o.title;
-  if (o.type !== undefined) (el as HTMLInputElement).type = o.type;
-  if (o.value !== undefined) (el as HTMLInputElement).value = o.value;
-  if (o.placeholder !== undefined) (el as HTMLInputElement).placeholder = o.placeholder;
-  if (o.href !== undefined) (el as HTMLAnchorElement).href = o.href;
-}
 
 let installed = false;
 
@@ -64,14 +35,6 @@ export function installDom() {
   (window as any).matchMedia = matchMedia;
   if (installed) return;
   installed = true;
-  const P = Node.prototype as any;
-
-  (globalThis as any).createFragment = (cb?: (frag: DocumentFragment) => void) => {
-    const frag = document.createDocumentFragment();
-    cb?.(frag);
-    return frag;
-  };
-
   // Like a browser (and unlike jsdom), fire "change" when a text field loses focus with a value
   // different from the one it had when it was focused or last changed.
   const isTextField = (el: EventTarget | null): el is HTMLInputElement | HTMLTextAreaElement =>
@@ -92,77 +55,7 @@ export function installDom() {
     if (before !== el.value) el.dispatchEvent(new Event("change", { bubbles: true }));
   }, true);
 
-  P.createEl = function (tag: string, o?: DomElementInfo | string, cb?: (el: HTMLElement) => void) {
-    const el = (this.ownerDocument ?? document).createElement(tag);
-    applyInfo(el, o);
-    if (typeof o === "object" && o?.prepend) this.insertBefore(el, this.firstChild);
-    else this.appendChild(el);
-    cb?.(el);
-    return el;
-  };
-  P.createDiv = function (o?: DomElementInfo | string, cb?: (el: HTMLElement) => void) {
-    return this.createEl("div", o, cb);
-  };
-  P.createSpan = function (o?: DomElementInfo | string, cb?: (el: HTMLElement) => void) {
-    return this.createEl("span", o, cb);
-  };
-  P.empty = function () {
-    while (this.firstChild) this.removeChild(this.firstChild);
-  };
-  P.setText = function (t: string) {
-    this.textContent = t;
-  };
-  P.appendText = function (t: string) {
-    this.appendChild((this.ownerDocument ?? document).createTextNode(t));
-  };
-  P.detach = function () {
-    this.parentNode?.removeChild(this);
-  };
-  P.instanceOf = function (type: unknown) {
-    return this instanceof (type as never);
-  };
-
   const E = Element.prototype as any;
-  E.addClass = function (...c: string[]) {
-    this.classList.add(...c.flatMap((x) => x.split(/\s+/)).filter(Boolean));
-  };
-  E.addClasses = function (c: string[]) {
-    this.addClass(...c);
-  };
-  E.removeClass = function (...c: string[]) {
-    this.classList.remove(...c);
-  };
-  E.toggleClass = function (c: string, on: boolean) {
-    this.classList.toggle(c, on);
-  };
-  E.hasClass = function (c: string) {
-    return this.classList.contains(c);
-  };
-  E.setAttr = function (k: string, v: string | number | boolean | null) {
-    if (v === null) this.removeAttribute(k);
-    else this.setAttribute(k, String(v));
-  };
-  E.setAttrs = function (o: Record<string, string>) {
-    for (const [k, v] of Object.entries(o)) this.setAttr(k, v);
-  };
-  E.getText = function () {
-    return this.textContent;
-  };
-  E.find = function (sel: string) {
-    return this.querySelector(sel);
-  };
-  E.findAll = function (sel: string) {
-    return [...this.querySelectorAll(sel)];
-  };
-  E.trigger = function (type: string) {
-    this.dispatchEvent(new Event(type, { bubbles: true }));
-  };
-  E.setCssProps = function (props: Record<string, string>) {
-    for (const [k, v] of Object.entries(props)) this.style.setProperty(k, v);
-  };
-  E.setCssStyles = function (styles: Record<string, string>) {
-    Object.assign(this.style, styles);
-  };
   E.scrollIntoView = function () {};
   E.scrollTo = function (opts: { top?: number; left?: number }) {
     if (opts?.top !== undefined) this.scrollTop = opts.top;
@@ -196,8 +89,6 @@ export function installDom() {
     w.requestAnimationFrame = (cb: FrameRequestCallback) => setTimeout(() => cb(Date.now()), 16);
     w.cancelAnimationFrame = (id: number) => clearTimeout(id);
   }
-  w.activeDocument = document;
-  w.activeWindow = window;
 }
 
 /** The plugin's stylesheet with each `@media (max-width: Npx)` block kept (unwrapped) when `width` ≤ N, else dropped */

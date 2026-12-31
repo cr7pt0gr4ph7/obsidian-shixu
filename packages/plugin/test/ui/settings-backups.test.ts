@@ -34,11 +34,11 @@ function countSetting(h: Harness) {
 /** Start the plugin again with this result of reading data.json and these backups */
 async function restartWith(data: unknown, backups: Record<number, string>, opts: { corrupt?: boolean; locked?: boolean } = {}) {
   const h = await setup({ files: { Home: "" }, open: false });
-  for (const n of [1, 2, 3]) await h.vault.adapter.remove(backup(n));
+  for (const n of [1, 2, 3]) if (h.vault.hiddenText(backup(n)) !== undefined) await h.vault.adapter.remove(backup(n));
   for (const [n, content] of Object.entries(backups)) h.vault.seedHidden(backup(Number(n)), content);
   if (opts.corrupt || opts.locked) h.vault.seedHidden(DATA, "{ broken");
   if (opts.locked) {
-    const read = h.vault.adapter.read;
+    const read = h.vault.adapter.read.bind(h.vault.adapter);
     h.vault.adapter.read = async (p) => {
       if (p === DATA) throw new Error("EBUSY");
       return read(p);

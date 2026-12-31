@@ -490,7 +490,7 @@ describe("waiting status (waiting-for)", () => {
     const d = await openDrawer(h, "Offer");
     await h.type(d.querySelector<HTMLInputElement>(".qx-person-input")!, "Ali");
     const item = suggestions().find((e) => text(e.querySelector(".qx-person-suggestion-name")) === "Alice")!;
-    item.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true }));
+    await h.click(item);
     await h.advance(0);
     expect(h.lines("Work")).toEqual(["- [&] Offer [waiting::[[Alice]]] [since::2026-12-10]"]);
     await h.click(h.$(".qx-undo-btn")!);

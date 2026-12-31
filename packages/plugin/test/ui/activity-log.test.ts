@@ -2,7 +2,7 @@
 // UI tests for openspec/specs/activity-log/spec.md (change activity-log)
 import { describe, expect, it } from "vitest";
 import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
-import { Harness, setup, text } from "./harness";
+import { settle, Harness, setup, text } from "./harness";
 import { line } from "./helpers";
 import { activityButton, DEFAULT_DELETED, DEFAULT_LOG, deletedFile, flush, historyFile, historyViews, openSection, shownHistoryView } from "./history";
 
@@ -617,6 +617,7 @@ describe("activity log", () => {
     it("sets the start date back with the date of a task dragged in the timeline", async () => {
       const h = await setup({ files: { Home: "- [ ] a 🛫 2026-12-10 📅 2026-12-12" }, settings: LIST });
       await h.store.dropInTimeline(id(h, "a"), "2026-12-22", null);
+      await settle();
       expect(h.lines("Home")).toEqual(["- [ ] a 🛫 2026-12-20 📅 2026-12-22 [postponed::10]"]);
       await flush(h);
       await openActivity(h);

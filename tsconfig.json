@@ -10,6 +10,7 @@
     { "path": "./packages/integrations/chrome-extension" },
     { "path": "./packages/integrations/gnome-extension" },
     { "path": "./packages/integrations/thunderbird-addon" },
+    { "path": "./packages/obsidian-browser" },
     { "path": "./packages/plugin" },
     { "path": "./packages/query-parser" },
     { "path": "./packages/task-parser" },

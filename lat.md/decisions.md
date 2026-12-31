@@ -1592,6 +1592,46 @@ The packages of the site are in the shared lockfile, so updating one makes `pnpm
 
 </consequence>
 
+## One module in place of Obsidian for tests and web pages
+
+The package `packages/obsidian-browser/` replaces the `obsidian` module in a browser. The UI tests and the development page both run the unchanged plugin on it. Asked for by the user.
+
+- motivated_by:: [[decisions#One pnpm workspace for all packages]] {weight: secondary, note: "the tests of four packages each had their own stub"}
+
+A test then exercises the menus, dialogs and vault that a web page shows. The package holds only real behavior: what tests record, such as the last menu or the list of notices, is built on top of it in `packages/plugin/test/obsidian-stub.ts`.
+
+The bundler proves that nothing is missing: `packages/plugin/test/bundle.test.ts` builds the plugin with the package in place of Obsidian and fails for every name it doesn't export, and that `main.js` holds nothing of it. `packages/plugin/test/dev-page.test.ts` opens the page in Chromium for what jsdom can't show: positions, layers and the focus with Tab.
+
+<option outcome="chosen">
+
+Behavior written for this package after Obsidian's documented API, with only what the plugin uses.
+
+</option>
+
+<option outcome="rejected">
+
+A stub for the tests and another module for the page: a test could pass on behavior that the page doesn't have.
+
+</option>
+
+<option outcome="rejected">
+
+Playwright's own test runner for the page: a second runner with its own configuration for a handful of tests. `playwright-core` only drives the browser from Vitest, and downloads none.
+
+</option>
+
+<consequence kind="bad">
+
+`pnpm test` needs Google Chrome or Chromium on the computer.
+
+</consequence>
+
+<consequence kind="risk">
+
+Where the package differs from Obsidian, a test can pass although the plugin fails there.
+
+</consequence>
+
 ## Website screens rendered by the plugin
 
 The views on the website are static HTML and CSS that the plugin's own components render from the example vault, instead of screenshots. Asked for by the user.
