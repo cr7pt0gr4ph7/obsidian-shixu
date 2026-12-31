@@ -148,9 +148,57 @@ describe(`the demo in ${name}`, () => {
 
   it("is linked from the start page, which loads nothing of it", async () => {
     const page = await open("/");
-    expect(await page.locator('a[href="/demo/"]').count()).toBe(3);
+    expect(await page.locator('a[href="/demo/"]:visible').count()).toBe(3);
     await page.waitForLoadState("networkidle");
     expect(requests.filter((url) => url.includes("/demo/"))).toEqual([]);
+    expectQuiet();
+  });
+
+  it.each([
+    ["phone", PHONE],
+    ["computer", {}],
+  ])("is offered on a %s after a few clicks on the pictures of the app", async (_, options) => {
+    const page = await open("/", options);
+    const press = (picture: number) => {
+      const view = page.locator(".screen").nth(picture);
+      return "hasTouch" in options ? view.tap() : view.click();
+    };
+    const offer = page.locator("#demo-nudge").getByRole("link", { name: "Open the live demo" });
+    await press(0);
+    await press(0);
+    expect(await offer.isVisible()).toBe(false);
+    await press(1);
+    await offer.waitFor();
+    const box = (await page.locator("#demo-nudge .card").boundingBox())!;
+    const { width, height } = page.viewportSize()!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
+
+    // Closed, it doesn't come back
+    await page.locator("#demo-nudge").getByRole("button", { name: "Close" }).click();
+    for (let i = 0; i < 4; i++) await press(1);
+    expect(await offer.isVisible()).toBe(false);
+    expectQuiet();
+  });
+
+  it("is reached from the offer, which other clicks and scrolling don't bring up", async () => {
+    const page = await open("/");
+    for (let i = 0; i < 4; i++) await page.locator("h1").click();
+    for (let i = 0; i < 4; i++) await page.mouse.wheel(0, 100);
+    expect(await page.locator("#demo-nudge .card").isVisible()).toBe(false);
+    const view = page.locator(".screen").first();
+    // Dragging a task counts as well
+    await view.scrollIntoViewIfNeeded();
+    const { x, y } = (await view.boundingBox())!;
+    for (let i = 0; i < 3; i++) {
+      await page.mouse.move(x + 200, y + 150);
+      await page.mouse.down();
+      await page.mouse.move(x + 400, y + 250, { steps: 4 });
+      await page.mouse.up();
+    }
+    await page.getByRole("link", { name: "Open the live demo" }).click();
+    await task(page, EXAMPLE).waitFor();
     expectQuiet();
   });
 });

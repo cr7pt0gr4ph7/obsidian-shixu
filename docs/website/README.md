@@ -71,7 +71,7 @@ there by hand. What you do edit:
 - **What Obsidian adds to the look**, such as the color of a border or a plain button: `src/screens/base.css`.
 
 `src/components/Screen.astro` scales a view to the width it gets. For screen readers it is one picture with a description from
-`src/i18n/en.ts`.
+`src/i18n/en.ts`. Whoever clicks on the views three times is offered the demo, see `src/components/DemoNudge.astro`.
 
 ## Demo
 

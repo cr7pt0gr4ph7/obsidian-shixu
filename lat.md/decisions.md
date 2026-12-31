@@ -2379,6 +2379,21 @@ Every change to the plugin or its packages that reaches `v2` publishes the site,
 
 </consequence>
 
+## Demo offered after clicks on the pictures
+
+Who clicks, taps or drags three times on the views of the landing page is offered the live demo, in a card at the bottom of the window. Asked for by the user.
+
+- motivated_by:: [[decisions#Website screens rendered by the plugin]] {weight: primary, note: "the views look real but can't be operated"}
+- motivated_by:: [[decisions#Demo of the plugin on the website]]
+
+All views count together, as somebody may try a different one each time. The card appears once per page load and never again after it is closed. It takes no focus; screen readers announce it.
+
+<option outcome="rejected">
+
+The card on top of the clicked view: the month calendar is too small for it, and on phones a part of the week board is cut off.
+
+</option>
+
 ## Host names the features it supports
 
 A program that runs the plugin outside Obsidian calls `setHostFeatures()` once with the features it supports, before it creates the plugin. Without the call all are supported, so Obsidian needs no configuration.

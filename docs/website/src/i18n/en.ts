@@ -137,6 +137,13 @@ export const en = {
     demo: "Not sure yet? Try Quiet Tasks in your browser with an example vault, without installing anything.",
     demoLink: "Open the demo",
   },
+  // Shown after a few clicks on the pictures of the app
+  nudge: {
+    title: "This is only a picture",
+    text: "In the live demo you can click, drag and check off everything. It runs in your browser.",
+    open: "Open the live demo",
+    close: "Close",
+  },
   demo: {
     title: "Try Quiet Tasks in your browser",
     description: "The real Quiet Tasks with an example vault, right in your browser. Plan a day, drag tasks and check them off, without installing anything.",
