@@ -288,7 +288,7 @@ Two independent flags, important and urgent, that place a task in one of the fou
 The quadrants are Ⅰ important and urgent, Ⅱ important only, Ⅲ urgent only and Ⅳ neither. "Priority first" sorting orders open tasks Ⅰ, Ⅱ, Ⅲ, Ⅳ.
 
 - defines:: [[openspec:task-file-format#Status and field attributes]]
-- defines:: [[openspec:task-file-format#Emoji shorthands for priority]]
+- defines:: [[openspec:task-file-format#Emoji or field per attribute]]
 - defines:: [[openspec:matrix-board#Quadrants]]
 
 ## Shelf
@@ -306,7 +306,7 @@ Shelving only adds or removes the mark: the date and every other attribute stay,
 
 A task that another task waits on. The blocked task links to the blocker's block id, `[blockedBy::[[Work#^inv1]]]` or `⛔[[Work#^inv1]]`; the blocker can be in any list or in any note of the vault.
 
-Both forms are read, also on one line; "Emoji shorthands" picks the one written, after `[order::N]`. A `⛔` without a link (the Tasks plugin's `⛔ abc123`) stays in the title. Links are kept as written. A blocker without a block id gets one when it is picked (`^` and six lowercase letters or digits). Whether a task is blocked is never written: an open task is blocked while one of its direct blockers is open, computed by [[packages/task-store/src/blockers/dependencies.ts#DependencyIndex]] from the lists and, for other notes, from Obsidian's metadata cache. Links that lead nowhere, to a block that is no task, or name no block, are unknown blockers and never block. The next occurrence of a repeating task starts without blockers; deleting a blocker removes the links to it, moving it to another list rewrites them. See [[decisions#Blockers as Obsidian block links]] and [[decisions#Blocked state is derived]].
+Both forms are read, also on one line; the choice of the field picks the one written ([[decisions#Emoji or field is chosen per field]]), after `[order::N]`. A `⛔` without a link (the Tasks plugin's `⛔ abc123`) stays in the title. Links are kept as written. A blocker without a block id gets one when it is picked (`^` and six lowercase letters or digits). Whether a task is blocked is never written: an open task is blocked while one of its direct blockers is open, computed by [[packages/task-store/src/blockers/dependencies.ts#DependencyIndex]] from the lists and, for other notes, from Obsidian's metadata cache. Links that lead nowhere, to a block that is no task, or name no block, are unknown blockers and never block. The next occurrence of a repeating task starts without blockers; deleting a blocker removes the links to it, moving it to another list rewrites them. See [[decisions#Blockers as Obsidian block links]] and [[decisions#Blocked state is derived]].
 
 - defines:: [[openspec:task-dependencies#Blocked-by links in a task line]]
 - defines:: [[openspec:task-dependencies#Writing blocked-by links]]
@@ -411,13 +411,16 @@ Dragging a task into place switches the sort mode to "Manual". "Reset manual ord
 
 ## Field names
 
-The keys of the inline fields (important, urgent, shelved, proposed, postponed, order, goal, blocked-by, waiting, since, estimate, spent, link, source) and the word for "yes". Configurable.
+The keys of the inline fields (important, urgent, shelved, proposed, postponed, order, goal, blocked-by, waiting, since, estimate, spent, link, source, the dates, time and repeat rule) and the word for "yes". Configurable.
+
+`[scheduled::…]` is the date (`📅` or `⏳`) and `[due::…]` the deadline (`🗓️`), see [[decisions#Date fields are named as in Dataview]]. Each field with an emoji has a choice of the form that is written ([[decisions#Emoji or field is chosen per field]]).
 
 The built-in English (`important`) and Chinese (`重要`) names are read too, unless taken. Fields with any other name stay in the title as written ([[decisions#Unread inline fields are opaque]]).
 
 The names of the goal properties and the state words in [[goals#Goal]] notes are configurable the same way ([[decisions#Every name in a goal note is a setting]]).
 
 - defines:: [[openspec:task-file-format#Configurable field names]]
+- defines:: [[openspec:task-file-format#Date, time and repeat fields]]
 - defines:: [[openspec:settings#Goal field and property name settings]]
 - defines:: [[openspec:settings#Initial goal settings]]
 - defines:: [[openspec:task-file-format#Field values and renaming]]

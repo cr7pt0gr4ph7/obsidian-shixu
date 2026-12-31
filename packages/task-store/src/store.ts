@@ -12,8 +12,8 @@ import { parseTitleEdit } from "@quiet-tasks/task-parser/quickAdd/titleEdit";
 import { findBlockerByTitle } from "./blockers/blockerByTitle";
 import { tr } from "@quiet-tasks/i18n";
 import { DEFAULT_STORE_SETTINGS, GOAL_PROPERTY_KEYS, type GoalNames, type ListLayoutChoice, type TaskStoreSettings } from "./settings";
-import { DayEmoji, setDayEmoji, setEmojiShorthands, setFieldNames } from "@quiet-tasks/task-parser/format/options";
-import { FieldNames } from "@quiet-tasks/task-parser/fieldNames";
+import { DayEmoji, setDayEmoji, setEmojiFields, setFieldNames } from "@quiet-tasks/task-parser/format/options";
+import type { EmojiChoices, FieldNames } from "@quiet-tasks/task-parser/fieldNames";
 import { frontmatterGoalLinks, goalNameError, goalPropertyLines, goalPropertyNames, readGoalProperties, yamlText, type Goal, type GoalProps } from "./goals";
 import { goalLinkPath, linkFromText } from "@quiet-tasks/task-parser/text/links";
 import { formatDefaultTags, ListDefaults, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "./lists/defaults";
@@ -1587,9 +1587,9 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
    * Files only use the new form the next time the plugin saves that list.
    */
   // @tg: implements:: [[openspec:task-file-format#Field values and renaming]]
-  async applyFieldFormat(next: { names?: FieldNames; emoji?: boolean }) {
+  async applyFieldFormat(next: { names?: FieldNames; emoji?: Partial<EmojiChoices> }) {
     if (next.names) setFieldNames(next.names);
-    if (next.emoji !== undefined) setEmojiShorthands(next.emoji);
+    if (next.emoji !== undefined) setEmojiFields(next.emoji);
     await this.load();
     this.trigger("update");
   }

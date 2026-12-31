@@ -8,14 +8,17 @@ import { Temporal } from "@quiet-tasks/expression-parser";
 import { evaluateTemplateExpression } from "@quiet-tasks/task-templates/expressions";
 import { setStableSuggestPopups, stableSuggestPopups } from "@quiet-tasks/ui-obsidian/suggest/placement";
 import { openNativePage, openSettings, settingButton, settingRow } from "./settings-page";
+import { EMOJIS } from "../emojiFields";
 import { DEFAULT_DELETED, DEFAULT_LOG, flush, historyFile } from "./history";
 
 const EN_DEPS = { blockedBy: "blockedBy", waiting: "waiting", since: "since", link: "link", source: "source" };
 const ZH_DEPS = { blockedBy: "受阻于", waiting: "等待", since: "始于", link: "链接", source: "来源" };
 const EN_TIME = { estimate: "estimate", spent: "spent" };
 const ZH_TIME = { estimate: "预计", spent: "耗时" };
-const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", proposed: "proposed", postponed: "postponed", order: "order", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "yes" };
-const ZH_FIELDS = { important: "重要", urgent: "紧急", shelved: "搁置", proposed: "建议", postponed: "顺延", order: "排序", goal: "目标", ...ZH_DEPS, ...ZH_TIME, yes: "是" };
+/** The same in English and Chinese */
+const DATE_FIELDS = { created: "created", start: "start", scheduled: "scheduled", due: "due", time: "time", repeat: "repeat", completion: "completion", cancelled: "cancelled" };
+const EN_FIELDS = { important: "important", urgent: "urgent", shelved: "shelved", proposed: "proposed", postponed: "postponed", order: "order", goal: "goal", ...EN_DEPS, ...EN_TIME, ...DATE_FIELDS, yes: "yes" };
+const ZH_FIELDS = { important: "重要", urgent: "紧急", shelved: "搁置", proposed: "建议", postponed: "顺延", order: "排序", goal: "目标", ...ZH_DEPS, ...ZH_TIME, ...DATE_FIELDS, yes: "是" };
 
 /** Open the plugin's settings tab, attached to the document; with `path`, on that page of it (e.g. "Folders & files", "Field names") */
 function settingsTab(h: Harness, ...path: string[]) {
@@ -505,7 +508,7 @@ describe("settings", () => {
       const t = settingsTab(h, "Folders & files", "Field names");
       await h.click(t.button("Reset field names to defaults"));
       expect(h.modal.contentEl.textContent).toContain(
-        "(important, urgent, shelved, proposed, postponed, order, blockedBy, waiting, since, estimate, spent, link, source, yes, goal, period, start, end, state, active, reached, dropped, target, unit, icon, color, default-date, default-tags, layout, list-group-by, board-group-by)"
+        "(created, start, scheduled, due, time, repeat, important, urgent, shelved, proposed, postponed, order, blockedBy, waiting, since, estimate, spent, link, source, completion, cancelled, yes, goal, period, end, state, active, reached, dropped, target, unit, icon, color, default-date, default-tags, layout, list-group-by, board-group-by)"
       );
       await h.click(h.button("Reset to defaults", h.modal.contentEl));
       expect(h.saved.fieldNames).toEqual(EN_FIELDS);
@@ -583,7 +586,7 @@ describe("settings", () => {
       const t = settingsTab(h, "Folders & files");
       await h.click(t.setting("Field names"));
       expect(t.headings()).toEqual(["Field names", "Task fields", "Goals", "List properties"]);
-      expect(section(t.el, "Task fields")).toEqual(["Important field", "Urgent field", "Shelved field", "Proposed time field", "Postponed days field", "Order field", "Blocked-by field", "Waiting field", "Waiting since field", "Estimate field", "Spent time field", "Link field", "Source field", "Word for yes"]);
+      expect(section(t.el, "Task fields")).toEqual(["Use emoji shorthands", "Created field", "Start date field", "Date field", "Deadline field", "Time field", "Repeat field", "Important field", "Urgent field", "Shelved field", "Proposed time field", "Postponed days field", "Order field", "Blocked-by field", "Waiting field", "Waiting since field", "Estimate field", "Spent time field", "Link field", "Source field", "Completed field", "Failed field", "Word for yes"]);
       await h.change(t.input("Important field"), "prio");
       await h.click(t.el.querySelector("button[aria-label='Back']")!);
       expect(t.headings()).toEqual(["Folders & files", "Folders", "Special files", "Markdown format", "Task lines", "List files"]);
@@ -641,6 +644,70 @@ describe("settings", () => {
       expect(text(t.setting("Urgent field").querySelector(".setting-item-description"))).toContain("紧急");
       expect(t.input("Order field").value).toBe("order");
       expect(t.input("Word for yes").value).toBe("yes");
+    });
+  });
+
+  describe("emoji choice per field", () => {
+    const boot = (text: string) => setup({ files: { Home: `${text}\n- [ ] b` }, settings: { defaultSection: "all", emojiFields: EMOJIS } });
+    const save = async (h: Harness) => {
+      await h.click(h.$(".qx-circle", h.row("b"))!);
+      return h.lines("Home")[0];
+    };
+    const buttonNamed = (row: HTMLElement, name: string) => [...row.querySelectorAll("button")].find((b) => text(b) === name)!;
+
+    // @tg: verifies:: [[openspec:settings#Emoji choice per field#Toggles of the fields]]
+    it("has a toggle with the emoji for each field that has one, on at first", async () => {
+      const h = await setup({ files: { Home: "" }, rawData: undefined });
+      const t = settingsTab(h, "Folders & files", "Field names");
+      const emojis = Object.fromEntries([...section(t.el, "Task fields"), "Goal field"].filter((n) => t.toggle(n)).map((n) => [n, text(t.setting(n).querySelector(".qx-field-emoji"))]));
+      expect(emojis).toEqual({
+        "Created field": "➕", "Start date field": "🛫", "Date field": "📅", "Deadline field": "🗓️", "Time field": "⏰", "Repeat field": "🔁",
+        "Important field": "⏫", "Urgent field": "🔺", "Shelved field": "📑", "Goal field": "🎯", "Blocked-by field": "⛔", "Link field": "🔗", "Source field": "↪️",
+        "Completed field": "✅", "Failed field": "❌",
+      });
+      expect(Object.keys(emojis).every((n) => t.toggle(n).checked)).toBe(true);
+    });
+
+    // @tg: verifies:: [[openspec:settings#Emoji choice per field#Turn off one field]]
+    it("writes only the field whose toggle is off with its name, once the list is saved", async () => {
+      const line = "- [ ] a 📅 2026-12-05 🗓️ 2026-12-09 ⏫";
+      const h = await boot(line);
+      const t = settingsTab(h, "Folders & files", "Field names");
+      const writes = h.vault.writes.length;
+      await h.toggle(t.toggle("Deadline field"));
+      expect(h.saved.emojiFields).toEqual({ ...EMOJIS, due: false });
+      expect(h.vault.writes.length).toBe(writes);
+      expect(h.lines("Home")[0]).toBe(line);
+      expect(await save(h)).toBe("- [ ] a 📅 2026-12-05 [due::2026-12-09] ⏫");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Emoji choice per field#Disable and enable for all]]
+    it("switches every toggle, the goal field's too, with Disable for all and Enable for all", async () => {
+      const h = await boot("- [ ] a 📅 2026-12-05 ⏫");
+      const t = settingsTab(h, "Folders & files", "Field names");
+      const on = () => [...t.el.querySelectorAll<HTMLInputElement>("input[type=checkbox]")].map((x) => x.checked);
+      await h.click(buttonNamed(t.setting("Use emoji shorthands"), "Disable for all"));
+      expect(new Set(on())).toEqual(new Set([false]));
+      expect(t.toggle("Goal field").checked).toBe(false);
+      expect(new Set(Object.values(h.saved.emojiFields))).toEqual(new Set([false]));
+      await h.click(buttonNamed(t.setting("Use emoji shorthands"), "Enable for all"));
+      expect(new Set(on())).toEqual(new Set([true]));
+      expect(h.saved.emojiFields).toEqual(EMOJIS);
+      await h.click(buttonNamed(t.setting("Use emoji shorthands"), "Disable for all"));
+      expect(await save(h)).toBe("- [ ] a [scheduled::2026-12-05] [important::yes]");
+    });
+
+    it("names the default of a date field once, as it is the same in both languages", async () => {
+      const h = await setup({ files: { Home: "" } });
+      const t = settingsTab(h, "Folders & files", "Field names");
+      expect(text(t.setting("Deadline field").querySelector(".setting-item-description"))).toBe("The day a task must be done by: [name::2026-12-11]. Default: due.");
+    });
+
+    // @tg: verifies:: [[openspec:settings#Emoji choice per field#Emoji of the date field]]
+    it("shows the selected date emoji beside the date field", async () => {
+      const h = await setup({ files: { Home: "" }, settings: { dayEmoji: "⏳" } });
+      const t = settingsTab(h, "Folders & files", "Field names");
+      expect(text(t.setting("Date field").querySelector(".qx-field-emoji"))).toBe("⏳");
     });
   });
 
@@ -973,7 +1040,7 @@ describe("settings", () => {
     it("offers the format settings under Folders & files", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Folders & files");
-      expect(section(t.el, "Task lines")).toEqual(["Date emoji", "Emoji shorthands", "Space after date emojis", "Subtask indentation", "Add creation date to new tasks"]);
+      expect(section(t.el, "Task lines")).toEqual(["Date emoji", "Space after date emojis", "Subtask indentation", "Add creation date to new tasks"]);
       expect([...t.select("Date emoji").options].map((o) => o.text)).toEqual(["📅 Date", "⏳ Scheduled date"]);
       expect([...t.select("Subtask indentation").options].map((o) => o.text)).toEqual(["Like Obsidian", "2 spaces", "4 spaces", "1 tab"]);
     });
@@ -986,19 +1053,6 @@ describe("settings", () => {
       expect(t.toggle("Add creation date to new tasks").checked).toBe(false);
       await h.toggle(t.toggle("Add creation date to new tasks"));
       expect(h.saved.setCreatedDate).toBe(true);
-    });
-
-    // @tg: verifies:: [[openspec:settings#Markdown format settings#Emoji shorthands do not rewrite files]]
-    it("leaves the file unchanged after turning on emoji shorthands until the list is saved again", async () => {
-      const h = await setup({ files: { Home: "- [ ] a [important::yes]\n- [ ] b" }, settings: { defaultSection: "all" } });
-      const t = settingsTab(h, "Folders & files");
-      const writes = h.vault.writes.length;
-      await h.toggle(t.toggle("Emoji shorthands"));
-      expect(h.saved.emojiShorthands).toBe(true);
-      expect(h.vault.writes.length).toBe(writes);
-      expect(h.lines("Home")).toEqual(["- [ ] a [important::yes]", "- [ ] b"]);
-      await h.click(h.$(".qx-circle", h.row("b"))!);
-      expect(h.lines("Home")[0]).not.toContain("[important::yes]");
     });
 
     // @tg: verifies:: [[openspec:settings#Markdown format settings#Indentation setting does not rewrite files]]
@@ -1028,10 +1082,9 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Markdown format settings]]
-    it("offers emoji shorthands, the space after date emojis and both date emojis", async () => {
+    it("offers the space after date emojis and both date emojis", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Folders & files");
-      expect(t.toggle("Emoji shorthands")).not.toBeNull();
       expect(t.toggle("Space after date emojis")).not.toBeNull();
       expect([...t.select("Date emoji").options].map((o) => o.text)).toEqual(["📅 Date", "⏳ Scheduled date"]);
     });
@@ -1551,7 +1604,7 @@ describe("settings", () => {
         templateFolder: "Work/Templates",
         templateTaskFolderName: "Tasks",
         templateListFolderName: "Lists",
-        fieldNames: { important: "prio", urgent: "rush", shelved: "aside", proposed: "auto", postponed: "delay", order: "pos", goal: "aim", blockedBy: "after", waiting: "ask", since: "from", estimate: "plan", spent: "used", link: "ref", source: "from-note", yes: "y" },
+        fieldNames: { important: "prio", urgent: "rush", shelved: "aside", proposed: "auto", postponed: "delay", order: "pos", goal: "aim", blockedBy: "after", waiting: "ask", since: "from", estimate: "plan", spent: "used", link: "ref", source: "from-note", created: "made", start: "from-day", scheduled: "on", due: "by", time: "at", repeat: "again", completion: "finished", cancelled: "failed", yes: "y" },
         goalNames: { period: "p", start: "s", end: "e", state: "st", target: "t", unit: "u", active: "a", reached: "r", dropped: "d" },
         quickAddLanguages: ["en"],
         focusLogFile: "Work/Focus.md",
@@ -1680,13 +1733,19 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Completing partly saved field names#Custom word for yes]]
     it("adds order in an English interface when the word for yes is custom", async () => {
       const h = await setup({ files: {}, rawData: { fieldNames: { important: "prio", urgent: "rush", postponed: "delay", yes: "y" } } });
-      expect(h.saved.fieldNames).toEqual({ important: "prio", urgent: "rush", shelved: "shelved", proposed: "proposed", postponed: "delay", order: "order", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "y" });
+      expect(h.saved.fieldNames).toEqual({ important: "prio", urgent: "rush", shelved: "shelved", proposed: "proposed", postponed: "delay", order: "order", goal: "goal", ...EN_DEPS, ...EN_TIME, ...DATE_FIELDS, yes: "y" });
     });
 
     // @tg: verifies:: [[openspec:settings#Completing partly saved field names#Filled-in name already taken]]
     it("adds 排序 when order is already the important field name", async () => {
       const h = await setup({ files: {}, rawData: { fieldNames: { important: "order", urgent: "rush", postponed: "delay", yes: "y" } } });
-      expect(h.saved.fieldNames).toEqual({ important: "order", urgent: "rush", shelved: "shelved", proposed: "proposed", postponed: "delay", order: "排序", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "y" });
+      expect(h.saved.fieldNames).toEqual({ important: "order", urgent: "rush", shelved: "shelved", proposed: "proposed", postponed: "delay", order: "排序", goal: "goal", ...EN_DEPS, ...EN_TIME, ...DATE_FIELDS, yes: "y" });
+    });
+
+    // @tg: verifies:: [[openspec:settings#Completing partly saved field names#Date name already taken]]
+    it("puts task- before the name of a date field that a custom name has taken", async () => {
+      const h = await setup({ files: {}, rawData: { fieldNames: { ...EN_FIELDS, spent: "time", time: undefined } } });
+      expect(h.saved.fieldNames).toEqual({ ...EN_FIELDS, spent: "time", time: "task-time" });
     });
 
     // @tg: verifies:: [[openspec:settings#Completing partly saved field names#Settings saved before the proposed field]]
@@ -1698,9 +1757,9 @@ describe("settings", () => {
     // @tg: verifies:: [[openspec:settings#Completing partly saved field names]]
     it("uses the interface language for a custom yes word and the other set for a clashing name", async () => {
       const h = await setup({ files: {}, rawData: { fieldNames: { important: "wichtig", yes: "ja" } } });
-      expect(h.saved.fieldNames).toEqual({ important: "wichtig", urgent: "urgent", shelved: "shelved", proposed: "proposed", postponed: "postponed", order: "order", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "ja" });
+      expect(h.saved.fieldNames).toEqual({ important: "wichtig", urgent: "urgent", shelved: "shelved", proposed: "proposed", postponed: "postponed", order: "order", goal: "goal", ...EN_DEPS, ...EN_TIME, ...DATE_FIELDS, yes: "ja" });
       const c = await setup({ files: {}, rawData: { fieldNames: { important: "order", yes: "yes" } } });
-      expect(c.saved.fieldNames).toEqual({ important: "order", urgent: "urgent", shelved: "shelved", proposed: "proposed", postponed: "postponed", order: "排序", goal: "goal", ...EN_DEPS, ...EN_TIME, yes: "yes" });
+      expect(c.saved.fieldNames).toEqual({ important: "order", urgent: "urgent", shelved: "shelved", proposed: "proposed", postponed: "postponed", order: "排序", goal: "goal", ...EN_DEPS, ...EN_TIME, ...DATE_FIELDS, yes: "yes" });
     });
   });
 
@@ -2293,7 +2352,7 @@ describe("settings", () => {
     it("offers the goal field, the property names and the state words, with their defaults", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Folders & files", "Field names");
-      expect(section(t.el, "Task fields").slice(-6)).toEqual(["Waiting since field", "Estimate field", "Spent time field", "Link field", "Source field", "Word for yes"]);
+      expect(section(t.el, "Task fields").slice(-8)).toEqual(["Waiting since field", "Estimate field", "Spent time field", "Link field", "Source field", "Completed field", "Failed field", "Word for yes"]);
       expect(section(t.el, "Goals")).toEqual([
         "Goal field",
         "Period property",

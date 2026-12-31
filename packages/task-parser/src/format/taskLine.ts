@@ -4,12 +4,12 @@ import { leadingRepeatRule } from "#task-parser/text/repeat";
 import { maskFields } from "#task-parser/text/fields";
 import { isMaskedPlaceholder, MASKED_VALUE_SRC, maskPlaceholders, type PlaceholderKey, type Placeholders } from "#task-parser/text/placeholders";
 import { noFields, type QuickFields } from "#task-parser/quickAdd/quickFields";
-import { NAMED_FIELDS } from "#task-parser/fieldNames";
+import { type EmojiField, NAMED_FIELDS } from "#task-parser/fieldNames";
 import { goalLinkPath, hideInLinks, linksIn } from "#task-parser/text/links";
 import { extractTags, firstTagIndex } from "#task-parser/text/tags";
 import { formatDuration, parseDuration } from "@quiet-tasks/utilities/duration";
 import { taskItems, type TaskLink } from "#task-parser/taskLinks";
-import { BLOCKER_EMOJI_RE, DAY_EMOJIS, dayEmoji, EMOJI_BLOCKED_BY, EMOJI_DEADLINE, EMOJI_GOAL, EMOJI_GOAL_RE, EMOJI_IMPORTANT, EMOJI_LINK, EMOJI_RE, EMOJI_SHELVED, EMOJI_SOURCE, EMOJI_URGENT, emojiShorthands, fieldNames, fieldRe, indentText, insertSpaceAfterDateEmoji, placeholderFieldSrc, splitFieldList, VALUE_RE, wikilinkInner } from "./options";
+import { BLOCKER_EMOJI_RE, DAY_EMOJIS, dayEmoji, EMOJI_BLOCKED_BY, EMOJI_DEADLINE, EMOJI_GOAL, EMOJI_GOAL_RE, EMOJI_IMPORTANT, EMOJI_LINK, EMOJI_RE, EMOJI_SHELVED, EMOJI_SOURCE, EMOJI_URGENT, emojiFields, fieldNames, fieldRe, indentText, insertSpaceAfterDateEmoji, isRepeatFieldValue, placeholderFieldSrc, splitFieldList, VALUE_RE, wikilinkInner } from "./options";
 import { CALLOUT_RE, type Fence, fenceCloses, fenceOpen, indentWidth } from "./listFile";
 import { blankNode, type TaskNode } from "#task-parser/model";
 import { uniq } from "@quiet-tasks/utilities/text";
@@ -26,6 +26,9 @@ export function isTaskLine(line: string): boolean {
   return !THEMATIC_BREAK_RE.test(line) && TASK_LINE_RE.test(line);
 }
 
+/** The attributes of a task that are a date or a time, and the fields that hold them */
+type DateKey = "createdAt" | "startDate" | "deadline" | "due" | "time" | "completedAt";
+type DateFieldName = "created" | "start" | "scheduled" | "due" | "time" | "completion" | "cancelled";
 
 /** Whether `field` (`[name::value]`) has a name the plugin knows and a value that field accepts */
 // @tg: implements:: [[openspec:task-file-format#Unknown fields are kept whole]]
@@ -63,6 +66,8 @@ function isReadField(field: string): boolean {
 // @tg: implements:: [[openspec:task-file-format#Links are kept whole]]
 // @tg: implements:: [[openspec:task-file-format#Template placeholders]]
 // @tg: implements:: [[decisions#Placeholders are kept beside the values]]
+// @tg: implements:: [[openspec:task-file-format#Date, time and repeat fields]]
+// @tg: implements:: [[decisions#Date fields are named as in Dataview]]
 export function parseTaskLine(line: string): TaskNode | null {
   if (THEMATIC_BREAK_RE.test(line)) return null;
   const m = TASK_LINE_RE.exec(line);
@@ -155,8 +160,8 @@ export function parseTaskLine(line: string): TaskNode | null {
     rest = time.rest;
   }
 
-  /** Take an emoji's value out of the line, for `key`: a date or time, or a placeholder. Whether there was one */
-  const takeValue = (key: "createdAt" | "startDate" | "deadline" | "due" | "time" | "completedAt", re: RegExp): boolean => {
+  /** Take the value of an emoji or a field out of the line, for `key`: a date or time, or a placeholder. Whether there was one */
+  const takeValue = (key: DateKey, re: RegExp): boolean => {
     const found = re.exec(rest);
     if (!found) return false;
     if (isMaskedPlaceholder(found[1])) placeholders[key] = templates.unmask(found[1]);
@@ -164,18 +169,26 @@ export function parseTaskLine(line: string): TaskNode | null {
     rest = rest.replace(found[0], "");
     return true;
   };
-  takeValue("createdAt", VALUE_RE.created);
-  takeValue("startDate", VALUE_RE.start);
+  /** The same for an attribute with an emoji and a field: the emoji first, then the field if there was none; a second value stays in the title */
+  const takeEither = (key: DateKey, re: RegExp, field: DateFieldName): boolean => takeValue(key, re) || takeDateField(key, field);
+  const takeDateField = (key: DateKey, field: DateFieldName): boolean => {
+    if (takeValue(key, fieldRe[field])) return true;
+    takePlaceholderField(key, field);
+    return !!placeholders[key];
+  };
+  takeEither("createdAt", VALUE_RE.created, "created");
+  takeEither("startDate", VALUE_RE.start, "start");
   // The deadline: the first `🗓️` date (with or without the variation selector); a second one stays in the title
-  const hasDeadline = takeValue("deadline", VALUE_RE.deadline);
+  const hasDeadline = takeEither("deadline", VALUE_RE.deadline, "due");
 
   // Prefer the selected date emoji, falling back to the other; if both appear, the other is kept verbatim in the title so it isn't lost on write-back
-  const selected = takeValue("due", VALUE_RE[dayEmoji]);
-  if (!selected) takeValue("due", VALUE_RE[DAY_EMOJIS.find((e) => e !== dayEmoji)!]);
+  // The field `[scheduled::…]` is what the Tasks plugin's Dataview format has for `⏳`
+  const selected = takeValue("due", VALUE_RE[dayEmoji]) || (dayEmoji === "⏳" && takeDateField("due", "scheduled"));
+  if (!selected && !takeValue("due", VALUE_RE[DAY_EMOJIS.find((e) => e !== dayEmoji)!])) takeDateField("due", "scheduled");
   // With `⏳` selected, a `📅` beside the `⏳` date is the deadline the Tasks plugin wrote in place of `🗓️`
   if (selected && dayEmoji === "⏳" && !hasDeadline) takeValue("deadline", VALUE_RE["📅"]);
 
-  takeValue("time", VALUE_RE.time);
+  takeEither("time", VALUE_RE.time, "time");
   // The proposed marker only means something with a time
   if (!node.time && !placeholders.time) node.proposed = false;
 
@@ -207,6 +220,12 @@ export function parseTaskLine(line: string): TaskNode | null {
       rest = rest.slice(0, rmFallback.index) + " " + tail + rest.slice(rmFallback.index + rmFallback[0].length);
     }
   }
+  const ruleField = node.repeat || placeholders.repeat ? null : fieldRe.repeat.exec(rest);
+  if (ruleField) {
+    if (isMaskedPlaceholder(ruleField[1])) placeholders.repeat = templates.unmask(ruleField[1]);
+    else node.repeat = unmask(ruleField[1]);
+    rest = rest.replace(ruleField[0], " ");
+  }
 
   const blockers = readBlockers(rest);
   node.blockedBy = blockers.links;
@@ -221,8 +240,10 @@ export function parseTaskLine(line: string): TaskNode | null {
 
   if (!node.since && (node.waiting.length || placeholders.waiting)) takePlaceholderField("since", "since");
 
-  takeValue("completedAt", VALUE_RE.completed);
-  takeValue("completedAt", VALUE_RE.failed);
+  // The day a task was completed or failed: the emojis first, and a field only without them
+  const completed = takeValue("completedAt", VALUE_RE.completed);
+  const failed = takeValue("completedAt", VALUE_RE.failed);
+  if (!completed && !failed && !takeDateField("completedAt", "completion")) takeDateField("completedAt", "cancelled");
 
   // Parse native Obsidian #tags (triggered by a space or line start; doesn't affect [[note#section]])
   const tags: string[] = [];
@@ -381,7 +402,7 @@ function linkText(links: TaskLink[]): string {
     const own = links.filter((l) => l.type === type);
     if (!own.length) continue;
     const emoji = type === "source" ? EMOJI_SOURCE : EMOJI_LINK;
-    parts.push(emojiShorthands ? own.map((l) => `${emoji}${l.target}`).join(" ") : `[${fieldNames[type]}::${own.map((l) => l.target).join(", ")}]`);
+    parts.push(emojiFields[type] ? own.map((l) => `${emoji}${l.target}`).join(" ") : `[${fieldNames[type]}::${own.map((l) => l.target).join(", ")}]`);
   }
   return parts.join(" ");
 }
@@ -469,6 +490,7 @@ function noteLines(note: string[], indent: string): string[] {
 // @tg: implements:: [[openspec:task-links#Links among subtasks]]
 // @tg: implements:: [[openspec:task-file-format#Deadline attribute]]
 // @tg: implements:: [[decisions#The date follows the date emoji next to a deadline]]
+// @tg: implements:: [[openspec:task-file-format#Emoji or field per attribute]]
 export function serializeTask(t: TaskNode, indent = 0): string {
   const unit = indentText();
   const pad = unit.repeat(indent);
@@ -482,53 +504,56 @@ export function serializeTask(t: TaskNode, indent = 0): string {
   }
   const date = (emoji: string, value: string) => ` ${emoji}${insertSpaceAfterDateEmoji ? " " : ""}${value}`;
   const ph = t.placeholders ?? {};
-  /** A placeholder as the value of a field, unless the attribute has a value; `emoji` instead of a name with shorthands on */
-  const field = (key: PlaceholderKey, name: string, isSet = false, emoji?: string) => {
-    if (ph[key] && !isSet) s += emoji && emojiShorthands ? ` ${emoji}${ph[key]}` : ` [${name}::${ph[key]}]`;
+  /** A placeholder as the value of a field, unless the attribute has a value; `emoji` instead of a name where it is chosen */
+  const field = (key: PlaceholderKey, name: Exclude<keyof typeof fieldNames, "yes">, isSet = false, emoji?: string) => {
+    if (ph[key] && !isSet) s += emoji && emojiFields[name as EmojiField] ? ` ${emoji}${ph[key]}` : ` [${fieldNames[name]}::${ph[key]}]`;
   };
-  const dateOf = (key: "createdAt" | "startDate" | "due" | "deadline" | "time" | "completedAt", emoji: string) => {
+  const dateOf = (key: DateKey, emoji: string, name: DateFieldName) => {
     const value = t[key] || ph[key];
-    if (value) s += date(emoji, value);
+    if (value) s += emojiFields[name] ? date(emoji, value) : ` [${fieldNames[name]}::${value}]`;
   };
-  dateOf("createdAt", "➕");
-  dateOf("startDate", "🛫");
-  dateOf("due", dayEmoji);
-  dateOf("deadline", EMOJI_DEADLINE);
-  dateOf("time", "⏰");
-  if (t.repeat || ph.repeat) s += ` 🔁 ${t.repeat || ph.repeat}`;
-  if (t.important) s += emojiShorthands ? ` ${EMOJI_IMPORTANT}` : ` [${fieldNames.important}::${fieldNames.yes}]`;
-  field("important", fieldNames.important, t.important);
-  if (t.urgent) s += emojiShorthands ? ` ${EMOJI_URGENT}` : ` [${fieldNames.urgent}::${fieldNames.yes}]`;
-  field("urgent", fieldNames.urgent, t.urgent);
-  if (t.shelved) s += emojiShorthands ? ` ${EMOJI_SHELVED}` : ` [${fieldNames.shelved}::${fieldNames.yes}]`;
-  field("shelved", fieldNames.shelved, t.shelved);
+  dateOf("createdAt", "➕", "created");
+  dateOf("startDate", "🛫", "start");
+  dateOf("due", dayEmoji, "scheduled");
+  dateOf("deadline", EMOJI_DEADLINE, "due");
+  dateOf("time", "⏰", "time");
+  const rule = t.repeat || ph.repeat;
+  // A custom rule that would not be read back from a field keeps its emoji
+  if (rule) s += emojiFields.repeat || (t.repeat && !isRepeatFieldValue(t.repeat)) ? ` 🔁 ${rule}` : ` [${fieldNames.repeat}::${rule}]`;
+  if (t.important) s += emojiFields.important ? ` ${EMOJI_IMPORTANT}` : ` [${fieldNames.important}::${fieldNames.yes}]`;
+  field("important", "important", t.important);
+  if (t.urgent) s += emojiFields.urgent ? ` ${EMOJI_URGENT}` : ` [${fieldNames.urgent}::${fieldNames.yes}]`;
+  field("urgent", "urgent", t.urgent);
+  if (t.shelved) s += emojiFields.shelved ? ` ${EMOJI_SHELVED}` : ` [${fieldNames.shelved}::${fieldNames.yes}]`;
+  field("shelved", "shelved", t.shelved);
   // No emoji form: always a field, and only with a time
   if (t.proposed && (t.time || ph.time)) s += ` [${fieldNames.proposed}::${fieldNames.yes}]`;
-  field("proposed", fieldNames.proposed, t.proposed);
+  field("proposed", "proposed", t.proposed);
   if (t.postponed > 0) s += ` [${fieldNames.postponed}::${t.postponed}]`;
-  field("postponed", fieldNames.postponed, t.postponed > 0);
+  field("postponed", "postponed", t.postponed > 0);
   if (t.order !== null && t.order !== undefined) s += ` [${fieldNames.order}::${t.order}]`;
-  field("order", fieldNames.order, t.order !== null && t.order !== undefined);
-  for (const g of t.goals || []) s += emojiShorthands ? ` ${EMOJI_GOAL}[[${g}]]` : ` [${fieldNames.goal}::[[${g}]]]`;
-  field("goals", fieldNames.goal, false, EMOJI_GOAL);
+  field("order", "order", t.order !== null && t.order !== undefined);
+  for (const g of t.goals || []) s += emojiFields.goal ? ` ${EMOJI_GOAL}[[${g}]]` : ` [${fieldNames.goal}::[[${g}]]]`;
+  field("goals", "goal", false, EMOJI_GOAL);
   if (t.blockedBy?.length) {
-    s += emojiShorthands ? t.blockedBy.map((l) => ` ${EMOJI_BLOCKED_BY}[[${l}]]`).join("") : ` [${fieldNames.blockedBy}::${t.blockedBy.map((l) => `[[${l}]]`).join(", ")}]`;
+    s += emojiFields.blockedBy ? t.blockedBy.map((l) => ` ${EMOJI_BLOCKED_BY}[[${l}]]`).join("") : ` [${fieldNames.blockedBy}::${t.blockedBy.map((l) => `[[${l}]]`).join(", ")}]`;
   }
-  field("blockedBy", fieldNames.blockedBy, false, EMOJI_BLOCKED_BY);
-  field("waiting", fieldNames.waiting);
+  field("blockedBy", "blockedBy", false, EMOJI_BLOCKED_BY);
+  field("waiting", "waiting");
   if (t.waiting?.length) {
     s += ` [${fieldNames.waiting}::${t.waiting.join(", ")}]`;
     if (t.since) s += ` [${fieldNames.since}::${t.since}]`;
   }
-  if (t.waiting?.length || ph.waiting) field("since", fieldNames.since, !!t.since);
+  if (t.waiting?.length || ph.waiting) field("since", "since", !!t.since);
   if (t.estimate > 0) s += ` [${fieldNames.estimate}::${formatDuration(t.estimate)}]`;
-  field("estimate", fieldNames.estimate, t.estimate > 0);
+  field("estimate", "estimate", t.estimate > 0);
   if (t.spent > 0) s += ` [${fieldNames.spent}::${formatDuration(t.spent)}]`;
-  field("spent", fieldNames.spent, t.spent > 0);
-  field("source", fieldNames.source, false, EMOJI_SOURCE);
-  field("link", fieldNames.link, false, EMOJI_LINK);
+  field("spent", "spent", t.spent > 0);
+  field("source", "source", false, EMOJI_SOURCE);
+  field("link", "link", false, EMOJI_LINK);
   if (t.links?.length && !mixed) s += ` ${linkText(items.flatMap((it) => it.link ?? []))}`;
-  dateOf("completedAt", isFailedStatus(t.status) ? "❌" : "✅");
+  if (isFailedStatus(t.status)) dateOf("completedAt", "❌", "cancelled");
+  else dateOf("completedAt", "✅", "completion");
   if (t.blockId) s += ` ^${t.blockId}`;
   const lines = [s];
   lines.push(...noteLines(t.note, `${pad}  `));

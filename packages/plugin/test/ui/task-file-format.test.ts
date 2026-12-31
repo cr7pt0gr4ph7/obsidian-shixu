@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // UI tests for openspec/specs/task-file-format/spec.md
 import { describe, expect, it, vi } from "vitest";
+import { EMOJIS, FIELDS } from "../emojiFields";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import type { Harness, SetupOptions } from "./harness";
 import { TASKS, setup, text } from "./harness";
@@ -910,42 +911,42 @@ describe("task file format", () => {
     });
   });
 
-  describe("emoji shorthands for priority", () => {
-    // @tg: verifies:: [[openspec:task-file-format#Emoji shorthands for priority#On by default]]
+  describe("emoji or field per attribute", () => {
+    // @tg: verifies:: [[openspec:task-file-format#Emoji or field per attribute#On by default]]
     it.each([
       { ...LANGUAGES[0], line: "- [ ] a [important::yes] [urgent::yes]" },
       { ...LANGUAGES[1], line: "- [ ] a [重要::是] [紧急::是]" },
     ])("writes important and urgent as emojis in a new installation of $obsidian Obsidian", async ({ language, line }) => {
       await newInstall(language, line, async (h, save) => {
-        expect(h.settings.emojiShorthands).toBe(true);
+        expect(h.settings.emojiFields).toEqual(EMOJIS);
         expect(await save()).toEqual(["- [ ] a ⏫ 🔺"]);
       });
     });
 
-    // @tg: verifies:: [[openspec:task-file-format#Emoji shorthands for priority#Saved choice is kept]]
+    // @tg: verifies:: [[openspec:task-file-format#Emoji or field per attribute#Saved choice is kept]]
     it("keeps writing fields when the saved settings have emoji shorthands off", async () => {
-      const h = await boot(`- [ ] a ⏫\n- [ ] ${FILLER}`, { settings: { emojiShorthands: false } });
-      expect(h.settings.emojiShorthands).toBe(false);
+      const h = await boot(`- [ ] a ⏫\n- [ ] ${FILLER}`, { settings: { emojiFields: FIELDS } });
+      expect(h.settings.emojiFields).toEqual(FIELDS);
       expect(await save(h)).toEqual(["- [ ] a [important::yes]"]);
     });
 
-    // @tg: verifies:: [[openspec:task-file-format#Emoji shorthands for priority#Variation selector]]
+    // @tg: verifies:: [[openspec:task-file-format#Emoji or field per attribute#Variation selector]]
     it("reads ⏫ and 🔺 followed by U+FE0F", async () => {
       const h = await boot("- [ ] a ⏫\uFE0F 🔺\uFE0F");
       expect(task(h, "a")).toMatchObject({ important: true, urgent: true });
     });
 
-    // @tg: verifies:: [[openspec:task-file-format#Emoji shorthands for priority#Postponed stays a field]]
+    // @tg: verifies:: [[openspec:task-file-format#Emoji or field per attribute#Postponed stays a field]]
     it("writes the postponed count as a field with emoji shorthands on", async () => {
-      expect(await roundTrip("- [ ] a [important::yes] [urgent::yes] [postponed::2]", { settings: { emojiShorthands: true } })).toEqual([
+      expect(await roundTrip("- [ ] a [important::yes] [urgent::yes] [postponed::2]", { settings: { emojiFields: EMOJIS } })).toEqual([
         "- [ ] a ⏫ 🔺 [postponed::2]",
       ]);
     });
 
-    // @tg: verifies:: [[openspec:task-file-format#Emoji shorthands for priority#Switching the form]]
-    it("writes a field as its emoji the next time the list is saved after emoji shorthands are turned on", async () => {
+    // @tg: verifies:: [[openspec:task-file-format#Emoji or field per attribute#Switching the form]]
+    it("writes a field as its emoji the next time the list is saved after its emoji is turned on", async () => {
       const h = await boot(`- [ ] a [important::yes]\n- [ ] ${FILLER}`);
-      await h.toggle(setting(h, "Emoji shorthands").querySelector("input[type=checkbox]") as HTMLInputElement);
+      await h.toggle(settingRow(openSettings(h, "Folders & files", "Field names"), "Important field").querySelector("input[type=checkbox]") as HTMLInputElement);
       expect(await save(h)).toEqual(["- [ ] a ⏫"]);
     });
   });
@@ -960,7 +961,7 @@ describe("task file format", () => {
 
     // @tg: verifies:: [[openspec:task-file-format#Shelved marker#Shelved emoji]]
     it("writes 📑 after urgent with emoji shorthands on", async () => {
-      expect(await roundTrip("- [ ] a [shelved::yes] [urgent::yes]", { settings: { emojiShorthands: true } })).toEqual(["- [ ] a 🔺 📑"]);
+      expect(await roundTrip("- [ ] a [shelved::yes] [urgent::yes]", { settings: { emojiFields: EMOJIS } })).toEqual(["- [ ] a 🔺 📑"]);
     });
   });
 
@@ -974,7 +975,7 @@ describe("task file format", () => {
 
     // @tg: verifies:: [[openspec:task-file-format#Proposed time marker#Marker with emoji shorthands]]
     it("writes the marker as a field with emoji shorthands on", async () => {
-      expect(await roundTrip("- [ ] a ⏰ 10:10 [important::yes] [proposed::yes]", { settings: { emojiShorthands: true } })).toEqual(["- [ ] a ⏰ 10:10 ⏫ [proposed::yes]"]);
+      expect(await roundTrip("- [ ] a ⏰ 10:10 [important::yes] [proposed::yes]", { settings: { emojiFields: EMOJIS } })).toEqual(["- [ ] a ⏰ 10:10 ⏫ [proposed::yes]"]);
     });
 
     // @tg: verifies:: [[openspec:task-file-format#Proposed time marker#Marker without a time]]
@@ -1140,7 +1141,7 @@ describe("task file format", () => {
   });
 
   describe("goal field", () => {
-    const EMOJI = { settings: { emojiShorthands: true } };
+    const EMOJI = { settings: { emojiFields: EMOJIS } };
 
     // @tg: verifies:: [[openspec:task-file-format#Goal field#Goal field is read]]
     it("reads the goal field out of the title", async () => {
@@ -1289,8 +1290,8 @@ describe("task file format", () => {
     it("does not rewrite files when the setting is turned on", async () => {
       const h = await boot(`- [ ] a [goal::[[Ship v2]]]\n- [ ] ${FILLER}`);
       const before = h.file("Home");
-      await h.store.applyFieldFormat({ emoji: true });
-      h.settings.emojiShorthands = true;
+      await h.store.applyFieldFormat({ emoji: EMOJIS });
+      h.settings.emojiFields = EMOJIS;
       await h.advance(300);
       expect(h.file("Home")).toBe(before);
       expect(await save(h)).toEqual(["- [ ] a 🎯[[Ship v2]]"]);

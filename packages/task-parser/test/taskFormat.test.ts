@@ -1,8 +1,9 @@
 // Reading and writing task lines and list files
 import { describe, expect, it } from "vitest";
-import { ENGLISH_FIELD_NAMES } from "#task-parser/fieldNames";
+import { EMOJIS, FIELDS } from "./emojiFields";
+import { allEmojis, ENGLISH_FIELD_NAMES } from "#task-parser/fieldNames";
 import { isUnscheduled } from "#task-parser/taskDates";
-import { recognizedFieldNames, setDayEmoji, setEmojiShorthands, setFieldNames, setInsertSpaceAfterDateEmoji } from "#task-parser/format/options";
+import { recognizedFieldNames, setDayEmoji, setEmojiFields, setFieldNames, setInsertSpaceAfterDateEmoji } from "#task-parser/format/options";
 import { collapseBlankLines, firstTaskLine, parseMarkdown, parseTaskSection, serializeTaskSection, serializeTasks } from "#task-parser/format/listFile";
 import { isTaskLine, parseTaskLine, serializeTask } from "#task-parser/format/taskLine";
 
@@ -318,18 +319,18 @@ describe("emoji shorthands ⏫ / 🔺", () => {
   });
 
   it("are recognized and written when enabled", () => {
-    setEmojiShorthands(true);
+    setEmojiFields(EMOJIS);
     const line = parse("- [ ] 评审 ⏫\uFE0F 🔺 📅 2026-12-10 [顺延::1]");
     expect(line).toMatchObject({ important: true, urgent: true, title: "评审", postponed: 1, due: "2026-12-10" });
     expect(serializeTask(line)).toBe("- [ ] 评审 📅 2026-12-10 ⏫ 🔺 [顺延::1]");
   });
 
   it("convert between fields and emojis when toggled", () => {
-    setEmojiShorthands(true);
+    setEmojiFields(EMOJIS);
     const line = parse("- [ ] 旧 [重要::是]");
     expect(line.important).toBe(true);
     expect(serializeTask(line)).toBe("- [ ] 旧 ⏫");
-    setEmojiShorthands(false);
+    setEmojiFields(FIELDS);
     expect(serializeTask(line)).toBe("- [ ] 旧 [重要::是]");
   });
 });
@@ -564,7 +565,7 @@ describe("template placeholders {{…}}", () => {
   });
 
   it("reads and writes placeholders after the emoji shorthands", () => {
-    setEmojiShorthands(true);
+    setEmojiFields(EMOJIS);
     const line = "- [ ] A 🎯{{a}} ⛔{{b}} ↪️{{c}} 🔗{{d}}";
     expect(parse(line)).toMatchObject({ title: "A", placeholders: { goals: "{{a}}", blockedBy: "{{b}}", source: "{{c}}", link: "{{d}}" } });
     expect(serializeTask(parse(line))).toBe(line);
@@ -710,5 +711,61 @@ describe("space after date and time emojis", () => {
 
   it("writes with a space when enabled", () => {
     expect(serializeTask(parse(compact))).toBe(spaced);
+  });
+});
+
+describe("dates, time and repeat rule as fields", () => {
+  const LINE = "- [ ] a ➕ 2026-12-01 🛫 2026-12-02 📅 2026-12-03 🗓️ 2026-12-04 ⏰ 09:30 🔁 every week";
+  const NAMED = "- [ ] a [created::2026-12-01] [start::2026-12-02] [scheduled::2026-12-03] [due::2026-12-04] [time::09:30] [repeat::every week]";
+  const write = (line: string) => serializeTask(parse(line)).trimEnd();
+
+  // @tg: verifies:: [[openspec:task-file-format#Date, time and repeat fields#Written as fields and back]]
+  it("writes every date as a field with the emojis off and as its emoji with them on", () => {
+    setFieldNames(ENGLISH_FIELD_NAMES);
+    setEmojiFields(allEmojis(false));
+    expect(write(LINE)).toBe(NAMED);
+    expect(write(NAMED)).toBe(NAMED);
+    expect(write("- [x] a ✅ 2026-12-05")).toBe("- [x] a [completion::2026-12-05]");
+    expect(write("- [-] a ❌ 2026-12-05")).toBe("- [-] a [cancelled::2026-12-05]");
+    setEmojiFields(EMOJIS);
+    expect(write(NAMED)).toBe(LINE);
+    expect(write("- [-] a [cancelled::2026-12-05]")).toBe("- [-] a ❌ 2026-12-05");
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Emoji or field per attribute#Chosen per field]]
+  it("follows the choice of each field on its own", () => {
+    setFieldNames(ENGLISH_FIELD_NAMES);
+    setEmojiFields({ ...EMOJIS, due: false, urgent: false });
+    expect(write("- [ ] a 📅 2026-12-03 🗓️ 2026-12-04 ⏫ 🔺")).toBe("- [ ] a 📅 2026-12-03 [due::2026-12-04] ⏫ [urgent::yes]");
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Date, time and repeat fields#Configured date names]]
+  it("reads and writes configured names, and still reads the built-in ones", () => {
+    setFieldNames({ ...ENGLISH_FIELD_NAMES, scheduled: "on", due: "by" });
+    setEmojiFields(allEmojis(false));
+    expect(write("- [ ] a [on::2026-12-03] [by::2026-12-04]")).toBe("- [ ] a [on::2026-12-03] [by::2026-12-04]");
+    expect(write("- [ ] a [scheduled::2026-12-03] [due::2026-12-04]")).toBe("- [ ] a [on::2026-12-03] [by::2026-12-04]");
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Date, time and repeat fields#Rules in a field]]
+  it("reads back the repeat rule it wrote as a field, and keeps the emoji of a rule a field cannot hold", () => {
+    setFieldNames(ENGLISH_FIELD_NAMES);
+    setEmojiFields(allEmojis(false));
+    for (const rule of ["every month on the 15th", "every week when done", "每天"]) {
+      const line = write(`- [ ] a 🔁 ${rule}`);
+      expect(line).toBe(`- [ ] a [repeat::${rule}]`);
+      expect(parse(line)).toMatchObject({ title: "a", repeat: rule });
+    }
+  });
+
+  // @tg: verifies:: [[openspec:task-file-format#Date, time and repeat fields#Placeholders in date fields]]
+  it("keeps placeholders in the form that is chosen", () => {
+    setFieldNames(ENGLISH_FIELD_NAMES);
+    setEmojiFields(allEmojis(false));
+    const line = "- [ ] a [scheduled::{{date+1d}}] [time::{{time}}] [repeat::{{rule}}]";
+    expect(parse(line)).toMatchObject({ title: "a", due: null, time: null, repeat: null });
+    expect(write(line)).toBe(line);
+    setEmojiFields(EMOJIS);
+    expect(write(line)).toBe("- [ ] a 📅 {{date+1d}} ⏰ {{time}} 🔁 {{rule}}");
   });
 });

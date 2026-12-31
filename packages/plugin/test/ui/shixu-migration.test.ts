@@ -2,6 +2,7 @@
 // UI tests for openspec/specs/shixu-migration/spec.md (temporary, see src/features/migration/shixu.ts)
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { setup, type Harness } from "./harness";
+import { EMOJIS, FIELDS } from "../emojiFields";
 import { DEFAULT_DELETED, DEFAULT_LOG } from "./history";
 
 const OLD = ".obsidian/plugins/shixu";
@@ -67,5 +68,21 @@ describe("data of the former plugin", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const h = await firstStart({ "data.json": JSON.stringify(SETTINGS), "activity-log.md": "x" }, { unwritable: DEFAULT_LOG });
     expect(h.saved.folder).toBe("Shixu/Tasks");
+  });
+});
+
+describe("emoji shorthands of the former plugin", () => {
+  // @tg: verifies:: [[openspec:shixu-migration#Emoji shorthands of the former plugin#Shorthands turned off]]
+  it("turns off the emojis of the fields the old setting applied to, and keeps those of dates", async () => {
+    const h = await firstStart({ "data.json": JSON.stringify({ ...SETTINGS, emojiShorthands: false }) });
+    expect(h.saved.emojiFields).toEqual(FIELDS);
+    expect(h.saved).not.toHaveProperty("emojiShorthands");
+  });
+
+  // @tg: verifies:: [[openspec:shixu-migration#Emoji shorthands of the former plugin#Shorthands turned on]]
+  it.each([{ emojiShorthands: true }, {}])("writes every field as its emoji with %j", async (old) => {
+    const h = await firstStart({ "data.json": JSON.stringify({ ...SETTINGS, ...old }) });
+    expect(h.settings.emojiFields).toEqual(EMOJIS);
+    expect(h.saved).not.toHaveProperty("emojiShorthands");
   });
 });

@@ -144,7 +144,7 @@ color: "#2563eb"
 | `- [ ]` / `- [x]` / `- [-]` | Open / Completed (`✅ YYYY-MM-DD`) / Failed or Cancelled |
 | `- [/]` / `- [&]` / `- [<]` / `- [?]` | In progress / Waiting / Scheduled / Unclear. Right-click (or hold, or long-press) a task's circle to pick a status. Other boxes, such as `- [!]`, are kept as written; **Settings → Folders & files → Task statuses** names them, sets their symbols and adds statuses of your own, including `Non-task` lines that are kept in the file but not shown |
 | `⏫` / `🔺` | Important / Urgent (maps directly to Eisenhower Quadrants) |
-| `[important::yes]` / `[urgent::yes]` | Important / Urgent, as written with **Emoji shorthands** off |
+| `[important::yes]` / `[urgent::yes]` | Important / Urgent, as written with the emoji of the field turned off |
 | `[shelved::yes]` / `📑` | Set aside on the **Shelved tasks** card of **My Day** and **My Week** |
 | `[postponed::N]` | Number of days the task was postponed, automatically or by moving it to a later date |
 | `[proposed::yes]` | The task's `⏰` time was proposed by **Fit my day** (written only by **Apply**; older plugin versions show it as part of the title) |
@@ -172,7 +172,7 @@ With **Settings → Folders & files → Store list appearance in frontmatter** t
 
 Two more properties say what a new task in the list starts with: `default-date` is `today`, `tomorrow`, `in N days` (e.g. `in 3 days`), a weekday such as `monday` (the coming Monday) or a date such as `2027-01-31` (used until it has passed), and `default-tags` lists tags with or without `#`, e.g. `default-tags: [out, errand]`. Set them with **Edit list** in the list menu (section **New tasks**), or write them by hand (Obsidian's Properties editor works too). They are always kept in the list file, whatever **Store list appearance in frontmatter** says. The **New task** dialog fills them into its date and tags fields, where you can change or remove them; tasks added from an **Add task** line get them too. A date you type in the title, or the day of the card you add the task on, wins over the default date. Moved tasks, subtasks and repeating copies are left alone. Their names can be changed under **Field names** as well.
 
-Important and urgent are written as the `⏫` / `🔺` emojis shown above when **Settings → Folders & files → Emoji shorthands** is on (the default), and as the `[important::yes]` / `[urgent::yes]` fields when it is off. Both forms are always recognized when reading, so switching the option does not rewrite existing files: a list switches to the new form the next time the plugin saves it. Postponed days are always written as a field.
+Every attribute with an emoji also has a field, and both are always read. The dates use the names of Dataview and the Tasks plugin: `[created::…]` (`➕`), `[start::…]` (`🛫`), `[scheduled::…]` (`📅` or `⏳`), `[due::…]` (`🗓️`, the deadline), `[repeat::…]` (`🔁`), `[completion::…]` (`✅`) and `[cancelled::…]` (`❌`), and `[time::…]` is the time (`⏰`). The toggles under **Settings → Folders & files → Field names** choose for each field whether it is written as its emoji (the default) or with its name; **Use emoji shorthands** switches all of them at once. Changing them does not rewrite existing files: a list switches to the new form the next time the plugin saves it. Attributes without an emoji, such as postponed days, are always written as a field.
 
 ### 📊 List figures for Bases and Dataview
 

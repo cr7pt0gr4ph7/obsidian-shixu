@@ -1,0 +1,47 @@
+description: Dates, time and repeat rule written as fields
+
+groups:
+  # @tg: verifies:: [[openspec:task-file-format#Date, time and repeat fields]]
+  - name: Each field
+    cases:
+      - input: "- [ ] a [created::2026-12-01]"
+        expect: { title: a, createdAt: 2026-12-01 }
+      - input: "- [ ] a [start::2026-12-02]"
+        expect: { title: a, startDate: 2026-12-02 }
+      - input: ["- [ ] a [scheduled::2026-12-03]", "- [ ] a [Scheduled:: 2026-12-3]"]
+        expect: { title: a, due: 2026-12-03 }
+      - input: "- [ ] a [due::2026-12-04]"
+        expect: { title: a, deadline: 2026-12-04 }
+      - input: ["- [ ] a [time::09:30]", "- [ ] a [time:: 9:30]"]
+        expect: { title: a, time: "09:30" }
+      - input: "- [ ] a [repeat::every 2 weeks]"
+        expect: { title: a, repeat: every 2 weeks }
+      - input: "- [x] a [completion::2026-12-05]"
+        expect: { title: a, status: done, completedAt: 2026-12-05 }
+      - input: "- [-] a [cancelled::2026-12-05]"
+        expect: { title: a, status: failed, completedAt: 2026-12-05 }
+
+  - name: Together
+    cases:
+      # @tg: verifies:: [[openspec:task-file-format#Date, time and repeat fields#Date and deadline as fields]]
+      - input: ["- [ ] Report [scheduled::2026-12-08] [due::2026-12-11]", "- [ ] Report [due::2026-12-11] [scheduled::2026-12-08]", "- [ ] Report 📅 2026-12-08 [due::2026-12-11]", "- [ ] Report [scheduled::2026-12-08] 🗓️ 2026-12-11"]
+        expect: { title: Report, due: 2026-12-08, deadline: 2026-12-11 }
+      - input: ["- [ ] Report ⏳ 2026-12-08 [due::2026-12-11]", "- [ ] Report [scheduled::2026-12-08] 📅 2026-12-11"]
+        date_emoji: ⏳
+        expect: { title: Report, due: 2026-12-08, deadline: 2026-12-11 }
+      - input: "- [ ] a [repeat::every week] [scheduled::2026-12-08] #t"
+        expect: { title: a, repeat: every week, due: 2026-12-08, tags: [t] }
+
+  - name: Two values of one attribute
+    cases:
+      # @tg: verifies:: [[openspec:task-file-format#Date, time and repeat fields#Emoji and field in one line]]
+      - input: ["- [ ] a 📅 2026-12-03 [scheduled::2026-12-04]", "- [ ] a [scheduled::2026-12-04] 📅 2026-12-03"]
+        expect: { title: "a [scheduled::2026-12-04]", due: 2026-12-03 }
+      - input: "- [ ] a [due::2026-12-03] [due::2026-12-04]"
+        expect: { title: "a [due::2026-12-04]", deadline: 2026-12-03 }
+
+  - name: Not a value
+    cases:
+      # @tg: verifies:: [[openspec:task-file-format#Date, time and repeat fields#Value that does not fit]]
+      - input: ["- [ ] a [due::friday]", "- [ ] a [time::noon]", "- [ ] a [start::]", "- [ ] a [scheduled::2026-12-03 09:30]"]
+        expect: {}
