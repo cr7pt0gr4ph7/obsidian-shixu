@@ -1284,16 +1284,18 @@ export class QxSettingTab extends PluginSettingTab {
           desc: tr("settings.statusBarProgressDesc"),
           control: { type: "toggle", key: "statusBarProgress", disabled: mobile },
         },
-        {
-          name: tr("settings.statusBarClick"),
-          control: {
-            type: "dropdown",
-            key: "statusBarClick",
-            defaultValue: DEFAULT_SETTINGS.statusBarClick,
-            options: { panel: tr("settings.statusBarClickPanel"), day: tr("settings.statusBarClickDay") },
-            disabled: mobile,
-          },
-        },
+        ...(hostSupports("sidebars")
+          ? [{
+              name: tr("settings.statusBarClick"),
+              control: {
+                type: "dropdown",
+                key: "statusBarClick",
+                defaultValue: DEFAULT_SETTINGS.statusBarClick,
+                options: { panel: tr("settings.statusBarClickPanel"), day: tr("settings.statusBarClickDay") },
+                disabled: mobile,
+              },
+            } satisfies SettingDefinition]
+          : []),
       ],
     }];
   }

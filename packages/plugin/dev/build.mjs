@@ -54,7 +54,7 @@ export function pageContext(options = {}) {
     conditions: ["svelte", "browser"],
     mainFields: ["svelte", "browser", "module", "main"],
     format: "esm",
-    target: ["chrome120", "safari17"],
+    target: ["chrome120", "firefox121", "safari17"],
     sourcemap: "inline",
     ...options,
   });

@@ -362,8 +362,10 @@
   },
   "hints": {
     "autoPostpone": "you don't have to move overdue tasks to today yourself. Turn on “{{setting}}” to have it done when Obsidian starts and at midnight.",
+    "autoPostpone_neutral": "you don't have to move overdue tasks to today yourself. Turn on “{{setting}}” to have it done when Quiet Tasks starts and at midnight.",
     "enableAutoPostpone": "Turn on",
     "autoPostponeOn": "Overdue tasks now move to today when Obsidian starts and at midnight. To turn this off later, switch off “{{setting}}” in the plugin's settings under “{{group}}”.",
+    "autoPostponeOn_neutral": "Overdue tasks now move to today when Quiet Tasks starts and at midnight. To turn this off later, switch off “{{setting}}” in the settings under “{{group}}”.",
     "typingKeys": "while you type a task, Alt+→ and Alt+← take it one level down or up, and Alt+↑ and Alt+↓ to the previous or next task. Tab and Shift+Tab can change the level too, but then no longer move the focus.",
     "enableTabIndents": "Use Tab and Shift+Tab",
     "tabIndentsOn": "Tab and Shift+Tab now indent tasks. Change this in the plugin's settings under \"Accessibility\".",
@@ -548,6 +550,7 @@
   },
   "settings": {
     "autoPostponeDesc": "When Obsidian starts and at midnight. Each task counts the days it was postponed. Shelved, blocked and waiting tasks keep their date.",
+    "autoPostponeDesc_neutral": "When Quiet Tasks starts and at midnight. Each task counts the days it was postponed. Shelved, blocked and waiting tasks keep their date.",
     "autoPostponeOverdueTasks": "Move overdue tasks to today",
     "swipeActionsDesc": "On touchscreens, swipe a task to the right to complete it or to the left to open its menu.",
     "swipeActions": "Swipe actions",
@@ -649,7 +652,9 @@
     "dayEmojiScheduled": "⏳ Scheduled date",
     "subtaskIndent": "Subtask indentation",
     "subtaskIndentDesc": "<b>Like Obsidian</b> uses a tab or 4 spaces, depending on \"Indent using tabs\" in Obsidian's Editor settings.",
+    "subtaskIndentDesc_neutral": "<b>Automatic</b> uses a tab, or 4 spaces if the vault's settings say so.",
     "subtaskIndentObsidian": "Like Obsidian",
+    "subtaskIndentObsidian_neutral": "Automatic",
     "subtaskIndentTwoSpaces": "2 spaces",
     "subtaskIndentFourSpaces": "4 spaces",
     "subtaskIndentTab": "1 tab",
@@ -709,6 +714,7 @@
     "language": "Language",
     "languageDesc": "Folder and field names you already use don't change.",
     "languageObsidian": "Same as Obsidian ({{language}})",
+    "languageObsidian_neutral": "Default ({{language}})",
     "listColorField": "List color property",
     "listColorFieldDesc": "A theme color or a hex color in quotes: <code>color: teal</code>, <code>color: \"#2563eb\"</code>.",
     "listDefaultDateField": "List default date property",
@@ -747,6 +753,7 @@
     },
     "quickAddLine": "{{label}}: {{items}}",
     "quirksDesc": "Workarounds for Obsidian behavior that gets in the way. Turn one off if it causes problems with your Obsidian version or theme.",
+    "quirksDesc_neutral": "Workarounds for behavior that gets in the way. Turn one off if it causes problems.",
     "quirksHeading": "Quirks & workarounds",
     "setCreatedDate": "Add creation date to new tasks",
     "setCreatedDateDesc": "E.g. <code>➕ 2026-02-08</code>. Also applies to the next occurrence of a repeating task.",
@@ -1805,6 +1812,7 @@
     "notFound": "Couldn't find \"{{title}}\": {{time}} was added to the focus log only",
     "awayTitle": "While you were away",
     "awayCountdown": "The focus session on \"{{title}}\" ended while Obsidian was closed or in the background ({{time}}).",
+    "awayCountdown_neutral": "The focus session on \"{{title}}\" ended while Quiet Tasks was closed or in the background ({{time}}).",
     "awayStopwatch": "The stopwatch for \"{{title}}\" has been running for {{time}}.",
     "keepRunning": "Keep running",
     "keep": "Keep {{time}}",
@@ -2122,5 +2130,10 @@
     "allow": "Allow",
     "dontAllow": "Don't allow",
     "captureOf": "New task (1 of {{count}})"
+  },
+  "web": {
+    "navigation": "Navigation",
+    "noResults": "No results",
+    "settings": "Settings"
   }
 }

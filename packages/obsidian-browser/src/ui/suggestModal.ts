@@ -1,5 +1,6 @@
 // Pickers: a dialog with a search field over a list
 import { Chooser } from "./chooser";
+import { texts } from "../texts";
 import { element } from "./element";
 import { Modal } from "./modal";
 
@@ -39,7 +40,7 @@ export function fuzzyMatch(query: string, text: string): FuzzyMatch<never>["matc
 
 export abstract class SuggestModal<T> extends Modal {
   limit = 100;
-  emptyStateText = "No results found.";
+  emptyStateText = texts.noResults;
   inputEl: HTMLInputElement;
   resultContainerEl: HTMLElement;
   private instructionsEl: HTMLElement | null = null;
@@ -49,6 +50,7 @@ export abstract class SuggestModal<T> extends Modal {
     super(app);
     this.modalEl.classList.replace("modal", "prompt");
     this.modalEl.replaceChildren();
+    this.modalEl.removeAttribute("aria-labelledby");
     this.inputEl = element("prompt-input", element("prompt-input-container", this.modalEl), "input");
     this.inputEl.type = "text";
     this.inputEl.autocapitalize = "off";

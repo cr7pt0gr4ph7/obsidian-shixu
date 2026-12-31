@@ -19,7 +19,7 @@ The phone layout is pure CSS, so `setup({ width })` loads the compiled styleshee
 
 `packages/plugin/test/obsidian-stub.ts` adds records for tests to the package, such as the last menu and the notices. What a page needs belongs in the package instead: [[decisions#One module in place of Obsidian for tests and web pages]].
 
-`packages/plugin/test/dev-page.test.ts` opens the page of `pnpm dev:web` in Chromium: it completes a task, and checks where menus open, that dialogs lie on top and keep the focus, and that the page reports no errors.
+`packages/plugin/test/dev-page.test.ts` opens the page of `pnpm dev:web` in Chromium: it completes a task, drags one to another list, and checks where menus and tooltips open, that dialogs lie on top and keep the focus, the settings window, the page on a phone, and that the page reports no errors.
 
 The [[import]] tool is a Node script rather than a view, so `packages/plugin/test/ui/import.test.ts` runs it on a temporary export directory and vault and reads its output and the files it writes.
 

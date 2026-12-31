@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { requestUrlMock, type PluginSettingTab, type SettingDefinitionItem } from "obsidian";
 import { HOST_FEATURES, setHostFeatures, type HostFeature } from "#obsidian-plugin/hostFeatures";
 import QxPlugin from "#obsidian-plugin/main";
+import { tr } from "@quiet-tasks/i18n";
+import { VIEW_TYPE_TODAY } from "#obsidian-plugin/view/panel/view";
 import { COMMAND_IDS } from "../fixtures/command-ids";
 import { provideNode, undoNode } from "./appClient";
 import { GOALS, type Harness, MEMOS, settle, setup, type SetupOptions, teardown, text } from "./harness";
@@ -23,6 +25,7 @@ const COMMANDS: Record<HostFeature, string[]> = {
   externalApps: [],
   calendars: ["refresh-calendars"],
   statusBar: [],
+  sidebars: ["open-today-panel"],
 };
 
 /** Boot in a host with only these features, on a computer that could run the local server */
@@ -227,6 +230,19 @@ describe("host features", () => {
       check("Open note");
       await h.click(h.$(".qx-memo-item")!);
       expect(h.queryByText(".qx-memo-foot button", "Open note") !== null).toBe(on);
+    });
+
+    // @tg: verifies:: [[openspec:host-features#Nothing left of a missing feature#Today panel]]
+    it.each([true, false])("offers the Today panel only where the host has sidebars (%s)", async (on) => {
+      const h = await bootWith(on ? HOST_FEATURES : without("sidebars"), { files: { Home: "- [ ] a 📅 2026-12-21" }, settings: { defaultSection: "all" } });
+      await h.contextmenu((h.plugin as unknown as { ribbonEl: HTMLElement }).ribbonEl);
+      expect(h.menu.titles().includes("Open Today panel")).toBe(on);
+      expect(names(h).includes(tr("settings.statusBarClick"))).toBe(on);
+      const item = h.app.__statusBar!.querySelector<HTMLElement>(".qx-status-bar")!;
+      await h.click(item);
+      await settle();
+      expect(h.app.workspace.getLeavesOfType(VIEW_TYPE_TODAY)).toHaveLength(on ? 1 : 0);
+      expect(h.ctx.section).toBe(on ? "all" : "day");
     });
 
     // @tg: verifies:: [[openspec:host-features#Nothing left of a missing feature#Events button]]

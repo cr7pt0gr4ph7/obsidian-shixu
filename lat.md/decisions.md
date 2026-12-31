@@ -2367,6 +2367,45 @@ A user setting per feature: the user cannot know what the host supports, and a s
 
 </option>
 
+## Web page without Obsidian's frame
+
+On a web page the plugin's view fills the page, without ribbon, tabs, sidebars and status bar. What was only reached through them has another way in or is left out.
+
+- motivated_by:: [[decisions#One module in place of Obsidian for tests and web pages]]
+- motivated_by:: [[decisions#Host names the features it supports]]
+
+The Today panel is left out through the host feature `sidebars`: its place is beside a note one works on, and here "My day" is always one click away and shows the same tasks. The status bar is left out too, as "My day" shows the progress and the header the focus timer. The gear in the view's sidebar opens the settings.
+
+A note opens over the view instead of in its tab, because nothing would lead back to a view that was replaced. The back button, Escape and any command that shows the view close it.
+
+<option outcome="rejected">
+
+The Today panel as a drawer of the page: a second way to the tasks that the view shows anyway, with an opener that the plugin does not know.
+
+</option>
+
+## Bottom bar with four sections on web pages
+
+On narrow web pages a bar at the bottom leads to "My day", "My week", "Schedule" and "All". The drawer of the sidebar has every section.
+
+- motivated_by:: [[decisions#Web page without Obsidian's frame]]
+
+It stands where Obsidian's mobile app has its floating toolbar, for which the plugin's phone layout already leaves room ([[view]]), so nothing in the plugin changes. The page fills the bar, and the package only draws it, because the package knows no plugin.
+
+## Second wording for texts that name Obsidian
+
+A text that names Obsidian has a second one under the same key with `_neutral` at the end. A host other than Obsidian turns these on with `setNeutralTexts()` before it creates the plugin.
+
+- motivated_by:: [[decisions#Host names the features it supports]] {weight: secondary}
+
+Translators see both next to each other, and no code that shows a text has to know the host. A test fails for a text that names Obsidian without a second wording, unless it belongs to a feature that only Obsidian has.
+
+<option outcome="rejected">
+
+The program's name as a placeholder in the texts: some have to say something else, such as "Default" for "Same as Obsidian".
+
+</option>
+
 ## Interface packages in layers
 
 Shared interface code goes into the lowest package that has what it needs: `ui-controls` with Svelte only, `ui-obsidian` with Obsidian and the interface texts, and the plugin with the task store and its views.

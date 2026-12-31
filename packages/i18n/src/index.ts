@@ -72,7 +72,30 @@ const translate = i18n.t.bind(i18n) as unknown as (key: string, options?: Record
  */
 const cache = new Map<string, string>();
 
+/** The keys of the texts that name Obsidian and have a second wording, while that is shown (see `setNeutralTexts`) */
+let reworded: ReadonlySet<string> | null = null;
+
+const NEUTRAL = "_neutral";
+
+function keysWithNeutral(texts: object, prefix = ""): string[] {
+  return Object.entries(texts).flatMap(([key, value]) =>
+    typeof value === "object" ? keysWithNeutral(value as object, `${prefix}${key}.`) : key.endsWith(NEUTRAL) ? [prefix + key.slice(0, -NEUTRAL.length)] : []
+  );
+}
+
+/**
+ * Outside Obsidian: a text that names it has a second wording, whose key ends in `_neutral`, and that is shown instead.
+ * For a host other than Obsidian, before it creates the plugin
+ */
+// @tg: implements:: [[openspec:localization#Texts outside Obsidian]]
+// @tg: implements:: [[decisions#Second wording for texts that name Obsidian]]
+export function setNeutralTexts(on: boolean) {
+  reworded = on ? new Set(keysWithNeutral(en)) : null;
+  refresh();
+}
+
 function cachedTranslate(key: string, options?: Record<string, unknown>): unknown {
+  if (reworded?.has(key)) key += NEUTRAL;
   let id = key;
   if (options) {
     for (const k in options) {
@@ -100,7 +123,7 @@ export function lang(): Lang {
   return i18n.language === "zh" ? "zh" : "en";
 }
 
-/** Refills of the tables made with `translatedTable` */
+/** Refills of the tables made with `translatedTable`, and other listeners */
 const tables: (() => void)[] = [];
 
 /**
@@ -115,10 +138,19 @@ export function translatedTable<T>(build: () => T[]): T[] {
   return table;
 }
 
-function changeLanguage(l: Lang) {
+function refresh() {
   cache.clear();
-  void i18n.changeLanguage(l);
   for (const fill of tables) fill();
+}
+
+function changeLanguage(l: Lang) {
+  void i18n.changeLanguage(l);
+  refresh();
+}
+
+/** Calls `fn` after every change of the interface language, for texts outside the plugin's views */
+export function onLanguageChange(fn: () => void) {
+  tables.push(fn);
 }
 
 /** The interface language that "Same as Obsidian" stands for */

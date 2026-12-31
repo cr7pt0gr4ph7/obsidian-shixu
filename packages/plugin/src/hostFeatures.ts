@@ -19,6 +19,8 @@ export const HOST_FEATURES = [
   "calendars",
   /** Today's progress and the focus timer in the status bar. Phones lack it in Obsidian too */
   "statusBar",
+  /** The Today panel: sidebars beside the view, or the drawers of a phone */
+  "sidebars",
 ] as const;
 
 export type HostFeature = (typeof HOST_FEATURES)[number];

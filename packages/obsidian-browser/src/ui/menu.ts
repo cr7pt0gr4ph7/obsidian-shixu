@@ -2,6 +2,8 @@
 import { Component } from "../events";
 import { setIcon } from "../icons";
 import { keymap, Scope } from "../keymap";
+import { Platform } from "../platform";
+import { texts } from "../texts";
 import { element, setContent } from "./element";
 
 const SUBMENU_DELAY = 250;
@@ -128,6 +130,8 @@ export class Menu extends Component {
   private currentSubmenu: { menu: Menu; item: MenuItem } | null = null;
   private selected = -1;
   private parentEl: HTMLElement | null = null;
+  /** On phones: what darkens the page behind the menu */
+  private backdropEl: HTMLElement | null = null;
   private hideCallback: (() => unknown) | null = null;
   private timers = new Set<ReturnType<typeof setTimeout>>();
   private submenuTimer: ReturnType<typeof setTimeout> | null = null;
@@ -245,7 +249,8 @@ export class Menu extends Component {
     }
     this.arrange();
     doc.body.append(this.dom);
-    this.place(position, doc);
+    if (Platform.isPhone) this.showAsSheet();
+    else this.place(position, doc);
     // Not yet for the click or key press that opened the menu
     this.later(() => void this.load(), 0);
     return this;
@@ -253,6 +258,28 @@ export class Menu extends Component {
 
   private get isShowing(): boolean {
     return this.dom.isConnected;
+  }
+
+  /**
+   * On phones a menu comes up from the lower edge, whole and in reach of the thumb. A submenu takes the place of its
+   * menu, with its item on top as the way back
+   */
+  private showAsSheet() {
+    this.dom.classList.add("mod-sheet");
+    if (this.parentMenu) {
+      const item = this.parentMenu.items.find((i) => i instanceof MenuItem && i.submenu === this) as MenuItem | undefined;
+      const backEl = element("menu-item tappable mod-back");
+      backEl.setAttribute("role", "menuitem");
+      setIcon(element("menu-item-icon", backEl), "lucide-chevron-left");
+      element("menu-item-title", backEl).textContent = item?.titleEl.textContent || texts.back;
+      backEl.addEventListener("click", () => this.hide());
+      this.scrollEl.prepend(backEl);
+    } else {
+      this.backdropEl = element("menu-backdrop");
+      // Safari on iOS sends no mouse events for a tap on an element without a listener of its own
+      this.backdropEl.addEventListener("click", () => this.hide());
+      this.dom.before(this.backdropEl);
+    }
   }
 
   /** Right of the position, or left of it where there is no room; moved up from the lower edge */
@@ -304,6 +331,8 @@ export class Menu extends Component {
     this.unload();
     this.select(-1);
     this.dom.remove();
+    this.backdropEl?.remove();
+    this.backdropEl = null;
     if (openMenu === this) openMenu = null;
     if (this.parentMenu?.currentSubmenu?.menu === this) this.parentMenu.currentSubmenu = null;
     this.parentEl?.classList.remove("has-active-menu");

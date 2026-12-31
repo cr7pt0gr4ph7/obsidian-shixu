@@ -67,6 +67,8 @@ export interface FocusEffects {
   sound(): void;
   /** Show a system notification */
   notify(title: string, body: string): void;
+  /** Ask the user to allow notifications if nobody did: a browser only asks after a click. Obsidian allows them */
+  allowNotify?(): void;
   /** Whether Obsidian's window has the focus */
   hasFocus(): boolean;
   /** Obsidian's mobile app: no status bar, no system notification */
@@ -231,6 +233,7 @@ export class FocusTimer extends Events {
     if (cur?.kind === "focus" && cur.task?.id === taskId && !this.state.away) return true;
     if (cur?.kind === "focus" && !this.state.away) await this.stop();
     const st = this.getSettings();
+    if (st.focusNotification && st.focusMode !== "stopwatch" && !this.effects.isMobile) this.effects.allowNotify?.();
     const now = Date.now();
     const ref = this.store.refOf(hit.list, hit.task);
     this.state.session = {

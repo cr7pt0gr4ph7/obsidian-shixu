@@ -381,13 +381,17 @@ The pictures in `docs/images/` are the website's screens from `docs/website/src/
 - `src/index.ts` is the module for a page and brings all Lucide icons; `src/module.ts` is the same without them, which loads faster in tests.
 - `src/ui/` has menus, dialogs, notices, suggestion popups and settings; `src/workspace/` the app, the tabs, the hotkeys and the settings window.
 - `src/vault/` has the vault, its adapter and the metadata cache. They read and write through [[packages/obsidian-browser/src/vault/storage.ts#VaultStorage]], and [[packages/obsidian-browser/src/vault/memory.ts#MemoryStorage]] keeps the files in memory.
-- `src/app.css` has the plain look of the page, with the names of Obsidian's CSS variables.
+- `src/app.css` has the package's own look, light and dark, under the names of Obsidian's CSS classes and variables. Its text has a contrast of at least 4.5, its controls of 3.
 
 The storage is asynchronous and reports changes made by others, so a folder on disk can take the place of the one in memory. The vault knows its own writes from foreign ones, and `process` reads again if the file changed in between.
 
-`pnpm dev:web` builds and serves the page in `packages/plugin/dev/`: the plugin on a copy of `docs/website/example-vault/`. It names only the features the package has, opening notes and the status bar, see [[decisions#Host names the features it supports]]. Missing are splits, further windows, a command palette, secret storage and tooltips on hover.
+`pnpm dev:web` builds and serves the page in `packages/plugin/dev/`: the plugin on a copy of `docs/website/example-vault/`. `packages/plugin/dev/webApp.svelte.ts` sets the plugin up as an app of its own and takes the storage; `page.ts` only adds the example vault. It names one feature, opening notes, see [[decisions#Host names the features it supports]]. Missing are splits, further windows, a command palette and secret storage.
 
-Realizes: [[decisions#One module in place of Obsidian for tests and web pages]].
+`App.mount()` shows Obsidian's frame, with ribbon, tabs, sidebars and status bar, or with `frame: false` the plugin's view alone. A note then lies over the view, with a button that leads back.
+
+`mount()` also starts the tooltips (`src/ui/tooltip.ts`), marks phones and tablets with Obsidian's classes on the body, and keeps the height of the on-screen keyboard in `--keyboard-height` (`src/workspace/viewport.ts`). On phones menus come up from the lower edge, the settings fill the screen, and the page fills the bar at the bottom through `App.setNavBar()`.
+
+Realizes: [[decisions#One module in place of Obsidian for tests and web pages]], [[decisions#Web page without Obsidian's frame]], [[decisions#Bottom bar with four sections on web pages]].
 
 ### Interface packages
 

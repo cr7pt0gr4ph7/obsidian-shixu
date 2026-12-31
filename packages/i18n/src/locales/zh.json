@@ -349,8 +349,10 @@
   },
   "hints": {
     "autoPostpone": "不必手动把逾期事项移到今天。打开「{{setting}}」后，会在 Obsidian 启动时和午夜自动完成。",
+    "autoPostpone_neutral": "不必手动把逾期事项移到今天。打开「{{setting}}」后，会在 Quiet Tasks 启动时和午夜自动完成。",
     "enableAutoPostpone": "打开",
     "autoPostponeOn": "现在会在 Obsidian 启动时和午夜把逾期事项移到今天。以后如需关闭，可在插件设置的「{{group}}」中关闭「{{setting}}」。",
+    "autoPostponeOn_neutral": "现在会在 Quiet Tasks 启动时和午夜把逾期事项移到今天。以后如需关闭，可在设置的「{{group}}」中关闭「{{setting}}」。",
     "typingKeys": "输入事项时，Alt+→ 和 Alt+← 将其下移或上移一级，Alt+↑ 和 Alt+↓ 将其移到上一个或下一个事项。也可以用 Tab 和 Shift+Tab 改变层级，但它们就不再移动焦点。",
     "enableTabIndents": "使用 Tab 和 Shift+Tab",
     "tabIndentsOn": "现在可用 Tab 和 Shift+Tab 缩进事项。可在插件设置的「无障碍」中更改。",
@@ -532,6 +534,7 @@
   },
   "settings": {
     "autoPostponeDesc": "在 Obsidian 启动时和午夜执行，每条事项累计被顺延的天数。搁置、受阻和等待中的事项保留原日期。",
+    "autoPostponeDesc_neutral": "在 Quiet Tasks 启动时和午夜执行，每条事项累计被顺延的天数。搁置、受阻和等待中的事项保留原日期。",
     "autoPostponeOverdueTasks": "把逾期事项移到今天",
     "swipeActionsDesc": "在触屏上向右滑动事项即可完成，向左滑动打开菜单。",
     "swipeActions": "滑动操作",
@@ -631,7 +634,9 @@
     "dayEmojiScheduled": "⏳ 计划日期",
     "subtaskIndent": "子任务缩进",
     "subtaskIndentDesc": "<b>与 Obsidian 一致</b>：按 Obsidian 编辑器设置中的「使用制表符」使用制表符或 4 个空格。",
+    "subtaskIndentDesc_neutral": "<b>自动</b>：使用制表符；如果库的设置另有规定，则使用 4 个空格。",
     "subtaskIndentObsidian": "与 Obsidian 一致",
+    "subtaskIndentObsidian_neutral": "自动",
     "subtaskIndentTwoSpaces": "2 个空格",
     "subtaskIndentFourSpaces": "4 个空格",
     "subtaskIndentTab": "1 个制表符",
@@ -689,6 +694,7 @@
     "language": "语言",
     "languageDesc": "已在使用的文件夹和字段名不会改变。",
     "languageObsidian": "跟随 Obsidian（{{language}}）",
+    "languageObsidian_neutral": "默认（{{language}}）",
     "listColorField": "清单颜色属性",
     "listColorFieldDesc": "主题色名称或带引号的十六进制颜色：<code>color: teal</code>、<code>color: \"#2563eb\"</code>。",
     "listDefaultDateField": "清单默认日期属性",
@@ -726,6 +732,7 @@
     },
     "quickAddLine": "{{label}}：{{items}}",
     "quirksDesc": "修正 Obsidian 的某些碍事行为。如果某项与你的 Obsidian 版本或主题冲突，请将其关闭。",
+    "quirksDesc_neutral": "修正某些碍事的行为。如果某项造成问题，请将其关闭。",
     "quirksHeading": "兼容性修正",
     "setCreatedDate": "为新事项添加创建日期",
     "setCreatedDateDesc": "例如 <code>➕ 2026-02-08</code>。也适用于重复事项的下一次。",
@@ -1714,6 +1721,7 @@
     "notFound": "找不到「{{title}}」：{{time}} 仅记入专注记录",
     "awayTitle": "你离开期间",
     "awayCountdown": "「{{title}}」的专注在 Obsidian 关闭或处于后台时结束（{{time}}）。",
+    "awayCountdown_neutral": "「{{title}}」的专注在 Quiet Tasks 关闭或处于后台时结束（{{time}}）。",
     "awayStopwatch": "「{{title}}」的正计时已运行 {{time}}。",
     "keepRunning": "继续计时",
     "keep": "保留 {{time}}",
@@ -1989,5 +1997,10 @@
     "allow": "允许",
     "dontAllow": "不允许",
     "captureOf": "新建事项（1/{{count}}）"
+  },
+  "web": {
+    "navigation": "导航",
+    "noResults": "没有结果",
+    "settings": "设置"
   }
 }
