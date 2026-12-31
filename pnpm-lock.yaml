@@ -234,6 +234,9 @@ importers:
       '@types/node':
         specifier: ^22
         version: 22.20.7
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
       playwright-core:
         specifier: ^1.55.0
         version: 1.66.1
@@ -420,6 +423,9 @@ importers:
 
   packages/obsidian-browser:
     dependencies:
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
       lucide:
         specifier: ^1.94.0
         version: 1.94.0

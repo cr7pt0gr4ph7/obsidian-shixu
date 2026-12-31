@@ -74,5 +74,10 @@ export async function startWebApp({ storage, name, features, parent = document.b
   $effect.root(() => {
     $effect(() => app.navBar?.setActive(ctx.section));
   });
-  return { app, plugin };
+  return {
+    app,
+    plugin,
+    /** Writes what is typed but not saved yet, e.g. in the details of a task, which stay open */
+    savePendingEdits: () => ctx.savePendingEdits(),
+  };
 }

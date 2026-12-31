@@ -45,8 +45,11 @@ this way for any storage.
 ## Storage
 
 The vault reads and writes through the interface `VaultStorage` in `src/vault/storage.ts`. `MemoryStorage` keeps the
-files in memory. Another storage may be slow and may be changed by other programs: it reports where
+files in memory; its `snapshot()` can be kept as JSON, and `MemoryStorage.restore()` makes a storage of it. Another storage may be slow and may be changed by other programs: it reports where
 something changed, and the vault looks what is there now. `test/vault.test.ts` runs the vault on such a storage.
+
+`zipVault(storage)` in `src/vault/zip.ts` packs the visible files of any storage into a ZIP file. Load the module with
+`import()` when it is used, because it brings a library along.
 
 ## Rules
 

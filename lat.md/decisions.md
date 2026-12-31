@@ -2347,7 +2347,7 @@ Shipping the icons with the package: the plugin uses the icons Obsidian has, so 
 
 ## Demo of the plugin on the website
 
-At `quiet-tasks.md/demo/` visitors use the plugin itself on the example vault, in memory and without installing anything. Asked for by the user.
+At `quiet-tasks.md/demo/` visitors use the plugin itself on the example vault, without installing anything. Asked for by the user.
 
 - motivated_by:: [[decisions#One module in place of Obsidian for tests and web pages]] {weight: primary, note: "the plugin runs on an ordinary web page"}
 - motivated_by:: [[decisions#Host names the features it supports]] {note: "the demo leaves out files, backups and notifications"}
@@ -2359,17 +2359,11 @@ The start page links to the demo beside its install button and above the install
 
 The site's build makes the demo each time, so it can't fall behind the plugin and no build output is committed. It shows the state of `v2`, which can be ahead of the latest release.
 
-The bar at the top has its own space instead of floating, so it covers none of the app's controls on a phone. Tasks, settings and the app's memory of its layout are all gone after a reload, as the bar says.
+The bar at the top has its own space instead of floating, so it covers none of the app's controls on a phone. It says whether the visitor's changes are kept, and has the buttons to export and to reset them.
 
 <option outcome="rejected">
 
 The app in an iframe below the bar: it would not know the safe areas and the on-screen keyboard of a phone, which only the page itself gets to see.
-
-</option>
-
-<option outcome="rejected">
-
-Keeping the visitor's changes on the device: the dates of the example would age, and a real folder is the better place for tasks one wants to keep.
 
 </option>
 
@@ -2391,6 +2385,64 @@ All views count together, as somebody may try a different one each time. The car
 <option outcome="rejected">
 
 The card on top of the clicked view: the month calendar is too small for it, and on phones a part of the week board is cut off.
+
+</option>
+
+## Demo keeps its state in one entry
+
+The demo saves the vault, the settings and what the plugin keeps on the device in one entry of `localStorage`, `quiet-tasks-demo/1`. Asked for by the user, instead of forgetting all with a reload.
+
+- motivated_by:: [[decisions#Demo of the plugin on the website]]
+
+The browser replaces an entry as a whole or not at all, so what is saved is always a state the demo really had. If saving fails, the last one stays, the visitor is told, and the next change tries again. If the browser blocks its storage, the demo runs in memory.
+
+The example is about 17,000 characters, one with 10,000 more tasks about 870,000, saved in about 6 ms. Browsers allow about 5 million, and the plugin itself gets slow long before. Changes are collected for 0.1 s, and saved at once when the page is hidden or left.
+
+The dates of the example are set on the first visit and saved then. After a week the plugin treats them as in any vault: it moves overdue tasks to today. A visitor who wants a fresh example resets the demo.
+
+**Two tabs:** before a tab saves, it compares the entry with the one it knows. If another tab changed or removed it, this tab no longer saves, and a dialog leads to the latest state. So one tab at a time is in use, and neither overwrites the other.
+
+**Unknown data:** the number in the name is the version of the format. An entry that can't be read, or only one of another version, is left alone: the demo starts with a fresh example in memory and says so.
+
+**Reset** is up to the page and not the app, so that it also works when the app can't start. It asks if something is saved, and removes only entries whose names start with `quiet-tasks-demo/`.
+
+<option outcome="rejected">
+
+An entry per file: a change of several files could be saved in part when the storage is full, and tabs could mix their files.
+
+</option>
+
+<option outcome="rejected">
+
+IndexedDB, which has more space: it is asynchronous, but the interface language is read while the modules load, and what changed just before the page is closed could be lost.
+
+</option>
+
+<option outcome="rejected">
+
+Taking over changes from the other tab while both are open: the vault could follow changed files, but not the settings and the layout, which the plugin reads once.
+
+</option>
+
+<consequence kind="bad">
+
+A change to the format needs a new number, and code that reads the old one if visitors are to keep their changes.
+
+</consequence>
+
+## Demo exports the visible files as ZIP
+
+The demo's Export button gives the visitor a ZIP file with the notes in their folders, as in a vault. Hidden files and folders are left out, such as `.obsidian` and the trash. Asked for by the user.
+
+- motivated_by:: [[decisions#Demo of the plugin on the website]]
+
+Unpacked into a vault, the files of `.obsidian` would replace the settings there. The logs of the plugin are in that folder too, and only make sense together with it. Notes that the plugin writes in visible folders, such as the focus log, are included.
+
+`fflate` packs the files. It is small, has no dependencies and is used by other packages here. With the code around it, it is a file of its own of about 5 KB compressed, which the demo loads when a visitor exports for the first time.
+
+<option outcome="rejected">
+
+Including the settings: helpful for moving everything to an own vault, but it would replace settings there without asking.
 
 </option>
 

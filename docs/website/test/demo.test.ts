@@ -1,10 +1,11 @@
-// The built demo (docs/website/dist, so build first) in a browser: it starts, works, keeps to itself and leaves nothing
-// behind. BROWSER=firefox or webkit runs it in that one, if Playwright has it installed
+// The built demo (docs/website/dist, so build first) in a browser: it starts, works, keeps to itself, saves what
+// a visitor changes, and resets and exports it. BROWSER=firefox or webkit runs it in that one, if Playwright has it installed
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { strFromU8, unzipSync } from "fflate";
 import * as playwright from "playwright-core";
 import type { Browser, BrowserContext, BrowserContextOptions, Page } from "playwright-core";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -44,22 +45,61 @@ afterAll(async () => {
 });
 afterEach(() => context.close());
 
-async function open(path: string, options: BrowserContextOptions = {}): Promise<Page> {
+/** `prepare` changes the browser before the page is loaded */
+async function open(path: string, options: BrowserContextOptions = {}, prepare?: () => void): Promise<Page> {
   [errors, requests] = [[], []];
   context = await browser.newContext({ viewport: { width: 1200, height: 750 }, ...options });
+  if (prepare) await context.addInitScript(prepare);
+  return openTab(path);
+}
+/** Another tab in the same browser */
+async function openTab(path: string): Promise<Page> {
   const page = await context.newPage();
   page.setDefaultTimeout(15_000);
   page.on("pageerror", (e) => errors.push(e.stack ?? e.message));
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
   });
-  context.on("request", (r) => requests.push(r.url()));
+  page.on("request", (r) => requests.push(r.url()));
   await page.goto(site + path);
   return page;
 }
 
 const task = (page: Page, title: string) => page.locator(".qx-task", { hasText: title }).first();
 const EXAMPLE = "Reply to Jonas about the contract";
+
+const KEY = "quiet-tasks-demo/1";
+
+async function openDemo(): Promise<Page> {
+  const page = await open("/demo/");
+  await task(page, EXAMPLE).waitFor();
+  return page;
+}
+async function add(page: Page, title: string) {
+  await page.getByText("Add task", { exact: true }).first().click();
+  await page.keyboard.type(title);
+  await page.keyboard.press("Enter");
+  await task(page, title).waitFor();
+  // Out of the field for the next task
+  await page.keyboard.press("Escape");
+}
+const note = (page: Page) => page.locator("#demo-note").innerText();
+const focused = (page: Page) => page.evaluate(() => document.activeElement?.textContent);
+
+/** What the site has in the browser's storage. The page itself no longer sees it, as the demo replaces `localStorage` */
+async function entries(): Promise<Record<string, string>> {
+  const { origins } = await context.storageState();
+  return Object.fromEntries(origins.flatMap(({ localStorage }) => localStorage.map(({ name, value }) => [name, value])));
+}
+async function saved(title: string) {
+  await vi.waitFor(async () => expect((await entries())[KEY]).toContain(title), 5000);
+}
+async function exportFiles(page: Page): Promise<Record<string, string>> {
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export" }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^quiet-tasks-demo-\d{4}-\d\d-\d\d\.zip$/);
+  const files = unzipSync(readFileSync(await download.path()));
+  return Object.fromEntries(Object.entries(files).map(([file, data]) => [file, strFromU8(data)]));
+}
 
 /** Nothing went wrong, and nothing left the site */
 function expectQuiet() {
@@ -69,27 +109,179 @@ function expectQuiet() {
 
 // @tg: [[decisions#Demo of the plugin on the website]]
 describe(`the demo in ${name}`, () => {
-  it("adds and completes a task, and forgets both with a reload", async () => {
-    const page = await open("/demo/");
-    await task(page, EXAMPLE).waitFor();
+  it("keeps a change after a reload and in a new tab", async () => {
+    const page = await openDemo();
     expect(await page.locator("#demo-state").count()).toBe(0);
-
-    await page.getByText("Add task", { exact: true }).first().click();
-    await page.keyboard.type("Try the demo");
-    await page.keyboard.press("Enter");
-    await task(page, "Try the demo").waitFor();
-    // Out of the field for the next task
-    await page.keyboard.press("Escape");
+    expect(await note(page)).toBe("Changes are kept in this browser.");
+    await add(page, "Try the demo");
     await task(page, "Try the demo").locator(".qx-circle").click();
     await page.locator(".qx-task.is-done", { hasText: "Try the demo" }).first().waitFor();
 
-    // The device gets nothing: neither the tasks nor what the app remembers about its layout
-    expect(await context.storageState()).toEqual({ cookies: [], origins: [] });
-    await page.getByRole("button", { name: "Start over" }).click();
-    await page.waitForLoadState();
+    // At once, so that saving may not wait
+    await page.reload();
+    await page.locator(".qx-task.is-done", { hasText: "Try the demo" }).first().waitFor();
+    expect(await task(page, EXAMPLE).count()).toBe(1);
+    await page.close();
+    const later = await openTab("/demo/");
+    await later.locator(".qx-task.is-done", { hasText: "Try the demo" }).first().waitFor();
+
+    // In one entry with the name and the version of the demo, and nothing else of the site
+    const { cookies, origins } = await context.storageState();
+    expect(cookies).toEqual([]);
+    expect(origins.flatMap(({ localStorage }) => localStorage.map((item) => item.name))).toEqual([KEY]);
+    expectQuiet();
+  });
+
+  it("leaves the example as it was on the first visit", async () => {
+    const page = await open("/404.html");
+    await page.clock.setFixedTime(new Date(2026, 5, 10, 9));
+    await page.goto(`${site}/demo/`);
+    await task(page, EXAMPLE).waitFor();
+    expect(JSON.stringify(await entries())).toContain("2026-06-10");
+    await page.clock.setFixedTime(new Date(2026, 5, 17, 9));
+    await page.reload();
+    await task(page, EXAMPLE).waitFor();
+    expect(JSON.stringify(await entries())).toContain("2026-06-10");
+    expectQuiet();
+  });
+
+  it("asks before it resets saved changes", async () => {
+    const page = await openDemo();
+    await add(page, "Try the demo");
+    const dialog = page.getByRole("dialog", { name: "Reset the demo?" });
+    const reset = page.locator(".demo-bar").getByRole("button", { name: "Reset" });
+
+    await reset.click();
+    expect(await dialog.innerText()).toMatch(/deletes all your changes to the demo in this browser[^]*Export/);
+    expect(await focused(page)).toBe("Cancel");
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "hidden" });
+    await reset.click();
+    // The key goes to the button and not to the app
+    await page.keyboard.press("Enter");
+    await dialog.waitFor({ state: "hidden" });
+    expect(await task(page, "Try the demo").count()).toBe(1);
+
+    await reset.click();
+    await Promise.all([page.waitForEvent("load"), dialog.getByRole("button", { name: "Delete changes" }).click()]);
     await task(page, EXAMPLE).waitFor();
     expect(await page.getByText("Try the demo").count()).toBe(0);
     expectQuiet();
+  });
+
+  it("works in memory if the browser blocks its storage, and resets at once", async () => {
+    const page = await open("/demo/", {}, () => {
+      Object.defineProperty(window, "localStorage", {
+        configurable: true,
+        get() {
+          throw new DOMException("Blocked", "SecurityError");
+        },
+      });
+    });
+    await task(page, EXAMPLE).waitFor();
+    expect(await note(page)).toBe("Changes are gone after a reload.");
+    await add(page, "Try the demo");
+    await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Reset" }).click()]);
+    await task(page, EXAMPLE).waitFor();
+    expect(await page.getByText("Try the demo").count()).toBe(0);
+    expectQuiet();
+  });
+
+  it("says when saving fails, keeps the last saved state and goes on when it works again", async () => {
+    const page = await open("/demo/", {}, () => {
+      const { setItem } = Storage.prototype;
+      Storage.prototype.setItem = function (key, value) {
+        if (document.documentElement.dataset.full) throw new DOMException("Full", "QuotaExceededError");
+        setItem.call(this, key, value);
+      };
+    });
+    await task(page, EXAMPLE).waitFor();
+    await add(page, "Saved task");
+    await saved("Saved task");
+    await page.evaluate(() => void (document.documentElement.dataset.full = "1"));
+    await add(page, "Lost task");
+    await page.locator(".notice", { hasText: "can't save your latest changes" }).waitFor();
+    expect(await note(page)).toBe("Your latest changes are not saved.");
+    await page.reload();
+    await task(page, "Saved task").waitFor();
+    expect(await page.getByText("Lost task").count()).toBe(0);
+
+    await page.evaluate(() => void (document.documentElement.dataset.full = "1"));
+    await add(page, "Second task");
+    await page.locator(".notice", { hasText: "can't save your latest changes" }).waitFor();
+    await page.evaluate(() => delete document.documentElement.dataset.full);
+    await add(page, "Third task");
+    await saved("Third task");
+    await saved("Second task");
+    expect(await note(page)).toBe("Changes are kept in this browser.");
+    expectQuiet();
+  });
+
+  it.each([
+    ["damaged", KEY, '{"vault":[["/Projects'],
+    ["of an unknown version", "quiet-tasks-demo/999", "{}"],
+  ])("starts with a fresh example if the saved data is %s, and leaves the data alone", async (_, key, value) => {
+    const page = await open("/404.html");
+    await page.evaluate(([key, value]) => localStorage.setItem(key, value), [key, value]);
+    await page.goto(`${site}/demo/`);
+    await task(page, EXAMPLE).waitFor();
+    expect(await note(page)).toBe("Changes are gone after a reload.");
+    await page.locator(".notice", { hasText: "can't be opened" }).waitFor();
+    await add(page, "Try the demo");
+    await page.reload();
+    await task(page, EXAMPLE).waitFor();
+    expect(await entries()).toEqual({ [key]: value });
+
+    await page.locator(".demo-bar").getByRole("button", { name: "Reset" }).click();
+    await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Delete changes" }).click()]);
+    await task(page, EXAMPLE).waitFor();
+    expect(await note(page)).toBe("Changes are kept in this browser.");
+    expect(Object.keys(await entries())).toEqual([KEY]);
+  });
+
+  it("does not let two tabs overwrite each other", async () => {
+    const first = await openDemo();
+    const second = await openTab("/demo/");
+    await task(second, EXAMPLE).waitFor();
+    // Only opening it changes nothing
+    const dialog = first.getByRole("dialog", { name: "Changed in another tab" });
+    expect(await dialog.isVisible()).toBe(false);
+    await add(second, "From the second tab");
+    await dialog.waitFor();
+    await Promise.all([first.waitForEvent("load"), dialog.getByRole("button", { name: "Load latest state" }).click()]);
+    await task(first, "From the second tab").waitFor();
+    await add(first, "From the first tab");
+    await second.getByRole("dialog", { name: "Changed in another tab" }).waitFor();
+    await saved("From the first tab");
+    await saved("From the second tab");
+    expectQuiet();
+  });
+
+  it("exports the tasks as a ZIP file, whose script is loaded only then", async () => {
+    const page = await openDemo();
+    await page.waitForLoadState("networkidle");
+    const zipRequests = () => requests.filter((url) => /\/zip-.*\.js/.test(url));
+    expect(zipRequests()).toEqual([]);
+    expect(await page.content()).not.toMatch(/zip-\w+\.js/);
+
+    await add(page, "Grüße 你好 🌿");
+    const files = await exportFiles(page);
+    expect(zipRequests()).toHaveLength(1);
+    const lists = Object.keys(files).filter((file) => file.startsWith("Projects/Tasks/"));
+    expect(lists.sort()).toEqual(["Projects/Tasks/Home.md", "Projects/Tasks/Reading.md", "Projects/Tasks/Work.md"]);
+    expect(Object.keys(files)).toContain("Projects/Goals/Read 12 books.md");
+    expect(Object.values(files).join("\n")).toContain("Grüße 你好 🌿");
+    expect(Object.keys(files).filter((file) => file.startsWith("."))).toEqual([]);
+    expectQuiet();
+  });
+
+  it("says when the export can't be loaded, and can try again", async () => {
+    const page = await openDemo();
+    await context.route(/\/demo\/zip-/, (route) => route.abort());
+    await page.getByRole("button", { name: "Export" }).click();
+    await page.locator(".notice", { hasText: "The export did not work" }).waitFor();
+    await context.unroute(/\/demo\/zip-/);
+    expect(Object.keys(await exportFiles(page))).toContain("Projects/Tasks/Work.md");
   });
 
   it("shows every section and the settings without an error", async () => {
@@ -109,6 +301,7 @@ describe(`the demo in ${name}`, () => {
 
   it.each([
     ["phone", PHONE],
+    ["small phone", { ...PHONE, viewport: { width: 360, height: 640 } }],
     ["computer", {}],
   ])("keeps the bar and the app apart on a %s", async (_, options) => {
     const page = await open("/demo/", options);
@@ -125,7 +318,11 @@ describe(`the demo in ${name}`, () => {
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(width);
     }
-    expect(await page.locator(".demo-bar p").innerText()).toContain("gone after a reload");
+    for (const name of ["Export the tasks as a ZIP file", "Reset"]) {
+      const box = (await page.locator(".demo-bar").getByRole("button", { name }).boundingBox())!;
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    }
+    expect(await page.locator(".demo-bar p").innerText()).toContain("kept in this browser");
     expect(await page.getByRole("link", { name: "Back to the website" }).getAttribute("href")).toBe("/");
     expect(await page.getByRole("link", { name: "Install" }).getAttribute("href")).toBe("/#install");
     expectQuiet();
@@ -137,6 +334,20 @@ describe(`the demo in ${name}`, () => {
     await page.goto(`${site}/demo/`);
     await page.getByText("The demo could not start").waitFor();
     expect(await page.getByText("Loading the demo").isVisible()).toBe(false);
+  });
+
+  it("can be reset when it does not start with what is saved", async () => {
+    const page = await openDemo();
+    await add(page, "Try the demo");
+    await saved("Try the demo");
+    await context.route(/\/demo\/app-.*\.js$/, (route) => route.fulfill({ contentType: "text/javascript", body: "throw new Error('Broken')" }));
+    await page.reload();
+    await page.getByText("your saved changes may be the cause").waitFor();
+    await context.unroute(/\/demo\/app-.*\.js$/);
+    await page.locator(".demo-failed").getByRole("button", { name: "Reset" }).click();
+    await Promise.all([page.waitForEvent("load"), page.getByRole("button", { name: "Delete changes" }).click()]);
+    await task(page, EXAMPLE).waitFor();
+    expect(await page.getByText("Try the demo").count()).toBe(0);
   });
 
   it("says so when scripts are off", async () => {
