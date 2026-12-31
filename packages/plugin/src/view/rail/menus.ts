@@ -17,6 +17,7 @@ import { pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
 import { makeLabel, menuShortcut, showMenu } from "@quiet-tasks/ui-obsidian/menu";
 import { addSelectAllItem } from "#obsidian-plugin/view/widgets";
 import { promptNewListWithTemplates, promptSaveListTemplate } from "#obsidian-plugin/view/templates";
+import { hostSupports } from "#obsidian-plugin/hostFeatures";
 
 /** `rowIds`: the list's rows shown below the header the menu belongs to, for "Select all"; none in the sidebar. `title`: that header is the title of the list's page */
 // @tg: implements:: [[openspec:task-lists#List menu]]
@@ -57,7 +58,7 @@ export function addListEntries(ctx: QxViewContext, menu: Menu, l: ListInfo, rail
   const pinned = ctx.store.isListPinned(l.name);
   addPinItem(ctx, menu, railRow, pinned, () => ctx.store.setListPinned(l.name, !pinned));
   menu.addItem((m) => m.setTitle(tr("templates.saveAsTemplate")).setIcon("layout-template").onClick(() => promptSaveListTemplate(ctx.app, ctx.store, l)));
-  menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => ctx.openFile(l.path)));
+  if (hostSupports("openNotes")) menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => ctx.openFile(l.path)));
   menu.addSeparator();
   menu.addItem((m) =>
     m.setTitle(tr("common.deleteList")).setIcon("trash-2").onClick(() => {

@@ -6,6 +6,7 @@ import { TextPromptModal } from "@quiet-tasks/ui-obsidian/modals/prompt";
 import { getFolder, isRootFolder } from "@quiet-tasks/task-store/lists/folders";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import { addSubmenu, showMenu } from "@quiet-tasks/ui-obsidian/menu";
+import { hostSupports } from "#obsidian-plugin/hostFeatures";
 
 /** Internal key for the memo root folder category (also compatible with legacy subfolders named "未分类") */
 export const UNCATEGORIZED = "未分类";
@@ -110,7 +111,7 @@ export function confirmDeleteMemo(ctx: QxViewContext, f: TFile) {
 // @tg: implements:: [[decisions#Menu button for every context menu]]
 export function openMemoMenu(ctx: QxViewContext, ev: MouseEvent | { x: number; y: number }, f: TFile, categories: string[]) {
   const menu = new Menu();
-  menu.addItem((m) => m.setTitle(tr("view.openNote")).setIcon("file-text").onClick(() => void openMemoNote(ctx, f)));
+  if (hostSupports("openNotes")) menu.addItem((m) => m.setTitle(tr("view.openNote")).setIcon("file-text").onClick(() => void openMemoNote(ctx, f)));
   menu.addItem((m) =>
     m.setTitle(tr("view.renameMemo")).setIcon("pencil").onClick(() => {
       new TextPromptModal(ctx.app, { title: tr("view.renameMemo"), initial: f.basename, onSubmit: async (name) => void (await renameMemo(ctx, f, name)) }).open();

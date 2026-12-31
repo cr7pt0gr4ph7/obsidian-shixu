@@ -45,6 +45,7 @@
   import { formatDuration, parseDurationInput, taskTime, timeLabel } from "@quiet-tasks/utilities/duration";
   import { suggester, type PickerSuggest } from "@quiet-tasks/ui-obsidian/suggest/picker";
   import { toggleIn } from "@quiet-tasks/utilities/collections";
+  import { hostSupports } from "#obsidian-plugin/hostFeatures";
 
   // @tg: implements:: [[openspec:task-detail#Opening and closing]] {reviewed: "fp:0fe0ff040c4d"}
   // @tg: implements:: [[openspec:task-detail#Priority and postponed badge]] {reviewed: "fp:fd429814e830"}
@@ -443,6 +444,9 @@
     void addLink(target);
   }
 
+  /** Web addresses open in the browser, notes only where the host can show them */
+  const canOpenLink = (l: { url?: string }) => !!l.url || hostSupports("openNotes");
+
   // @tg: implements:: [[openspec:task-links#Links in the drawer]]
   function openLink(l: { note?: string; url?: string }) {
     if (l.url) window.open(l.url, "_blank");
@@ -452,7 +456,7 @@
   // @tg: implements:: [[openspec:task-links#Converting between subtasks and links]]
   function openLinkMenu(ev: MouseEvent | { x: number; y: number }, l: { target: string; note?: string; url?: string }) {
     const menu = new Menu();
-    menu.addItem((m) => m.setTitle(tr("links.open")).setIcon("link").onClick(() => openLink(l)));
+    if (canOpenLink(l)) menu.addItem((m) => m.setTitle(tr("links.open")).setIcon("link").onClick(() => openLink(l)));
     menu.addItem((m) => m.setTitle(tr("links.convertToSubtask")).setIcon("check-square").onClick(() => void ctx.store.convertToSubtask(task.id, l.target)));
     menu.addItem((m) => m.setTitle(tr("links.removeLink")).setIcon("x").onClick(() => void ctx.store.removeLink(task.id, l.target)));
     if (ev instanceof MouseEvent) {
@@ -664,12 +668,16 @@
   <div class="qx-subtask qx-link-row" data-sort-key={key} oncontextmenu={(ev) => openLinkMenu(ev, l)} {@attach longPress((pos) => openLinkMenu(pos, l))}>
     <span class="qx-sort-grip" {@attach tooltip(tr("view.dragToReorder"), { placement: "top" })} {@attach icon("grip-vertical")}></span>
     <span class="qx-link-ic" {@attach tooltip(tr(LINK_TYPES[l.type].label))} {@attach icon(LINK_TYPES[l.type].icon)}></span>
-    <button
-      class="qx-link-label"
-      data-focus-key={key}
-      {@attach tooltip(l.label === (l.url ?? l.note) ? undefined : (l.url ?? l.note), { placement: "top" })}
-      onclick={() => openLink(l)}>{l.label}</button
-    >
+    {#if canOpenLink(l)}
+      <button
+        class="qx-link-label"
+        data-focus-key={key}
+        {@attach tooltip(l.label === (l.url ?? l.note) ? undefined : (l.url ?? l.note), { placement: "top" })}
+        onclick={() => openLink(l)}>{l.label}</button
+      >
+    {:else}
+      <span class="qx-link-label" {@attach tooltip(l.label === l.note ? undefined : l.note, { placement: "top" })}>{l.label}</span>
+    {/if}
     <IconButton class="qx-sub-more" icon="ellipsis" tip={tr("view.moreOptions")} data-focus-key="{key}:more" onclick={(ev) => openLinkMenu(ev, l)} />
     <IconButton class="qx-link-rm" icon="x" tip={tr("links.removeLink")} onclick={() => void ctx.store.removeLink(task.id, l.target)} />
   </div>
@@ -964,7 +972,7 @@
         chosen={() => ctx.store.goalsOf(task, list)}
         onAdd={(g) => void ctx.store.addTaskGoal(task.id, g)}
         onRemove={(link) => void ctx.store.removeGoalLink(task.id, link)}
-        onOpen={openGoal}
+        onOpen={hostSupports("openNotes") ? openGoal : undefined}
         onSuggest={registerModEnter}
       />
     </div>
@@ -998,7 +1006,9 @@
         oncontextmenu={(ev) => openCompleteMenu(ev, true)}>{tr("view.failed")}</button
       >
     {/if}
-    <button class="qx-btn" data-focus-key="btn:open" data-focus-group="bottom" onclick={openInFile}>{tr("common.openFile")}</button>
+    {#if hostSupports("openNotes")}
+      <button class="qx-btn" data-focus-key="btn:open" data-focus-group="bottom" onclick={openInFile}>{tr("common.openFile")}</button>
+    {/if}
     <button class="qx-btn qx-btn-danger" data-focus-key="btn:delete" data-focus-group="bottom" onclick={remove}>{tr("common.delete")}</button>
   </div>
 </div>

@@ -50,6 +50,8 @@ import {
   planningOptions,
 } from "#obsidian-plugin/features/planning/planning";
 import { WEEKDAYS } from "@quiet-tasks/expression-parser";
+import type { CalendarStore } from "#obsidian-plugin/calendar/store";
+import { hostSupports } from "#obsidian-plugin/hostFeatures";
 import type QxPlugin from "#obsidian-plugin/main";
 import { normalizeFilePath, retentionDays, type Retention } from "@quiet-tasks/task-store/history/file";
 import { CalendarFeedModal } from "#obsidian-plugin/view/modals/calendarFeed";
@@ -394,7 +396,8 @@ export class QxSettingTab extends PluginSettingTab {
             desc: tr("settings.autoPostponeDesc"),
             control: { type: "toggle", key: "autoPostpone" },
           },
-          this.dialogsPage(),
+          // The only question so far is about `obsidian://` links
+          ...(hostSupports("obsidianLinks") ? [this.dialogsPage()] : []),
           this.hintDefinition(),
         ],
       },
@@ -430,6 +433,7 @@ export class QxSettingTab extends PluginSettingTab {
   // @tg: implements:: [[openspec:settings#Settings pages]]
   // @tg: implements:: [[decisions#One page per settings area]]
   private pageLinks(): SettingDefinitionGroup {
+    const capture = this.captureDefinitions();
     return {
       type: "group",
       heading: tr("settings.morePages"),
@@ -462,15 +466,15 @@ export class QxSettingTab extends PluginSettingTab {
           type: "page",
           id: "tasks",
           name: tr("settings.tasksPage"),
-          desc: tr("settings.tasksPageDesc"),
-          items: [this.captureDefinitions(), this.dateChipDefinitions(), ...this.interactionDefinitions()],
+          desc: tr(capture.length ? "settings.tasksPageDesc" : "settings.tasksPageDescNoCapture"),
+          items: [...capture, this.dateChipDefinitions(), ...this.interactionDefinitions()],
         },
         {
           type: "page",
           id: "planning",
           name: tr("settings.planningPage"),
-          desc: tr("settings.planningPageDesc"),
-          items: [this.reminderDefinitions(), this.dayPlanningDefinitions(), ...this.whatNowDefinitions(), this.focusDefinitions(), ...this.motivationDefinitions(), this.statusBarDefinitions()],
+          desc: tr(hostSupports("statusBar") ? "settings.planningPageDesc" : "settings.planningPageDescNoStatusBar"),
+          items: [this.reminderDefinitions(), this.dayPlanningDefinitions(), ...this.whatNowDefinitions(), this.focusDefinitions(), ...this.motivationDefinitions(), ...this.statusBarDefinitions()],
         },
         {
           type: "page",
@@ -488,7 +492,7 @@ export class QxSettingTab extends PluginSettingTab {
           displayValue: () => tr("settings.hiddenTagsCount", { count: validHiddenTags(this.plugin.settings.hiddenTags).length }),
           items: this.hiddenTagDefinitions(),
         },
-        // On computers only
+        // On computers only, and only where the host allows a server
         ...(this.plugin.externalApps
           ? [
             {
@@ -501,14 +505,18 @@ export class QxSettingTab extends PluginSettingTab {
             },
           ]
           : []),
-        {
-          type: "page",
-          id: "calendars",
-          name: tr("calendar.heading"),
-          desc: tr("settings.calendarsPageDesc"),
-          displayValue: () => tr("calendar.feedCount", { count: this.plugin.settings.calendarFeeds.length }),
-          items: this.calendarDefinitions(),
-        },
+        ...(this.plugin.calendar
+          ? [
+            {
+              type: "page" as const,
+              id: "calendars",
+              name: tr("calendar.heading"),
+              desc: tr("settings.calendarsPageDesc"),
+              displayValue: () => tr("calendar.feedCount", { count: this.plugin.settings.calendarFeeds.length }),
+              items: this.calendarDefinitions(),
+            },
+          ]
+          : []),
       ],
     };
   }
@@ -732,7 +740,7 @@ export class QxSettingTab extends PluginSettingTab {
   private listFiguresActions(): SettingDefinition {
     return {
       name: tr("settings.listFiguresActions"),
-      desc: tr("settings.listFiguresActionsDesc"),
+      desc: tr(hostSupports("bases") ? "settings.listFiguresActionsDesc" : "settings.listFiguresActionsDescNoBases"),
       render: (setting) => {
         setting.setClass("qx-list-figures-actions");
         const on = this.plugin.settings.listFiguresInFrontmatter === true;
@@ -742,12 +750,14 @@ export class QxSettingTab extends PluginSettingTab {
             .setDisabled(!on)
             .onClick(() => void this.plugin.confirmUpdateListFigures())
         );
-        setting.addButton((b) =>
-          b
-            .setButtonText(tr("settings.listFiguresDashboard"))
-            .setDisabled(!on)
-            .onClick(() => this.plugin.promptListDashboard())
-        );
+        if (hostSupports("bases")) {
+          setting.addButton((b) =>
+            b
+              .setButtonText(tr("settings.listFiguresDashboard"))
+              .setDisabled(!on)
+              .onClick(() => this.plugin.promptListDashboard())
+          );
+        }
         setting.addButton((b) => b.setButtonText(tr("settings.listFiguresRemove")).onClick(() => void this.plugin.confirmRemoveListFigures()));
       },
     };
@@ -1261,9 +1271,10 @@ export class QxSettingTab extends PluginSettingTab {
 
   /** "Status bar", last on its page: the status bar item; phones have no status bar, so there the group says so and both settings are disabled */
   // @tg: implements:: [[openspec:settings#Status bar settings]]
-  private statusBarDefinitions(): SettingDefinitionGroup {
+  private statusBarDefinitions(): SettingDefinitionGroup[] {
+    if (!hostSupports("statusBar")) return [];
     const mobile = Platform.isMobile;
-    return {
+    return [{
       type: "group",
       heading: tr("settings.todayHeading"),
       items: [
@@ -1284,7 +1295,7 @@ export class QxSettingTab extends PluginSettingTab {
           },
         },
       ],
-    };
+    }];
   }
 
   /** "Reminders", first on its page: from how many days before it a deadline is highlighted */
@@ -1514,10 +1525,8 @@ export class QxSettingTab extends PluginSettingTab {
     ];
     // Phones have no status bar, and a plugin cannot notify while Obsidian's mobile app is in the background
     if (!Platform.isMobile) {
-      items.push(
-        { name: tr("settings.focusNotification"), desc: tr("settings.focusNotificationDesc"), control: { type: "toggle", key: "focusNotification" } },
-        { name: tr("settings.focusStatusBar"), desc: tr("settings.focusStatusBarDesc"), control: { type: "toggle", key: "focusStatusBar" } }
-      );
+      items.push({ name: tr("settings.focusNotification"), desc: tr("settings.focusNotificationDesc"), control: { type: "toggle", key: "focusNotification" } });
+      if (hostSupports("statusBar")) items.push({ name: tr("settings.focusStatusBar"), desc: tr("settings.focusStatusBarDesc"), control: { type: "toggle", key: "focusStatusBar" } });
     }
     items.push(this.focusLogFileSetting());
     return { type: "group", heading: tr("settings.focusHeading"), items };
@@ -1997,9 +2006,14 @@ export class QxSettingTab extends PluginSettingTab {
     ];
   }
 
+  /** The calendar store. Only for the page "External calendars", which a host without calendars does not have */
+  private get calendar(): CalendarStore {
+    return this.plugin.calendar!;
+  }
+
   /** Save the feeds and tell the calendar store and the views */
   private saveFeeds() {
-    void this.plugin.saveSettings().then(() => this.plugin.calendar.settingsChanged());
+    void this.plugin.saveSettings().then(() => this.calendar.settingsChanged());
   }
 
   /**
@@ -2025,7 +2039,7 @@ export class QxSettingTab extends PluginSettingTab {
   // @tg: implements:: [[openspec:calendar-events#Checking a new feed]]
   private async checkFeed(feed: CalendarFeed) {
     await this.plugin.saveSettings();
-    await this.plugin.calendar.refreshFeed(feed);
+    await this.calendar.refreshFeed(feed);
     this.refresh();
   }
 
@@ -2033,8 +2047,8 @@ export class QxSettingTab extends PluginSettingTab {
   // @tg: implements:: [[openspec:calendar-events#Feed errors]]
   // @tg: implements:: [[openspec:calendar-events#Checking a new feed]]
   feedStatus(feed: CalendarFeed): { text: string; error: boolean } {
-    const st = this.plugin.calendar.state(feed.id);
-    if (st.missingAddress || (feed.secret && this.plugin.calendar.sourceOf(feed) === null)) return { text: tr("calendar.enterAddress"), error: true };
+    const st = this.calendar.state(feed.id);
+    if (st.missingAddress || (feed.secret && this.calendar.sourceOf(feed) === null)) return { text: tr("calendar.enterAddress"), error: true };
     const time = (ms: number) => {
       const d = new Date(ms);
       return fmtDate(d) === today() ? fmtTime(d) : `${fmtDate(d)} ${fmtTime(d)}`;
@@ -2110,7 +2124,7 @@ export class QxSettingTab extends PluginSettingTab {
           });
         });
         // The source: only the host of an address, the path of a vault file, or the address this device lacks
-        const source = this.plugin.calendar.sourceOf(feed);
+        const source = this.calendar.sourceOf(feed);
         const shown = source === null ? tr("calendar.noAddress") : sourceKind(source) === "url" ? hostOf(source) : source;
         row.controlEl.createSpan({ cls: "qx-feed-source-text", text: shown });
         row.addButton((button) => {
@@ -2142,7 +2156,7 @@ export class QxSettingTab extends PluginSettingTab {
           toggle.onChange((v) => {
             feed.enabled = v;
             this.saveFeeds();
-            if (v) void this.plugin.calendar.refreshFeed(feed).then(() => this.refreshCalendarStatus());
+            if (v) void this.calendar.refreshFeed(feed).then(() => this.refreshCalendarStatus());
           });
         });
         return () => {
@@ -2187,7 +2201,7 @@ export class QxSettingTab extends PluginSettingTab {
               if (at >= 0) feeds.splice(at, 1);
               if (feed.secret) this.plugin.secretStorage()?.set(feed.secret, "");
               await this.plugin.saveSettings();
-              await this.plugin.calendar.removeFeed(feed.id);
+              await this.calendar.removeFeed(feed.id);
               this.refresh();
             },
           }).open();
@@ -2227,7 +2241,7 @@ export class QxSettingTab extends PluginSettingTab {
               void setting.addToggle((toggle) => {
                 toggle.setValue(hasSecrets && this.plugin.settings.storeFeedUrlsAsSecrets === true).setDisabled(!hasSecrets);
                 toggle.onChange((on) => {
-                  if (!this.plugin.calendar.moveAddresses(on)) return;
+                  if (!this.calendar.moveAddresses(on)) return;
                   this.plugin.settings.storeFeedUrlsAsSecrets = on;
                   void (async () => {
                     await this.plugin.saveSettings();
@@ -2285,32 +2299,35 @@ export class QxSettingTab extends PluginSettingTab {
 
   /**
    * "Adding tasks from the outside": the list for tasks from outside, adding tasks from `obsidian://quiet-tasks` links without the
-   * dialog, and "Replace selection with link"
+   * dialog, and "Replace selection with link". A host that supports none of these ways in has no such group
    */
   // @tg: implements:: [[openspec:settings#Capture settings]]
-  private captureDefinitions(): SettingDefinitionGroup {
-    return {
-      type: "group",
-      heading: tr("settings.captureHeading"),
-      items: [
-        {
-          id: "incomingTaskList",
-          name: tr("settings.incomingTaskList"),
-          desc: trHtml("settings.incomingTaskListDesc"),
-          render: (setting) => void setting.addText((text) => this.bindIncomingTaskList(text)),
-        },
-        {
-          name: tr("settings.addFromLinksWithoutAsking"),
-          desc: trHtml("settings.addFromLinksWithoutAskingDesc"),
-          control: { type: "toggle", key: "addFromLinksWithoutAsking" },
-        },
-        {
-          name: tr("capture.replaceSelection"),
-          desc: tr("settings.replaceSelectionDesc"),
-          control: { type: "toggle", key: "replaceSelectionWithLink" },
-        },
-      ],
-    };
+  private captureDefinitions(): SettingDefinitionGroup[] {
+    const sources = (["externalApps", "obsidianLinks", "pluginApi"] as const).filter(hostSupports);
+    const items: SettingDefinition[] = [];
+    if (sources.length) {
+      items.push({
+        id: "incomingTaskList",
+        name: tr("settings.incomingTaskList"),
+        desc: trHtml(sources.length === 3 ? "settings.incomingTaskListDesc" : "settings.incomingTaskListDescOther"),
+        render: (setting) => void setting.addText((text) => this.bindIncomingTaskList(text)),
+      });
+    }
+    if (hostSupports("obsidianLinks")) {
+      items.push({
+        name: tr("settings.addFromLinksWithoutAsking"),
+        desc: trHtml("settings.addFromLinksWithoutAskingDesc"),
+        control: { type: "toggle", key: "addFromLinksWithoutAsking" },
+      });
+    }
+    if (hostSupports("noteEditor")) {
+      items.push({
+        name: tr("capture.replaceSelection"),
+        desc: tr("settings.replaceSelectionDesc"),
+        control: { type: "toggle", key: "replaceSelectionWithLink" },
+      });
+    }
+    return items.length ? [{ type: "group", heading: tr("settings.captureHeading"), items }] : [];
   }
 
   /** Whether external apps are allowed, and on a second line how many are connected, for the link to "External apps" */

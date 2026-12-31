@@ -9,6 +9,7 @@
   import MarkdownPreview from "./MarkdownPreview.svelte";
   import { categoryLabel, confirmDeleteMemo, moveMemoTo, openMemoNote, renameMemo } from "./memo";
   import { fmtTime } from "@quiet-tasks/utilities/dates";
+  import { hostSupports } from "#obsidian-plugin/hostFeatures";
 
   // @tg: implements:: [[openspec:memos#Editing memos]] {reviewed: "fp:96ac6b536ae9"}
   let { ctx, file, categories }: { ctx: QxViewContext; file: TFile; categories: string[] } = $props();
@@ -109,7 +110,9 @@
           {/each}
         </select>
       {/if}
-      <button class="qx-btn" onclick={() => void openMemoNote(ctx, file)}>{tr("view.openNote")}</button>
+      {#if hostSupports("openNotes")}
+        <button class="qx-btn" onclick={() => void openMemoNote(ctx, file)}>{tr("view.openNote")}</button>
+      {/if}
       <button class="qx-btn qx-btn-danger" onclick={() => confirmDeleteMemo(ctx, file)}>{tr("common.delete")}</button>
     </div>
   </div>

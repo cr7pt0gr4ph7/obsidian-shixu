@@ -9,6 +9,7 @@ import { ConfirmModal } from "@quiet-tasks/ui-obsidian/modals/confirm";
 import { TextPromptModal } from "@quiet-tasks/ui-obsidian/modals/prompt";
 import { GoalDialogModal } from "./goalDialog";
 import { showMenu } from "@quiet-tasks/ui-obsidian/menu";
+import { hostSupports } from "#obsidian-plugin/hostFeatures";
 
 /** Open the goal note in Obsidian */
 export function openGoalNote(ctx: QxViewContext, goal: Goal) {
@@ -81,7 +82,7 @@ export function confirmDeleteGoal(ctx: QxViewContext, goal: Goal) {
 // @tg: implements:: [[openspec:goals#Goal menu]]
 export function openGoalMenu(ctx: QxViewContext, ev: MouseEvent | { x: number; y: number }, goal: Goal) {
   const menu = new Menu();
-  menu.addItem((m) => m.setTitle(tr("goals.openNote")).setIcon("file-text").onClick(() => openGoalNote(ctx, goal)));
+  if (hostSupports("openNotes")) menu.addItem((m) => m.setTitle(tr("goals.openNote")).setIcon("file-text").onClick(() => openGoalNote(ctx, goal)));
   menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(() => newTaskForGoal(ctx, goal)));
   menu.addItem((m) => m.setTitle(tr("goals.editGoal")).setIcon("edit-3").onClick(() => new GoalDialogModal(ctx.app, ctx.store, goal).open()));
   menu.addItem((m) => m.setTitle(tr("goals.renameGoal")).setIcon("pencil").onClick(() => promptRenameGoal(ctx, goal)));

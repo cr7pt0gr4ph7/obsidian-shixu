@@ -48,6 +48,7 @@ import { menuShortcut, addSubmenu, showMenu } from "@quiet-tasks/ui-obsidian/men
 import { taskTime, timeLabel } from "@quiet-tasks/utilities/duration";
 import { isCompletedStatus, isDueStatus, isOpenStatus } from "#obsidian-plugin/statuses";
 import { addStatusItems, setStatusOf } from "./statusMenu";
+import { hostSupports } from "#obsidian-plugin/hostFeatures";
 
 export interface TaskMeta {
   repeat: string | null;
@@ -232,7 +233,7 @@ function singleTaskMenu(ctx: TaskHost, t: TaskNode, list: ListInfo, shelf: boole
     menu.addSeparator();
   }
   menu.addItem((m) => m.setTitle(tr("view.editDetails")).setIcon("edit-3").onClick(() => ctx.selectTask(t.id)));
-  menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => void openInFile(ctx, t.id)));
+  if (hostSupports("openNotes")) menu.addItem((m) => m.setTitle(tr("common.openFile")).setIcon("file-text").onClick(() => void openInFile(ctx, t.id)));
   menu.addItem((m) => m.setTitle(tr("common.delete")).setIcon("trash-2").onClick(() => deleteTask(ctx, t, "menu")));
   return menu;
 }

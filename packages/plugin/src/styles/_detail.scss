@@ -449,7 +449,8 @@
       height: 13px;
     }
   }
-  button.qx-link-label {
+  button.qx-link-label,
+  span.qx-link-label {
     display: block;
     flex: 1 1 auto;
     min-width: 0;
@@ -464,9 +465,9 @@
     white-space: nowrap;
     background: transparent;
     box-shadow: none;
-    &:hover {
-      color: var(--qx-title-ink);
-    }
+  }
+  button.qx-link-label:hover {
+    color: var(--qx-title-ink);
   }
   // Shown on hover and focus; phones have no hover, so it stays visible there
   button.qx-link-rm {
@@ -1068,6 +1069,7 @@
       cursor: default;
     }
   }
+  &.is-plain .qx-dep-chip-label,
   &.qx-person-chip:not(.has-note) .qx-dep-chip-label {
     cursor: default;
   }
