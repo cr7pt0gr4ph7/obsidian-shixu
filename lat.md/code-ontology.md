@@ -61,6 +61,24 @@ In code, above the declaration the edge starts at:
 
 When requirements live in OpenSpec, target them as `[[openspec:<capability>#<Requirement>]]` and `[[openspec:<capability>#<Requirement>#<Scenario>]]`; they appear as `Requirement` and `Scenario` nodes and `tg trace` reports coverage.
 
+### Documentation of requirements
+
+`documents` is this project's addition to the table, declared in `Types/documentation-types.md`. It links a part of the documentation to the requirement it explains, as `implements` does for code.
+
+| Edge | From → to | Properties | Means |
+| --- | --- | --- | --- |
+| `documents` | section, element → Requirement | `confidence` (full, partial), `note` | the text explains it to its readers |
+
+```markdown
+- documents:: [[openspec:auth#Token expiry]] {confidence: partial}
+```
+
+Use it where a reader learns what the requirement means for them, not for every mention; a mention stays a plain link. This query finds the requirements that no text documents:
+
+```cypher
+MATCH (q:Requirement) OPTIONAL MATCH (d)-[r:documents]->(q) WITH q, count(r) AS n WHERE n = 0 RETURN q.title
+```
+
 ## Parts inside a section
 
 A section can mark its parts with XML elements its type declares, such as a Decision's `<option>`, a Requirement's `<rule>`, or a Constraint's `<exception>`. An element with an `id` becomes a node you can link to.
