@@ -7353,7 +7353,7 @@ Files that the browser doesn't show, such as links or names that Windows doesn't
 
 ## Links follow a renamed note in every form
 
-Renaming a list or goal in the web app changes the links to it in all notes: wiki links, embeds, Markdown links, properties and canvases. Links in code are left alone.
+Renaming a list, a folder of lists or a goal in the web app changes the links to it in all notes: wiki links, embeds, Markdown links, properties and canvases. Links in code are left alone.
 
 - motivated_by:: [[constraints#Wikilink target syntax]]
 
