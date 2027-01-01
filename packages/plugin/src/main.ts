@@ -42,7 +42,7 @@ import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, toDateChips } f
 import { toDurationTags, toManualOrder, validSkips } from "@quiet-tasks/task-views/whatNow";
 import { TaskStore } from "./store";
 import { isInFolder, isRootFolder } from "@quiet-tasks/task-store/lists/folders";
-import { DAY_EMOJIS, setDayEmoji, setEmojiFields, setInsertSpaceAfterDateEmoji, setFieldNames, setEditorUsesTabs, setSubtaskIndent, SUBTASK_INDENTS } from "@quiet-tasks/task-parser/format/options";
+import { DAY_EMOJIS, setDayEmoji, setEmojiFields, setFieldNames, setEditorUsesTabs, setSubtaskIndent, SUBTASK_INDENTS } from "@quiet-tasks/task-parser/format/options";
 import { readUseTab } from "./editorIndent";
 import type { TaskNode } from "@quiet-tasks/task-parser/model";
 import { QxSettingTab } from "./settings/view";
@@ -747,7 +747,6 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     setFieldNames(settings.fieldNames);
     setTaskStatuses(settings.taskStatuses);
     setEmojiFields(settings.emojiFields);
-    setInsertSpaceAfterDateEmoji(settings.insertSpaceAfterDateEmoji);
     setDayEmoji(settings.dayEmoji);
     setSubtaskIndent(settings.subtaskIndent);
     setEditorUsesTabs(() => readUseTab(this.app));

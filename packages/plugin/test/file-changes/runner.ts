@@ -6,7 +6,7 @@ import { FIELDS } from "../emojiFields";
 import { type AddTaskDefaults } from "@quiet-tasks/task-store/store";
 import { TaskStore } from "#obsidian-plugin/store";
 import { parseClipboardTasks } from "@quiet-tasks/task-parser/format/clipboard";
-import { setDayEmoji, setSubtaskIndent, setEmojiFields, setFieldNames, setInsertSpaceAfterDateEmoji } from "@quiet-tasks/task-parser/format/options";
+import { setDayEmoji, setSubtaskIndent, setEmojiFields, setFieldNames } from "@quiet-tasks/task-parser/format/options";
 import { parseTaskSection, splitListFile } from "@quiet-tasks/task-parser/format/listFile";
 import { TaskNode } from "@quiet-tasks/task-parser/model";
 import { walkTasks } from "@quiet-tasks/task-parser/tree";
@@ -244,7 +244,6 @@ export async function runFixture(fx: Fixture): Promise<FixtureRun> {
   // The Markdown format is module state, set from the settings as the plugin does when it loads
   setFieldNames(settings.fieldNames);
   setEmojiFields(settings.emojiFields);
-  setInsertSpaceAfterDateEmoji(settings.insertSpaceAfterDateEmoji);
   setDayEmoji(settings.dayEmoji);
   setSubtaskIndent(settings.subtaskIndent);
   setQuickAddLanguages(settings.quickAddLanguages);

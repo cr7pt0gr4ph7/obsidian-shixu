@@ -461,10 +461,10 @@ task-file-format "Configurable field names").
 ### Requirement: Markdown format settings
 
 After the links, the page SHALL have the group "Task lines" with the "Date emoji" ("📅 Date" or "⏳ Scheduled
-date"), "Space after date emojis" and "Subtask indentation" ("Like Obsidian", "2 spaces",
+date") and "Subtask indentation" ("Like Obsidian", "2 spaces",
 "4 spaces" or "1 tab"; see task-file-format "Subtask indentation"). Changing these SHALL NOT rewrite files, which the
 description at the start of the group SHALL say once for all of them; changing the
-first two SHALL re-read the lists. The group SHALL end with "Add creation date to new tasks" (off by default; see
+first SHALL re-read the lists. The group SHALL end with "Add creation date to new tasks" (off by default; see
 task-file-format "Created date").
 
 #### Scenario: Switch the date emoji
@@ -473,7 +473,7 @@ task-file-format "Created date").
 
 #### Scenario: Format settings offered
 - **WHEN** the user opens "Folders & files"
-- **THEN** "Task lines" offers "Date emoji" with "📅 Date" and "⏳ Scheduled date", "Space after date emojis" and "Subtask indentation" with "Like Obsidian", "2 spaces", "4 spaces" and "1 tab"
+- **THEN** "Task lines" offers "Date emoji" with "📅 Date" and "⏳ Scheduled date" and "Subtask indentation" with "Like Obsidian", "2 spaces", "4 spaces" and "1 tab"
 
 #### Scenario: Creation date setting off by default
 - **GIVEN** a new installation
@@ -484,11 +484,6 @@ task-file-format "Created date").
 - **GIVEN** a list file contains `- [ ] p` and `  - [ ] c`
 - **WHEN** the user sets "Subtask indentation" to "4 spaces"
 - **THEN** the file is unchanged until the list is saved again, which writes `    - [ ] c`
-
-#### Scenario: Space setting does not rewrite files
-- **GIVEN** a list file contains `- [ ] a 📅 2026-12-05`
-- **WHEN** the user turns "Space after date emojis" off
-- **THEN** the file is unchanged until the list is saved again
 
 ### Requirement: Quick add settings and help
 

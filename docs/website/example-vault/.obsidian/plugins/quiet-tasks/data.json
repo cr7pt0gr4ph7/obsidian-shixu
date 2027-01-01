@@ -105,7 +105,6 @@
   "storeListAppearanceInFrontmatter": false,
   "listFiguresInFrontmatter": false,
   "setCreatedDate": false,
-  "insertSpaceAfterDateEmoji": true,
   "quickAddLanguages": [
     "zh",
     "en"

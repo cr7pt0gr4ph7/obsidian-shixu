@@ -116,7 +116,6 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   taskStatuses: TaskStatusDef[];
   /** Per field with an emoji: write `📅 2026-12-10` or `⏫` instead of `[scheduled::2026-12-10]` or `[important::yes]` (read: always both) */
   emojiFields: EmojiChoices;
-  insertSpaceAfterDateEmoji: boolean;
   quickAddLanguages: QuickAddLang[];
   /** On which devices an open suggestion popup keeps its side of the input and its horizontal position while it fits (elsewhere: Obsidian's own placement) */
   stableSuggestPopups: PlatformChoice;
@@ -326,7 +325,6 @@ export const DEFAULT_SETTINGS: QxSettings = {
   listFiguresInFrontmatter: false,
   emojiFields: allEmojis(true),
   setCreatedDate: false,
-  insertSpaceAfterDateEmoji: true,
   quickAddLanguages: [...DEFAULT_QUICK_ADD_LANGS],
   stableSuggestPopups: "on",
   dayEmoji: "📅",
