@@ -90,7 +90,7 @@ describe("undoing a list deletion", () => {
     await undo(h);
     expect(h.file("Old")).toBe("# Old\n\n");
     expect(h.file("Old 2")).toMatch(/^# Old 2\n\n- \[x\] a/);
-    expect(lists(h)).toEqual(["Home", "Old 2", "Work", "Old"]);
+    expect(lists(h)).toEqual(["Old", "Home", "Old 2", "Work"]);
     expect(h.saved.pinnedLists).toEqual(["Old 2"]);
     expect(h.saved.listColors).toMatchObject({ Old: color, "Old 2": "rose" });
     expect(h.notices.at(-1)).toBe('Undone: delete list "Old" (now named "Old 2")');

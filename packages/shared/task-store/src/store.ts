@@ -19,6 +19,7 @@ import { goalLinkPath, linkFromText } from "@quiet-tasks/task-parser/text/links"
 import { formatDefaultTags, ListDefaults, parseDefaultDate, parseDefaultTags, resolveDefaultDate } from "./lists/defaults";
 import { hasTag, mergeTags, sameTag, tagKey } from "@quiet-tasks/task-parser/text/tags";
 import { tagSpellings, tagsOfLists } from "@quiet-tasks/task-parser/tagSpellings";
+import { insertNewList } from "./lists/order";
 import { freePath, putBackListSettings, takeListSettings, type DeletedListSettings } from "./lists/undo";
 import { WriteActivity } from "./writeActivity";
 import { changedFile, checksWrites, replaceText, replaceTexts } from "./checkedWrites";
@@ -1866,8 +1867,8 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
       if (starter.icon) s.listIcons = { ...(s.listIcons || {}), [safe]: starter.icon };
     }
     this.colorOf(safe);
-    // The whole order, not just the new name: lists missing from it are shown after those in it
-    s.listOrder = [...this.sortLists(this.listFiles()).map((e) => e.name).filter((n) => n !== safe), safe];
+    // The whole order, not just the new name: its place can be next to a list missing from the saved order
+    s.listOrder = insertNewList(this.sortLists(this.listFiles()).map((e) => e.name), safe);
     await this.saveSettings();
     await this.load();
     this.log({ kind: "add-list", title: safe, count: null, fields: {}, tasks: [] });

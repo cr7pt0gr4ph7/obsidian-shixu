@@ -7354,3 +7354,23 @@ A vault can be open in only one tab of the browser. A second tab says so, also f
 - motivated_by:: [[constraints#Vault files change outside the plugin]] {weight: primary}
 
 Two tabs would be two programs on the same files, as with Obsidian. The tab holds a Web Lock, which the browser releases when the tab closes or crashes. Another browser on the same computer is not noticed.
+
+## New lists on top
+
+A list created in the plugin goes to the top of the manual list order; list files only found in the vault come last, by name. In a folder that already holds lists, the new list goes on top of that folder only.
+
+The user asked for this on 2026-12-28 and chose that creating a list must not move its folder above the other ones. [[packages/shared/task-store/src/lists/order.ts#insertNewList]] places the list before the first list of the innermost folder that has any, in every display of the lists, since they share one order.
+
+<option outcome="rejected">
+
+Keep the previous first list as the default for new tasks, in a saved value of its own, or insert new lists below the first one: the simple rule "the first list is the default" is worth more.
+
+</option>
+
+<consequence kind="bad">
+
+While no task was added since Obsidian started, a new list on top becomes the default list of new tasks in Obsidian, until the user drags another list above it (see [[task-lifecycle#Task lifecycle#Creating a task#Context defaults]]). Tasks from outside are not affected: they have [[decisions#One fixed list for tasks from outside]].
+
+</consequence>
+
+- motivated_by:: [[data-model#List]] {weight: primary}
