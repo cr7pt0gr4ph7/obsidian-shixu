@@ -1,5 +1,6 @@
 // Which list a name in the activity log or the deleted tasks file means today: the entries keep the name the list had
 // then, and the renames logged after them lead to the name it has now.
+import { movedList } from "#task-store/lists/rename";
 import { logRecords, type LogDay, type LogEntry } from "./log";
 
 /** Where an entry stands in the log: its day and time, and a test that finds the entry itself */
@@ -41,7 +42,9 @@ export function followRenames(later: readonly LogEntry[], name: string): string 
   /** Deletions of lists of that name that are not undone, the followed list's first */
   let deleted = 0;
   for (const e of later) {
-    if (e.kind === "rename-list" && !deleted && e.fields.from === now && e.title) now = e.title;
+    // A deleted list follows its folder too: undoing the deletion brings it back there
+    if (e.kind === "rename-folder" && e.fields.from && e.title) now = movedList(now, e.fields.from, e.title);
+    else if (e.kind === "rename-list" && !deleted && e.fields.from === now && e.title) now = e.title;
     else if (e.title !== now) continue;
     else if (e.kind === "delete-list") deleted++;
     else if (e.kind === "undo" && e.fields.of === "delete-list" && deleted) {

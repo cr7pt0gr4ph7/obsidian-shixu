@@ -36,7 +36,8 @@ import { phraseOf, revertKind, statusOfWord, statusWord } from "./history/descri
 import { defaultListIcon, LIST_ICONS, listColorValue, PALETTE } from "./lists/appearance";
 import { dayOffDates, isDayOffTask, isDeadlineOnly, isOnDate, postponedDays } from "@quiet-tasks/task-parser/taskDates";
 import { applyPatch, copyForDuplicate, countPostponed, dropAtHour, dropOnDate, dropProposedTime, FAKE_REPEAT_NAMES, rescheduleTask } from "./tasks/edit";
-import { cleanListName, isInFolder, isRootFolder, listTitle, ROOT_FOLDER } from "./lists/folders";
+import { cleanListName, getFolder, isInFolder, isRootFolder, listTitle, ROOT_FOLDER } from "./lists/folders";
+import { movedList, movedPath, movePathSettings, pathSettings, renameListsInSettings } from "./lists/rename";
 import { removeFrontmatterProps, replaceFrontmatterProp, setFrontmatterProps, splitFrontmatter, yamlScalar } from "@quiet-tasks/task-parser/format/frontmatter";
 import { parseFrontmatter } from "./tasks/frontmatter";
 import { LIST_FIGURE_NAMES, listFigures } from "./lists/figures";
@@ -1875,12 +1876,6 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     return safe;
   }
 
-  /** Contexts with the default list `from` keep it under its new name `to` */
-  // @tg: implements:: [[openspec:contexts#Default list of a context]]
-  private followDefaultListOfContexts(from: string, to: string) {
-    for (const c of this.getSettings().contexts || []) if (c.defaultList === from) c.defaultList = to;
-  }
-
   /**
    * Delete a list: its file goes to the trash as Obsidian is set up, its color, icon, order entry and pin leave the
    * settings. One undo step, which holds the file's text, so undoing needs nothing from the trash
@@ -1919,7 +1914,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
   private listSettingsNow(): () => void {
     const s = this.getSettings();
     const { listColors, listIcons, listLayouts, listOrder, pinnedLists, contexts, incomingTaskList } = s;
-    const before = JSON.stringify({ listColors, listIcons, listLayouts, listOrder, pinnedLists, contexts, incomingTaskList });
+    const before = JSON.stringify({ listColors, listIcons, listLayouts, listOrder, pinnedLists, contexts, incomingTaskList, ...pathSettings(s) });
     const { lastAddList } = this;
     return () => {
       Object.assign(s, JSON.parse(before));
@@ -1942,21 +1937,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     if (this.app.vault.getAbstractFileByPath(targetPath)) return false;
     const s = this.getSettings();
     const takeBack = this.listSettingsNow();
-    if (s.listColors?.[oldName]) {
-      s.listColors[safe] = s.listColors[oldName];
-      delete s.listColors[oldName];
-    }
-    if (s.listIcons?.[oldName]) {
-      s.listIcons[safe] = s.listIcons[oldName];
-      delete s.listIcons[oldName];
-    }
-    if (s.listLayouts?.[oldName]) {
-      s.listLayouts[safe] = s.listLayouts[oldName];
-      delete s.listLayouts[oldName];
-    }
-    s.listOrder = (s.listOrder || []).map((n) => (n === oldName ? safe : n));
-    s.pinnedLists = (s.pinnedLists || []).map((n) => (n === oldName ? safe : n));
-    this.followDefaultListOfContexts(oldName, safe);
+    renameListsInSettings(s, (n) => (n === oldName ? safe : n));
     if (this.incomingList === oldName) s.incomingTaskList = safe;
     if (this.lastAddList === oldName) this.lastAddList = safe;
     await this.writes.track(async () => {
@@ -1984,6 +1965,88 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     this.log({ kind: "rename-list", title: safe, count: null, fields: { from: oldName }, tasks: [] });
     this.trigger("update");
     return true;
+  }
+
+  /** The vault path of a folder of lists, named like the lists in it relative to the task folder */
+  private folderPath(name: string): string {
+    return normalizePath(`${this.folder}/${name}`);
+  }
+
+  /**
+   * Give a folder of lists another name or place, both relative to the task folder: `Work` to `Job`, or to `Archive/Work`.
+   * The folder itself is renamed, so its other files come along, and everything that names its lists or lies in it
+   * follows. Returns false, without a change, if there is no such folder or something else has the new name
+   */
+  // @tg: implements:: [[openspec:task-lists#Renaming folders]]
+  async renameFolder(from: string, to: string): Promise<boolean> {
+    this.releaseHolds();
+    // Writes queued under the old paths would recreate the files
+    await this.whenSaved();
+    await this.whenHistorySaved();
+    const { vault, fileManager } = this.app;
+    const [oldPath, newPath] = [this.folderPath(from), this.folderPath(to)];
+    const folder = getFolder(vault, oldPath);
+    if (!folder || isInFolder(newPath, oldPath)) return false;
+    // Most file systems take "Work" and "work" for the same folder
+    const beside = getFolder(vault, parentFolder(newPath))?.children ?? [];
+    if (beside.some((f) => f !== folder && f.path.toLowerCase() === newPath.toLowerCase())) return false;
+    const rename = (name: string) => movedList(name, from, to);
+    const move = (path: string) => movedPath(path, oldPath, newPath);
+    const lists = this.lists.filter((l) => rename(l.name) !== l.name);
+    const s = this.getSettings();
+    const takeBack = this.listSettingsNow();
+    renameListsInSettings(s, rename);
+    movePathSettings(s, normalizePath, oldPath, newPath);
+    if (rename(this.incomingList) !== this.incomingList) s.incomingTaskList = rename(this.incomingList);
+    if (this.lastAddList) this.lastAddList = rename(this.lastAddList);
+    await this.writes.track(async () => {
+      await this.saveSettings();
+      for (const path of [oldPath, ...lists.map((l) => l.path)]) {
+        this.markSelfWrite(path);
+        this.markSelfWrite(move(path));
+      }
+      await this.ensureParentFolder(newPath);
+      try {
+        await fileManager.renameFile(folder, newPath);
+      } catch (err) {
+        if (folder.path === oldPath) {
+          takeBack();
+          await this.saveSettings().catch(() => {});
+        }
+        throw err;
+      }
+      this.moveUndoSteps(rename, move);
+      // Under their new names before the files are read, so that the tasks keep their ids and an open task stays open
+      for (const l of lists) Object.assign(l, { name: rename(l.name), path: move(l.path) });
+      await this.load();
+    });
+    this.log({ kind: "rename-folder", title: to, count: null, fields: { from }, tasks: [] });
+    this.trigger("update");
+    return true;
+  }
+
+  /** Let the undo steps follow lists whose folder was renamed, deleted lists included: they come back in the renamed folder */
+  // @tg: implements:: [[openspec:task-lists#Renaming folders]]
+  private moveUndoSteps(rename: (name: string) => string, move: (path: string) => string) {
+    // A list deleted earlier had a path that is now a renamed list's. Undoing its deletion gives it another name and takes
+    // the steps with that path along, so the renamed list must have none
+    const paths = new Set(this.undoStack.flatMap((e) => e.snapshots.map((snap) => snap.path)));
+    for (const e of this.undoStack) {
+      if (!e.deletedList) continue;
+      for (const path of paths) if (move(path) !== path && e.snapshots.some((snap) => snap.path === move(path))) this.forgetUndo(path);
+    }
+    for (const e of this.undoStack) {
+      for (const snap of e.snapshots) Object.assign(snap, { path: move(snap.path), name: rename(snap.name) });
+      const taken = e.deletedList;
+      if (taken?.order) taken.order = taken.order.map(rename);
+      if (taken?.pinned) taken.pinned = taken.pinned.map(rename);
+      if (!e.log) continue;
+      const { kind, title, count } = e.log;
+      const fields = { ...e.log.fields };
+      for (const key of ["list", "to"]) if (fields[key]) fields[key] = rename(fields[key]);
+      e.log = { ...e.log, title: title !== null && kind === "delete-list" ? rename(title) : title, fields };
+      if (kind === "delete-list" || kind === "move") e.label = phraseOf(kind, e.log.title, count, fields);
+    }
   }
 
   /**

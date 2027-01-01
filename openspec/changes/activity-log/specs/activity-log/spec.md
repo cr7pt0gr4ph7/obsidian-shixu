@@ -6,7 +6,7 @@ The plugin SHALL add an entry to the activity log for every change it makes to t
 adding, editing, completing, failing, reopening, rescheduling, moving, reordering, resetting the
 order, shelving, unshelving, pasting and deleting a task, changing its blockers, people waited for,
 links and goals, recording focus time, "Fit my day", every batch action, automatic postponing,
-restoring a deleted task, removing deleted tasks for good, creating, renaming and deleting a list,
+restoring a deleted task, removing deleted tasks for good, creating, renaming and deleting a list, renaming a folder of lists,
 changing a list's goals, undo, and "Revert". It SHALL NOT matter how the change was made: from a menu, by
 drag and drop, with the keyboard or through the plugin API. A batch action and one run of automatic
 postponing SHALL each be one entry that lists the changed tasks. Of a selection moved to another list,
@@ -285,7 +285,7 @@ entries SHALL NOT offer "Revert".
 ### Requirement: Lists renamed since
 
 Entries SHALL keep the names their lists had when they were logged. "Revert" SHALL look for the entry's
-tasks in the list that name belongs to now: it SHALL follow the renames logged after the entry, also
+tasks in the list that name belongs to now: it SHALL follow the renames of the list and of its folders logged after the entry, also
 several in a row, and for a changed list on both sides of the move. A list that was deleted SHALL NOT be
 followed further, unless the deletion was undone; then also to another name it came back under. If no
 list has the followed name, the list that has the logged name SHALL be used. Renames made outside the
@@ -295,6 +295,11 @@ plugin, or while the log was off or since cleared from it, SHALL NOT be followed
 - **GIVEN** the entry `Rescheduled "a"` of the list `Work`, which was then renamed to `Job` and to `Office`
 - **WHEN** the user clicks "Revert"
 - **THEN** `a` in `Office` has its previous date, and the entry still names `Work`
+
+#### Scenario: Folder renamed
+- **GIVEN** the user deleted `a` from the list `Work/Plan` and renamed the folder `Work` to `Job`
+- **WHEN** the user restores `a` in "Recently deleted"
+- **THEN** `a` is in the list `Job/Plan`
 
 #### Scenario: Revert a move between renamed lists
 - **GIVEN** the user moved `a` from `Home` to `Work`, then renamed `Home` to `Family` and `Work` to `Job`

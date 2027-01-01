@@ -151,7 +151,7 @@ export function openFromLog(ctx: QxViewContext, entry: LogEntry, rec: LogTask) {
 
 /** The records of an entry whose titles can be clicked */
 export function openableRecords(entry: LogEntry): LogTask[] {
-  if (entry.kind === "purge" || entry.kind === "delete-list") return [];
+  if (entry.kind === "purge" || entry.kind === "delete-list" || entry.kind === "rename-folder") return [];
   return logRecords(entry);
 }
 

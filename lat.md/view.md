@@ -297,6 +297,8 @@ A drag held over the heading of a group expands or collapses the group, if an en
 
 A right-click or long press on the heading of "My contexts", "My lists" or "Tags" opens a menu ([[packages/plugin/src/view/rail/menus.ts#openRailGroupMenu]]) with "New context" or "New list", all sort orders below the header "Sort mode", and "View as tree". Buttons and menu share [[packages/plugin/src/view/rail/rail.ts#setRailSort]] and [[packages/plugin/src/view/rail/rail.ts#toggleRailTree]]. See [[decisions#Heading menus beside the heading buttons]].
 
+A folder of "My lists" has a menu of its own ([[packages/plugin/src/view/rail/menus.ts#openFolderMenu]]) with "Add list" and "Rename folder". The folder rows only exist because of the names of the lists in them, but the entries change the folder in the vault; see [[decisions#Folders are renamed in the vault]].
+
 In the desktop layout the command "Toggle sidebar" hides the sidebar (saved as `sidebarHidden`) and gives its width to the board; a 12px handle at the view's left edge, "Show sidebar", brings it back, and the header fits itself to the width without the sidebar. In the phone layout the command opens and closes the drawer instead and the saved state has no effect, so a hidden sidebar can never leave a phone without navigation. The view context's `railDrawer`, set by the header's layout fit, tells the two layouts apart. See [[decisions#Sidebar hidden only by command]].
 
 Every entry takes the keyboard focus. One listener on the sidebar ([[packages/plugin/src/view/rail/keys.ts#railKeys]]) moves the focus with `↑` and `↓`, opens with Enter and expands with Space by clicking the row or its arrow; the rows only carry `tabindex`, `role` and `aria-expanded`. See [[decisions#Sidebar entries are focusable rows]].
@@ -316,6 +318,7 @@ Every row puts its icon in a slot of the list icons' width (17px), whether a sec
 - defines:: [[openspec:sidebar#Tag tree display]]
 - defines:: [[openspec:sidebar#List and tag sort order]]
 - defines:: [[openspec:sidebar#Group heading menus]]
+- defines:: [[openspec:sidebar#Folder menu]]
 - defines:: [[openspec:sidebar#Collapsible groups]]
 - defines:: [[openspec:sidebar#Expanding groups while dragging]]
 - defines:: [[openspec:sidebar#Hiding the sidebar]]

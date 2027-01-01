@@ -118,6 +118,8 @@ export function describeEntry(e: LogEntry): string {
       return t("activity.addList", { title });
     case "rename-list":
       return t("activity.renameList", { title, from: f.from });
+    case "rename-folder":
+      return t("activity.renameFolder", { title, from: f.from });
     case "delete-list":
       return t("activity.deleteList", { title, count: Number(f.tasks ?? 0) });
     case "restore":

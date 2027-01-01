@@ -33,3 +33,10 @@ export function cleanListName(input: string): string | null {
   const segments = input.split("/").map(clean).filter((seg) => seg && seg !== "." && seg !== "..");
   return segments.length ? segments.join("/") : null;
 }
+
+/** A typed name of a single folder made fit for a file path. `/` becomes `_` too, and so do dots at the start: Obsidian hides such folders */
+// @tg: [[constraints#Portable file names]]
+export function cleanFolderName(input: string): string | null {
+  const name = cleanListName(input.replace(/\//g, "_"));
+  return name && name.replace(/^\.+/, "_");
+}
