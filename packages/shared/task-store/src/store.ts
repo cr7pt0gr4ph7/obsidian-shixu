@@ -642,7 +642,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     return { kind, title: null, count: hits.length, fields, tasks: hits.map((h) => ({ title: h.task.title, fields: taskFields(h) })) };
   }
 
-  // @tg: implements:: [[openspec:task-operations#Undo]] {reviewed: "fp:56cf56eaf362"}
+  // @tg: implements:: [[openspec:task-operations#Undo]] {reviewed: "fp:867282233713"}
   async undo(): Promise<string | null> {
     this.releaseHolds();
     // A failed save may still take back steps
@@ -662,13 +662,13 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
         await this.readLists();
       });
     } catch (err) {
-      // The step holds what could not be written: keep it, so it can be tried again
+      // The step holds what could not be written: keep it, so it can be tried again, unless another program changed a file
       this.undoStack.push(entry);
       const changed = changedFile(err);
       if (changed !== null) this.forgetUndo(changed);
       await this.readLists();
       this.trigger("update");
-      this.trigger("undo-failed", entry.label);
+      this.trigger("undo-failed", entry.label, !this.undoStack.includes(entry));
       return null;
     }
     this.trigger("undone");
@@ -1740,7 +1740,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
    * from the undo steps and tell the plugin (`"save-failed"` with the list's name and whether the file was changed
    * outside the plugin)
    */
-  // @tg: implements:: [[openspec:task-lists#Failed saves]]
+  // @tg: implements:: [[openspec:task-lists#Failed saves]] {reviewed: "fp:7de4765f4dc6"}
   private async rollBack(list: ListInfo, err: unknown) {
     list.pending = undefined;
     const unsaved = this.unsavedUndo.get(list.path) ?? [];
@@ -1927,7 +1927,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     };
   }
 
-  // @tg: implements:: [[openspec:task-lists#Renaming lists]] {reviewed: "fp:7e59fb9f00fe"}
+  // @tg: implements:: [[openspec:task-lists#Renaming lists]] {reviewed: "fp:750e17930eca"}
   async renameList(oldName: string, newName: string): Promise<boolean> {
     this.releaseHolds();
     // A save queued under the old path would recreate the file
@@ -2043,7 +2043,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     if (planned) node.blockedBy = planned.links;
     applyQuickFields(node, { ...noFields(), links: defaults?.links ?? [] });
     applyQuickFields(node, p);
-    // @tg: implements:: [[openspec:task-file-format#Block ids written on request]] {reviewed: "fp:1ee7128a56bc"}
+    // @tg: implements:: [[openspec:task-file-format#Block ids written on request]] {reviewed: "fp:cce3c00cc436"}
     if (defaults?.withBlockId) node.blockId = this.freshBlockId(list);
     if (defaults?.fill) {
       node.title = defaults.fill(node.title);
@@ -2146,7 +2146,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     if (p.important) next.important = true;
     if (p.urgent) next.urgent = true;
     applyQuickFields(next, p);
-    // @tg: implements:: [[openspec:waiting-for#Waiting status from the waiting actions]]
+    // @tg: implements:: [[openspec:waiting-for#Waiting status from the waiting actions]] {reviewed: "fp:cce3c00cc436"}
     if ((next.waiting?.length ?? 0) > (t.waiting?.length ?? 0)) next.status = waitingStatusChange(t.status, true) ?? t.status;
 
     const keys = ["title", "tags", "due", "shelved", "deadline", "time", "repeat", "important", "urgent", "estimate", "waiting", "since", "status", "blockedBy", "links"] as const;
@@ -2482,7 +2482,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
     else list.tasks.push(...nodes);
     await this.persist(list);
     await this.deleted.remove([entry]).catch(() => 0);
-    // @tg: implements:: [[openspec:recently-deleted#Undoing deletions and restores]] {reviewed: "fp:1ee7128a56bc"}
+    // @tg: implements:: [[openspec:recently-deleted#Undoing deletions and restores]] {reviewed: "fp:cce3c00cc436"}
     undo.onUndo = [() => this.deleted.putBack([entry])];
     this.log({ kind: "restore", title: nodes[0].title, count: null, fields: { list: name }, tasks: [] }, undo);
     return { list: name, created };
@@ -3672,8 +3672,8 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
    * Write changed goal properties into the goal note's frontmatter: only the lines of those properties change (a
    * property under a built-in name gets the configured one; null removes it). One undo step.
    */
-  // @tg: implements:: [[openspec:goals#Writing goal properties]]
-  // @tg: implements:: [[openspec:task-operations#Undo of goal changes]]
+  // @tg: implements:: [[openspec:goals#Writing goal properties]] {reviewed: "fp:3aa75f6cc02b"}
+  // @tg: implements:: [[openspec:task-operations#Undo of goal changes]] {reviewed: "fp:3aa75f6cc02b"}
   async setGoalProps(goal: Goal, props: GoalProps) {
     const file = this.app.vault.getAbstractFileByPath(goal.path);
     if (!(file instanceof TFile)) return;

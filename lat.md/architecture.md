@@ -58,7 +58,7 @@ Its lists are also the cache between the files and the view: an operation update
 
 Each list also holds the text of its task section that belongs to no task, as text blocks anchored to positions among its top-level tasks. Task operations change only the task trees, so every save writes that text back in place.
 
-Every file write goes through its [[packages/shared/task-store/src/writeActivity.ts#WriteActivity]], which triggers `"writing"` once writes take longer than a second; see [[view#Saving indicator]].
+Every file write goes through its [[packages/shared/task-store/src/writeActivity.ts#WriteActivity]], which triggers `"writing"` once writes take longer than a second; see [[view#Saving indicator]]. The web app also asks it whether any write is running.
 
 Its list of all tags can count only inside the top-level tasks a predicate accepts, which the view uses for the chosen context ([[view#Contexts]]); every tag is still listed.
 

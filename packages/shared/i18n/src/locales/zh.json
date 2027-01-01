@@ -191,6 +191,7 @@
     "todaySuffix": " · 今天",
     "tomorrow": "明天",
     "undoFailed": "无法撤销：{{label}}。内容没有丢失，可以重试。",
+    "undoConflict": "已无法撤销：{{label}}。相关文件已在 Quiet Tasks 之外被修改，并保持原样。",
     "unscheduled": "待排期",
     "urgent": "紧急",
     "unblockedOne": "「{{title}}」现已解除阻塞",
