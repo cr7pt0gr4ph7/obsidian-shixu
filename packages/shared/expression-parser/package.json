@@ -1,0 +1,30 @@
+{
+  "name": "@quiet-tasks/expression-parser",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
+    "directory": "packages/shared/expression-parser"
+  },
+  "sideEffects": false,
+  "imports": {
+    "#expression-parser/*": "./src/*.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "check:types": "tsc -b",
+    "build": "pnpm check:types",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "temporal-polyfill": "^1.0.9"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -62,7 +62,7 @@ function changedFiles() {
 // ---------- The packages and their dependencies ----------
 
 const packages = new Map(); // folder → { name, deps }
-for (const parent of ["packages", "packages/integrations"])
+for (const parent of ["packages", "packages/integrations", "packages/shared"])
   for (const entry of readdirSync(join(ROOT, parent))) {
     const manifest = join(ROOT, parent, entry, "package.json");
     if (!existsSync(manifest)) continue;

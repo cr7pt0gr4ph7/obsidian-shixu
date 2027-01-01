@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The list pill of the detail drawer; the shortening itself is tested in packages/ui-controls
+// The list pill of the detail drawer; the shortening itself is tested in packages/shared/ui-controls
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { tick } from "svelte";
 import { setup, settle } from "../ui/harness";

@@ -1,0 +1,33 @@
+{
+  "name": "@quiet-tasks/task-query",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
+    "directory": "packages/shared/task-query"
+  },
+  "sideEffects": false,
+  "imports": {
+    "#task-query/*": "./src/*.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check:types": "tsc -b",
+    "build": "pnpm check:types",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@quiet-tasks/query-parser": "workspace:*",
+    "@quiet-tasks/task-parser": "workspace:*",
+    "@quiet-tasks/utilities": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

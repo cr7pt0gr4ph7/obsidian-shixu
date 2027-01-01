@@ -123,7 +123,7 @@ It proves that opening changes nothing and completing a task only its line, and 
 
 How the store rewrites list files is tested with data files: each fixture in `packages/plugin/test/file-changes/fixtures/` holds the list files before, a list of changes and the files after.
 
-The runner (`packages/plugin/test/file-changes/runner.ts`) seeds the files into the UI harness's fake vault, loads them into a real [[packages/task-store/src/store.ts#TaskStore]], performs each change through the store's public methods and compares every file with its expected text. A change finds its task by text on the task's line or by line number, so a fixture reads like the file a user edits. A fixture can also undo changes, which checks that each step restores the files' exact text. The format is described in `packages/plugin/test/file-changes/README.md`.
+The runner (`packages/plugin/test/file-changes/runner.ts`) seeds the files into the UI harness's fake vault, loads them into a real [[packages/shared/task-store/src/store.ts#TaskStore]], performs each change through the store's public methods and compares every file with its expected text. A change finds its task by text on the task's line or by line number, so a fixture reads like the file a user edits. A fixture can also undo changes, which checks that each step restores the files' exact text. The format is described in `packages/plugin/test/file-changes/README.md`.
 
 A fixture names the scenarios it proves with `# @tg: verifies::` comments at its top, which `tg trace` reads like those in test code. A fixture that exposes a known bug says why in `known_failure:` and stays in place, like a test marked with `expectFailure`.
 
@@ -148,9 +148,9 @@ Vitest tests that build store state in code. They tend to check only the lines a
 
 ## Quick-add fixtures
 
-What quick add recognizes is tested with data files: each fixture in `packages/task-parser/test/quick-add/fixtures/` lists typed inputs, grouped, with the enabled languages, "today" and the expected result.
+What quick add recognizes is tested with data files: each fixture in `packages/shared/task-parser/test/quick-add/fixtures/` lists typed inputs, grouped, with the enabled languages, "today" and the expected result.
 
-The runner (`packages/task-parser/test/quick-add/quick-add.test.ts`) parses every input with [[packages/task-parser/src/quickAdd/quickAdd.ts#parseSmartInput]] as its own test. Its date words come from the shared tables in `packages/task-parser/src/quickAdd/dateWords.ts`, which the search's date values read too, so these fixtures also guard what `date:` understands. The expected result is strict: fields a case leaves out must come out empty and the title defaults to the input, so a keyword recognized where it should not be fails the case. There is one file per language, one for language combinations, one for language-neutral forms, one for links, one for inline fields, one for template placeholders and one for the scenarios that mix English and Chinese; the format is described in `packages/task-parser/test/quick-add/README.md`. Reading, checking and running such files is shared with the task syntax fixtures (`packages/task-parser/test/yamlFixtures.ts`).
+The runner (`packages/shared/task-parser/test/quick-add/quick-add.test.ts`) parses every input with [[packages/shared/task-parser/src/quickAdd/quickAdd.ts#parseSmartInput]] as its own test. Its date words come from the shared tables in `packages/shared/task-parser/src/quickAdd/dateWords.ts`, which the search's date values read too, so these fixtures also guard what `date:` understands. The expected result is strict: fields a case leaves out must come out empty and the title defaults to the input, so a keyword recognized where it should not be fails the case. There is one file per language, one for language combinations, one for language-neutral forms, one for links, one for inline fields, one for template placeholders and one for the scenarios that mix English and Chinese; the format is described in `packages/shared/task-parser/test/quick-add/README.md`. Reading, checking and running such files is shared with the task syntax fixtures (`packages/shared/task-parser/test/yamlFixtures.ts`).
 
 Each language file covers every keyword of its language: dates on a Saturday, a Sunday and a Wednesday, across month and year ends, weekdays with every this, coming and next prefix on five different days, every repeat keyword and interval form, the weekly repeat on each weekday, priority, upper case, whitespace, keywords inside longer words and tags named like keywords. It also combines dates, times, repeat rules, priority and tags in one text, in different orders.
 
@@ -170,11 +170,11 @@ Vitest tests calling the parser in code. They checked only some fields with `toM
 
 ## Task syntax fixtures
 
-What the plugin reads from a task line is tested with data files: each fixture in `packages/task-parser/test/task-syntax/fixtures/` lists task lines, grouped, with the expected status, title and attributes.
+What the plugin reads from a task line is tested with data files: each fixture in `packages/shared/task-parser/test/task-syntax/fixtures/` lists task lines, grouped, with the expected status, title and attributes.
 
 - motivated_by:: [[decisions#Decisions#Links are opaque to quick add and tags]] {weight: secondary}
 - motivated_by:: [[decisions#Decisions#Unread inline fields are opaque]] {weight: secondary}
 
-The runner (`packages/task-parser/test/task-syntax/task-syntax.test.ts`) reads every line with [[packages/task-parser/src/format/taskLine.ts#parseTaskLine]] as its own test, with the English field names. The files use the YAML syntax of the [[testing#Testing#Quick-add fixtures]] and the result is just as strict; the format is described in `packages/task-parser/test/task-syntax/README.md`.
+The runner (`packages/shared/task-parser/test/task-syntax/task-syntax.test.ts`) reads every line with [[packages/shared/task-parser/src/format/taskLine.ts#parseTaskLine]] as its own test, with the English field names. The files use the YAML syntax of the [[testing#Testing#Quick-add fixtures]] and the result is just as strict; the format is described in `packages/shared/task-parser/test/task-syntax/README.md`.
 
 One group of files covers each kind of syntax: task lines and block ids, emoji fields, repeat rules, tags, Markdown fields, links and placeholders as values. The `inside-*` files put every one of them inside a wikilink, a Markdown link, an address, an inline field and a template placeholder, where none may be read. Cases that expose a known bug say why in `known_failure:`, as in the quick-add fixtures.

@@ -32,4 +32,4 @@ nothing in it is decided.
 - Requirement: [[openspec:task-file-format#Selectable date emoji]] (modified).
 - Decision to supersede: "`📅` beside `⏳` is the deadline when `⏳` is selected" from
   `do-date-and-deadline`, once it is recorded in `lat.md/decisions.md`.
-- Code: the date part of `parseTaskLine` in `packages/task-store/src/store.ts` and its tests.
+- Code: the date part of `parseTaskLine` in `packages/shared/task-store/src/store.ts` and its tests.

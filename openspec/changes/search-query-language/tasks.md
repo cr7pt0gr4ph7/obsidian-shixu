@@ -2,7 +2,7 @@
 
 - [x] 1.1 Move the date keyword tables and the resolution of a single date word (today, weekdays
       with `this` / `coming` / `next`, weekends, end of month, `M/D`, `M月D日`, `YYYY-MM-DD`) out of
-      `packages/task-parser/src/quickAdd/quickAdd.ts` into a shared module, and make `parseSmartInput` use it. Verify: the
+      `packages/shared/task-parser/src/quickAdd/quickAdd.ts` into a shared module, and make `parseSmartInput` use it. Verify: the
       tests in `packages/plugin/test/quick-add/` and `packages/plugin/test/parser/` pass unchanged.
 - [x] 1.2 Add the date value type of the query tree (day, period, comparison, range, `none`, `any`)
       with a reader for the value text (hyphenated, quoted with spaces, Chinese words) and a writer
@@ -62,8 +62,8 @@
       click, tap, arrow keys and Enter, "Syntax help" opening the documentation, and Escape closing
       it first (`packages/plugin/src/view/keyboard.ts`). Use the existing suggestion popup code in `packages/plugin/src/view/suggest`
       where it fits.
-- [x] 3.7 Texts in `packages/i18n/src/locales/en.json` and `packages/i18n/src/locales/zh.json`: one sentence per problem code,
-      the operator descriptions, "Syntax help", the memo note. Verify: `packages/i18n/test/i18n.test.ts` passes.
+- [x] 3.7 Texts in `packages/shared/i18n/src/locales/en.json` and `packages/shared/i18n/src/locales/zh.json`: one sentence per problem code,
+      the operator descriptions, "Syntax help", the memo note. Verify: `packages/shared/i18n/test/i18n.test.ts` passes.
 - [x] 3.8 Component tests (`packages/plugin/test/view/`) for the scenarios of main-view "Search", "Hide completed
       tasks", "Matches in other views", "Escape key", "Search problems" and "Search operator list",
       and of memos "Memo list", each annotated with `@tg: verifies::`. Keep the existing tests of

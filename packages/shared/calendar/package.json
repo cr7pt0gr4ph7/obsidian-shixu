@@ -1,0 +1,33 @@
+{
+  "name": "@quiet-tasks/calendar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
+    "directory": "packages/shared/calendar"
+  },
+  "sideEffects": false,
+  "imports": {
+    "#calendar/*": "./src/*.ts"
+  },
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check:types": "tsc -b",
+    "build": "pnpm check:types",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@quiet-tasks/i18n": "workspace:*",
+    "@quiet-tasks/utilities": "workspace:*",
+    "ical.js": "^2.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

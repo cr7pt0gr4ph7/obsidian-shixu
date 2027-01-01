@@ -1,0 +1,38 @@
+{
+  "name": "@quiet-tasks/task-store",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
+    "directory": "packages/shared/task-store"
+  },
+  "sideEffects": false,
+  "imports": {
+    "#task-store/*": "./src/*.ts"
+  },
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check:types": "tsc -b",
+    "build": "pnpm check:types",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@quiet-tasks/i18n": "workspace:*",
+    "@quiet-tasks/task-parser": "workspace:*",
+    "@quiet-tasks/utilities": "workspace:*"
+  },
+  "devDependencies": {
+    "@quiet-tasks/obsidian-browser": "workspace:*",
+    "@types/node": "^22",
+    "obsidian": "latest",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "obsidian": "*"
+  }
+}

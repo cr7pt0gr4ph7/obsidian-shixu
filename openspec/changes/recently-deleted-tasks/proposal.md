@@ -49,10 +49,10 @@ known name and time. Deleted tasks should be kept for a while and be restorable 
 
 ## Impact
 
-- Code: `remove` and `batchDelete`, the undo stack and list discovery in `packages/task-store/src/store.ts`; a new
+- Code: `remove` and `batchDelete`, the undo stack and list discovery in `packages/shared/task-store/src/store.ts`; a new
   module for reading and writing the deleted tasks file (through `app.vault.adapter`, because the
   default file lies in a hidden folder); a new section component, the sidebar entry and the header
-  in `packages/plugin/src/view/`; settings defaults and the settings tab; `packages/i18n/src/locales/en.json` and `zh.json`.
+  in `packages/plugin/src/view/`; settings defaults and the settings tab; `packages/shared/i18n/src/locales/en.json` and `zh.json`.
 - Users' files: one new file, by default outside the vault's notes. No list file is written
   differently.
 - Sync and privacy: the default file is not synced by Obsidian Sync (it syncs only fixed files of a

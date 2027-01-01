@@ -53,7 +53,7 @@ describe("iconSvg", () => {
 });
 
 /** String literals in the icon arguments and icon fields of every source file of the plugin and its controls */
-function iconNamesInSources(dirs = [SRC, join(SRC, "../../ui-controls/src")]): Map<string, string> {
+function iconNamesInSources(dirs = [SRC, join(SRC, "../../shared/ui-controls/src")]): Map<string, string> {
   const found = new Map<string, string>();
   const patterns = [
     // setIcon(el, "x"), .setIcon("x"), {@attach icon(a ? "x" : "y")}, addRibbonIcon("x", …)

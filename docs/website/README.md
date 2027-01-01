@@ -2,7 +2,7 @@
 
 The source of [quiet-tasks.md](https://quiet-tasks.md), built with [Astro](https://astro.build) as plain HTML: the landing page, and
 the docs, which are made from the Markdown files in [`docs/`](..). Small scripts run on them: on the landing page the box "Type it the
-way you would say it", which uses the plugin's own parser from `packages/task-parser`, and the tasks next to their file, which can be
+way you would say it", which uses the plugin's own parser from `packages/shared/task-parser`, and the tasks next to their file, which can be
 checked off; in the docs the search, which needs no server, the tabs, and the boxes to try quick add in. The demo at `/demo/` is the
 plugin itself, see [Demo](#demo).
 
