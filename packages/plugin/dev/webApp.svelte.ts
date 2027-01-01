@@ -11,7 +11,7 @@ import manifest from "../../../manifest.json";
 import { type HostFeature, setHostFeatures } from "../src/hostFeatures";
 import QxPlugin from "../src/main";
 import type { QxViewContext } from "../src/view/context.svelte";
-import { type SectionName, SECTIONS } from "../src/view/sections";
+import { sectionExtension, type SectionName } from "../src/view/sections";
 
 /**
  * What packages/obsidian-browser has in a page without its frame, of which a page names what makes sense on it. The
@@ -76,8 +76,11 @@ export async function startWebApp({ storage, name, features, parent = document.b
 
   const applyTexts = () => {
     app.setTexts({ settings: tr("web.settings"), close: tr("view.close"), back: tr("settings.back"), navigation: tr("web.navigation"), noResults: tr("web.noResults") });
-    const items = SECTIONS.filter((s) => NAV_BAR.includes(s.key as SectionName)).sort((a, b) => NAV_BAR.indexOf(a.key as SectionName) - NAV_BAR.indexOf(b.key as SectionName));
-    app.setNavBar(items.map(({ key, label, icon }) => ({ id: key, icon, title: label, onClick: () => show(ctx, key as SectionName) }))).setActive(ctx.section);
+    const items = NAV_BAR.flatMap((key) => {
+      const section = sectionExtension(key);
+      return section ? [{ id: key, icon: section.icon, title: section.label(), onClick: () => show(ctx, key) }] : [];
+    });
+    app.setNavBar(items).setActive(ctx.section);
   };
   applyTexts();
   onLanguageChange(applyTexts);
