@@ -516,7 +516,9 @@ Renaming or moving a folder of "My lists" renames the folder itself in one step,
 
 One rename is fast and can't stop halfway, images and notes beside the lists come along, and Obsidian updates the links. [[packages/shared/task-store/src/store.ts#TaskStore#renameFolder]] maps every name and path with [[packages/shared/task-store/src/lists/rename.ts#movedPath]] and, for list names, [[packages/shared/task-store/src/lists/rename.ts#movedList]]: the settings of the lists, the folder and file settings that lead into the folder, and the undo steps. A step would otherwise write the file at its old path again and bring the old folder back.
 
-Two undo steps can come to mean the same path: a list deleted from `Job` earlier, and one of the folder `Work` that is now called `Job`. Undoing the deletion takes the steps of its path along to the free name it gets, so the steps of the renamed list are dropped first.
+Two undo steps can come to mean the same path: a list deleted from `Job` earlier, and one of the folder `Work` that is now called `Job`. Undoing the deletion takes the steps of its path along to the free name it gets, so those of the renamed list from before the deletion are dropped. Its newer steps stay.
+
+Renaming a single list moves its undo steps in the same way, with the new heading in their texts. Steps from before the deletion of a list with the old name belong to that list and keep the old path.
 
 A move is the same operation with another folder above, also in the activity log, where `rename-folder` holds both paths. So whatever follows renames in the log follows moves without knowing about them.
 

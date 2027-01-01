@@ -260,6 +260,10 @@ If the list has no saved icon and the new name has another default icon, the ico
 Renaming SHALL be refused if the target file exists or the name is empty: a notice SHALL say so, the dialog SHALL stay
 open and nothing else changed in it SHALL be saved.
 
+Renaming SHALL NOT be an undo step: renaming back does the same. Earlier undo steps of the list SHALL apply to it under its
+new name, which its heading keeps. A list deleted before under the old or the new name SHALL stay another list, with its
+own undo steps.
+
 #### Scenario: Name field
 - **GIVEN** the user opened "Edit list" for `Home`
 - **THEN** the "Name" field has the focus and its text `Home` is selected
@@ -308,6 +312,26 @@ open and nothing else changed in it SHALL be saved.
 - **GIVEN** the lists `Home` and `Family` exist
 - **WHEN** the user picks teal for `Home`, changes its name to `Family` or empties it, and clicks "Apply"
 - **THEN** a notice is shown, the dialog stays open and `Home` keeps its name and color
+
+#### Scenario: Earlier changes can still be undone
+- **GIVEN** the user completed `a` in the list `Old` and renamed it to `New`
+- **WHEN** the user undoes
+- **THEN** `a` is open again in `New`, whose heading is `# New`, and there is no list `Old`
+
+#### Scenario: Undo a move to a renamed list
+- **GIVEN** the user moved `a` from `Home` to `Old` and renamed `Old` to `New`
+- **WHEN** the user undoes
+- **THEN** `a` is in `Home` and not in `New`, and the notice names `New`
+
+#### Scenario: New name of a deleted list
+- **GIVEN** the user deleted the list `New`, completed `mine` in `Old` and renamed `Old` to `New`
+- **WHEN** the user undoes twice
+- **THEN** `mine` is open again in `New`, and the deleted list is back as `New 2`
+
+#### Scenario: Old name of a deleted list
+- **GIVEN** the user deleted the list `Old`, created another one of that name, added `second` to it and renamed it to `New`
+- **WHEN** the user undoes twice
+- **THEN** `second` is gone from `New`, and the deleted list is back as `Old`
 
 ### Requirement: Renaming folders
 

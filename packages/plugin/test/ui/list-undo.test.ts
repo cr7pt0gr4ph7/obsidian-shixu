@@ -179,3 +179,90 @@ describe("a list's place after an undo", () => {
     expect(freePath("T/Old.md", ["T/old.md", "T/Old 2.md"])).toBe("T/Old 3.md");
   });
 });
+
+describe("undoing changes from before a list was renamed", () => {
+  // @tg: verifies:: [[openspec:task-lists#Renaming lists#Earlier changes can still be undone]]
+  it("undoes a change in the renamed list, which keeps its new heading", async () => {
+    const h = await setup({ files: { Home: "", [`${TASKS}/Old.md`]: "---\n# kept\n---\n# Old\n\n- [ ] a\n" }, settings: ALL });
+    await h.click(h.$(".qx-circle", h.row("a"))!);
+    await h.store.renameList("Old", "Private/New");
+    await undo(h);
+    expect(h.file("Old")).toBeUndefined();
+    expect(h.file("Private/New")).toBe("---\n# kept\n---\n# New\n\n- [ ] a\n");
+    expect(h.store.lists.map((l) => l.name).sort()).toEqual(["Home", "Private/New"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-lists#Renaming lists#Undo a move to a renamed list]]
+  it("undoes a move between lists and names the new list", async () => {
+    const h = await setup({ files: { Home: "- [ ] a", Old: "" }, settings: ALL });
+    await h.store.moveTask(h.store.list("Home")!.tasks[0].id, "Old");
+    await h.store.renameList("Old", "New");
+    await undo(h);
+    expect(h.lines("Home")).toEqual(["- [ ] a"]);
+    expect(h.lines("New")).toEqual([]);
+    expect(h.file("Old")).toBeUndefined();
+    expect(h.notices.at(-1)).toContain('"New"');
+  });
+
+  // @tg: verifies:: [[openspec:task-lists#Renaming lists#New name of a deleted list]]
+  it("keeps the steps of a deleted list that had the new name apart", async () => {
+    const h = await setup({ files: { Home: "", New: "- [ ] other", Old: "- [ ] mine" }, settings: ALL });
+    await h.click(h.$(".qx-circle", h.row("other"))!);
+    await h.store.deleteList("New");
+    await h.click(h.$(".qx-circle", h.row("mine"))!);
+    await h.store.renameList("Old", "New");
+    await undo(h);
+    expect(h.lines("New")).toEqual(["- [ ] mine"]);
+    expect(h.file("New 2")).toBeUndefined();
+    await undo(h);
+    await undo(h);
+    expect(h.lines("New 2")).toEqual(["- [ ] other"]);
+    expect(h.lines("New")).toEqual(["- [ ] mine"]);
+  });
+
+  it("leaves out the changes made before a list with the new name was deleted", async () => {
+    const h = await setup({ files: { Home: "", New: "- [ ] other", Old: "- [ ] mine" }, settings: ALL });
+    await h.click(h.$(".qx-circle", h.row("mine"))!);
+    await h.store.deleteList("New");
+    await h.store.renameList("Old", "New");
+    while (h.store.canUndo) await h.store.undo();
+    expect(h.lines("New")[0]).toMatch(/^- \[x\] mine/);
+    expect(h.lines("New 2")).toEqual(["- [ ] other"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-lists#Renaming lists#Old name of a deleted list]]
+  it("brings back a deleted list that had the old name under that name", async () => {
+    const h = await setup({ files: { Home: "", Old: "- [ ] first" }, settings: ALL });
+    await h.click(h.$(".qx-circle", h.row("first"))!);
+    await h.store.deleteList("Old");
+    await newList(h, "Old");
+    await h.store.addTask("Old", "second");
+    await h.store.renameList("Old", "New");
+    await h.store.undo();
+    expect(h.lines("New")).toEqual([]);
+    await h.store.undo();
+    await h.store.undo();
+    expect(h.lines("Old")).toEqual(["- [ ] first"]);
+    expect(h.lines("New")).toEqual([]);
+  });
+
+  it("puts a deleted list back beside the renamed one", async () => {
+    const h = await setup({ files: { A: "", Gone: "- [ ] g", Old: "" }, settings: { ...ALL, listOrder: ["A", "Old", "Gone"], pinnedLists: ["Old", "Gone"] } });
+    await h.store.deleteList("Gone");
+    await h.store.renameList("Old", "New");
+    await undo(h);
+    expect(h.saved.listOrder).toEqual(["A", "New", "Gone"]);
+    expect(h.saved.pinnedLists).toEqual(["New", "Gone"]);
+  });
+
+  it("keeps the steps when the list cannot be renamed", async () => {
+    const h = await setup({ files: { Home: "", Old: "- [ ] a" }, settings: ALL });
+    await h.click(h.$(".qx-circle", h.row("a"))!);
+    h.app.fileManager.renameFile = async () => {
+      throw new Error("in use");
+    };
+    await expect(h.store.renameList("Old", "New")).rejects.toThrow("in use");
+    await undo(h);
+    expect(h.lines("Old")).toEqual(["- [ ] a"]);
+  });
+});
