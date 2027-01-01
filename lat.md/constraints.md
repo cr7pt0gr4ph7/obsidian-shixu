@@ -173,6 +173,7 @@ Saving a file can take seconds: large files, vaults in synced or network folders
 Deleted files go to the trash chosen in Obsidian's "Files and links" settings (system trash, vault `.trash` or permanent). Source: Obsidian file manager.
 
 - constrains:: [[openspec:task-lists#Deleting lists]] {strength: must, source: "Obsidian fileManager.trashFile"}
+- constrains:: [[openspec:task-lists#Deleting folders]] {strength: must, source: "Obsidian fileManager.trashFile"}
 - constrains:: [[openspec:memos#Moving, opening and deleting memos]] {strength: must}
 
 ## On-screen keyboard scrolls clipped containers

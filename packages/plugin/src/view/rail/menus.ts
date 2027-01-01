@@ -175,6 +175,8 @@ export function openFolderMenu(ctx: QxViewContext, at: MouseEvent | { x: number;
   const targets = moveTargets(ctx, folder);
   if (targets.length) menu.addItem((m) => m.setTitle(tr("view.moveFolder")).setIcon("folder-input").onClick(() => promptMoveFolder(ctx, folder, targets)));
   menu.addItem((m) => m.setTitle(tr("view.renameFolder")).setIcon("pencil").onClick(() => promptRenameFolder(ctx, folder)));
+  menu.addSeparator();
+  menu.addItem((m) => m.setTitle(tr("view.deleteFolder")).setIcon("trash-2").onClick(() => confirmDeleteFolder(ctx, folder)));
   showMenu(menu, at);
 }
 
@@ -205,6 +207,34 @@ function promptRenameFolder(ctx: QxViewContext, folder: string) {
       const name = cleanFolderName(input);
       if (!name) new Notice(tr("view.folderNeedsName"));
       else if (await changeFolder(ctx, folder, [...folder.split("/").slice(0, -1), name].join("/"))) new Notice(tr("view.renamedTo", { name }));
+    },
+  }).open();
+}
+
+// @tg: implements:: [[openspec:task-lists#Deleting folders]]
+function confirmDeleteFolder(ctx: QxViewContext, folder: string) {
+  const inFolder = () => ctx.store.lists.filter((l) => l.name.startsWith(`${folder}/`));
+  const lists = tr("view.listsCount", { count: inFolder().length });
+  const tasks = tr("activity.tasksCount", { count: inFolder().reduce((sum, l) => sum + l.tasks.length, 0) });
+  new ConfirmModal(ctx.app, {
+    title: tr("view.deleteFolder"),
+    message: tr("view.deleteTheFolder", { name: folder, lists, tasks }),
+    confirmText: tr("common.delete"),
+    danger: true,
+    onConfirm: async () => {
+      // Asked before: once the lists are gone, the board of a single list turns to the first one that is left
+      const names = inFolder().map((l) => l.name);
+      const shown = names.some((name) => showsList(ctx, name));
+      try {
+        if (!(await ctx.store.deleteFolder(folder))) return;
+      } catch (e) {
+        new Notice(tr("view.folderFailed", { name: folder, error: e instanceof Error ? e.message : String(e) }));
+        return;
+      }
+      for (const name of names) followListInFilters(ctx, name, null);
+      if (ctx.activeListName && names.includes(ctx.activeListName)) ctx.activeListName = null;
+      if (shown) ctx.section = "all";
+      new Notice(tr("view.deletedList", { name: folder }));
     },
   }).open();
 }

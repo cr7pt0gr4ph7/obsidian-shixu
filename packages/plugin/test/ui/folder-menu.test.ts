@@ -39,7 +39,7 @@ describe("the menu of a folder", () => {
   it("opens on a right-click and from the ⋯ button, and doesn't collapse the folder", async () => {
     const h = await setup({ files: { Home: "", "Work/Plan": "- [ ] a" }, settings: TREE });
     await h.contextmenu(folder(h, "Work"));
-    expect(menuTitles(h)).toEqual(["Add list", "Rename folder"]);
+    expect(menuTitles(h)).toEqual(["Add list", "Rename folder", "Delete folder"]);
     const titles = menuTitles(h);
     await h.click(h.$(".qx-rail-more", folder(h, "Work"))!);
     expect(menuTitles(h)).toEqual(titles);
@@ -282,5 +282,191 @@ describe("moving a folder", () => {
     expect(h.notices.at(-1)).toBe('A folder or file named "Archive/Work" already exists');
     expect(h.lines("Work/Plan")).toEqual(["- [ ] a"]);
     expect(h.lines("Archive/Work/Plan")).toEqual(["- [ ] b"]);
+  });
+});
+
+describe("deleting a folder", () => {
+  const text = (title: string, line: string) => `# ${title}\n\nMy own text\n\n${line}\n`;
+  const at = (h: Harness, path: string) => h.vault.getAbstractFileByPath(`${TASKS}/${path}`);
+  async function deleteFolder(h: Harness, path: string) {
+    await choose(h, path, "Delete folder");
+    await h.click(h.button("Delete", h.modal.contentEl));
+    await settle();
+  }
+  const FILES = { Home: "", [`${TASKS}/Work/Plan.md`]: text("Plan", "- [ ] a"), [`${TASKS}/Work/Admin/Tax.md`]: text("Tax", "- [ ] b"), Zoo: "- [ ] z" };
+  const SETTINGS = {
+    ...TREE,
+    listOrder: ["Home", "Work/Plan", "Work/Admin/Tax", "Zoo"],
+    listColors: { Home: "blue", "Work/Plan": "rose", "Work/Admin/Tax": "green", Zoo: "teal" },
+    listIcons: { "Work/Admin/Tax": "star" },
+    pinnedLists: ["Zoo", "Work/Admin/Tax", "Work/Plan", "Home"],
+  };
+
+  // @tg: verifies:: [[openspec:task-lists#Deleting folders#Delete the folder of the open list]]
+  it("asks first, then moves the folder to the trash and shows all tasks", async () => {
+    const h = await setup({ files: FILES, settings: SETTINGS });
+    await h.click(entry(h, "Work/Plan"));
+    h.view.ctx.filters = [{ kind: "list", value: "Work/Admin/Tax", negated: true }];
+    await choose(h, "Work", "Delete folder");
+    expect(h.modal.contentEl.querySelector(".qx-modal-msg")!.textContent).toBe('Delete the folder "Work" with 2 lists and 2 tasks?');
+    expect(at(h, "Work")).not.toBeNull();
+    await h.click(h.button("Delete", h.modal.contentEl));
+    await settle();
+    expect((h.app.fileManager as unknown as { trashed: string[] }).trashed).toEqual([`${TASKS}/Work`]);
+    expect(at(h, "Work")).toBeNull();
+    expect(rows(h)).toEqual(["Home", "Zoo"]);
+    expect(h.saved.listOrder).toEqual(["Home", "Zoo"]);
+    expect(h.saved.pinnedLists).toEqual(["Zoo", "Home"]);
+    expect(h.saved.listColors).not.toHaveProperty("Work/Plan");
+    expect(h.view.ctx.section).toBe("all");
+    expect(h.view.ctx.filters).toEqual([]);
+    expect(h.notices.at(-1)).toBe('Deleted "Work"');
+  });
+
+  // @tg: verifies:: [[openspec:task-lists#Deleting folders#Cancel deleting]]
+  it("keeps the folder when the dialog is cancelled", async () => {
+    const h = await setup({ files: FILES, settings: SETTINGS });
+    await choose(h, "Work", "Delete folder");
+    await h.click(h.button("Cancel", h.modal.contentEl));
+    expect(at(h, "Work/Plan.md")).not.toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:task-lists#Deleting folders#Other files in the folder]]
+  it("leaves other files in the folder where they are, hidden ones too", async () => {
+    const h = await setup({
+      files: { ...FILES, [`${TASKS}/Work/Admin/scan.png`]: "x", [`${TASKS}/Work/Done/Old.md`]: "", [`${TASKS}/Work/Repo/Code.md`]: "" },
+      settings: TREE,
+    });
+    const { adapter } = h.app.vault;
+    await adapter.write(`${TASKS}/Work/Done/.DS_Store`, "x");
+    await adapter.mkdir(`${TASKS}/Work/Repo/.git`);
+    await adapter.write(`${TASKS}/Work/Repo/.git/config`, "x");
+    await deleteFolder(h, "Work");
+    expect(h.store.lists.map((l) => l.name)).toEqual(["Home", "Zoo"]);
+    expect(at(h, "Work/Admin/scan.png")).not.toBeNull();
+    expect(await h.app.vault.adapter.exists(`${TASKS}/Work/Repo/.git/config`)).toBe(true);
+    expect((h.app.fileManager as unknown as { trashed: string[] }).trashed.sort()).toEqual([`${TASKS}/Work/Admin/Tax.md`, `${TASKS}/Work/Done`, `${TASKS}/Work/Plan.md`, `${TASKS}/Work/Repo/Code.md`]);
+  });
+
+  // @tg: verifies:: [[openspec:task-lists#Deleting folders#List with the folder's name]]
+  it("leaves a list beside the folder alone that has its name", async () => {
+    const h = await setup({ files: { Work: "- [ ] a", "Work/Plan": "", "Workshop/Tools": "" }, settings: TREE });
+    await deleteFolder(h, "Work");
+    expect(h.store.lists.map((l) => l.name).sort()).toEqual(["Work", "Workshop/Tools"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-lists#Deleting folders#Something cannot be moved to the trash]]
+  it("brings back the lists that are gone already when another one can't be moved to the trash", async () => {
+    const h = await setup({ files: { ...FILES, [`${TASKS}/Work/plan.png`]: "x" }, settings: SETTINGS });
+    const trash = h.app.fileManager.trashFile.bind(h.app.fileManager);
+    let calls = 0;
+    h.app.fileManager.trashFile = async (file) => {
+      if (++calls === 2) throw new Error("denied");
+      await trash(file);
+    };
+    await deleteFolder(h, "Work");
+    expect(calls).toBe(2);
+    expect(h.notices.at(-1)).toBe('Couldn\'t change the folder "Work": denied');
+    expect(h.file("Work/Plan")).toBe(FILES[`${TASKS}/Work/Plan.md`]);
+    expect(h.file("Work/Admin/Tax")).toBe(FILES[`${TASKS}/Work/Admin/Tax.md`]);
+    expect(h.saved.listOrder).toEqual(SETTINGS.listOrder);
+    expect(h.saved.pinnedLists).toEqual(SETTINGS.pinnedLists);
+    expect(h.saved.listColors).toMatchObject(SETTINGS.listColors);
+    expect(h.store.canUndo).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:task-lists#Undoing a folder deletion#Undo brings the folder back]]
+  it("is one undo step, which brings back every list byte for byte with its settings", async () => {
+    const h = await setup({ files: FILES, settings: SETTINGS });
+    await h.click(h.$(".qx-circle", h.row("a"))!);
+    const changed = h.file("Work/Plan");
+    await deleteFolder(h, "Work");
+    await undo(h);
+    expect(h.notices.at(-1)).toBe('Undone: delete folder "Work"');
+    expect(h.file("Work/Plan")).toBe(changed);
+    expect(h.file("Work/Admin/Tax")).toBe(FILES[`${TASKS}/Work/Admin/Tax.md`]);
+    expect(h.saved.listOrder).toEqual(SETTINGS.listOrder);
+    expect(h.saved.pinnedLists).toEqual(SETTINGS.pinnedLists);
+    expect(h.saved.listColors).toMatchObject(SETTINGS.listColors);
+    expect(h.saved.listIcons).toEqual(SETTINGS.listIcons);
+    expect(rows(h)).toEqual(["Home", "Zoo", "Work", "Plan", "Admin", "Tax"]);
+    await undo(h);
+    expect(h.file("Work/Plan")).toBe(FILES[`${TASKS}/Work/Plan.md`]);
+    expect(h.store.canUndo).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:task-lists#Undoing a folder deletion#A new list took a name]]
+  it("gives a list a free name when a new one has its name, also one that no other deleted list had", async () => {
+    const h = await setup({ files: { Home: "", "Work/Plan": "- [ ] a", "Work/Plan 2": "- [ ] b" }, settings: TREE });
+    await h.click(h.$(".qx-circle", h.row("a"))!);
+    await deleteFolder(h, "Work");
+    await h.store.addList("Work/Plan");
+    await undo(h); // the deletion: adding a list is no step
+    expect(h.notices.at(-1)).toBe('Undone: delete folder "Work" (renamed: Work/Plan 3)');
+    expect(h.file("Work/Plan")).toBe("# Plan\n\n");
+    expect(h.lines("Work/Plan 2")).toEqual(["- [ ] b"]);
+    expect(h.lines("Work/Plan 3")[0]).toMatch(/^- \[x\] a/);
+    await undo(h);
+    expect(h.lines("Work/Plan 3")).toEqual(["- [ ] a"]);
+    expect(h.file("Work/Plan")).toBe("# Plan\n\n");
+  });
+
+  // @tg: verifies:: [[openspec:task-lists#Undoing a folder deletion#Undo that stops halfway]]
+  it("goes on with the lists still missing when a file couldn't be written", async () => {
+    const h = await setup({ files: FILES, settings: SETTINGS });
+    await deleteFolder(h, "Work");
+    const create = h.vault.create.bind(h.vault);
+    let calls = 0;
+    h.vault.create = async (path: string, data: string) => {
+      if (++calls === 2) throw new Error("disk full");
+      return create(path, data);
+    };
+    await undo(h);
+    expect(h.notices.at(-1)).toBe('Couldn\'t undo: delete folder "Work". Nothing was lost; you can try again.');
+    await undo(h);
+    expect(h.store.lists.map((l) => l.name)).toEqual(["Home", "Work/Plan", "Work/Admin/Tax", "Zoo"]);
+    expect(h.saved.pinnedLists).toEqual(SETTINGS.pinnedLists);
+    expect(h.store.canUndo).toBe(false);
+  });
+
+  // @tg: verifies:: [[openspec:task-lists#Undoing a folder deletion#Folder above renamed since]]
+  it("comes back in the folder above it after that was renamed", async () => {
+    const h = await setup({ files: FILES, settings: SETTINGS });
+    await deleteFolder(h, "Work/Admin");
+    await renameFolder(h, "Work", "Job");
+    await undo(h);
+    expect(h.notices.at(-1)).toBe('Undone: delete folder "Job/Admin"');
+    expect(h.file("Job/Admin/Tax")).toBe(FILES[`${TASKS}/Work/Admin/Tax.md`]);
+    expect(h.saved.listOrder).toEqual(["Home", "Job/Plan", "Job/Admin/Tax", "Zoo"]);
+    expect(at(h, "Work")).toBeNull();
+  });
+
+  // @tg: verifies:: [[openspec:task-lists#Deleting folders#Logged]]
+  it("is logged, and a renamed list can be opened from the entry of its undo", async () => {
+    const h = await setup({ files: { Home: "", "Work/Plan": "- [ ] a", "Work/Tax": "" }, settings: TREE });
+    await deleteFolder(h, "Work");
+    await h.store.addList("Work/Plan");
+    await undo(h);
+    await flush(h);
+    await openSection(h, "Activity");
+    expect(h.$$(".qx-log-entry .qx-log-text").map((e) => e.textContent)).toEqual(['Undone: delete folder "Work"', 'Created list "Work/Plan"', 'Deleted folder "Work" (2 lists)']);
+    await h.click(h.$(".qx-log-toggle")!);
+    await h.click(h.$(".qx-log-task .qx-log-open")!);
+    expect(h.view.ctx.activeListName).toBe("Work/Plan 2");
+  });
+
+  // @tg: verifies:: [[openspec:activity-log#Lists renamed since#Folder deleted and brought back]]
+  it("leads a task deleted before to its list under the new name", async () => {
+    const h = await setup({ files: { Home: "", "Work/Plan": "- [ ] a\n- [ ] b" }, settings: TREE });
+    await h.store.remove(h.store.list("Work/Plan")!.tasks[0].id);
+    await deleteFolder(h, "Work");
+    await h.store.addList("Work/Plan");
+    await undo(h);
+    await flush(h);
+    await openSection(h, "Recently deleted");
+    await h.click(h.$$("button").find((b) => /Restore/.test(b.getAttribute("aria-label") ?? b.textContent ?? ""))!);
+    await settle();
+    expect(h.lines("Work/Plan 2")).toHaveLength(2);
+    expect(h.lines("Work/Plan")).toEqual([]);
   });
 });

@@ -486,6 +486,30 @@ Making renames undoable as well: a rename is undone by renaming back, and nothin
 
 - motivated_by:: [[decisions#Undo by file snapshots]] {weight: primary}
 
+## Deleting a folder spares other files
+
+"Delete folder" deletes the lists the sidebar shows in the folder. The folder itself goes to the trash only if it holds nothing else; images, memos and hidden files stay in place.
+
+- motivated_by:: [[decisions#Deleting a list is an undo step with its settings]] {weight: primary}
+
+The dialog counts lists and tasks, because that is what the user sees, and undoing brings back exactly those. A file the sidebar never showed would be gone without a word, and a step can't hold it: snapshots are texts of lists. [[packages/shared/task-store/src/lists/undo.ts#trashPlan]] reads the folder from the disk, as the vault doesn't know hidden files such as a `.git` folder. Files that systems create by themselves, such as `.DS_Store`, don't count.
+
+The step holds one snapshot per list, each with what the settings held about it. They come back in the reverse order, so each list finds the neighbors it had, and each leaves the step once it is written, so a second try doesn't write it twice.
+
+If the trash refuses something halfway, the lists that are gone are written again, as for a rename: either the whole folder is deleted or none of it.
+
+<option outcome="rejected">
+
+Always moving the whole folder to the trash: undoing could not bring back the other files, and how to get them back depends on which trash Obsidian is set up to use.
+
+</option>
+
+<option outcome="rejected">
+
+One undo step per list: a folder with more than 30 lists would push all earlier steps out, and one Ctrl+Z would bring back only one list.
+
+</option>
+
 ## Folders are renamed in the vault
 
 Renaming or moving a folder of "My lists" renames the folder itself in one step, not each list in it. Everything that names a list by its path then follows by prefix.

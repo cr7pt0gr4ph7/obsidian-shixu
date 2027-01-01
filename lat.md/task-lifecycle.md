@@ -427,7 +427,7 @@ The view keeps the scope it last saw in `ctx.batchScope`. Changing the setting t
 
 Up to 30 steps of task changes made in the plugin can be undone. Each step restores the affected list files to their earlier content.
 
-Deleting a list is a step too: it brings back the file, color, icon, place and pin ([[decisions#Deleting a list is an undo step with its settings]]). A step that cannot be written stays and a notice says so.
+Deleting a list is a step too: it brings back the file, color, icon, place and pin ([[decisions#Deleting a list is an undo step with its settings]]). Deleting a folder is one step for all its lists ([[decisions#Deleting a folder spares other files]]). A step that cannot be written stays and a notice says so.
 
 Creating a list, renaming a list, renaming or moving a folder, settings, auto-postpone and updating or removing the list figures in all lists are not undoable. See [[decisions#Undo by file snapshots]]. Recording a focus session is one step that restores the list file; the focus log keeps the session.
 
@@ -435,6 +435,7 @@ Undoing a deletion also takes its entries out of the deleted tasks file, and und
 
 - defines:: [[openspec:recently-deleted#Undoing deletions and restores]]
 - defines:: [[openspec:task-lists#Undoing a list deletion]]
+- defines:: [[openspec:task-lists#Undoing a folder deletion]]
 
 The list figures written by a save are part of that save's file text, so undoing a step restores the figures from before it too ([[decisions#Computed list figures in the frontmatter]]).
 

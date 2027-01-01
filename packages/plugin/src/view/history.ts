@@ -120,7 +120,9 @@ export function openFromLog(ctx: QxViewContext, entry: LogEntry, rec: LogTask) {
     // Undone, the list is back, perhaps under another name
     rec = { ...rec, title: entry.fields.list ?? rec.title };
   }
-  if (kind === "delete-list" || kind === "add-list" || kind === "rename-list" || kind === "link-list-goals") {
+  // A list of a deleted folder that came back under another name
+  if (kind === "delete-folder") rec = { ...rec, title: rec.fields.list ?? rec.title };
+  if (kind === "delete-list" || kind === "delete-folder" || kind === "add-list" || kind === "rename-list" || kind === "link-list-goals") {
     if (!ctx.store.list(rec.title)) {
       new Notice(t("activity.listNotFound", { title: rec.title }));
       return;
@@ -151,7 +153,9 @@ export function openFromLog(ctx: QxViewContext, entry: LogEntry, rec: LogTask) {
 
 /** The records of an entry whose titles can be clicked */
 export function openableRecords(entry: LogEntry): LogTask[] {
-  if (entry.kind === "purge" || entry.kind === "delete-list" || entry.kind === "rename-folder") return [];
+  if (entry.kind === "purge" || entry.kind === "delete-list" || entry.kind === "rename-folder" || entry.kind === "delete-folder") return [];
+  // Undone: its title is the folder, which can't be opened
+  if (entry.fields.of === "delete-folder" && !entry.tasks.length) return [];
   return logRecords(entry);
 }
 

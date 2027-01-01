@@ -6,7 +6,7 @@ The plugin SHALL add an entry to the activity log for every change it makes to t
 adding, editing, completing, failing, reopening, rescheduling, moving, reordering, resetting the
 order, shelving, unshelving, pasting and deleting a task, changing its blockers, people waited for,
 links and goals, recording focus time, "Fit my day", every batch action, automatic postponing,
-restoring a deleted task, removing deleted tasks for good, creating, renaming and deleting a list, renaming and moving a folder of lists,
+restoring a deleted task, removing deleted tasks for good, creating, renaming and deleting a list, renaming, moving and deleting a folder of lists,
 changing a list's goals, undo, and "Revert". It SHALL NOT matter how the change was made: from a menu, by
 drag and drop, with the keyboard or through the plugin API. A batch action and one run of automatic
 postponing SHALL each be one entry that lists the changed tasks. Of a selection moved to another list,
@@ -300,6 +300,11 @@ plugin, or while the log was off or since cleared from it, SHALL NOT be followed
 - **GIVEN** the user deleted `a` from the list `Work/Plan` and renamed the folder `Work` to `Job`
 - **WHEN** the user restores `a` in "Recently deleted"
 - **THEN** `a` is in the list `Job/Plan`
+
+#### Scenario: Folder deleted and brought back
+- **GIVEN** the user deleted `a` from the list `Work/Plan`, deleted the folder `Work`, created a new list `Work/Plan` and undid the deletion of the folder
+- **WHEN** the user restores `a` in "Recently deleted"
+- **THEN** `a` is in `Work/Plan 2`, the list it was deleted from
 
 #### Scenario: Revert a move between renamed lists
 - **GIVEN** the user moved `a` from `Home` to `Work`, then renamed `Home` to `Family` and `Work` to `Job`

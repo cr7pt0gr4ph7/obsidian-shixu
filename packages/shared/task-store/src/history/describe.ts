@@ -75,6 +75,9 @@ export function phraseOf(kind: string, title: string | null, count: number | nul
     case "delete-list":
       // `list`: the name an undone deletion brought it back under, when another list had its name by then
       return fields.list ? t("undo.deleteListBackAs", { title, name: fields.list }) : t("undo.deleteList", { title });
+    case "delete-folder":
+      // `list`: the lists an undone deletion brought back under another name
+      return fields.list ? t("undo.deleteFolderBackAs", { title, names: fields.list }) : t("undo.deleteFolder", { title });
     case "move-subtask":
       return one ? t("undo.moveSubtask", { title, parent: fields.parent }) : t("undo.moveSubtasks", { count: n, parent: fields.parent });
     case "move-to-new-task":
@@ -127,6 +130,8 @@ export function describeEntry(e: LogEntry): string {
     }
     case "delete-list":
       return t("activity.deleteList", { title, count: Number(f.tasks ?? 0) });
+    case "delete-folder":
+      return t("activity.deleteFolder", { title, count: Number(f.lists ?? 0) });
     case "restore":
       return t("activity.restore", { title, list: f.list });
     case "move":

@@ -45,7 +45,12 @@ export function followRenames(later: readonly LogEntry[], name: string): string 
     // A deleted list follows its folder too: undoing the deletion brings it back there
     if (e.kind === "rename-folder" && e.fields.from && e.title) now = movedList(now, e.fields.from, e.title);
     else if (e.kind === "rename-list" && !deleted && e.fields.from === now && e.title) now = e.title;
-    else if (e.title !== now) continue;
+    else if (e.kind === "delete-folder" && e.title && now.startsWith(`${e.title}/`)) deleted++;
+    else if (e.kind === "undo" && e.fields.of === "delete-folder" && e.title && now.startsWith(`${e.title}/`) && deleted) {
+      deleted--;
+      const back = e.tasks.find((t) => t.title === now);
+      if (!deleted && back?.fields.list) now = back.fields.list;
+    } else if (e.title !== now) continue;
     else if (e.kind === "delete-list") deleted++;
     else if (e.kind === "undo" && e.fields.of === "delete-list" && deleted) {
       deleted--;

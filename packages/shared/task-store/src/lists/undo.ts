@@ -1,5 +1,6 @@
-// What deleting a list takes out of the settings, and putting it back when the deletion is undone. The file itself is
+// What deleting a list or a folder of lists takes out of the settings, and putting it back when the deletion is undone. The file itself is
 // kept as text in the undo step (see `TaskStore.deleteList` and `TaskStore.undo`).
+import { lastSegment } from "@quiet-tasks/utilities/paths";
 import { findContext } from "#task-store/contexts";
 import type { ListLayoutChoice, TaskStoreSettings } from "#task-store/settings";
 
@@ -76,6 +77,29 @@ export function insertBack(names: readonly string[], before: readonly string[], 
     if (j >= 0) return [...out.slice(0, j), as, ...out.slice(j)];
   }
   return [...out, as];
+}
+
+/** Files that systems put into folders by themselves. They don't keep a folder from being deleted */
+const SYSTEM_FILES = new Set([".ds_store", "thumbs.db", "desktop.ini"]);
+
+/**
+ * What to move to the trash to delete the lists with these vault paths in `folder`: folders that hold nothing else as a
+ * whole, and single lists from folders with other files, which stay. `list` reads a folder from the disk, because the
+ * vault does not know hidden files
+ */
+// @tg: implements:: [[openspec:task-lists#Deleting folders]]
+export async function trashPlan(list: (folder: string) => Promise<{ files: string[]; folders: string[] }>, folder: string, lists: ReadonlySet<string>): Promise<string[]> {
+  const scan = async (at: string): Promise<{ whole: boolean; paths: string[] }> => {
+    const { files, folders } = await list(at);
+    const inside = await Promise.all(folders.map(scan));
+    const own = files.filter((f) => lists.has(f));
+    const others = files.filter((f) => !lists.has(f) && !SYSTEM_FILES.has(lastSegment(f).toLowerCase()));
+    const paths = [...own, ...inside.flatMap((f) => f.paths)];
+    const whole = !others.length && inside.every((f) => f.whole);
+    // An empty folder holds nothing to delete, but does not keep the one above it either
+    return { whole, paths: whole && paths.length ? [at] : paths };
+  };
+  return (await scan(folder)).paths;
 }
 
 /** `path` if no file has it (`taken`: the paths in the vault, ignoring case), else `… 2.md`, `… 3.md` and so on */
