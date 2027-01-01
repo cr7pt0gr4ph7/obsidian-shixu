@@ -902,8 +902,6 @@
     "focusLogFileDesc": "Each focus session is added here as one line, e.g. <code>- 2026-12-19 09:30 25m [[Work]] Write report</code>. Statistics read only this file; changing it doesn't move the old one.",
     "focusRangeInvalid": "Enter a whole number from {{min}} to {{max}}",
     "motivationDesc": "Optional encouragement, worked out from your task lists.",
-    "showDayComplete": "Show \"Day complete\" line",
-    "showDayCompleteDesc": "A line in \"My day\" once every task of today is done, e.g. \"Day complete · 7 done\".",
     "restDays": "Rest days",
     "restDaysDesc": "Days you can skip without ending the streak; tasks completed on them still count. Also applies to past days.",
     "weekdays": [

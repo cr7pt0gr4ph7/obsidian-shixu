@@ -391,7 +391,7 @@ describe.runIf(name === "chromium")("the web app on a vault", () => {
   });
 
   it("saves only the settings that changed, and keeps what it does not know", async () => {
-    const own = { ...JSON.parse(vault()[DATA]), fromTheFuture: { a: 1 }, showDayComplete: "unusual" };
+    const own = { ...JSON.parse(vault()[DATA]), fromTheFuture: { a: 1 }, focusSound: "unusual" };
     const { page, disk } = await openVault(vault({ [DATA]: JSON.stringify(own, null, 2) }));
     // Another program changes a setting, and then the user another one
     await disk.put({ [DATA]: JSON.stringify({ ...own, dailyGoal: 7 }, null, 2) });
@@ -400,7 +400,7 @@ describe.runIf(name === "chromium")("the web app on a vault", () => {
     await settle(page);
     const saved = JSON.parse((await disk.text(DATA))!);
     expect(saved).not.toEqual({ ...own, dailyGoal: 7 });
-    expect(saved).toMatchObject({ fromTheFuture: { a: 1 }, showDayComplete: "unusual", dailyGoal: 7, fieldNames: own.fieldNames });
+    expect(saved).toMatchObject({ fromTheFuture: { a: 1 }, focusSound: "unusual", dailyGoal: 7, fieldNames: own.fieldNames });
     expect(Object.keys(own).filter((key) => !(key in saved))).toEqual([]);
   });
 
