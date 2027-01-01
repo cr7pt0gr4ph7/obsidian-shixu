@@ -13,7 +13,7 @@ The query language is a module without Obsidian or view dependencies, so that th
 filters, commands, links and other plugins use the same code.
 
 The core syntax (words, phrases, regular expressions, groups, `OR`, `-`, square brackets and
-`name:value`) is read by a package of its own, [`packages/query-parser`](../../packages/query-parser/README.md).
+`name:value`) is read by a package of its own, [`packages/shared/query-parser`](../../packages/shared/query-parser/README.md).
 It gets the list of operators from the caller: each has a name and says whether it accepts a query in
 parentheses (`name:(…)`) and whether it accepts a single value (`name:word`, `name:"a phrase"`). It
 returns a syntax tree with positions; `parseQuery` turns that into the tree described here, giving
@@ -447,7 +447,7 @@ nothing guards against that.
 ## Adding an operator
 
 1. Add a node type, or a value to `is`, `has` or `status`, with its canonical text.
-2. Add its name to `OPERATORS` in `packages/task-query/src/parse.ts`, with what it accepts. The
+2. Add its name to `OPERATORS` in `packages/shared/task-query/src/parse.ts`, with what it accepts. The
    query-parser package needs no change.
 3. Teach `parseQuery`, `serializeQuery`, `compileQuery` and `matches` about it. The round-trip test
    generates trees from the node table and fails until all of them agree.

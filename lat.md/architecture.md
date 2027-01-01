@@ -10,7 +10,7 @@ Three layers: the parsers turn text into tasks, the task store owns the lists an
 
 Logic that belongs to one feature is in a folder of its own in `packages/plugin/src/features/`, such as `packages/plugin/src/features/capture/`.
 
-What concerns a task or list, without the store, is in `packages/task-parser/`, `packages/task-store/src/tasks/` and `packages/task-store/src/lists/`; see [[architecture#Task store#Task modules]].
+What concerns a task or list, without the store, is in `packages/shared/task-parser/`, `packages/shared/task-store/src/tasks/` and `packages/shared/task-store/src/lists/`; see [[architecture#Task store#Task modules]].
 
 ## Plugin entry
 
@@ -24,11 +24,11 @@ Before anything else it adds the bundled Lucide icons that Obsidian lacks ([[pac
 
 Before it loads the settings it runs the temporary [[packages/plugin/src/features/migration/shixu.ts#migrateFromShixu]] ([[decisions#Shixu migration in one removable module]]).
 
-Loading the settings also cleans the saved contexts ([[packages/task-views/src/contexts.ts#normalizeContexts]]) drops a choice that no longer applies ([[packages/task-views/src/contexts.ts#validChoice]]) and reads their sort order ([[packages/task-views/src/contexts.ts#validContextSort]]).
+Loading the settings also cleans the saved contexts ([[packages/shared/task-views/src/contexts.ts#normalizeContexts]]) drops a choice that no longer applies ([[packages/shared/task-views/src/contexts.ts#validChoice]]) and reads their sort order ([[packages/shared/task-views/src/contexts.ts#validContextSort]]).
 
 It registers a second view type, the [[view#Today panel]], and owns the [[view#Status bar item]]; the commands, the ribbon icon (with a right-click menu) and the status bar item open views only through [[packages/plugin/src/main.ts#QxPlugin#activate]] and [[packages/plugin/src/main.ts#QxPlugin#openTodayPanel]]. Saving the settings redraws the status bar item and open Today panels.
 
-Its `queries` field offers the query functions to other plugins as `app.plugins.plugins["quiet-tasks"].queries` ([[packages/task-query/src/api.ts#createQueryApi]]), over the loaded lists, today and the saved contexts.
+Its `queries` field offers the query functions to other plugins as `app.plugins.plugins["quiet-tasks"].queries` ([[packages/shared/task-query/src/api.ts#createQueryApi]]), over the loaded lists, today and the saved contexts.
 
 It owns the [[architecture#Focus timer]]: it creates the timer with its device-local storage, hooks it into the store, adds its commands and, on desktop, its status bar item, and restores it once the lists are loaded.
 
@@ -52,29 +52,29 @@ Realizes: [[decisions#Host names the features it supports]].
 
 The in-memory model of all lists and the only code that writes list files. It offers every task and list operation, each saving the affected files and recording an undo step.
 
-It reads the task folder, parses each file, keeps ids stable across re-reads and tracks its own writes so vault events for them are ignored. Code: [[packages/task-store/src/store.ts#TaskStore]], which knows the vault, but not the view. The plugin uses its subclass [[packages/plugin/src/store.ts#TaskStore]], which has the plugin's settings and hands the events `"undone"` and `"pinned"` to the usage hints.
+It reads the task folder, parses each file, keeps ids stable across re-reads and tracks its own writes so vault events for them are ignored. Code: [[packages/shared/task-store/src/store.ts#TaskStore]], which knows the vault, but not the view. The plugin uses its subclass [[packages/plugin/src/store.ts#TaskStore]], which has the plugin's settings and hands the events `"undone"` and `"pinned"` to the usage hints.
 
 Its lists are also the cache between the files and the view: an operation updates them and the view at once and queues the file writes, which run in the background, one per file at a time. A write that fails or finds its file changed rolls that list back to the file; see [[decisions#Optimistic saves with rollback]]. A completion from the circle can be held back from the view while it is already saved, see [[decisions#Completing at the start of the checking animation]].
 
 Each list also holds the text of its task section that belongs to no task, as text blocks anchored to positions among its top-level tasks. Task operations change only the task trees, so every save writes that text back in place.
 
-Every file write goes through its [[packages/task-store/src/writeActivity.ts#WriteActivity]], which triggers `"writing"` once writes take longer than a second; see [[view#Saving indicator]].
+Every file write goes through its [[packages/shared/task-store/src/writeActivity.ts#WriteActivity]], which triggers `"writing"` once writes take longer than a second; see [[view#Saving indicator]].
 
 Its list of all tags can count only inside the top-level tasks a predicate accepts, which the view uses for the chosen context ([[view#Contexts]]); every tag is still listed.
 
 It also keeps the text each list file had when the store last read or wrote it. Undo snapshots are that text, so undoing restores a file exactly, also one edited by hand.
 
-While "Write list figures to frontmatter" is on, each save first sets the list figures in the list's frontmatter, so they are part of the same write ([[packages/task-store/src/store.ts#TaskStore#persist]]). The bulk actions for all lists edit only the frontmatter of each file's last read text and write the files that change, outside the undo history ([[packages/task-store/src/store.ts#TaskStore#updateAllListFigures]], [[packages/task-store/src/store.ts#TaskStore#removeAllListFigures]]). See [[decisions#Computed list figures in the frontmatter]].
+While "Write list figures to frontmatter" is on, each save first sets the list figures in the list's frontmatter, so they are part of the same write ([[packages/shared/task-store/src/store.ts#TaskStore#persist]]). The bulk actions for all lists edit only the frontmatter of each file's last read text and write the files that change, outside the undo history ([[packages/shared/task-store/src/store.ts#TaskStore#updateAllListFigures]], [[packages/shared/task-store/src/store.ts#TaskStore#removeAllListFigures]]). See [[decisions#Computed list figures in the frontmatter]].
 
-It also reads the goal notes of the goal folder, resolves goal links through Obsidian's link resolution and writes goal notes and the goals of list files; the goal-specific parsing lives in [[packages/task-store/src/goals.ts]]. See [[goals]].
+It also reads the goal notes of the goal folder, resolves goal links through Obsidian's link resolution and writes goal notes and the goals of list files; the goal-specific parsing lives in [[packages/shared/task-store/src/goals.ts]]. See [[goals]].
 
-It reads and appends the focus log ([[packages/task-store/src/store.ts#TaskStore#readFocusLog]], [[packages/task-store/src/store.ts#TaskStore#appendFocusLog]]) and adds a session's minutes to a task after reading the lists again ([[packages/task-store/src/store.ts#TaskStore#addSpent]]); see [[decisions#Spent time written once, after a fresh read]]. Completing, failing and deleting tasks call the hooks the focus timer sets (`onClose`, `onRemove`), so the time of a focused task is saved with its status change.
+It reads and appends the focus log ([[packages/shared/task-store/src/store.ts#TaskStore#readFocusLog]], [[packages/shared/task-store/src/store.ts#TaskStore#appendFocusLog]]) and adds a session's minutes to a task after reading the lists again ([[packages/shared/task-store/src/store.ts#TaskStore#addSpent]]); see [[decisions#Spent time written once, after a fresh read]]. Completing, failing and deleting tasks call the hooks the focus timer sets (`onClose`, `onRemove`), so the time of a focused task is saved with its status change.
 
 Realizes: [[task-lifecycle]], [[decisions#Undo by file snapshots]], [[decisions#Ignore own writes when syncing]], [[decisions#Optimistic saves with rollback]], [[decisions#Computed list figures in the frontmatter]], [[openspec:task-lists#Saving in the background]], [[openspec:task-lists#Failed saves]], [[openspec:list-figures#Writing the list figures]], [[openspec:list-figures#Figures in all lists]].
 
 ### History files
 
-The task store also owns the [[data-model#Deleted tasks file]] and the [[data-model#Activity log]]: [[packages/task-store/src/history/stores.ts#DeletedTasks]] and [[packages/task-store/src/history/stores.ts#ActivityLog]] resolve their paths from the settings, read them through the vault adapter on every use and drop expired entries with the next write; [[packages/task-store/src/history/deleted.ts]] and [[packages/task-store/src/history/log.ts]] are their codecs.
+The task store also owns the [[data-model#Deleted tasks file]] and the [[data-model#Activity log]]: [[packages/shared/task-store/src/history/stores.ts#DeletedTasks]] and [[packages/shared/task-store/src/history/stores.ts#ActivityLog]] resolve their paths from the settings, read them through the vault adapter on every use and drop expired entries with the next write; [[packages/shared/task-store/src/history/deleted.ts]] and [[packages/shared/task-store/src/history/log.ts]] are their codecs.
 
 Deleting keeps the tasks first, undo steps carry hooks that change the deleted tasks file by entry, and every operation logs its change. The view reads both files into `ctx.deletedEntries` and `ctx.logDays` ([[packages/plugin/src/view/context.svelte.ts#QxViewContext#loadHistory]]).
 
@@ -82,9 +82,9 @@ Deleting keeps the tasks first, undo steps carry hooks that change the deleted t
 
 The task store is one class. Its types, and everything that works on given tasks or text without the store, are modules of their own, grouped by what they are about.
 
-- `packages/task-parser/` and `packages/task-store/src/tasks/`: the task itself. [[packages/task-parser/src/model.ts]] has the types of tasks and lists, [[packages/task-parser/src/tree.ts]] finds and removes tasks in a tree, [[packages/task-parser/src/taskDates.ts]] says what a task's dates mean, [[packages/task-store/src/tasks/edit.ts]] applies an edit or a drop to one task, and [[packages/task-parser/src/statuses.ts]] says what each status box means (its type, the statuses the user defined). The labels of statuses are in [[packages/task-store/src/statusLabels.ts]], which needs the interface language, and their SVG symbols in [[packages/plugin/src/statuses.ts]], which needs the DOM; that module passes on the other two, so the plugin imports statuses from one place.
-- `packages/task-parser/src/format/`: tasks as text, see [[architecture#Task store#List file codec]].
-- `packages/task-store/src/lists/`: what belongs to a list as a whole: its folder and name ([[packages/task-store/src/lists/folders.ts]]), its color and icon ([[packages/task-store/src/lists/appearance.ts]]) and its figures ([[packages/task-store/src/lists/figures.ts]]).
+- `packages/shared/task-parser/` and `packages/shared/task-store/src/tasks/`: the task itself. [[packages/shared/task-parser/src/model.ts]] has the types of tasks and lists, [[packages/shared/task-parser/src/tree.ts]] finds and removes tasks in a tree, [[packages/shared/task-parser/src/taskDates.ts]] says what a task's dates mean, [[packages/shared/task-store/src/tasks/edit.ts]] applies an edit or a drop to one task, and [[packages/shared/task-parser/src/statuses.ts]] says what each status box means (its type, the statuses the user defined). The labels of statuses are in [[packages/shared/task-store/src/statusLabels.ts]], which needs the interface language, and their SVG symbols in [[packages/plugin/src/statuses.ts]], which needs the DOM; that module passes on the other two, so the plugin imports statuses from one place.
+- `packages/shared/task-parser/src/format/`: tasks as text, see [[architecture#Task store#List file codec]].
+- `packages/shared/task-store/src/lists/`: what belongs to a list as a whole: its folder and name ([[packages/shared/task-store/src/lists/folders.ts]]), its color and icon ([[packages/shared/task-store/src/lists/appearance.ts]]) and its figures ([[packages/shared/task-store/src/lists/figures.ts]]).
 
 They never import the store as a value, so the parsers and features can use them alone.
 
@@ -94,13 +94,13 @@ Realizes: [[decisions#Store split by subject]].
 
 Pure functions that split a list file into frontmatter, preamble and task section, parse task lines into task trees and write them back.
 
-The current Markdown format settings (field names, emojis, indentation) are module state set from the settings, in [[packages/task-parser/src/format/options.ts]].
+The current Markdown format settings (field names, emojis, indentation) are module state set from the settings, in [[packages/shared/task-parser/src/format/options.ts]].
 
 The task section is read by the CommonMark list item rules: a task's list item becomes its note, everything else becomes text blocks, and fenced code blocks are skipped. Writing it interleaves the tasks with the text blocks and collapses runs of empty lines. A task's note is written as `>` lines with empty lines kept apart, so the blocks and callouts of the note render as before. A block id at the end of a task line is read before the attributes and written after them, so links to it keep working.
 
-Frontmatter is kept as raw text. Single top-level lines are set or removed in place ([[packages/task-parser/src/format/frontmatter.ts#setFrontmatterProps]], [[packages/task-parser/src/format/frontmatter.ts#removeFrontmatterProps]]), so every other line stays byte for byte; the list figures are computed from the top-level tasks by [[packages/task-store/src/lists/figures.ts#listFigures]].
+Frontmatter is kept as raw text. Single top-level lines are set or removed in place ([[packages/shared/task-parser/src/format/frontmatter.ts#setFrontmatterProps]], [[packages/shared/task-parser/src/format/frontmatter.ts#removeFrontmatterProps]]), so every other line stays byte for byte; the list figures are computed from the top-level tasks by [[packages/shared/task-store/src/lists/figures.ts#listFigures]].
 
-Code: [[packages/task-parser/src/format/listFile.ts#splitListFile]], [[packages/task-parser/src/format/listFile.ts#parseTaskSection]], [[packages/task-parser/src/format/taskLine.ts#parseTaskLine]], [[packages/task-parser/src/format/taskLine.ts#serializeTask]], [[packages/task-parser/src/format/taskLine.ts#noteLines]], [[packages/task-parser/src/format/listFile.ts#serializeTaskSection]], [[packages/task-parser/src/format/listFile.ts#collapseBlankLines]]; tags in [[packages/task-parser/src/text/tags.ts#extractTags]].
+Code: [[packages/shared/task-parser/src/format/listFile.ts#splitListFile]], [[packages/shared/task-parser/src/format/listFile.ts#parseTaskSection]], [[packages/shared/task-parser/src/format/taskLine.ts#parseTaskLine]], [[packages/shared/task-parser/src/format/taskLine.ts#serializeTask]], [[packages/shared/task-parser/src/format/taskLine.ts#noteLines]], [[packages/shared/task-parser/src/format/listFile.ts#serializeTaskSection]], [[packages/shared/task-parser/src/format/listFile.ts#collapseBlankLines]]; tags in [[packages/shared/task-parser/src/text/tags.ts#extractTags]].
 
 Realizes: [[decisions#Read leniently, write canonically]], [[decisions#Notes follow Markdown list items]], [[decisions#Text outside tasks stays in place]].
 
@@ -112,23 +112,23 @@ The quick-add keywords are tables per parsing language; the date words among the
 
 Language-specific time and date formats (`3pm`, `下午3点`, `15 Uhr`, `9.12.`) are patterns gated by the enabled languages. The German and English times run before the generic `HH:MM`, so `9:30 Uhr` and `3:30 pm` are taken whole.
 
-Before any of this, [[packages/task-parser/src/text/links.ts#maskLinks]] replaces each link with one character that no pattern matches, and the links are put back into the finished title.
+Before any of this, [[packages/shared/task-parser/src/text/links.ts#maskLinks]] replaces each link with one character that no pattern matches, and the links are put back into the finished title.
 
-Code: [[packages/task-parser/src/quickAdd/quickAdd.ts#parseSmartInput]], [[packages/task-parser/src/quickAdd/dateWords.ts#resolveDayWord]], [[packages/task-parser/src/quickAdd/dateWords.ts#resolveWeekday]], [[packages/task-parser/src/text/repeat.ts#nextOccurrence]], [[packages/task-views/src/dateLabels.ts#humanRepeat]].
+Code: [[packages/shared/task-parser/src/quickAdd/quickAdd.ts#parseSmartInput]], [[packages/shared/task-parser/src/quickAdd/dateWords.ts#resolveDayWord]], [[packages/shared/task-parser/src/quickAdd/dateWords.ts#resolveWeekday]], [[packages/shared/task-parser/src/text/repeat.ts#nextOccurrence]], [[packages/shared/task-views/src/dateLabels.ts#humanRepeat]].
 
 Realizes: [[task-lifecycle#Creating a task#Quick add]], [[data-model#Repeat rule#Next occurrence]].
 
 ### Query language
 
-The package `packages/task-query/` reads a query into a plain-data tree, writes a tree as its canonical text, and compiles a tree to match tasks.
+The package `packages/shared/task-query/` reads a query into a plain-data tree, writes a tree as its canonical text, and compiles a tree to match tasks.
 
 It has no view or Obsidian imports, so the search box, other plugins and later features share it.
 
-The core syntax is read by the package `packages/query-parser/` ([[packages/query-parser/src/parse.ts#createQueryParser]]), which gets the operators as definitions and returns a syntax tree with positions. `parseQuery` interprets that tree: it knows what each operator, field and value means and makes the `error` nodes. See [[decisions#Core query syntax in its own package]].
+The core syntax is read by the package `packages/shared/query-parser/` ([[packages/shared/query-parser/src/parse.ts#createQueryParser]]), which gets the operators as definitions and returns a syntax tree with positions. `parseQuery` interprets that tree: it knows what each operator, field and value means and makes the `error` nodes. See [[decisions#Core query syntax in its own package]].
 
 A term that cannot be read becomes an `error` node in its place; the view matches the tree without them, `queryTasks` refuses such a tree. `context:` holds a context's name; compiling looks the contexts up, so the view and `queryTasks` pass the saved contexts along. `date` holds the planned days and `deadline` the deadline, with `scheduled:` and `due:` as other names ([[decisions#Due means the deadline in queries]]); goals, people and blockers come from the caller as facts ([[decisions#Query facts come from the store]]). `tag` and `context` nodes carry a reach; compiling tracks whether a node stands under an odd number of `not` nodes, where `auto` looks at the task alone. `scope` nodes (`is:(…)`, `has:(…)`) test their term on the top-level task, which `matches` receives as the root, or on the task and each task below it. Square-bracket field names follow the configured field names, which the task store passes on. Rules and edge cases: `docs/internals/search.md`.
 
-Code: [[packages/task-query/src/parse.ts#parseQuery]], [[packages/task-query/src/serialize.ts#serializeQuery]], [[packages/task-query/src/match.ts#compileQuery]], [[packages/task-query/src/match.ts#matchesDeep]], [[packages/task-query/src/dateValue.ts#resolveDateValue]], [[packages/task-query/src/api.ts#queryTasks]].
+Code: [[packages/shared/task-query/src/parse.ts#parseQuery]], [[packages/shared/task-query/src/serialize.ts#serializeQuery]], [[packages/shared/task-query/src/match.ts#compileQuery]], [[packages/shared/task-query/src/match.ts#matchesDeep]], [[packages/shared/task-query/src/dateValue.ts#resolveDateValue]], [[packages/shared/task-query/src/api.ts#queryTasks]].
 
 - defines:: [[openspec:search-query#Query tree]]
 - defines:: [[openspec:search-query#Canonical query text]]
@@ -138,11 +138,11 @@ Code: [[packages/task-query/src/parse.ts#parseQuery]], [[packages/task-query/src
 
 ### Template expressions
 
-The package `packages/expression-parser/` turns the text inside `{{…}}` into a syntax tree and evaluates the tree with the fields it is given. Templates fill in their placeholders with it in [[packages/task-templates/src/placeholders.ts#fillPlaceholders]].
+The package `packages/shared/expression-parser/` turns the text inside `{{…}}` into a syntax tree and evaluates the tree with the fields it is given. Templates fill in their placeholders with it in [[packages/shared/task-templates/src/placeholders.ts#fillPlaceholders]].
 
-[[packages/expression-parser/src/parser/parser.ts#parseExpression]] reads the tokens of [[packages/expression-parser/src/parser/lexer.ts#tokenize]]; every node keeps its position. [[packages/expression-parser/src/eval/evaluate.ts#evaluateExpression]] computes the value. Both throw an `ExpressionError` with a sentence for the user and the part of the text it is about.
+[[packages/shared/expression-parser/src/parser/parser.ts#parseExpression]] reads the tokens of [[packages/shared/expression-parser/src/parser/lexer.ts#tokenize]]; every node keeps its position. [[packages/shared/expression-parser/src/eval/evaluate.ts#evaluateExpression]] computes the value. Both throw an `ExpressionError` with a sentence for the user and the part of the text it is about.
 
-The entry for templates is [[packages/task-templates/src/expressions.ts#evaluateTemplateExpression]], which passes along the setting "Week starts on" and a function that writes dates with Obsidian's Moment.js. See [[decisions#Template expressions in their own package]] and [[decisions#Durations in expressions have two parts]].
+The entry for templates is [[packages/shared/task-templates/src/expressions.ts#evaluateTemplateExpression]], which passes along the setting "Week starts on" and a function that writes dates with Obsidian's Moment.js. See [[decisions#Template expressions in their own package]] and [[decisions#Durations in expressions have two parts]].
 
 - defines:: [[openspec:template-expressions#Literals]]
 - defines:: [[openspec:template-expressions#Operator precedence]]
@@ -158,13 +158,13 @@ The entry for templates is [[packages/task-templates/src/expressions.ts#evaluate
 
 ## Task views
 
-The package `packages/task-views/` decides which tasks a view shows, in which order and with which figures. It has no components and needs neither Obsidian nor Svelte.
+The package `packages/shared/task-views/` decides which tasks a view shows, in which order and with which figures. It has no components and needs neither Obsidian nor Svelte.
 
-- Tasks: those of a day and its progress ([[packages/task-views/src/today.ts#rowsOnDay]], [[packages/task-views/src/today.ts#dayProgress]]), those of a context ([[packages/task-views/src/contexts.ts#matchesChoice]]) and those "What now?" suggests ([[packages/task-views/src/whatNow.ts#candidates]]).
-- Order: the sort modes and the manual order of a day ([[packages/task-views/src/order.ts]]), the orders of the sidebar ([[packages/task-views/src/sidebarSort.ts#sortItems]]) and the group headers between rows ([[packages/task-views/src/grouping.ts#groupRows]]).
+- Tasks: those of a day and its progress ([[packages/shared/task-views/src/today.ts#rowsOnDay]], [[packages/shared/task-views/src/today.ts#dayProgress]]), those of a context ([[packages/shared/task-views/src/contexts.ts#matchesChoice]]) and those "What now?" suggests ([[packages/shared/task-views/src/whatNow.ts#candidates]]).
+- Order: the sort modes and the manual order of a day ([[packages/shared/task-views/src/order.ts]]), the orders of the sidebar ([[packages/shared/task-views/src/sidebarSort.ts#sortItems]]) and the group headers between rows ([[packages/shared/task-views/src/grouping.ts#groupRows]]).
 - Figures: [[architecture#View#Statistics and reports]] and [[architecture#View#Goal figures]].
 
-The wording of dates is there too ([[packages/task-views/src/dateLabels.ts]]). The functions are given the lists, the settings and today's date, so they are tested without a view.
+The wording of dates is there too ([[packages/shared/task-views/src/dateLabels.ts]]). The functions are given the lists, the settings and today's date, so they are tested without a view.
 
 Realizes: [[decisions#Task views in their own package]].
 
@@ -176,9 +176,9 @@ The view context extends the row host [[packages/plugin/src/view/host.svelte.ts#
 
 Batch mode keeps its selection in the context as well: the selected task ids and the anchor of range clicks, changed only through [[packages/plugin/src/view/task/batchSelect.ts#batchClick]] and [[packages/plugin/src/view/task/batchSelect.ts#setBatchMode]].
 
-The context also answers how the rows of a card are grouped ([[packages/plugin/src/view/host.svelte.ts#TaskHost#rowGrouper]]: by context, by list or by the grouping rules, as chosen with the header's "Groups" button), so boards can insert group headers with [[packages/task-views/src/grouping.ts#groupRows]]; it returns null for no headers.
+The context also answers how the rows of a card are grouped ([[packages/plugin/src/view/host.svelte.ts#TaskHost#rowGrouper]]: by context, by list or by the grouping rules, as chosen with the header's "Groups" button), so boards can insert group headers with [[packages/shared/task-views/src/grouping.ts#groupRows]]; it returns null for no headers.
 
-It also gives the chosen context or "Unassigned" (see [[view#Contexts]]): [[packages/plugin/src/view/host.svelte.ts#TaskHost#inActiveContext]] tells filters and counts whether a task is in it, using the pure matching in [[packages/task-views/src/contexts.ts#matchesChoice]]; [[packages/plugin/src/view/context.svelte.ts#QxViewContext#orderedContexts]] gives the contexts in their sidebar order with their counts.
+It also gives the chosen context or "Unassigned" (see [[view#Contexts]]): [[packages/plugin/src/view/host.svelte.ts#TaskHost#inActiveContext]] tells filters and counts whether a task is in it, using the pure matching in [[packages/shared/task-views/src/contexts.ts#matchesChoice]]; [[packages/plugin/src/view/context.svelte.ts#QxViewContext#orderedContexts]] gives the contexts in their sidebar order with their counts.
 
 It also holds the search: the query's tree, the tree without its problems and the compiled query, compiled again when the text, the day or the contexts change, and whether the search shows closed tasks (see [[view#Filters]]).
 
@@ -206,7 +206,7 @@ The sidebar is in `packages/plugin/src/view/rail/`, the header and filter bars i
 
 Entry points: `packages/plugin/src/view/rail/Rail.svelte`, `packages/plugin/src/view/header/Header.svelte`, `packages/plugin/src/view/Body.svelte` (picks the board), `packages/plugin/src/view/task/TaskRow.svelte` and `packages/plugin/src/view/task/TaskDetail.svelte`. tg cannot link to `.svelte` files, so the links go to the helper modules: [[packages/plugin/src/view/rail/rail.ts#sectionCount]], [[packages/plugin/src/view/header/actions.ts#cycleSortMode]], [[packages/plugin/src/view/task/row.ts#taskMeta]], [[packages/plugin/src/view/task/dragDrop.ts#taskDrag]], [[packages/plugin/src/view/modals/addTask.ts#AddTaskModal]].
 
-Sidebar badges count with the same predicates as the boards they open, e.g. [[packages/task-parser/src/taskDates.ts#isUnscheduled]] for "Unscheduled", and only tasks in the chosen context. Drag and drop is an attachment per task row: it adds its listeners directly, removes them on cleanup and does nothing on touch screens; drop targets share one way of marking where a drop would land, see [[decisions#One drop mark, on the innermost target]].
+Sidebar badges count with the same predicates as the boards they open, e.g. [[packages/shared/task-parser/src/taskDates.ts#isUnscheduled]] for "Unscheduled", and only tasks in the chosen context. Drag and drop is an attachment per task row: it adds its listeners directly, removes them on cleanup and does nothing on touch screens; drop targets share one way of marking where a drop would land, see [[decisions#One drop mark, on the innermost target]].
 
 Realizes: [[view#Section]].
 
@@ -214,10 +214,10 @@ Realizes: [[view#Section]].
 
 What several parts of the view do in the same way exists once: touch and tooltip attachments, menu entries, suggestion inputs and small components.
 
-- [[packages/ui-controls/src/attach.ts#longPress]] opens every menu that a long press opens. Of nested elements only the innermost takes the touch, and a row swipe cancels the press.
-- [[packages/ui-obsidian/src/menu.ts]] shows menus and adds submenus. [[packages/ui-controls/src/keys.ts#onButtonKey]] gives elements with the role of a button their Enter and Space keys.
-- [[packages/ui-obsidian/src/suggest/picker.ts#PickerSuggest]] is the base of the inputs that pick a list, tag, goal, blocker, person or link: while the suggestions are open, Enter and Escape belong to them. [[packages/ui-obsidian/src/suggest/picker.ts#suggester]] ties a suggester to its input; [[packages/ui-obsidian/src/suggest/path.ts#PathSuggest]] is the base for paths in the settings.
-- [[packages/ui-controls/src/popover.ts]] places a popover next to its button and closes it on a press outside.
+- [[packages/shared/ui-controls/src/attach.ts#longPress]] opens every menu that a long press opens. Of nested elements only the innermost takes the touch, and a row swipe cancels the press.
+- [[packages/shared/ui-obsidian/src/menu.ts]] shows menus and adds submenus. [[packages/shared/ui-controls/src/keys.ts#onButtonKey]] gives elements with the role of a button their Enter and Space keys.
+- [[packages/shared/ui-obsidian/src/suggest/picker.ts#PickerSuggest]] is the base of the inputs that pick a list, tag, goal, blocker, person or link: while the suggestions are open, Enter and Escape belong to them. [[packages/shared/ui-obsidian/src/suggest/picker.ts#suggester]] ties a suggester to its input; [[packages/shared/ui-obsidian/src/suggest/path.ts#PathSuggest]] is the base for paths in the settings.
+- [[packages/shared/ui-controls/src/popover.ts]] places a popover next to its button and closes it on a press outside.
 - [[packages/plugin/src/view/task/fields.ts]] has the choices of the task fields for the new task dialog, the detail drawer and the batch details.
 - Buttons (`IconButton`, `LabelButton`, `Segmented`, `PillGroup`), `Checkbox`, `RemovablePill`, `ProgressBar` and `CollapseToggle` are components of [[architecture#Packages#Interface packages]]. Task rows, goal rows and the entries of the history keep their own markup, since they are mounted by the hundred.
 - Components: `packages/plugin/src/view/DayProgress.svelte` (day cards), `packages/plugin/src/view/boards/ListSections.svelte` ("All" and "Unscheduled"), `packages/plugin/src/view/task/TaskCircle.svelte` ("Schedule" and the timeline) and `packages/plugin/src/view/rail/RailMore.svelte` (sidebar entries).
@@ -228,7 +228,7 @@ The memo editor and the detail drawer each leave a function on the context that 
 
 The new task, list appearance and context dialogs are Obsidian modals that mount a Svelte component; the confirmation and text prompt dialogs are built once with Obsidian's DOM helpers, because they have no state to keep in sync.
 
-Code: [[packages/ui-obsidian/src/modals/svelteModal.ts#SvelteModal]], [[packages/plugin/src/view/modals/appearance.ts#ListAppearanceModal]], [[packages/plugin/src/view/modals/context.ts#ContextModal]] (it shares the color and icon picker with "Edit list"), [[packages/ui-obsidian/src/modals/confirm.ts#ConfirmModal]], [[packages/ui-obsidian/src/modals/prompt.ts#TextPromptModal]].
+Code: [[packages/shared/ui-obsidian/src/modals/svelteModal.ts#SvelteModal]], [[packages/plugin/src/view/modals/appearance.ts#ListAppearanceModal]], [[packages/plugin/src/view/modals/context.ts#ContextModal]] (it shares the color and icon picker with "Edit list"), [[packages/shared/ui-obsidian/src/modals/confirm.ts#ConfirmModal]], [[packages/shared/ui-obsidian/src/modals/prompt.ts#TextPromptModal]].
 
 ### Statistics and reports
 
@@ -236,9 +236,9 @@ The statistics board and the Markdown report builders read the store and compute
 
 `computeStats` takes one options object: the period, the switches, the log selection and a predicate that keeps only the tasks of the chosen context and the tag and list filters. It stays a pure function of the store. The reports always cover all tasks. The board's state (period, switches, tab, selection) lives on the view context for the session.
 
-The "Focused time" card and the focused time of the reports come from the sessions of the focus log ([[packages/task-views/src/stats.ts#computeFocusStats]]).
+The "Focused time" card and the focused time of the reports come from the sessions of the focus log ([[packages/shared/task-views/src/stats.ts#computeFocusStats]]).
 
-Code: [[packages/task-views/src/stats.ts#computeStats]] (shown by `packages/plugin/src/view/boards/StatsBoard.svelte` and its parts in `packages/plugin/src/view/boards/stats/`), [[packages/task-views/src/stats.ts#completionDay]], [[packages/task-views/src/stats.ts#comparisonRange]], [[packages/task-views/src/stats.ts#buildDailyMarkdownReport]], [[packages/task-views/src/stats.ts#buildWeeklyMarkdownReport]], [[packages/task-views/src/stats.ts#buildMonthlyMarkdownReport]], [[packages/task-views/src/stats.ts#buildYearReviewMarkdown]], [[packages/plugin/src/view/header/actions.ts#copyYearReview]].
+Code: [[packages/shared/task-views/src/stats.ts#computeStats]] (shown by `packages/plugin/src/view/boards/StatsBoard.svelte` and its parts in `packages/plugin/src/view/boards/stats/`), [[packages/shared/task-views/src/stats.ts#completionDay]], [[packages/shared/task-views/src/stats.ts#comparisonRange]], [[packages/shared/task-views/src/stats.ts#buildDailyMarkdownReport]], [[packages/shared/task-views/src/stats.ts#buildWeeklyMarkdownReport]], [[packages/shared/task-views/src/stats.ts#buildMonthlyMarkdownReport]], [[packages/shared/task-views/src/stats.ts#buildYearReviewMarkdown]], [[packages/plugin/src/view/header/actions.ts#copyYearReview]].
 
 Realizes: [[view#Report]].
 
@@ -246,7 +246,7 @@ Realizes: [[view#Report]].
 
 The "Goals" section's figures are computed apart from its markup too: work items, progress or target figures, next and repeating tasks and the neglected mark, for every goal in one pass.
 
-Code: [[packages/task-views/src/goalStats.ts#goalWorkItems]] and [[packages/task-views/src/goalStats.ts#goalFigures]] (shown by `packages/plugin/src/view/goals/GoalCard.svelte`).
+Code: [[packages/shared/task-views/src/goalStats.ts#goalWorkItems]] and [[packages/shared/task-views/src/goalStats.ts#goalFigures]] (shown by `packages/plugin/src/view/goals/GoalCard.svelte`).
 
 Realizes: [[goals#Goals section]].
 
@@ -272,7 +272,7 @@ Realizes: [[decisions#Timer owned by the plugin]], [[decisions#Running timer kep
 
 The plugin-owned store of calendar feeds: it fetches each feed with `requestUrl` (or reads its vault file), parses it, keeps a cache file per feed and tells the views when events change.
 
-The parsing is in the package `packages/calendar/` ([[packages/calendar/src/ics.ts#parseFeed]], [[packages/calendar/src/ics.ts#occurrencesBetween]], time zones in [[packages/calendar/src/zones.ts]]), the per-day placement in [[packages/calendar/src/days.ts#eventsOnDay]]. The plugin refreshes it at start after the cache was read, at "Refresh interval" while a view is open and on becoming visible ([[packages/plugin/src/calendar/refreshInterval.ts]]), by the command "Refresh calendars" and on a change of a vault feed file ([[packages/plugin/src/main.ts#QxPlugin]]). Errors are kept per feed as translated texts without the address. Requests send `Cache-Control: no-cache`: Electron's HTTP cache otherwise answered for a feed that sends `Last-Modified`, even with the server down.
+The parsing is in the package `packages/shared/calendar/` ([[packages/shared/calendar/src/ics.ts#parseFeed]], [[packages/shared/calendar/src/ics.ts#occurrencesBetween]], time zones in [[packages/shared/calendar/src/zones.ts]]), the per-day placement in [[packages/shared/calendar/src/days.ts#eventsOnDay]]. The plugin refreshes it at start after the cache was read, at "Refresh interval" while a view is open and on becoming visible ([[packages/plugin/src/calendar/refreshInterval.ts]]), by the command "Refresh calendars" and on a change of a vault feed file ([[packages/plugin/src/main.ts#QxPlugin]]). Errors are kept per feed as translated texts without the address. Requests send `Cache-Control: no-cache`: Electron's HTTP cache otherwise answered for a feed that sends `Last-Modified`, even with the server down.
 
 Code: [[packages/plugin/src/calendar/store.ts#CalendarStore]]; the view reads it as `ctx.calendar`.
 
@@ -293,19 +293,19 @@ Realizes: [[decisions#Own local server for external apps]], [[decisions#Web page
 
 ## Localization
 
-i18next with English and Chinese resources in `packages/i18n/src/locales/`; the language is resolved once from Obsidian's locale. Code: [[packages/i18n/src/index.ts#resolveLang]].
+i18next with English and Chinese resources in `packages/shared/i18n/src/locales/`; the language is resolved once from Obsidian's locale. Code: [[packages/shared/i18n/src/index.ts#resolveLang]].
 
 Realizes: [[settings#Interface language]].
 
 ## Utilities
 
-Small helpers that have no Quiet Tasks concepts of their own and can be used by any part of the code. Those that need no DOM are the package `packages/utilities/`.
+Small helpers that have no Quiet Tasks concepts of their own and can be used by any part of the code. Those that need no DOM are the package `packages/shared/utilities/`.
 
 ### Collections, paths and text
 
 Moving and toggling members of a collection, the parts of a vault path, and escaping text for regular expressions.
 
-Code: [[packages/utilities/src/collections.ts]], [[packages/utilities/src/paths.ts]], [[packages/utilities/src/text.ts]]. Dates and times are formatted by [[packages/utilities/src/dates.ts]].
+Code: [[packages/shared/utilities/src/collections.ts]], [[packages/shared/utilities/src/paths.ts]], [[packages/shared/utilities/src/text.ts]]. Dates and times are formatted by [[packages/shared/utilities/src/dates.ts]].
 
 ### HTML fragments
 
@@ -321,23 +321,26 @@ Realizes: [[import]].
 
 ## Packages
 
-The repository is a pnpm workspace with its packages in `packages/` and `packages/integrations/`, and the [[architecture#Packages#Website]] in `docs/website/`. The paths in these files start at the repository root.
+The repository is a pnpm workspace with its packages in `packages/`, `packages/shared/` and `packages/integrations/`, and the [[architecture#Packages#Website]] in `docs/website/`. The paths in these files start at the repository root.
 
-The plugin is in `packages/plugin/`. These packages have no build of their own and are imported by their name, such as `@quiet-tasks/i18n`:
+The plugin is in `packages/plugin/`, next to what replaces Obsidian for it:
 
-- `packages/calendar/`: calendar feeds and their events, see [[architecture#Calendar store]]
-- `packages/expression-parser/`: template expressions
-- `packages/i18n/`: interface texts, see [[architecture#Localization]]
 - `packages/obsidian-browser/`: takes the place of the `obsidian` module in tests and on web pages, see [[architecture#Packages#Obsidian in a browser]]
-- `packages/query-parser/`: the core query syntax
-- `packages/task-parser/`: tasks as Markdown and quick add, see [[architecture#Task store#List file codec]]
-- `packages/task-query/`: the search query language, see [[architecture#Parsers#Query language]]
-- `packages/task-store/`: reads, changes and saves the lists in the vault, see [[architecture#Task store]]
-- `packages/task-templates/`: tasks and lists made from templates, and templates saved from them, see [[decisions#Templates in their own package]]
-- `packages/task-views/`: which tasks a view shows, in which order and with which figures, see [[architecture#Task views]]
-- `packages/ui-controls/`: controls of the interface, see [[architecture#Packages#Interface packages]]
-- `packages/ui-obsidian/`: dialogs, menus and suggestion inputs that need Obsidian, see [[architecture#Packages#Interface packages]]
-- `packages/utilities/`: helpers for dates, durations, paths and text, see [[architecture#Utilities]]
+
+The packages the plugin is built from are in `packages/shared/`, see [[decisions#Packages of the plugin in packages/shared]]. Like all but the plugin and the apps, they have no build of their own. They are imported by their name, such as `@quiet-tasks/i18n`, which doesn't contain the folder:
+
+- `packages/shared/calendar/`: calendar feeds and their events, see [[architecture#Calendar store]]
+- `packages/shared/expression-parser/`: template expressions
+- `packages/shared/i18n/`: interface texts, see [[architecture#Localization]]
+- `packages/shared/query-parser/`: the core query syntax
+- `packages/shared/task-parser/`: tasks as Markdown and quick add, see [[architecture#Task store#List file codec]]
+- `packages/shared/task-query/`: the search query language, see [[architecture#Parsers#Query language]]
+- `packages/shared/task-store/`: reads, changes and saves the lists in the vault, see [[architecture#Task store]]
+- `packages/shared/task-templates/`: tasks and lists made from templates, and templates saved from them, see [[decisions#Templates in their own package]]
+- `packages/shared/task-views/`: which tasks a view shows, in which order and with which figures, see [[architecture#Task views]]
+- `packages/shared/ui-controls/`: controls of the interface, see [[architecture#Packages#Interface packages]]
+- `packages/shared/ui-obsidian/`: dialogs, menus and suggestion inputs that need Obsidian, see [[architecture#Packages#Interface packages]]
+- `packages/shared/utilities/`: helpers for dates, durations, paths and text, see [[architecture#Utilities]]
 
 These, for the apps outside Obsidian, are in `packages/integrations/` with the apps themselves:
 
@@ -353,13 +356,13 @@ The address of the GitHub repository is the `repository` field of `packages/plug
 
 Within the plugin, `#obsidian-plugin/view/sections` stands for `src/view/sections.ts`, and other packages use their own name in the same way, through the `imports` field of each `package.json`.
 
-Realizes: [[decisions#One pnpm workspace for all packages]], [[decisions#Build steps at the same time, with TypeScript 7]], [[decisions#Unchanged build steps from a cache]], [[decisions#Apps outside Obsidian in packages/integrations]], [[decisions#Packages without Obsidian below the plugin]], [[decisions#Imports start at the package's source folder]].
+Realizes: [[decisions#One pnpm workspace for all packages]], [[decisions#Build steps at the same time, with TypeScript 7]], [[decisions#Unchanged build steps from a cache]], [[decisions#Apps outside Obsidian in packages/integrations]], [[decisions#Packages of the plugin in packages/shared]], [[decisions#Packages without Obsidian below the plugin]], [[decisions#Imports start at the package's source folder]].
 
 ### Website
 
 The site at `https://quiet-tasks.md` is an Astro project in `docs/website/`: plain HTML for a landing page with two small demos, and for the docs, made from the Markdown files in `docs/`.
 
-[[docs/website/src/quickAdd.ts#readQuickAdd]] reads and writes the visitor's text with the plugin's own `packages/task-parser`, also for the line of a task checked off in the box, so the box can't promise something the plugin doesn't do. Its checkbox "Use emoji shorthands" switches the emoji of important and urgent, on at first like in the plugin; dates stay emojis. A selector sets the language that quick add reads (English, German or Chinese), apart from the language of the page: it changes the samples and the text in the box, but not a text the visitor typed. In `src/components/Files.astro`, a click on a task or on the box of its line checks it off on both sides, and a field and the detail made from it light up together; its rows are fixed texts, not read by the parser. The texts are in `src/i18n/`, one file per language, the addresses in `src/links.ts`. [[docs/website/src/logo.ts#logoSvg]] draws the logo for the page, the favicon and the picture that apps show with a link. Fonts are served from the site itself: opening the page contacts no other server.
+[[docs/website/src/quickAdd.ts#readQuickAdd]] reads and writes the visitor's text with the plugin's own `packages/shared/task-parser`, also for the line of a task checked off in the box, so the box can't promise something the plugin doesn't do. Its checkbox "Use emoji shorthands" switches the emoji of important and urgent, on at first like in the plugin; dates stay emojis. A selector sets the language that quick add reads (English, German or Chinese), apart from the language of the page: it changes the samples and the text in the box, but not a text the visitor typed. In `src/components/Files.astro`, a click on a task or on the box of its line checks it off on both sides, and a field and the detail made from it light up together; its rows are fixed texts, not read by the parser. The texts are in `src/i18n/`, one file per language, the addresses in `src/links.ts`. [[docs/website/src/logo.ts#logoSvg]] draws the logo for the page, the favicon and the picture that apps show with a link. Fonts are served from the site itself: opening the page contacts no other server.
 
 `docs/website/example-vault/` is a vault with made-up tasks. `pnpm website:screens` opens it with the plugin's own components in the setup of the UI tests, and writes the HTML and the rules of the stylesheet that apply to it to `src/screens/`: these are the views on the page, which `src/components/Screen.astro` scales to their place. The code is in `packages/plugin/test/website/`. `docs/website/README.md` says how to open it, and how to add a language.
 
@@ -386,7 +389,7 @@ Realizes: [[decisions#Website as a package of the workspace]], [[decisions#Websi
 
 The Markdown files in `docs/` describe the plugin for its users: a guide per topic, such as `docs/quick-add.md`, and reference pages, such as `docs/file-format.md`. They are read on GitHub and are the text of the docs pages on the website.
 
-So they are plain GitHub Markdown, without frontmatter, and without HTML except `<br><br>` between two paragraphs and `<pre>` for code in a table cell: one title, then the introduction as the first paragraph, and relative links to other pages. Five forms have a meaning for the website: a quote that starts with bold text is a callout, `title="…"` after the language of a code block is its caption, a paragraph that is only one bold link is a button, the headings between `<!-- tabs: … -->` and `<!-- /tabs -->` are tabs, and a code block with the language `app` is a part of the app to try out. Names of settings, views and buttons are the English ones of `packages/i18n`.
+So they are plain GitHub Markdown, without frontmatter, and without HTML except `<br><br>` between two paragraphs and `<pre>` for code in a table cell: one title, then the introduction as the first paragraph, and relative links to other pages. Five forms have a meaning for the website: a quote that starts with bold text is a callout, `title="…"` after the language of a code block is its caption, a paragraph that is only one bold link is a button, the headings between `<!-- tabs: … -->` and `<!-- /tabs -->` are tabs, and a code block with the language `app` is a part of the app to try out. Names of settings, views and buttons are the English ones of `packages/shared/i18n`.
 
 The pictures in `docs/images/` are the website's screens from `docs/website/src/screens/` (see [[architecture#Packages#Website]]), taken with a browser at twice their size. They show the example vault, and no command renews them.
 
@@ -413,11 +416,11 @@ Realizes: [[decisions#One module in place of Obsidian for tests and web pages]],
 
 ### Interface packages
 
-The controls the views share are Svelte components and attachments in `packages/ui-controls/`. They know neither Obsidian nor the interface texts nor any other package.
+The controls the views share are Svelte components and attachments in `packages/shared/ui-controls/`. They know neither Obsidian nor the interface texts nor any other package.
 
-Texts, tooltips and shortcuts are props. Icons are drawn by a function the plugin sets when it loads ([[packages/ui-controls/src/attach.ts#setIconRenderer]]); the tests of the plugin set their stub in `packages/plugin/test/setup.ts`.
+Texts, tooltips and shortcuts are props. Icons are drawn by a function the plugin sets when it loads ([[packages/shared/ui-controls/src/attach.ts#setIconRenderer]]); the tests of the plugin set their stub in `packages/plugin/test/setup.ts`.
 
-`packages/ui-obsidian/` holds what needs Obsidian or the interface texts, but no task store, view context or settings object: the base of the dialogs with the confirmation and the text prompt, menu helpers, shortcuts in tooltips and the bases of the suggestion inputs. Settings reach it by a call such as [[packages/ui-obsidian/src/suggest/placement.ts#setStableSuggestPopups]]. Inputs that suggest lists, tags, goals or tasks read the store and stay in the plugin.
+`packages/shared/ui-obsidian/` holds what needs Obsidian or the interface texts, but no task store, view context or settings object: the base of the dialogs with the confirmation and the text prompt, menu helpers, shortcuts in tooltips and the bases of the suggestion inputs. Settings reach it by a call such as [[packages/shared/ui-obsidian/src/suggest/placement.ts#setStableSuggestPopups]]. Inputs that suggest lists, tags, goals or tasks read the store and stay in the plugin.
 
 The styles of both packages, with their `qx-` classes, stay with all others in `packages/plugin/src/styles/`.
 
@@ -431,4 +434,4 @@ The other packages have their own unit tests in their `test/` folder. `pnpm test
 
 A unit test is in the same folder below `packages/plugin/test/` as its module below `packages/plugin/src/`, so the tests of `packages/plugin/src/features/capture/` are in `packages/plugin/test/features/capture/`.
 
-File change fixtures are in `packages/plugin/test/file-changes/`, quick-add fixtures in `packages/task-parser/test/quick-add/`, task syntax fixtures in `packages/task-parser/test/task-syntax/`.
+File change fixtures are in `packages/plugin/test/file-changes/`, quick-add fixtures in `packages/shared/task-parser/test/quick-add/`, task syntax fixtures in `packages/shared/task-parser/test/task-syntax/`.

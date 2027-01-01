@@ -4,6 +4,6 @@ import { defineConfig } from "vitest/config";
 // the other left most of them idle. Each package keeps its own config (`pnpm -C packages/<name> test`).
 export default defineConfig({
   test: {
-    projects: ["packages/!(integrations|*.json)", "packages/integrations/!(*.md)"],
+    projects: ["packages/!(integrations|shared|*.json)", "packages/integrations/!(*.md)", "packages/shared/*"],
   },
 });

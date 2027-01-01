@@ -2,9 +2,6 @@
   // Only lists the packages for the editor; every package has its own tsconfig.json that extends packages/tsconfig.base.json
   "files": [],
   "references": [
-    { "path": "./packages/calendar" },
-    { "path": "./packages/expression-parser" },
-    { "path": "./packages/i18n" },
     { "path": "./packages/integrations/app-client" },
     { "path": "./packages/integrations/app-server" },
     { "path": "./packages/integrations/chrome-extension" },
@@ -13,14 +10,17 @@
     { "path": "./packages/integrations/webextension-client" },
     { "path": "./packages/obsidian-browser" },
     { "path": "./packages/plugin" },
-    { "path": "./packages/query-parser" },
-    { "path": "./packages/task-parser" },
-    { "path": "./packages/task-query" },
-    { "path": "./packages/task-store" },
-    { "path": "./packages/task-templates" },
-    { "path": "./packages/task-views" },
-    { "path": "./packages/ui-controls" },
-    { "path": "./packages/ui-obsidian" },
-    { "path": "./packages/utilities" }
+    { "path": "./packages/shared/calendar" },
+    { "path": "./packages/shared/expression-parser" },
+    { "path": "./packages/shared/i18n" },
+    { "path": "./packages/shared/query-parser" },
+    { "path": "./packages/shared/task-parser" },
+    { "path": "./packages/shared/task-query" },
+    { "path": "./packages/shared/task-store" },
+    { "path": "./packages/shared/task-templates" },
+    { "path": "./packages/shared/task-views" },
+    { "path": "./packages/shared/ui-controls" },
+    { "path": "./packages/shared/ui-obsidian" },
+    { "path": "./packages/shared/utilities" }
   ]
 }

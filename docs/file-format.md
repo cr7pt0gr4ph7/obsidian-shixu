@@ -243,6 +243,6 @@ You can use these placeholders:
 
 Units are `y`, `M` (months), `w`, `d`, `h`, `m` (minutes) and `s`. Besides `startofweek` and `endofweek` there are the same
 functions for `month` and `year`, and `round`, `floor` and `ceil`. All operators are listed in the
-[expression parser's README](../packages/expression-parser/README.md).
+[expression parser's README](../packages/shared/expression-parser/README.md).
 
 A placeholder with a mistake or an unknown name stays as you wrote it, and a notice says why.

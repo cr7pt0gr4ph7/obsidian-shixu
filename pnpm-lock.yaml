@@ -208,10 +208,10 @@ importers:
         version: 6.0.1
       '@quiet-tasks/task-parser':
         specifier: workspace:*
-        version: link:../../packages/task-parser
+        version: link:../../packages/shared/task-parser
       '@quiet-tasks/utilities':
         specifier: workspace:*
-        version: link:../../packages/utilities
+        version: link:../../packages/shared/utilities
       astro:
         specifier: ^7.5.3
         version: 7.5.4(@types/node@22.20.7)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1)
@@ -249,54 +249,6 @@ importers:
       typescript:
         specifier: ^6.0.0
         version: 6.0.3
-      vitest:
-        specifier: ^5.1.2
-        version: 5.1.2(@types/node@22.20.7)(jsdom@31.3.0)(vite@8.4.4(@types/node@22.20.7)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
-
-  packages/calendar:
-    dependencies:
-      '@quiet-tasks/i18n':
-        specifier: workspace:*
-        version: link:../i18n
-      '@quiet-tasks/utilities':
-        specifier: workspace:*
-        version: link:../utilities
-      ical.js:
-        specifier: ^2.2.1
-        version: 2.2.1
-    devDependencies:
-      '@types/node':
-        specifier: ^22
-        version: 22.20.7
-      typescript:
-        specifier: ^7.1.2
-        version: 7.1.2
-      vitest:
-        specifier: ^5.1.2
-        version: 5.1.2(@types/node@22.20.7)(jsdom@31.3.0)(vite@8.4.4(@types/node@22.20.7)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
-
-  packages/expression-parser:
-    dependencies:
-      temporal-polyfill:
-        specifier: ^1.0.9
-        version: 1.0.9
-    devDependencies:
-      typescript:
-        specifier: ^7.1.2
-        version: 7.1.2
-      vitest:
-        specifier: ^5.1.2
-        version: 5.1.2(@types/node@22.20.7)(jsdom@31.3.0)(vite@8.4.4(@types/node@22.20.7)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
-
-  packages/i18n:
-    dependencies:
-      i18next:
-        specifier: ^27.2.13
-        version: 27.2.13(typescript@7.1.2)
-    devDependencies:
-      typescript:
-        specifier: ^7.1.2
-        version: 7.1.2
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.7)(jsdom@31.3.0)(vite@8.4.4(@types/node@22.20.7)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
@@ -490,37 +442,37 @@ importers:
         version: link:../integrations/app-server
       '@quiet-tasks/calendar':
         specifier: workspace:*
-        version: link:../calendar
+        version: link:../shared/calendar
       '@quiet-tasks/expression-parser':
         specifier: workspace:*
-        version: link:../expression-parser
+        version: link:../shared/expression-parser
       '@quiet-tasks/i18n':
         specifier: workspace:*
-        version: link:../i18n
+        version: link:../shared/i18n
       '@quiet-tasks/task-parser':
         specifier: workspace:*
-        version: link:../task-parser
+        version: link:../shared/task-parser
       '@quiet-tasks/task-query':
         specifier: workspace:*
-        version: link:../task-query
+        version: link:../shared/task-query
       '@quiet-tasks/task-store':
         specifier: workspace:*
-        version: link:../task-store
+        version: link:../shared/task-store
       '@quiet-tasks/task-templates':
         specifier: workspace:*
-        version: link:../task-templates
+        version: link:../shared/task-templates
       '@quiet-tasks/task-views':
         specifier: workspace:*
-        version: link:../task-views
+        version: link:../shared/task-views
       '@quiet-tasks/ui-controls':
         specifier: workspace:*
-        version: link:../ui-controls
+        version: link:../shared/ui-controls
       '@quiet-tasks/ui-obsidian':
         specifier: workspace:*
-        version: link:../ui-obsidian
+        version: link:../shared/ui-obsidian
       '@quiet-tasks/utilities':
         specifier: workspace:*
-        version: link:../utilities
+        version: link:../shared/utilities
       lucide:
         specifier: ^1.94.0
         version: 1.94.0
@@ -586,7 +538,33 @@ importers:
         specifier: ^2.9.1
         version: 2.9.1
 
-  packages/query-parser:
+  packages/shared/calendar:
+    dependencies:
+      '@quiet-tasks/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@quiet-tasks/utilities':
+        specifier: workspace:*
+        version: link:../utilities
+      ical.js:
+        specifier: ^2.2.1
+        version: 2.2.1
+    devDependencies:
+      '@types/node':
+        specifier: ^22
+        version: 22.20.7
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.7)(jsdom@31.3.0)(vite@8.4.4(@types/node@22.20.7)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
+
+  packages/shared/expression-parser:
+    dependencies:
+      temporal-polyfill:
+        specifier: ^1.0.9
+        version: 1.0.9
     devDependencies:
       typescript:
         specifier: ^7.1.2
@@ -595,7 +573,29 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.7)(jsdom@31.3.0)(vite@8.4.4(@types/node@22.20.7)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
 
-  packages/task-parser:
+  packages/shared/i18n:
+    dependencies:
+      i18next:
+        specifier: ^27.2.13
+        version: 27.2.13(typescript@7.1.2)
+    devDependencies:
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.7)(jsdom@31.3.0)(vite@8.4.4(@types/node@22.20.7)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
+
+  packages/shared/query-parser:
+    devDependencies:
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@22.20.7)(jsdom@31.3.0)(vite@8.4.4(@types/node@22.20.7)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
+
+  packages/shared/task-parser:
     dependencies:
       '@quiet-tasks/utilities':
         specifier: workspace:*
@@ -614,7 +614,7 @@ importers:
         specifier: ^2.9.1
         version: 2.9.1
 
-  packages/task-query:
+  packages/shared/task-query:
     dependencies:
       '@quiet-tasks/query-parser':
         specifier: workspace:*
@@ -633,7 +633,7 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.7)(jsdom@31.3.0)(vite@8.4.4(@types/node@22.20.7)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
 
-  packages/task-store:
+  packages/shared/task-store:
     dependencies:
       '@quiet-tasks/i18n':
         specifier: workspace:*
@@ -647,7 +647,7 @@ importers:
     devDependencies:
       '@quiet-tasks/obsidian-browser':
         specifier: workspace:*
-        version: link:../obsidian-browser
+        version: link:../../obsidian-browser
       '@types/node':
         specifier: ^22
         version: 22.20.7
@@ -661,7 +661,7 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.7)(jsdom@31.3.0)(vite@8.4.4(@types/node@22.20.7)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
 
-  packages/task-templates:
+  packages/shared/task-templates:
     dependencies:
       '@quiet-tasks/expression-parser':
         specifier: workspace:*
@@ -681,7 +681,7 @@ importers:
     devDependencies:
       '@quiet-tasks/obsidian-browser':
         specifier: workspace:*
-        version: link:../obsidian-browser
+        version: link:../../obsidian-browser
       '@types/node':
         specifier: ^22
         version: 22.20.7
@@ -695,7 +695,7 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.7)(jsdom@31.3.0)(vite@8.4.4(@types/node@22.20.7)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
 
-  packages/task-views:
+  packages/shared/task-views:
     dependencies:
       '@quiet-tasks/i18n':
         specifier: workspace:*
@@ -720,7 +720,7 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.7)(jsdom@31.3.0)(vite@8.4.4(@types/node@22.20.7)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
 
-  packages/ui-controls:
+  packages/shared/ui-controls:
     devDependencies:
       '@sveltejs/ts-content-mapper':
         specifier: ^0.2.2
@@ -750,7 +750,7 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.7)(jsdom@31.3.0)(vite@8.4.4(@types/node@22.20.7)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
 
-  packages/ui-obsidian:
+  packages/shared/ui-obsidian:
     dependencies:
       '@quiet-tasks/i18n':
         specifier: workspace:*
@@ -761,7 +761,7 @@ importers:
     devDependencies:
       '@quiet-tasks/obsidian-browser':
         specifier: workspace:*
-        version: link:../obsidian-browser
+        version: link:../../obsidian-browser
       '@sveltejs/ts-content-mapper':
         specifier: ^0.2.2
         version: 0.2.2(svelte@5.61.1)(typescript@7.1.2)
@@ -793,7 +793,7 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@22.20.7)(jsdom@31.3.0)(vite@8.4.4(@types/node@22.20.7)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
 
-  packages/utilities:
+  packages/shared/utilities:
     devDependencies:
       typescript:
         specifier: ^7.1.2
