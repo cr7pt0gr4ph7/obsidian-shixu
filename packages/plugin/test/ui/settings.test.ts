@@ -466,11 +466,11 @@ describe("settings", () => {
     });
 
     // @tg: verifies:: [[openspec:settings#Day planning settings#Description of the default length]]
-    it("says that the default length is for tasks without an estimate or duration tag", async () => {
+    it("says that the default length is for tasks without an estimate", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Planning, focus & motivation");
       expect(section(t.el, "Day planning")).toContain("Default task length in minutes");
-      expect(t.el.textContent).toContain("Minutes planned for a task without an estimate or duration tag (5 to 240 minutes).");
+      expect(t.el.textContent).toContain("Minutes planned for a task without an estimate (5 to 240 minutes).");
     });
 
     // @tg: verifies:: [[openspec:settings#Day planning settings#Length out of range]]
@@ -1806,44 +1806,13 @@ describe("settings", () => {
 
   describe("What now", () => {
     // @tg: verifies:: [[openspec:settings#What now settings#Initial values]]
-    it("shows the manual order choice and the initial duration tags", async () => {
+    it("shows the manual order choice", async () => {
       const h = await setup({ files: { Home: "" } });
       const t = settingsTab(h, "Planning, focus & motivation");
       const order = t.select("Manual order");
       expect(order.value).toBe("tie");
       expect(text(order.selectedOptions[0])).toBe("Only as a tie-breaker");
       expect([...order.options].map(text)).toEqual(["Only as a tie-breaker", "Always first"]);
-      const rows = [...t.el.querySelectorAll<HTMLElement>(".qx-duration-tag")].map((row) => [
-        (row.querySelector(".qx-duration-tag-input") as HTMLInputElement).value,
-        (row.querySelector(".qx-duration-minutes-input") as HTMLInputElement).value,
-      ]);
-      expect(rows).toEqual([
-        ["5min", "5"],
-        ["15min", "15"],
-        ["30min", "30"],
-        ["1h", "60"],
-      ]);
-    });
-
-    // In Obsidian 1.13 and later, the rows of an open page are not in the tab's `containerEl`
-    // @tg: verifies:: [[openspec:settings#Settings pages#Page stays open]]
-    it.each(["1.12.0", "1.13.0"])("adds a duration tag on the open page of Obsidian %s, focuses it and marks it while repeated", async (version) => {
-      apiVersion.current = version;
-      try {
-        const h = await setup({ files: { Home: "" } });
-        const el = version === "1.13.0" ? openNativePage(h, "planning") : openSettings(h, "Planning, focus & motivation");
-        await h.click(settingButton(el, "Add duration tag"));
-        const inputs = [...el.querySelectorAll<HTMLInputElement>(".qx-duration-tag-input")];
-        expect(inputs).toHaveLength(5);
-        expect(document.activeElement).toBe(inputs[4]);
-        await h.type(inputs[4], "5min");
-        expect(inputs.map((x) => x.classList.contains("is-invalid"))).toEqual([false, false, false, false, true]);
-        await h.type(inputs[0], "10min");
-        expect(inputs.map((x) => x.classList.contains("is-invalid"))).toEqual([false, false, false, false, false]);
-        expect(h.saved.durationTags!.map((x) => x.tag)).toEqual(["10min", "15min", "30min", "1h", "5min"]);
-      } finally {
-        apiVersion.current = "1.12.0";
-      }
     });
   });
 

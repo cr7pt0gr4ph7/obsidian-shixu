@@ -49,7 +49,6 @@ Open **Settings → Quiet Tasks** in Obsidian. The first page has the general se
 | **Warn N days before deadline** | 2 days | When a deadline gets highlighted. |
 | **Working hours** | `09:00-12:30`, `14:00-18:00` | One or more periods for [Fit my day](fit-my-day.md). |
 | **Manual order** | Only as a tie-breaker | When the order of My day counts for the task that [What now?](what-now.md) picks. |
-| **Duration tags** | `#5min`, `#15min`, `#30min` and `#1h` | How long [What now?](what-now.md) thinks a task with one of these tags takes. [Fit my day](fit-my-day.md) uses them too. |
 | **Focus timer** | Countdown, 25 minutes | Countdown or stopwatch, its length, breaks and sounds. |
 | **Rest days** | None | Days you can skip without ending your streak.<br><br>[Learn more about rest days](streaks.md) |
 | **Show daily goal** | Off | How many tasks you want to complete each day.<br><br>[Learn more about streaks](streaks.md) |

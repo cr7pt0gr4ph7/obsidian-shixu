@@ -5,7 +5,6 @@ import { addDays, diffDays, fmtDate, parseDate } from "@quiet-tasks/utilities/da
 import { humanRepeat } from "./dateLabels";
 import { tr } from "@quiet-tasks/i18n";
 import { taskTime } from "@quiet-tasks/utilities/duration";
-import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { isDayOffTask, isUnscheduled, planDate, taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import { priorityOf } from "./order";
@@ -15,24 +14,6 @@ import { isOpenStatus } from "@quiet-tasks/task-parser/statuses";
 export type ManualOrderChoice = "tie" | "first";
 
 export const MANUAL_ORDER_CHOICES: readonly ManualOrderChoice[] = ["tie", "first"];
-
-/** A tag that stands for a length (`#5min` for 5 minutes), for tasks without an estimate */
-export interface DurationTag {
-  /** Without `#`, as entered */
-  tag: string;
-  minutes: number;
-}
-
-/** The duration tags of a new installation */
-export const DEFAULT_DURATION_TAGS: readonly DurationTag[] = [
-  { tag: "5min", minutes: 5 },
-  { tag: "15min", minutes: 15 },
-  { tag: "30min", minutes: 30 },
-  { tag: "1h", minutes: 60 },
-];
-
-/** The range of a duration tag's minutes */
-export const DURATION_TAG_MINUTES = { min: 1, max: 480 } as const;
 
 /** The time hint chips, in minutes: "15 min", "1 hour", "An afternoon" */
 export const TIME_HINTS = [15, 60, 240] as const;
@@ -82,8 +63,6 @@ export interface WhatNowOptions {
   manualOrder: ManualOrderChoice;
   /** The chosen time hint in minutes, or null */
   hint: number | null;
-  /** Valid duration tags (see `validDurationTags`) */
-  durationTags: readonly DurationTag[];
   dayOffTag: string;
   /** Whether a top-level task passes the chosen context */
   inContext(t: TaskNode): boolean;
@@ -133,7 +112,7 @@ function passes(list: ListInfo, t: TaskNode, o: WhatNowOptions, ignore: Readonly
   if (!ignore.has("context") && !o.inContext(t)) return false;
   if (!ignore.has("skip") && o.skipped(list, t)) return false;
   if (!ignore.has("hint") && o.hint !== null) {
-    const len = taskLength(t, o.durationTags);
+    const len = taskLength(t);
     if (len !== null && len > o.hint) return false;
   }
   return true;
@@ -141,24 +120,20 @@ function passes(list: ListInfo, t: TaskNode, o: WhatNowOptions, ignore: Readonly
 
 /**
  * The length a task still needs, for the time hint and "Fit my day": its estimate as on its row less the time spent, at
- * least `MIN_REMAINING`; without an estimate the minutes of its shortest duration tag; otherwise null (unknown)
+ * least `MIN_REMAINING`; without an estimate null (unknown)
  */
 // @tg: implements:: [[openspec:what-now#Time hint]]
 // @tg: implements:: [[openspec:planning-boards#Timetable placement rule]]
-export function taskLength(t: TaskNode, durationTags: readonly DurationTag[]): number | null {
+export function taskLength(t: TaskNode): number | null {
   const time = taskTime(t);
-  return time.estimate > 0 ? Math.max(MIN_REMAINING, time.estimate - time.spent) : plannedLength(t, durationTags);
+  return time.estimate > 0 ? Math.max(MIN_REMAINING, time.estimate - time.spent) : null;
 }
 
-/** The whole planned length of a task, whatever was spent: its estimate, else its shortest duration tag, else null */
+/** The whole planned length of a task, whatever was spent: its estimate, else null (unknown) */
 // @tg: implements:: [[openspec:planning-boards#Timetable placement rule]]
-export function plannedLength(t: TaskNode, durationTags: readonly DurationTag[]): number | null {
+export function plannedLength(t: TaskNode): number | null {
   const { estimate } = taskTime(t);
-  if (estimate > 0) return estimate;
-  const tags = new Set((t.tags || []).map((x) => x.toLowerCase()));
-  let best: number | null = null;
-  for (const d of durationTags) if (tags.has(d.tag.toLowerCase()) && (best === null || d.minutes < best)) best = d.minutes;
-  return best;
+  return estimate > 0 ? estimate : null;
 }
 
 /** Minutes since midnight of `HH:MM`, or null */
@@ -210,7 +185,7 @@ function byRule(rule: Rule, a: WhatNowRow, b: WhatNowRow, o: WhatNowOptions): nu
     }
     case 3: {
       if (o.hint === null) return 0;
-      return Number(taskLength(ta, o.durationTags) === null) - Number(taskLength(tb, o.durationTags) === null);
+      return Number(taskLength(ta) === null) - Number(taskLength(tb) === null);
     }
     case 4: {
       const da = timeDue(ta, o.minutes), db = timeDue(tb, o.minutes);
@@ -320,7 +295,7 @@ export function reasons(row: WhatNowRow, ordered: readonly WhatNowRow[], o: What
     if (t.due === o.today) add("multiday", tr("whatNow.whyLastDay", { range: rangeText(t) }));
     else add("multiday", tr("whatNow.whyDayOf", { day: diffDays(t.startDate, o.today) + 1, days: diffDays(t.startDate, t.due) + 1 }));
   }
-  if (o.hint !== null && taskLength(t, o.durationTags) !== null) add("fits", tr("whatNow.whyFits", { hint: hintLabel(o.hint) }));
+  if (o.hint !== null && taskLength(t) !== null) add("fits", tr("whatNow.whyFits", { hint: hintLabel(o.hint) }));
   if (t.repeat) add("repeats", tr("whatNow.whyRepeats", { rule: humanRepeat(t.repeat) }));
   if (!out.length) add("planned", tr("whatNow.whyPlanned"));
   return out.slice(0, MAX_REASONS);
@@ -399,39 +374,6 @@ export function validSkips(raw: unknown, day: string): WhatNowSkips {
 }
 
 // ---------- Settings ----------
-
-/** A tag as a duration tag compares it: without a leading `#`, trimmed */
-export function cleanDurationTag(tag: string): string {
-  return tag.trim().replace(/^#/, "");
-}
-
-/**
- * What is wrong with row `i` of the duration tags, if anything: an invalid tag, a tag repeated from an earlier row
- * (compared without case), or minutes outside the range
- */
-// @tg: implements:: [[openspec:settings#What now settings]]
-export function durationTagProblem(rows: readonly DurationTag[], i: number): "tag" | "repeated" | "minutes" | null {
-  const tag = cleanDurationTag(rows[i].tag);
-  if (!isValidTag(tag)) return "tag";
-  if (rows.slice(0, i).some((r) => cleanDurationTag(r.tag).toLowerCase() === tag.toLowerCase())) return "repeated";
-  const m = rows[i].minutes;
-  if (!Number.isInteger(m) || m < DURATION_TAG_MINUTES.min || m > DURATION_TAG_MINUTES.max) return "minutes";
-  return null;
-}
-
-/** The duration tags that apply: rows without a problem, with their tag cleaned */
-export function validDurationTags(rows: readonly DurationTag[] | undefined): DurationTag[] {
-  if (!Array.isArray(rows)) return [];
-  return rows.filter((_, i) => durationTagProblem(rows, i) === null).map((r) => ({ tag: cleanDurationTag(r.tag), minutes: r.minutes }));
-}
-
-/** Saved duration tags: rows with a string tag and a number, kept even when invalid so the settings tab can mark them */
-export function toDurationTags(raw: unknown): DurationTag[] {
-  if (!Array.isArray(raw)) return DEFAULT_DURATION_TAGS.map((d) => ({ ...d }));
-  return raw
-    .filter((r): r is DurationTag => !!r && typeof r === "object" && typeof (r as DurationTag).tag === "string" && typeof (r as DurationTag).minutes === "number")
-    .map((r) => ({ tag: r.tag, minutes: r.minutes }));
-}
 
 /** A saved "Manual order" */
 export function toManualOrder(raw: unknown): ManualOrderChoice {

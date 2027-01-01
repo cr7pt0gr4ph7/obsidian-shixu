@@ -20,7 +20,7 @@ Setting a task aside changes nothing in your files, and it doesn't count as post
 
 ## If you only have 15 minutes
 
-Choose **15 min**, **1 hour** or **An afternoon** to see only what fits. A task's length is its estimate, or one of its duration tags: `#5min`, `#15min`, `#30min` or `#1h`. You can also choose a context, such as only work.
+Choose **15 min**, **1 hour** or **An afternoon** to see only what fits. A task's length is its estimate, less the time you already tracked. Tasks without an estimate come last. You can also choose a context, such as only work.
 
 ## How it picks
 

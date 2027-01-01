@@ -39,7 +39,7 @@ import { AwayModal } from "./focus/away";
 import { defaultEffects } from "./focus/effects";
 import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, toDateChips } from "./dateChips";
-import { toDurationTags, toManualOrder, validSkips } from "@quiet-tasks/task-views/whatNow";
+import { toManualOrder, validSkips } from "@quiet-tasks/task-views/whatNow";
 import { TaskStore } from "./store";
 import { isInFolder, isRootFolder } from "@quiet-tasks/task-store/lists/folders";
 import { DAY_EMOJIS, setDayEmoji, setEmojiFields, setInsertSpaceAfterDateEmoji, setFieldNames, setEditorUsesTabs, setSubtaskIndent, SUBTASK_INDENTS } from "@quiet-tasks/task-parser/format/options";
@@ -722,7 +722,6 @@ export default class QxPlugin extends Plugin implements CommandHost, CaptureHost
     settings.dialogs = toDialogAnswers(loaded.dialogs);
     if (typeof loaded.focusLogFile === "string" && loaded.focusLogFile.trim()) settings.focusLogFile = normalizePath(loaded.focusLogFile);
     settings.whatNowManualOrder = toManualOrder(loaded.whatNowManualOrder);
-    settings.durationTags = toDurationTags(loaded.durationTags);
     settings.whatNowSkips = validSkips(loaded.whatNowSkips, today());
     settings.showDayComplete = loaded.showDayComplete !== false;
     settings.restDays = toRestDays(loaded.restDays);

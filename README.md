@@ -51,7 +51,7 @@ See [Views](docs/views.md) for pictures and what each view is for.
 
 ### 🪄 Fit My Day
 
-The **Fit my day** button in the Schedule's **All day / no time** area proposes a timetable for the shown day in one press. It places the day's open tasks without a time in the free parts of your working hours, around the tasks that already have a time, in the board's sort order (**Priority first**: important and urgent first; **Manual**: the day's own order from My Day), each as long as its remaining estimate or its duration tag (otherwise a default length) and with a break after it. Shelved, blocked and waiting tasks are left out.
+The **Fit my day** button in the Schedule's **All day / no time** area proposes a timetable for the shown day in one press. It places the day's open tasks without a time in the free parts of your working hours, around the tasks that already have a time, in the board's sort order (**Priority first**: important and urgent first; **Manual**: the day's own order from My Day), each as long as its remaining estimate (otherwise a default length) and with a break after it. Shelved, blocked and waiting tasks are left out.
 
 The proposal is a preview of dashed blocks; nothing is written until you click **Apply**, and **Discard** drops it. Drag a block to another hour, remove it with `✕`, or use its menu (**Earlier**, **Later**, **Morning**, **Afternoon**, **Not today**; on phones, tap the block). Tasks that do not fit are listed under **Did not fit** with a **Move to tomorrow** button. **Apply** writes each time as `⏰ 10:10 [proposed::yes]` in one undo step and never changes dates.
 
@@ -65,7 +65,7 @@ Too many rows to choose from? Press **What now?** in the header (the ✨ button,
 
 * **Done** completes the task and pauses on "Done. Another?" with **Next**, **That's enough** and **Undo**.
 * **Not now** sets the task aside until tomorrow, **Later today** for two hours. Neither changes the task or its postponed count; **Start over** brings skipped tasks back.
-* The chips **15 min**, **1 hour** and **An afternoon** show only what fits, measured by the task's estimate or its duration tags (`#5min`, `#15min`, `#30min`, `#1h`, editable in **Settings → Planning, focus & motivation → What now?**). The context chips choose the same context as the sidebar.
+* The chips **15 min**, **1 hour** and **An afternoon** show only what fits, measured by the task's estimate. Tasks without an estimate come last. The context chips choose the same context as the sidebar.
 * **Start focus** runs the focus timer on the shown task. When nothing is left, the screen says why and offers to **Pull something from Unscheduled**.
 * Keys: `Space` done, `→` not now, `L` later today, `Enter` open, `F` focus, `Esc` close. The order of suggestions is fixed rules, not scores: the focused task, a time that is coming up, a near deadline, importance and urgency, postponed days, the last day of a multi-day task, the day's manual order (**Settings → Planning, focus & motivation → What now? → Manual order**: only as a tie-breaker, or always first), then the time and the file order.
 
@@ -305,9 +305,9 @@ See [Settings](docs/settings.md) for an overview of all pages.
 
 * **Backups**: **Backups of the settings file** sets how many copies of the plugin's settings (`data.json`) are kept next to it in the plugin's folder (`2` by default, up to `9`, or `Off`): `data.json.backup1` is the newest, `data.json.backup2` the one before. A new one is made at most every 3 hours, when settings are saved. If `data.json` is missing or damaged when the plugin starts, the newest readable backup is restored and a notice tells you. To reset all settings, delete the backups together with `data.json`. Your tasks are not part of these backups; they are in your notes.
 
-* **What now?**: **Manual order** (only as a tie-breaker, the default, or always first) and the **Duration tags** that give tasks without an estimate a length for the time chips and for **Fit my day**. Skipped tasks are kept in the plugin's settings file until the day ends.
+* **What now?**: **Manual order** (only as a tie-breaker, the default, or always first). Skipped tasks are kept in the plugin's settings file until the day ends.
 
-* **Day Planning**: **Working hours** (`09:00-12:30, 14:00-18:00`, one or more periods separated by commas), **Default task length in minutes** (30, for tasks without an estimate or duration tag) and **Break duration between tasks in minutes** (10) for **Fit my day**. Changing them does not touch your files.
+* **Day Planning**: **Working hours** (`09:00-12:30, 14:00-18:00`, one or more periods separated by commas), **Default task length in minutes** (30, for tasks without an estimate) and **Break duration between tasks in minutes** (10) for **Fit my day**. Changing them does not touch your files.
 
 * **External Apps** (desktop only): **Allow external apps** lets programs on this computer, such as browser and mail extensions, show today's tasks, complete them and add new ones while Obsidian is running. It is off by default and applies to this vault on this device only. Each app has to be allowed once: Obsidian shows a dialog with the code that the app shows, and **Disconnect** takes the access back. Web pages and other computers have no access. [Tasks in Chrome, Thunderbird and GNOME](docs/external-apps.md) describes the companion apps: installing, connecting and using them. To write an app of your own, see [the reference](docs/external-apps-api.md).
 
@@ -396,7 +396,7 @@ Notes:
 
   * **待排期 / 重复 / 备忘录 / 统计复盘**：未排期任务集中整理、重复任务自动防重并生成下一次实例、子文件夹分类备忘录（`Ctrl/Cmd + E` 瞬切预览）、2×2 KPI 与趋势复盘图表。
 
-* **现在做什么？**：在顶栏点击 ✨ 按钮或按 `W`，视图被一张卡片覆盖，只显示**现在要做的一件事**、一行选中理由（如“14:00 开始 · 重要”“已顺延 3 天”）以及「完成」「现在不做」「今天晚些」「打开」四个大按钮。它从今天未完成的顶层事项和截止日期为今天或已过的事项中挑选，不包括搁置、阻塞、等待中与休息日的事项；有子事项时标出第一个未完成的为「下一步」。「完成」后停在“完成了。再来一个？”，可「下一个」「今天到此为止」或「撤销」；「现在不做」与「今天晚些」（两小时）不修改事项，也不计入顺延次数。「15 分钟」「1 小时」「一个下午」只显示时长合适的事项（按预估时长或 **设置 → 规划、专注与激励 → 现在做什么？** 中的时长标签，如 `#5min`、`#1h`）；情境标签与侧边栏的选择相同；也可直接开始专注。
+* **现在做什么？**：在顶栏点击 ✨ 按钮或按 `W`，视图被一张卡片覆盖，只显示**现在要做的一件事**、一行选中理由（如“14:00 开始 · 重要”“已顺延 3 天”）以及「完成」「现在不做」「今天晚些」「打开」四个大按钮。它从今天未完成的顶层事项和截止日期为今天或已过的事项中挑选，不包括搁置、阻塞、等待中与休息日的事项；有子事项时标出第一个未完成的为「下一步」。「完成」后停在“完成了。再来一个？”，可「下一个」「今天到此为止」或「撤销」；「现在不做」与「今天晚些」（两小时）不修改事项，也不计入顺延次数。「15 分钟」「1 小时」「一个下午」只显示时长合适的事项（按预估时长）；情境标签与侧边栏的选择相同；也可直接开始专注。
 
 * **多天持续任务**：同时设置开始日期（`🛫`）与日期（`📅`），任务自动贯穿覆盖的每一天，并实时显示进度徽章（如 `12/8~12/10 · 第1/3天`）。
 

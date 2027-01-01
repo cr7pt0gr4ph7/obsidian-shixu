@@ -137,8 +137,8 @@ does not know SHALL be treated like an unset "Default view".
 The page "Planning, focus & motivation" SHALL have, after "Reminders", the group "Day planning": "Working hours" (one or
 more periods `HH:MM-HH:MM` separated by commas, default `09:00-12:30, 14:00-18:00`),
 "Default task length in minutes" (5 to 240, default 30) and "Break duration between tasks in minutes" (0 to 60, default 10).
-The description of "Default task length in minutes" SHALL say that it is planned for a task without an estimate or duration
-tag (see planning-boards "Timetable placement rule").
+The description of "Default task length in minutes" SHALL say that it is planned for a task without an estimate
+(see planning-boards "Timetable placement rule").
 A value SHALL be committed when its input is left. Working hours that are not periods of this form,
 or whose periods end before they start or overlap, and numbers outside their range, SHALL be
 rejected with a notice and the previous value restored; empty SHALL mean the default. Changing
@@ -163,7 +163,7 @@ these settings SHALL NOT change any list file.
 
 #### Scenario: Description of the default length
 - **WHEN** the user looks at "Default task length in minutes"
-- **THEN** its description reads "Minutes planned for a task without an estimate or duration tag (5 to 240 minutes)."
+- **THEN** its description reads "Minutes planned for a task without an estimate (5 to 240 minutes)."
 
 #### Scenario: Length out of range
 - **GIVEN** "Default task length in minutes" is 30
@@ -1504,29 +1504,16 @@ also use the Tasks plugin.
 
 ### Requirement: What now settings
 
-The page "Planning, focus & motivation" SHALL have a group "What now?", after "Day planning", with a description of the screen and: "Manual order", a
+The page "Planning, focus & motivation" SHALL have a group "What now?", after "Day planning", with a description of the screen and "Manual order", a
 choice between "Only as a tie-breaker" (the initial value) and "Always first", with a description
-of both (see what-now "Suggested task"); and "Duration tags", an ordered list of rows with a tag
-field with tag suggestions and a number of minutes (1 to 480), initially `5min` 5, `15min` 15,
-`30min` 30 and `1h` 60. A leading `#` in a tag SHALL be ignored, tags SHALL be compared without
-case, and a row whose tag is not a valid tag or is repeated, or whose minutes are outside the
-range, SHALL be marked and ignored. Rows SHALL be moved and deleted like the grouping rules (see "Grouping rule
-settings") and added with the button "Add duration tag" beside "Duration tags"; the rows SHALL follow it in the same box. Changes SHALL be saved at once, SHALL apply to an open "What now?"
+of both (see what-now "Suggested task"). Changes SHALL be saved at once, SHALL apply to an open "What now?"
 screen and SHALL rewrite no list file. The skips of "Not now" and "Later today" SHALL be saved in
 the settings file but SHALL NOT be shown in the settings tab.
 
 #### Scenario: Initial values
 - **GIVEN** a new installation
 - **WHEN** the user opens "Planning, focus & motivation" in the settings
-- **THEN** the group "What now?" shows "Manual order" set to "Only as a tie-breaker" and the duration tags `5min` (5), `15min` (15), `30min` (30) and `1h` (60)
-
-#### Scenario: Add a duration tag
-- **WHEN** the user adds the row `#quick` with 10 minutes
-- **THEN** a task tagged `#quick` without an estimate has a length of 10 minutes on the "What now?" screen, and no list file is rewritten
-
-#### Scenario: Invalid row
-- **WHEN** the user enters the tag `#123` or 0 minutes in a row
-- **THEN** the row is marked and ignored, and the other rows still apply
+- **THEN** the group "What now?" shows "Manual order" set to "Only as a tie-breaker"
 
 #### Scenario: Change the manual order setting
 - **GIVEN** the "What now?" screen would suggest `c` before the ordered tasks `a` and `b`

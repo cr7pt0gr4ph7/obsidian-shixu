@@ -100,7 +100,7 @@ The batch click is a `PlatformChoice` ([[packages/shared/ui-obsidian/src/platfor
 
 "What now?", "Focus timer", "Goals" and "Streak" each start with a description of what they are about.
 
-"What now?", on the same page before "Focus timer", holds "Manual order" ("Only as a tie-breaker" by default, or "Always first"; see [[decisions#Manual order as a setting]]) and the list "Duration tags": rows of a tag, with tag suggestions, and its minutes from 1 to 480, which can be added with the button beside "Duration tags" and moved and deleted like the grouping rules. A row whose tag is not a tag, is repeated or has minutes out of range is marked and not used ([[packages/shared/task-views/src/whatNow.ts#durationTagProblem]]). The skips of [[data-model#Skip]] are also in `data.json` but not in the tab. Changes redraw an open view; a change of the manual order makes an open screen pick its task again.
+"What now?", on the same page before "Focus timer", holds "Manual order" ("Only as a tie-breaker" by default, or "Always first"; see [[decisions#Manual order as a setting]]). The skips of [[data-model#Skip]] are also in `data.json` but not in the tab. Changes redraw an open view; a change of the manual order makes an open screen pick its task again.
 
 - defines:: [[openspec:settings#What now settings]]
 
@@ -112,7 +112,7 @@ The batch click is a `PlatformChoice` ([[packages/shared/ui-obsidian/src/platfor
 
 "Day planning", after "Reminders", holds the settings of "Fit my day" ([[view#The Quiet Tasks view#Section#Planning boards#Fit my day]]): "Working hours" (`09:00-12:30, 14:00-18:00`), "Default task length in minutes" (30) and "Break duration between tasks in minutes" (10).
 
-The default length is for tasks without an estimate or duration tag ([[decisions#Timetable lengths from the estimate]]).
+The default length is for tasks without an estimate ([[decisions#Timetable lengths from the estimate]]).
 
 Each is a text input committed when it is left. [[packages/plugin/src/features/planning/planning.ts#parseWorkingHours]] accepts periods `H:MM-HH:MM` separated by commas that end after they start and do not overlap, and the input shows them normalized; an invalid value or a number out of range is refused with a notice and the previous value restored, and empty means the default. A saved value that is invalid anyway (an edited `data.json`) falls back to the default when used. Changing them changes no file ([[decisions#Settings never rewrite list files]]).
 

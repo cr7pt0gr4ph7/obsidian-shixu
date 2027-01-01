@@ -12,7 +12,7 @@ import { DEFAULT_CALENDAR_REFRESH_INTERVAL, type CalendarRefreshInterval } from 
 import { DEFAULT_BREAK_MINUTES, DEFAULT_TASK_MINUTES, DEFAULT_WORKING_HOURS } from "#obsidian-plugin/features/planning/planning";
 import type { Retention } from "@quiet-tasks/task-store/history/file";
 import { DEFAULT_DETAIL_DATE_CHIPS, DEFAULT_NEW_TASK_DATE_CHIPS, type DateChip } from "#obsidian-plugin/dateChips";
-import { DEFAULT_DURATION_TAGS, type DurationTag, type ManualOrderChoice, type WhatNowSkips } from "@quiet-tasks/task-views/whatNow";
+import type { ManualOrderChoice, WhatNowSkips } from "@quiet-tasks/task-views/whatNow";
 import { allEmojis, BUILTIN_FIELD_NAMES, EMOJI_FIELDS, type EmojiChoices, type FieldNames, isValidFieldName, LEGACY_FIELD_NAMES, NAMED_FIELDS } from "@quiet-tasks/task-parser/fieldNames";
 import { type DayEmoji, DEFAULT_SUBTASK_INDENT, type SubtaskIndent } from "@quiet-tasks/task-parser/format/options";
 import { PLATFORM_CHOICES, type PlatformChoice } from "@quiet-tasks/ui-obsidian/platform";
@@ -91,7 +91,7 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   showDeadlineOnly: boolean;
   /** "Fit my day": working periods, e.g. `09:00-12:30, 14:00-18:00` (see `parseWorkingHours`) */
   workingHours: string;
-  /** "Fit my day": length in minutes of a task without an estimate or duration tag */
+  /** "Fit my day": length in minutes of a task without an estimate */
   defaultTaskMinutes: number;
   /** "Fit my day": minutes left free after every block before the next proposed block */
   breakMinutes: number;
@@ -196,8 +196,6 @@ export interface QxSettings extends TaskStoreSettings, TaskViewSettings {
   focusStatusBar: boolean;
   /** "What now?": whether the day's manual order comes before every rule or only breaks ties */
   whatNowManualOrder: ManualOrderChoice;
-  /** "What now?": tags that stand for a length, for tasks without an estimate (rows as entered, invalid ones too) */
-  durationTags: DurationTag[];
   /** "What now?": the tasks skipped with "Not now" and "Later today" on the day they were skipped; not in the settings tab */
   whatNowSkips: WhatNowSkips;
   /** Show the line "Day complete · N done" in today's card of "My day" while today is complete */
@@ -407,9 +405,6 @@ export const DEFAULT_SETTINGS: QxSettings = {
     return DEFAULT_STORE_SETTINGS.focusLogFile;
   },
   whatNowManualOrder: "tie",
-  get durationTags() {
-    return DEFAULT_DURATION_TAGS.map((d) => ({ ...d }));
-  },
   get whatNowSkips() {
     return { day: "", skips: [] };
   },

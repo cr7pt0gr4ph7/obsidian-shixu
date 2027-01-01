@@ -426,17 +426,6 @@ describe("what now", () => {
       await openScreen(h);
       expect(h.$$(".qx-wn-hint.is-on")).toHaveLength(0);
     });
-
-    // @tg: verifies:: [[openspec:settings#What now settings#Add a duration tag]]
-    it("uses the duration tags of the settings", async () => {
-      const md = "- [ ] Report 📅 2026-12-22 [important::yes] [estimate::2h]\n- [ ] Quick one #quick 📅 2026-12-22";
-      const h = await boot({ Home: md }, { settings: { durationTags: [{ tag: "#quick", minutes: 10 }] } });
-      await openScreen(h);
-      await h.click(h.byText(".qx-wn-hint", "15 min"));
-      expect(title(h)).toBe("Quick one");
-      expect(why(h)).toBe("Fits 15 min");
-      expect(h.lines("Home")).toEqual(md.split("\n"));
-    });
   });
 
   describe("nothing to suggest", () => {

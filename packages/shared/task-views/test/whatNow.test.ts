@@ -1,5 +1,5 @@
 // Unit tests for src/whatNow.ts: the candidates of "What now?", the order of suggestions, the why line, the length of a
-// task for the time hint, the skips and the duration tag settings. Today is 2026-12-22 throughout.
+// task for the time hint and the skips. Today is 2026-12-22 throughout.
 import { beforeEach, describe, expect, it } from "vitest";
 import { setLang } from "@quiet-tasks/i18n";
 import { ENGLISH_FIELD_NAMES } from "@quiet-tasks/task-parser/fieldNames";
@@ -8,9 +8,7 @@ import { setFieldNames } from "@quiet-tasks/task-parser/format/options";
 import { parseMarkdown } from "@quiet-tasks/task-parser/format/listFile";
 import type { ListInfo, TaskNode } from "@quiet-tasks/task-parser/model";
 import {
-  DEFAULT_DURATION_TAGS,
   candidates,
-  durationTagProblem,
   emptyReason,
   isSkipped,
   orderSuggestions,
@@ -18,9 +16,7 @@ import {
   skipOf,
   plannedLength,
   taskLength,
-  toDurationTags,
   unscheduledSuggestions,
-  validDurationTags,
   validSkips,
   whyLine,
   type WhatNowOptions,
@@ -46,7 +42,6 @@ function opts(o: Partial<WhatNowOptions> = {}): WhatNowOptions {
     focusTaskId: null,
     manualOrder: "tie",
     hint: null,
-    durationTags: DEFAULT_DURATION_TAGS,
     dayOffTag: "",
     inContext: () => true,
     actionable: (t: TaskNode) => t.status === " " && !isWaiting(t) && !t.blockedBy.length,
@@ -225,7 +220,7 @@ describe("why line", () => {
     expect(whyLine(reasons(focused[0], focused, f))).toBe("You are focusing on this");
     expect(why("- [ ] Old 📅 2026-12-20")).toBe("2 days overdue");
     expect(why("- [ ] Late 📅 2026-12-22 🗓️ 2026-12-21")).toBe("1 day past its deadline");
-    expect(why("- [ ] Water #5min 📅 2026-12-22", opts({ hint: 15 }))).toBe("Fits 15 min");
+    expect(why("- [ ] Water 📅 2026-12-22 [estimate::5m]", opts({ hint: 15 }))).toBe("Fits 15 min");
     expect(why("- [ ] Review 📅 2026-12-22 🔁 every week")).toMatch(/^Repeats /);
   });
 
@@ -255,26 +250,23 @@ describe("task length", () => {
     expect(suggested(l, opts({ hint: 15 }))).toEqual(["Call bank", "Slides"]);
   });
 
-  // @tg: verifies:: [[openspec:what-now#Time hint#Duration tag]]
-  it("takes the length of a duration tag without an estimate", () => {
-    expect(taskLength(task("- [ ] Water plants #5min 📅 2026-12-22"), DEFAULT_DURATION_TAGS)).toBe(5);
-    expect(taskLength(task("- [ ] Both #1h #15MIN"), DEFAULT_DURATION_TAGS)).toBe(15);
-    expect(taskLength(task("- [ ] None #home"), DEFAULT_DURATION_TAGS)).toBeNull();
+  // @tg: verifies:: [[openspec:what-now#Time hint#Tags are no length]]
+  it("is unknown without an estimate, whatever the tags", () => {
+    expect(taskLength(task("- [ ] Water plants #5min 📅 2026-12-22"))).toBeNull();
+    const l = lists({ Home: "- [ ] Water plants #5min 📅 2026-12-22 [important::yes]\n- [ ] Call bank 📅 2026-12-22 [estimate::10m]" });
+    expect(suggested(l, opts({ hint: 15 }))).toEqual(["Call bank", "Water plants"]);
   });
 
   // @tg: verifies:: [[openspec:what-now#Time hint#Remaining time]]
   it("is the estimate less the time spent, at least 5 minutes", () => {
-    expect(taskLength(task("- [ ] Report [estimate::2h] [spent::1h15m]"), DEFAULT_DURATION_TAGS)).toBe(45);
-    expect(taskLength(task("- [ ] Over [estimate::1h] [spent::2h]"), DEFAULT_DURATION_TAGS)).toBe(5);
-    // The estimate wins over a duration tag
-    expect(taskLength(task("- [ ] Tagged #5min [estimate::1h]"), DEFAULT_DURATION_TAGS)).toBe(60);
+    expect(taskLength(task("- [ ] Report [estimate::2h] [spent::1h15m]"))).toBe(45);
+    expect(taskLength(task("- [ ] Over [estimate::1h] [spent::2h]"))).toBe(5);
   });
 
   // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule]]
   it("is the whole estimate, whatever was spent, as the planned length", () => {
-    expect(plannedLength(task("- [ ] Report [estimate::2h] [spent::1h15m]"), DEFAULT_DURATION_TAGS)).toBe(120);
-    expect(plannedLength(task("- [ ] Water plants #5min [spent::1h]"), DEFAULT_DURATION_TAGS)).toBe(5);
-    expect(plannedLength(task("- [ ] None [spent::1h]"), DEFAULT_DURATION_TAGS)).toBeNull();
+    expect(plannedLength(task("- [ ] Report [estimate::2h] [spent::1h15m]"))).toBe(120);
+    expect(plannedLength(task("- [ ] None [spent::1h]"))).toBeNull();
   });
 });
 
@@ -323,34 +315,5 @@ describe("skips", () => {
     expect(validSkips(saved, "2026-12-23")).toEqual({ day: "2026-12-23", skips: [] });
     expect(validSkips("junk", "2026-12-22")).toEqual({ day: "2026-12-22", skips: [] });
     expect(validSkips({ day: "2026-12-22", skips: [{ list: 1 }, null] }, "2026-12-22").skips).toEqual([]);
-  });
-});
-
-describe("duration tag settings", () => {
-  // @tg: verifies:: [[openspec:settings#What now settings#Invalid row]]
-  it("mark invalid tags, repeated tags and minutes outside the range", () => {
-    const rows = [
-      { tag: "#5min", minutes: 5 },
-      { tag: "#123", minutes: 10 },
-      { tag: "5MIN", minutes: 7 },
-      { tag: "quick", minutes: 0 },
-      { tag: "long", minutes: 481 },
-      { tag: "ok", minutes: 480 },
-    ];
-    expect(rows.map((_, i) => durationTagProblem(rows, i))).toEqual([null, "tag", "repeated", "minutes", "minutes", null]);
-    expect(validDurationTags(rows)).toEqual([
-      { tag: "5min", minutes: 5 },
-      { tag: "ok", minutes: 480 },
-    ]);
-  });
-
-  it("start with the initial tags and keep saved rows", () => {
-    expect(toDurationTags(undefined)).toEqual([
-      { tag: "5min", minutes: 5 },
-      { tag: "15min", minutes: 15 },
-      { tag: "30min", minutes: 30 },
-      { tag: "1h", minutes: 60 },
-    ]);
-    expect(toDurationTags([{ tag: "#123", minutes: 3 }, "x", { tag: "a" }])).toEqual([{ tag: "#123", minutes: 3 }]);
   });
 });

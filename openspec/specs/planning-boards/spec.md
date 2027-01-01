@@ -1168,12 +1168,11 @@ The plugin SHALL propose times by this rule, using the settings "Working hours",
   `task-dependencies` and `waiting-for`) and multi-day tasks whose date is after the shown day. They
   SHALL be taken in the order "All day / no time" lists tasks in the current sort mode.
 - Length of a task to place: its estimate as shown on its row (see task-rows "Time on rows") less the
-  time spent, but at least 5 minutes; without an estimate, the minutes of the shortest of its duration
-  tags (see settings "What now settings"); otherwise the default task length.
+  time spent, but at least 5 minutes; without an estimate, the default task length. Tags SHALL NOT
+  give a task a length.
 - Fixed tasks: every open top-level task of the shown day with a time that is not proposed,
   whether or not a filter hides it. Each SHALL count as busy from its time for its whole estimate,
-  whatever time was spent; without an estimate, for the minutes of its shortest duration tag;
-  otherwise for the default task length. Completed and failed tasks, and the proposed time of a blocked or waiting task, SHALL NOT
+  whatever time was spent; without an estimate, for the default task length. Completed and failed tasks, and the proposed time of a blocked or waiting task, SHALL NOT
   count as busy.
 - Each task to place SHALL get the earliest start, on a multiple of 5 minutes, at which its whole
   length lies within one working period, overlaps no fixed task and no block placed before it, and
@@ -1250,7 +1249,7 @@ The plugin SHALL propose times by this rule, using the settings "Working hours",
 #### Scenario: Length from the estimate
 - **GIVEN** today is 2026-12-21, the default task length is 30, and today's open tasks are `- [ ] a 📅 2026-12-21 [estimate::1h30m]`, `- [ ] b #15min 📅 2026-12-21` and `- [ ] c 📅 2026-12-21`
 - **WHEN** the user clicks "Fit my day" before 09:00
-- **THEN** the proposal is `a` 09:00–10:30, `b` 10:40–10:55 and `c` 11:05–11:35
+- **THEN** the proposal is `a` 09:00–10:30, `b` 10:40–11:10 and `c` 11:20–11:50
 
 #### Scenario: Time already spent
 - **GIVEN** today is 2026-12-21 and today's open tasks are `- [ ] a 📅 2026-12-21 [estimate::2h] [spent::1h15m]` and `- [ ] b 📅 2026-12-21 [estimate::1h] [spent::1h30m]`
