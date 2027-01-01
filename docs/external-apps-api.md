@@ -5,14 +5,14 @@ runs inside Obsidian.
 
 The browser extension, the Thunderbird add-on and the GNOME Shell extension use it, and so can your own programs. This page
 describes version 1 without any programming language; the same contract as TypeScript types is in
-[`packages/app-client/src/contract.ts`](../packages/app-client/src/contract.ts), next to a client library and a mock server.
+[`packages/integrations/app-client/src/contract.ts`](../packages/integrations/app-client/src/contract.ts), next to a client library and a mock server.
 
 - The server exists only in Obsidian on a computer, while a vault with the plugin is open and the setting "Allow external
   apps" is on. It is off at first.
 - It listens on `127.0.0.1` only, on the first free port from **27184 to 27193**. Every open vault has a server of its
   own.
 - Requests and answers are JSON in UTF-8. Dates are `YYYY-MM-DD`, times are `HH:mm`, both local.
-- To try it without Obsidian: `pnpm -C packages/app-client mock`.
+- To try it without Obsidian: `pnpm -C packages/integrations/app-client mock`.
 
 ## Rules for every request
 

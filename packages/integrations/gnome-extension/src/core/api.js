@@ -1,5 +1,5 @@
 // Requests to the servers of open vaults, as docs/external-apps-api.md describes them. No GNOME import, so it is tested
-// in Node against the mock server of packages/app-client.
+// in Node against the mock server of packages/integrations/app-client.
 
 /**
  * What differs between GNOME and Node.

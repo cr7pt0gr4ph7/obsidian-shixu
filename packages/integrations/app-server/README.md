@@ -1,6 +1,6 @@
 # App server
 
-The local HTTP server for programs outside Obsidian, as the counterpart of [`packages/app-client/`](../app-client/README.md): who may ask, how an app connects, and how requests, answers and change streams go over the wire. It knows neither tasks nor Obsidian; the plugin passes a function that answers the requests.
+The local HTTP server for programs outside Obsidian, as the counterpart of [`packages/integrations/app-client/`](../app-client/README.md): who may ask, how an app connects, and how requests, answers and change streams go over the wire. It knows neither tasks nor Obsidian; the plugin passes a function that answers the requests.
 
 ```ts
 import { LocalServer } from "@quiet-tasks/app-server/server";

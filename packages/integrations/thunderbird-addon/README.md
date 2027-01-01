@@ -44,8 +44,8 @@ MimeType=x-scheme-handler/mailto;x-scheme-handler/mid;
 The file of the Flatpak from Flathub is `org.mozilla.Thunderbird.desktop`. `xdg-mime query default x-scheme-handler/mid`
 shows which program is set. Both commands are in the package `xdg-utils`, which Obsidian needs to open the links too.
 
-To try the add-on without Obsidian, start the [mock server](../../app-client/README.md) with
-`pnpm -C packages/app-client mock`.
+To try the add-on without Obsidian, start the [mock server](../app-client/README.md) with
+`pnpm -C packages/integrations/app-client mock`.
 
 | File | Content |
 | --- | --- |
@@ -54,6 +54,6 @@ To try the add-on without Obsidian, start the [mock server](../../app-client/REA
 | `src/queue.ts` | The tasks that wait for Obsidian |
 | `src/unsent.ts`, `src/connectDialogView.ts` | Asking about a new task while the add-on is not connected |
 | `src/notices.ts` | Notifications |
-| `src/client.ts` | The connection to Obsidian, on top of `packages/app-client` and `packages/webextension-client` |
+| `src/client.ts` | The connection to Obsidian, on top of `packages/integrations/app-client` and `packages/integrations/webextension-client` |
 | `src/popupView.ts`, `src/tasks.ts` | The popup and what it shows |
 | `src/settingsPage.ts` | Connecting and disconnecting |

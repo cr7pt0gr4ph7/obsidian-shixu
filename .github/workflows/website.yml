@@ -11,7 +11,9 @@ on:
       # The demo is the plugin with its packages; the site also runs its parser
       - packages/**
       - '!packages/integrations/**'
-      - '!packages/webextension-client/**'
+      # These two are part of the plugin
+      - packages/integrations/app-client/**
+      - packages/integrations/app-server/**
       - '!packages/**/test/**'
       - manifest.json
       - pnpm-lock.yaml

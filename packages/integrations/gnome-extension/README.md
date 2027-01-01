@@ -21,9 +21,9 @@ Then connect it: open your vault in Obsidian, turn on "Allow external apps" in t
 
 - `pnpm test` tests the logic in Node, `pnpm build` checks the code and writes `dist/`. Neither needs GNOME.
 - `test/shell/run.sh <folder>` tests the built extension in a GNOME Shell without a screen, connected to the mock server
-  of `packages/app-client`, and leaves its log and pictures in the folder. It uses a home folder and message bus of its
+  of `packages/integrations/app-client`, and leaves its log and pictures in the folder. It uses a home folder and message bus of its
   own, but the ports of the real plugin, so close Obsidian first.
-- To try the extension without Obsidian, run `pnpm -C packages/app-client mock` and connect to it.
+- To try the extension without Obsidian, run `pnpm -C packages/integrations/app-client mock` and connect to it.
 - Texts are in the source in English and in `po/` in other languages.
 
 The design is described in `lat.md/gnome.md`, the behavior in the `gnome-extension` specification.

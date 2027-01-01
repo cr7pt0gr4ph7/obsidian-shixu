@@ -1,27 +1,27 @@
 {
-  "name": "@quiet-tasks/app-server",
+  "name": "@quiet-tasks/app-client",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "repository": {
     "type": "git",
     "url": "https://github.com/cr7pt0gr4ph7/obsidian-shixu",
-    "directory": "packages/app-server"
+    "directory": "packages/integrations/app-client"
   },
-  "sideEffects": false,
   "imports": {
-    "#app-server/*": "./src/*.ts"
+    "#app-client/*": "./src/*.ts"
   },
   "exports": {
-    "./*": "./src/*.ts"
+    ".": "./src/index.ts",
+    "./refusal": "./src/refusal.ts",
+    "./mock": "./src/mock/server.ts",
+    "./conformance": "./src/conformance/suite.ts"
   },
   "scripts": {
     "check:types": "tsc -b",
     "build": "pnpm check:types",
-    "test": "vitest run"
-  },
-  "dependencies": {
-    "@quiet-tasks/app-client": "workspace:*"
+    "test": "vitest run",
+    "mock": "node src/mock/cli.ts"
   },
   "devDependencies": {
     "@types/node": "^22",

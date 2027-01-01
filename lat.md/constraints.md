@@ -387,7 +387,7 @@ A page's request has `Sec-Fetch-Site: cross-site` or `same-site`, also a GET wit
 
 - constrains:: [[decisions#Web pages refused by what browsers send]] {strength: must, source: "Fetch Metadata Request Headers"}
 - constrains:: [[openspec:external-apps#No access for web pages]] {strength: must}
-- constrains:: [[packages/app-client/src/mock/server.ts#MockServer]] {strength: must}
+- constrains:: [[packages/integrations/app-client/src/mock/server.ts#MockServer]] {strength: must}
 
 ## Any program can take a local port
 
@@ -405,7 +405,7 @@ It did not happen in Obsidian 1.15.1 on Linux with X11: in a window minimized fo
 
 Clients of the server for apps therefore take a silent stream for dead only after 90 seconds, although the server aims at a sign every 20.
 
-- constrains:: [[packages/app-client/src/contract.ts#STREAM_DEAD_MS]] {strength: must, note: "longer than a slowed-down timer"}
+- constrains:: [[packages/integrations/app-client/src/contract.ts#STREAM_DEAD_MS]] {strength: must, note: "longer than a slowed-down timer"}
 - constrains:: [[openspec:external-apps#Change stream for apps]] {strength: must}
 
 ## Node only in desktop Obsidian

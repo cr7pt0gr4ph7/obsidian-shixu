@@ -10,7 +10,7 @@
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "static/_locales/*/messages.json"],
   "references": [
-    { "path": "../../app-client" },
-    { "path": "../../webextension-client" }
+    { "path": "../app-client" },
+    { "path": "../webextension-client" }
   ]
 }
