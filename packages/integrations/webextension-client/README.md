@@ -1,6 +1,6 @@
 # WebExtension client
 
-What the [Chrome extension](../integrations/chrome-extension/README.md) and the [Thunderbird add-on](../integrations/thunderbird-addon/README.md) have in common, on top of [`packages/app-client/`](../app-client/README.md). It names neither `chrome` nor `browser`: the apps pass the parts of them it needs.
+What the [Chrome extension](../chrome-extension/README.md) and the [Thunderbird add-on](../thunderbird-addon/README.md) have in common, on top of [`packages/integrations/app-client/`](../app-client/README.md). It names neither `chrome` nor `browser`: the apps pass the parts of them it needs.
 
 ```ts
 import { SavedConnection } from "@quiet-tasks/webextension-client/connection";

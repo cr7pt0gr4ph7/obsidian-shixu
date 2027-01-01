@@ -2,8 +2,8 @@
 
 What applications outside Obsidian need to talk to the Quiet Tasks plugin: the contract as TypeScript types, a small
 client without dependencies for browser extensions, a mock server, and tests that any server of the contract must pass.
-The plugin's HTTP server, [`packages/app-server/`](../app-server/README.md), speaks the same contract. [`docs/external-apps-api.md`](../../docs/external-apps-api.md)
-describes it for any language, with `curl` examples and [one for GNOME Shell](../../docs/examples/gnome-shell-client.md).
+The plugin's HTTP server, [`packages/integrations/app-server/`](../app-server/README.md), speaks the same contract. [`docs/external-apps-api.md`](../../../docs/external-apps-api.md)
+describes it for any language, with `curl` examples and [one for GNOME Shell](../../../docs/examples/gnome-shell-client.md).
 
 | Import | Contents |
 | --- | --- |
@@ -53,8 +53,8 @@ const w = watch(client, { onChange: () => reload(), onState: (s) => show(s) });
 ## Mock server
 
 ```bash
-pnpm -C packages/app-client mock           # allows every app after a second
-pnpm -C packages/app-client mock --ask     # waits for "a" (allow) or "d" (refuse)
+pnpm -C packages/integrations/app-client mock           # allows every app after a second
+pnpm -C packages/integrations/app-client mock --ask     # waits for "a" (allow) or "d" (refuse)
 ```
 
 It listens where the plugin would and has made-up lists. Keys play the user in Obsidian: close the "New task" dialog,

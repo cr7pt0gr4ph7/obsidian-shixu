@@ -13,6 +13,6 @@
   },
   "include": ["src/core/**/*.js", "test/*.js", "scripts/**/*.mjs", "test/**/*.ts"],
   "references": [
-    { "path": "../../app-client" }
+    { "path": "../app-client" }
   ]
 }

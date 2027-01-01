@@ -2,14 +2,15 @@
   // Only lists the packages for the editor; every package has its own tsconfig.json that extends packages/tsconfig.base.json
   "files": [],
   "references": [
-    { "path": "./packages/app-client" },
-    { "path": "./packages/app-server" },
     { "path": "./packages/calendar" },
     { "path": "./packages/expression-parser" },
     { "path": "./packages/i18n" },
+    { "path": "./packages/integrations/app-client" },
+    { "path": "./packages/integrations/app-server" },
     { "path": "./packages/integrations/chrome-extension" },
     { "path": "./packages/integrations/gnome-extension" },
     { "path": "./packages/integrations/thunderbird-addon" },
+    { "path": "./packages/integrations/webextension-client" },
     { "path": "./packages/obsidian-browser" },
     { "path": "./packages/plugin" },
     { "path": "./packages/query-parser" },
@@ -20,7 +21,6 @@
     { "path": "./packages/task-views" },
     { "path": "./packages/ui-controls" },
     { "path": "./packages/ui-obsidian" },
-    { "path": "./packages/utilities" },
-    { "path": "./packages/webextension-client" }
+    { "path": "./packages/utilities" }
   ]
 }

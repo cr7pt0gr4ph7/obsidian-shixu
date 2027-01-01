@@ -26,7 +26,7 @@ Realizes: [[decisions#One pnpm workspace for all packages]].
 
 `pnpm test` covers the logic in Node, the protocol against the mock server. `packages/integrations/gnome-extension/test/shell/run.sh` drives the built zip in a real GNOME Shell without a screen; it needs GNOME, so it is run by hand.
 
-It connects through the settings window to the mock server of `packages/app-client/`, see [[external-apps#External apps#Client package]]. Two shells at once need a network namespace each, because pairing asks every server on the ports. `soup.js` and the user interface are tested only there.
+It connects through the settings window to the mock server of `packages/integrations/app-client/`, see [[external-apps#External apps#Client package]]. Two shells at once need a network namespace each, because pairing asks every server on the ports. `soup.js` and the user interface are tested only there.
 
 With the plugin in Obsidian 1.15.1 it was tried by hand in GNOME 46.0 on Wayland: connecting, adding with a date and time, completing and reopening (also a repeating task), showing a task, closing and starting Obsidian, disconnecting in Obsidian. Obsidian as Flatpak or Snap is untested. The menu has no "Overdue" group while the plugin postpones overdue tasks automatically, which is its default.
 
@@ -36,7 +36,7 @@ The shell test passed in GNOME 46.0, 50.1 and 51.0. 47 to 49 are listed as suppo
 
 The rest of the extension knows Obsidian only through a small interface: list tasks, complete, reopen, create, open, subscribe. Its errors say only whether Obsidian is away, not paired, busy, or refuses.
 
-The tests of the model use an adapter in memory, `packages/integrations/gnome-extension/test/fake-adapter.js`. The shared client of `packages/app-client/` is not used at runtime: it is TypeScript and needs `fetch`, which GJS lacks.
+The tests of the model use an adapter in memory, `packages/integrations/gnome-extension/test/fake-adapter.js`. The shared client of `packages/integrations/app-client/` is not used at runtime: it is TypeScript and needs `fetch`, which GJS lacks.
 
 ## Logic without GNOME imports
 

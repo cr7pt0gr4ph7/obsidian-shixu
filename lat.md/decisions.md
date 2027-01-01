@@ -1560,11 +1560,13 @@ pnpm calls `pnpm pipeline` experimental. The version of pnpm is fixed in `packag
 
 ## Apps outside Obsidian in packages/integrations
 
-The packages of apps for programs outside Obsidian, such as Chrome, Thunderbird and GNOME, are in `packages/integrations/`, apart from the plugin and the packages it is built from. Asked for by the user.
+The apps for programs outside Obsidian, such as Chrome, Thunderbird and GNOME, are in `packages/integrations/`, together with the packages that connect them to the plugin. Asked for by the user.
 
 - motivated_by:: [[decisions#One pnpm workspace for all packages]] {weight: primary, note: "every app is a package of the workspace"}
 
-A new app gets a folder there, which the workspace `packages/integrations/*` includes. The folder is not part of the package's name: `@quiet-tasks/chrome-extension` is in `packages/integrations/chrome-extension/`. What the apps share stays in `packages/`: `packages/app-client/`, because the plugin uses it too, and `packages/webextension-client/`, because it is no app.
+A new app gets a folder there, which the workspace `packages/integrations/*` includes. The folder is not part of the package's name: `@quiet-tasks/chrome-extension` is in `packages/integrations/chrome-extension/`. `packages/integrations/README.md` lists them all.
+
+The packages for the connection are there as well: `packages/integrations/app-server/`, `packages/integrations/app-client/` and `packages/integrations/webextension-client/`. The plugin imports the first two, so they are also part of the demo and the web app: the website's workflow runs when they change, but not for the rest of the folder, and the build cache of the plugin covers the folder.
 
 ## Website as a package of the workspace
 
@@ -6701,7 +6703,7 @@ Only the token: any page could then find out that the plugin is there and open c
 
 ## Mock server checks requests on its own
 
-The mock server of `packages/app-client/` and the plugin's server in `packages/app-server/` share the contract and the error a request is refused with, but each checks senders, tokens, pairing and bodies with code of its own.
+The mock server of `app-client` and the plugin's server in `app-server` share the contract and the error a request is refused with, but each checks senders, tokens, pairing and bodies with code of its own.
 
 - motivated_by:: [[constraints#Web pages can reach local servers]] {weight: secondary, note: "a mistake in these checks opens the tasks to web pages"}
 
@@ -6709,13 +6711,13 @@ The conformance tests run against both. A mistake in a check that both use would
 
 <option outcome="rejected">
 
-Building the mock server on `packages/app-server/`: less code, but the client's package would need the server's, and the tests would compare the server with itself.
+Building the mock server on `packages/integrations/app-server/`: less code, but the client's package would need the server's, and the tests would compare the server with itself.
 
 </option>
 
 ## One package for what the browser extensions share
 
-The extensions for Chrome and Thunderbird take the saved connection, the alarm for waiting tasks and the cleaning of captured text from `packages/webextension-client/`. Asked for by the user.
+The extensions for Chrome and Thunderbird take the saved connection, the alarm for waiting tasks and the cleaning of captured text from `packages/integrations/webextension-client/`. Asked for by the user.
 
 - motivated_by:: [[chrome#Chrome stops the background worker]] {weight: secondary, note: "why both need the alarm"}
 - motivated_by:: [[thunderbird#Background page ends when idle]] {weight: secondary, note: "why both need the alarm"}
@@ -6730,7 +6732,7 @@ Three things stay different on purpose:
 
 <option outcome="rejected">
 
-Putting all of it into `packages/app-client/`: the client has to run in every app, and the GNOME Shell extension and the plugin have neither alarms nor an extension's storage.
+Putting all of it into `packages/integrations/app-client/`: the client has to run in every app, and the GNOME Shell extension and the plugin have neither alarms nor an extension's storage.
 
 </option>
 

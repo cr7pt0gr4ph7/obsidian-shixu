@@ -9,7 +9,7 @@ The add-on in `packages/integrations/thunderbird-addon/` turns mails into tasks 
 
 It needs Thunderbird 153 and Manifest V3. The background page adds tasks; the popup of the toolbar button shows them; a settings tab connects the add-on to a vault; a small window asks about a new task while there is no connection. They are independent pages that share only the add-on's storage.
 
-It talks to the plugin as [[external-apps]] describes, with the client from `packages/app-client/` and what it shares with the Chrome extension ([[external-apps#Browser extension package]]).
+It talks to the plugin as [[external-apps]] describes, with the client from `packages/integrations/app-client/` and what it shares with the Chrome extension ([[external-apps#Browser extension package]]).
 
 ## Background page owns the queue
 
@@ -68,7 +68,7 @@ An add-on has no other way to open such a link without a click. Thunderbird 153 
 - defines:: [[openspec:thunderbird-extension#Title and note]]
 - defines:: [[openspec:thunderbird-extension#Link back to the mail]]
 
-Mail text is untrusted. It is cleaned of control and invisible characters ([[packages/webextension-client/src/text.ts#withoutHidden]]), travels as plain text, and the popup only ever writes it into text nodes.
+Mail text is untrusted. It is cleaned of control and invisible characters ([[packages/integrations/webextension-client/src/text.ts#withoutHidden]]), travels as plain text, and the popup only ever writes it into text nodes.
 
 ## Tasks in a toolbar popup
 
@@ -146,7 +146,7 @@ A `mid:` link opens a mail by its Message-ID. Thunderbird 153 looks for the text
 
 - constrains:: [[openspec:thunderbird-extension#Link back to the mail]] {strength: must}
 
-[[packages/app-client/src/links.ts#mailLink]] therefore leaves an id as it is unless it would break the link. `/`, `?`, `#`, `&`, `+`, `%`, brackets and parentheses in an id work in both versions when the link reaches Thunderbird unchanged. Thunderbird finds only mails that it has indexed.
+[[packages/integrations/app-client/src/links.ts#mailLink]] therefore leaves an id as it is unless it would break the link. `/`, `?`, `#`, `&`, `+`, `%`, brackets and parentheses in an id work in both versions when the link reaches Thunderbird unchanged. Thunderbird finds only mails that it has indexed.
 
 In Obsidian the link works as `[text](mid:…)`. A bare `mid:` address or `<mid:…>` is taken for a mail address, and Obsidian asks before it opens such a link, until "Always open mid:// links" is ticked.
 

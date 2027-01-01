@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The contract's own tests (packages/app-client) against the plugin's server
+// The contract's own tests (packages/integrations/app-client) against the plugin's server
 import { conformanceTests, type ConformanceTarget } from "@quiet-tasks/app-client/conformance";
 import { afterAll, beforeAll, beforeEach, describe, it, vi } from "vitest";
 import { setLang } from "@quiet-tasks/i18n";
