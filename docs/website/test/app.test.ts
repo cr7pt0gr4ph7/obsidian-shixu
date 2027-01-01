@@ -293,6 +293,28 @@ describe.runIf(name === "chromium")("the web app on a vault", () => {
     await task(page, "First, by another program").waitFor();
   });
 
+  // @tg: [[decisions#Outside changes end the undo steps of a file]]
+  it("says that a step can't be undone anymore if its file changed right before", async () => {
+    const { page, disk } = await openVault(vault());
+    await complete(page, "First");
+    await eventually(async () => expect(await disk.text(LIST)).toContain("- [x] First"));
+    await settle(page);
+    const before = await disk.text(LIST);
+    // The change comes with no notice of it
+    await page.evaluate(() => {
+      const { getFile } = FileSystemFileHandle.prototype;
+      FileSystemFileHandle.prototype.getFile = async function () {
+        const file = await getFile.call(this);
+        if (this.name !== "Test.md") return file;
+        return new File(["# Test\n\n- [ ] First, by another program\n"], this.name, { lastModified: file.lastModified + 5000 });
+      };
+    });
+    await page.keyboard.press("Control+z");
+    await page.locator(".notice", { hasText: "Can't undo anymore: complete \"First\"" }).waitFor();
+    expect(await page.locator(".notice", { hasText: "try again" }).count()).toBe(0);
+    expect(await disk.text(LIST)).toBe(before);
+  });
+
   it("opens a vault again after a reload, and forgets it", async () => {
     const { page } = await openVault(vault());
     await page.reload();

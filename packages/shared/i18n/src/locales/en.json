@@ -197,6 +197,7 @@
     "todaySuffix": " · Today",
     "tomorrow": "Tomorrow",
     "undoFailed": "Couldn't undo: {{label}}. Nothing was lost; you can try again.",
+    "undoConflict": "Can't undo anymore: {{label}}. A file it belongs to was changed outside Quiet Tasks and was left as it is.",
     "unscheduled": "Unscheduled",
     "urgent": "Urgent",
     "unblockedOne": "{{title}} is now unblocked",

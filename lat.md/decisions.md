@@ -7274,6 +7274,8 @@ When another program changes a file in the web app, the undo steps that hold thi
 
 Undoing would bring back a text without the other program's change. The vault tells the store also when it comes across such a change while it writes itself, such as links to a renamed note. Older steps on the other files go as well, because undoing them would take back only a part, such as one end of a task moved between two lists.
 
+If only the undo itself finds the change, a notice says that the step can't be undone anymore, as trying again would undo another step. The store tells this with the second argument of `undo-failed`.
+
 The change is also read when it comes right after the app's own write. In Obsidian the plugin ignores a file for about a second after it wrote it, as it can't tell whose change it sees; the web app's vault can.
 
 ## Steps that are saved by half are taken back

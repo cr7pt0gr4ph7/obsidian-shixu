@@ -239,12 +239,15 @@ describe("undoing where other programs change the files", () => {
     const t = await checked(FILES);
     await t.store.toggle(t.id("a"));
     await t.store.whenSaved();
+    const isGone: boolean[] = [];
+    t.store.on("undo-failed", (_label: string, gone: boolean) => isGone.push(gone));
     const theirs = t.contents.get("T/Home.md") + "- [ ] theirs\n";
     t.contents.set("T/Home.md", theirs);
     expect(await t.store.undo()).toBeNull();
     expect(t.contents.get("T/Home.md")).toBe(theirs);
     expect(t.undoSteps()).toBe(0);
     expect(t.status("theirs")).toBe(" ");
+    expect(isGone).toEqual([true]);
   });
 
   it("takes back all files of a step or none", async () => {
@@ -255,7 +258,10 @@ describe("undoing where other programs change the files", () => {
     const moved = Object.fromEntries(t.contents);
     expect(moved).not.toEqual(before);
     t.failing.add("T/Work.md");
+    const isGone: boolean[] = [];
+    t.store.on("undo-failed", (_label: string, gone: boolean) => isGone.push(gone));
     expect(await t.store.undo()).toBeNull();
+    expect(isGone).toEqual([false]);
     expect(Object.fromEntries(t.contents)).toEqual(moved);
     // The step is still there
     t.failing.clear();
