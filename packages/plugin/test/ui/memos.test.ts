@@ -699,6 +699,30 @@ describe("memos in a vault that other programs change", () => {
     const others = vault.getMarkdownFiles().filter((f: { path: string }) => /a \d\.md$/.test(f.path));
     expect(await Promise.all(others.map(read))).toContain("mine and more");
   });
+  // @tg: verifies:: [[openspec:memos#Editing memos#Memo that cannot be saved in the web app]]
+  it("says that an open memo is not saved, keeps what was typed and saves it with the next change", async () => {
+    const h = await memos({ "a.md": "one" });
+    const { vault } = h.app as unknown as { vault: Record<string, (...args: any[]) => any> };
+    let isLocked = true;
+    Object.assign(vault, {
+      checksWrites: true,
+      replaceText: async (f: unknown, _before: string, next: string) => {
+        if (isLocked) throw Object.assign(new Error("in use"), { code: "failed" });
+        await vault.modify(f, next);
+      },
+    });
+    await h.type(editor(h), "mine");
+    await h.advance(700);
+    expect(text(h.$(".qx-memo-status")!)).toBe("1 word · Not saved");
+    expect(h.notices.at(-1)).toBe('Couldn\'t save the memo "a". What you typed is still in the editor.');
+    expect(editor(h).value).toBe("mine");
+    expect(h.vault.text(M("a.md"))).toBe("one");
+    isLocked = false;
+    await h.type(editor(h), "mine too");
+    await h.advance(700);
+    expect(text(h.$(".qx-memo-status")!)).toMatch(/^2 words · Saved \d\d:\d\d$/);
+    expect(h.vault.text(M("a.md"))).toBe("mine too");
+  });
   it("saves what was typed after the editor closed, as soon as the file can be written again", async () => {
     const h = await memos({ "a.md": "one" });
     const { vault } = h.app as unknown as { vault: Record<string, (...args: any[]) => any> };

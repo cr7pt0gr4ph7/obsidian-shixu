@@ -115,6 +115,8 @@ an existing name with a notice. "New category" SHALL create a subfolder and sele
 The editor SHALL save the memo 600 ms after typing stops and before switching memo, category or
 section, closing the view or toggling the preview. The footer SHALL show the length (characters
 without whitespace in Chinese, words otherwise) and "Saving…", "Synced" or "Saved HH:MM".
+If the web app cannot save the memo while it is open, the footer SHALL show "Not saved" until a later save succeeds, a
+notice SHALL say so, and what was typed SHALL stay in the editor.
 Changing the memo's name in the title field, or with "Rename memo" in its menu (see "Memo menu"),
 SHALL rename the file (refused with a notice if the name exists).
 
@@ -136,6 +138,13 @@ SHALL rename the file (refused with a notice if the name exists).
 - **THEN** the footer shows "3 words · Synced"
 - **WHEN** the memo is saved at 14:05
 - **THEN** the footer shows "3 words · Saved 14:05"
+
+#### Scenario: Memo that cannot be saved in the web app
+- **GIVEN** the web app is open and another program has locked the file of the memo `a`
+- **WHEN** the user types `mine` in the memo
+- **THEN** the footer shows "1 word · Not saved", the editor still holds `mine`, and the notice reads `Couldn't save the memo "a". What you typed is still in the editor.`
+- **WHEN** the file is no longer locked and the user types on
+- **THEN** the memo is saved and the footer shows the save time
 
 #### Scenario: Rename by the title field
 - **WHEN** the user changes the title of the memo `a` to `b`

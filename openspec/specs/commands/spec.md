@@ -39,6 +39,7 @@ working.
 | `create-list-dashboard` | Create list dashboard |
 | `capture-selection` | Add to Quiet Tasks |
 | `capture-note` | Add task about this note |
+| `refresh-calendars` | Refresh calendars |
 | `search-tasks` | Search tasks |
 | `copy-daily-report` | Copy daily report |
 | `report-copy-weekly` | Copy weekly report |
@@ -109,7 +110,7 @@ working.
 ### Requirement: Command availability
 
 The commands whose id starts with `open`, and "Quick add task", "New task from template…", "Search
-tasks" and the report commands SHALL be available everywhere in Obsidian, and so SHALL "Update list figures" and "Create list
+tasks", "Refresh calendars" and the report commands SHALL be available everywhere in Obsidian, and so SHALL "Update list figures" and "Create list
 dashboard" while the setting "Write list figures to frontmatter" is on (see list-figures "Figures in
 all lists" and "List dashboard"). The commands whose id starts with `view-` SHALL
 be available only while the Quiet Tasks view is the active tab; those whose id starts with `task-` only
