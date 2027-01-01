@@ -10,7 +10,7 @@
   import { listColorClass, listColorVar } from "@quiet-tasks/task-store/lists/appearance";
   import type { TaskHit } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";
+  import MatchesElsewhere from "#obsidian-plugin/view/MatchesElsewhere.svelte";
   import ColCount from "#obsidian-plugin/view/ColCount.svelte";
   import SectionAdd from "#obsidian-plugin/view/SectionAdd.svelte";
   import { openCardMenu } from "#obsidian-plugin/view/widgets";
@@ -259,6 +259,6 @@
   </div>
   <div class="qx-tlb-below">
     <ShelfCard {ctx} />
-    <OtherMatches {ctx} />
+    <MatchesElsewhere {ctx} />
   </div>
 </div>

@@ -2,7 +2,7 @@
   // Board of a single list (opened from the sidebar)
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
-  import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";
+  import MatchesElsewhere from "#obsidian-plugin/view/MatchesElsewhere.svelte";
   import AddRow from "#obsidian-plugin/view/AddRow.svelte";
   import TaskGroup from "#obsidian-plugin/view/task/TaskGroup.svelte";
   import { listBodyDrop, orderedBody } from "#obsidian-plugin/view/task/dragDrop";
@@ -35,6 +35,6 @@
         <TaskGroup {ctx} {rows} colKey="single:{l.name}" inlineDropList={l.name} addRow={ctx.batchMode ? undefined : addRow} />
       </div>
     </div>
-    <OtherMatches {ctx} />
+    <MatchesElsewhere {ctx} />
   </div>
 {/if}

@@ -1483,6 +1483,8 @@
     "urgentNotImportant": "紧急不重要",
     "weekend": "周末",
     "otherMatches": "其他视图中的匹配",
+    "matchingLists": "匹配的清单",
+    "openTaskCount_other": "{{count}} 条待办",
     "overdue": "已逾期",
     "moreMatches": "还有 {{n}} 项",
     "hideTags": "隐藏标签",

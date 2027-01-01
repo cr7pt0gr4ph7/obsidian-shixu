@@ -3,7 +3,7 @@
   // Unscheduled board (inbox): tasks with neither a date nor a start date, grouped by list
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";
+  import MatchesElsewhere from "#obsidian-plugin/view/MatchesElsewhere.svelte";
   import Empty from "@quiet-tasks/ui-controls/Empty.svelte";
   import ListSections from "./ListSections.svelte";
   import { emptyState, matchesQuery } from "#obsidian-plugin/view/filters";
@@ -36,5 +36,5 @@
   {#if !sections.length}
     <Empty {...emptyState(ctx, tr("view.noUnscheduledTasks"))} />
   {/if}
-  <OtherMatches {ctx} />
+  <MatchesElsewhere {ctx} />
 </div>

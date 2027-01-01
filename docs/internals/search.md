@@ -30,6 +30,7 @@ operators, fields and values their meaning and making `error` nodes.
 | `matchesDeep(compiled, task, list, opts)` | Whether a top-level task or any task below it matches |
 | `locateProblems(text)` | The `error` nodes of a text with their start and end |
 | `queryShowsClosed(tree)` | Whether a query shows closed tasks under "Hide completed" (see [In the view](#in-the-view)) |
+| `compileListQuery(tree, now, { contexts, facts })` | A test of which lists a tree finds by themselves (see [In the view](#in-the-view)); null if it asks for none |
 | `matchesName(tree, name)` | Whether a memo name matches; operators that do not work on a name count as true |
 
 Two guarantees hold and are tested with generated trees:
@@ -393,6 +394,11 @@ A feature that stores queries decides for itself and says so in its own specific
   `completed`. Otherwise the toggle decides. `status:open` therefore does not unhide anything.
 - **"Matches in other views"** runs the same compiled query over the top-level tasks of all lists,
   with the subtask rule, ignoring the filters and "Hide completed".
+- **"Matching lists"** and the sidebar's list search test the lists themselves with
+  `compileListQuery`. It keeps the nodes `word`, `phrase`, `regex`, `list`, `list-task` and `list-tag`
+  and the `and`, `or`, `not` and `case` around them, and leaves out every other node, so an `or` with
+  a left out branch is decided by the others. Text is looked for in the list's name only. If no kept
+  term stands outside a `not`, the query finds no lists.
 - **Memos.** The memo list uses only the nodes that work on a name: `all`, `and`, `or`, `not`,
   `word`, `phrase`, `regex` and `case`. Errors are left out as on the boards. Any other node counts as true, and a note below the box
   says that operators do not apply to memos.

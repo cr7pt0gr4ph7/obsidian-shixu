@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { taskCoversDate } from "@quiet-tasks/task-parser/taskDates";
 import { setFieldNames } from "@quiet-tasks/task-parser/format/options";
 import { ENGLISH_FIELD_NAMES } from "@quiet-tasks/task-parser/fieldNames";
-import { parseQuery, queryShowsClosed, readDateValue, resolveDateValue, serializeQuery } from "#task-query/index";
+import { compileListQuery, parseQuery, queryShowsClosed, readDateValue, resolveDateValue, serializeQuery, withoutErrors } from "#task-query/index";
 import { dated, lists, matching, NOW, shown } from "./helpers";
 
 describe("words and phrases", () => {
@@ -746,5 +746,56 @@ describe("matching a query with problems", () => {
   it("matches every task when nothing remains", () => {
     expect(matching("date:tomorow", { Home: "- [ ] Send invoice\n- [ ] Call bank" })).toEqual(["Send invoice", "Call bank"]);
     expect(serializeQuery(parseQuery("date:tomorow"))).toBe("date:tomorow");
+  });
+});
+
+describe("lists a query finds by themselves", () => {
+  const files = {
+    Work: "- [ ] Call bank",
+    "Projects/Tasks/Side work.md": "- [ ] Paint",
+    "Archive/Home.md": "- [ ] Fix network",
+  };
+  const found = (query: string) => {
+    const test = compileListQuery(withoutErrors(parseQuery(query)), NOW);
+    return test && lists(files).filter(test).map((l) => l.name);
+  };
+
+  it.each([
+    ["work", ["Work", "Side work"]],
+    ["work side", ["Side work"]],
+    ['"side work"', ["Side work"]],
+    ["/^w/", ["Work"]],
+    ["match-case:Work", ["Work"]],
+    ["work -side", ["Work"]],
+    ["(side OR home)", ["Side work", "Home"]],
+    ["bank", []],
+  ])("looks for the text of %j in the list's name", (query, names) => {
+    expect(found(query)).toEqual(names);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Matching lists#List operators]]
+  it.each([
+    ["list:work", ["Work"]],
+    ["file:work", ["Work", "Side work"]],
+    ["path:archive", ["Home"]],
+    ["list:(task:network)", ["Home"]],
+    ["list:work OR home", ["Work", "Home"]],
+  ])("finds lists with the list operators of %j", (query, names) => {
+    expect(found(query)).toEqual(names);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Matching lists#Other operators are ignored]]
+  it.each([
+    ["work status:open", ["Work", "Side work"]],
+    ["home OR status:open", ["Home"]],
+    ["home -is:important title:x", ["Home"]],
+    ["home date:tomorow", ["Home"]],
+  ])("leaves the other operators of %j out", (query, names) => {
+    expect(found(query)).toEqual(names);
+  });
+
+  // @tg: verifies:: [[openspec:main-view#Matching lists#Other operators are ignored]]
+  it.each(["", "status:open", "title:work", "-work", "-list:work status:open"])("finds no lists for %j", (query) => {
+    expect(found(query)).toBeNull();
   });
 });

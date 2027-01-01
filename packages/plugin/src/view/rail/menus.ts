@@ -23,7 +23,7 @@ import { hostSupports } from "#obsidian-plugin/hostFeatures";
 /** `rowIds`: the list's rows shown below the header the menu belongs to, for "Select all"; none in the sidebar. `title`: that header is the title of the list's page */
 // @tg: implements:: [[openspec:task-lists#List menu]]
 // @tg: implements:: [[openspec:task-clipboard#Clipboard controls]]
-export function openListMenu(ctx: QxViewContext, ev: MouseEvent, l: ListInfo, rowIds?: string[], title = false) {
+export function openListMenu(ctx: QxViewContext, ev: MouseEvent | { x: number; y: number }, l: ListInfo, rowIds?: string[], title = false) {
   const menu = new Menu();
   menu.addItem((m) => m.setTitle(tr("common.newTask")).setIcon("plus").onClick(() => ctx.openContextAddModal({ defaultList: l.name })));
   menu.addSeparator();
@@ -33,8 +33,8 @@ export function openListMenu(ctx: QxViewContext, ev: MouseEvent, l: ListInfo, ro
     addSelectAllItem(ctx, menu, rowIds, title);
   }
   menu.addSeparator();
-  addListEntries(ctx, menu, l, railRowOf(ev));
-  menu.showAtMouseEvent(ev);
+  addListEntries(ctx, menu, l, "target" in ev ? railRowOf(ev) : null);
+  showMenu(menu, ev);
 }
 
 /** "Pin to favorites" or "Unpin from favorites", which keeps the sidebar entry `railRow` in its place on the screen */

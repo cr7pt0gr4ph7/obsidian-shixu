@@ -3,7 +3,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import { reportBoardTasks } from "#obsidian-plugin/view/searchMatches.svelte.js";
-  import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";
+  import MatchesElsewhere from "#obsidian-plugin/view/MatchesElsewhere.svelte";
   import { icon } from "@quiet-tasks/ui-controls/attach";
   import Empty from "@quiet-tasks/ui-controls/Empty.svelte";
   import TaskGroup from "#obsidian-plugin/view/task/TaskGroup.svelte";
@@ -71,5 +71,5 @@
   {:else}
     <Empty {...emptyState(ctx, tr("view.noWaitingTasks"))} />
   {/each}
-  <OtherMatches {ctx} />
+  <MatchesElsewhere {ctx} />
 </div>

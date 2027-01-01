@@ -3,7 +3,7 @@
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
   import IconButton from "@quiet-tasks/ui-controls/IconButton.svelte";
-  import { isRailGroupCollapsed, setRailGroupCollapsed } from "./rail";
+  import { isRailGroupCollapsed, openRailSearch } from "./rail";
 
   let { ctx, key }: { ctx: QxViewContext; key: "lists" | "tags" } = $props();
 
@@ -17,14 +17,10 @@
 
   // @tg: implements:: [[openspec:sidebar#Sidebar search]]
   async function toggle() {
-    state.open = !shown;
+    if (!shown) return openRailSearch(ctx, key);
+    state.open = false;
     state.query = "";
-    // When opening search on a collapsed group, expand the group first
-    if (state.open && collapsed) await setRailGroupCollapsed(ctx, key, false);
     ctx.render();
-    if (state.open) {
-      ctx.contentEl.querySelector<HTMLInputElement>(`.qx-rail-search[data-rail-search="${key}"] input`)?.focus();
-    }
   }
 </script>
 

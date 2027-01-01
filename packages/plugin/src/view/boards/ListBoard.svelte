@@ -3,7 +3,7 @@
   // "All" board in list layout: one collapsible section per list
   import { tr } from "@quiet-tasks/i18n";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import OtherMatches from "#obsidian-plugin/view/OtherMatches.svelte";
+  import MatchesElsewhere from "#obsidian-plugin/view/MatchesElsewhere.svelte";
   import Empty from "@quiet-tasks/ui-controls/Empty.svelte";
   import ListSections from "./ListSections.svelte";
   import { emptyState } from "#obsidian-plugin/view/filters";
@@ -36,5 +36,5 @@
     <Empty {...emptyState(ctx, tr("common.noTasks"))} />
   {/if}
   <ListSections {ctx} {sections} board="all" addRows />
-  <OtherMatches {ctx} />
+  <MatchesElsewhere {ctx} />
 </div>

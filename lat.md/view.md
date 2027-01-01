@@ -707,6 +707,8 @@ A term that cannot be read marks the box and is named in a line below it, while 
 
 A search for text also reaches completed tasks, so the full history stays findable; a query of operators only follows "Hide completed" unless it asks for closed tasks ([[packages/shared/task-query/src/match.ts#queryShowsClosed]]). Terms inside `is:(…)` and `has:(…)` count for this like any other. A task matches a search or tag if one of its subtasks does. During a search, the matches the board does not show are listed after its cards, grayed out, so a task filed elsewhere is one click away; a long list ends in a link that lists more of them, 5 at a time while 10 or more are left, and the list's header runs the search in "All". These matches have the same task menu as rows, minus shelving, since My day and My week don't show them.
 
+Below these matches, "Matching lists" shows the lists the search finds by themselves, whether or not the board shows them ([[packages/plugin/src/view/searchMatches.svelte.ts#matchingLists]]). [[packages/shared/task-query/src/match.ts#compileListQuery]] decides which, also for the search box of "My lists", so the section's header can open that box with the same text and result ([[packages/plugin/src/view/rail/rail.ts#openRailSearch]]). Both sections are a `MatchSection.svelte`; boards render them through `MatchesElsewhere.svelte`. See [[decisions#Matching lists ignore task operators]] and [[decisions#A matching list opens without the search]].
+
 Several tag and list filters can be active at once, kept in `ctx.filters` (`activeTag` is the first tag among them). A task needs every filtered tag but only one of the filtered lists, since it is in exactly one list. A click on a tag or list in a task row replaces the filters, a Shift+click adds or removes one. A negative filter (`-#tag`, `-List`, from a Ctrl/Cmd+click) hides the tasks tagged with the tag themselves, so a project with one tagged subtask stays visible. They are checked by [[packages/plugin/src/view/filters.ts#matchesFilters]].
 
 The whole filter can be written as one search text and read back, for features that store or share a filter: [[packages/plugin/src/view/filterQuery.ts#filterToQuery]] and [[packages/plugin/src/view/filterQuery.ts#applyFilterQuery]]. Nothing in the interface uses them yet. A term becomes a pill or a chosen context only if it shows exactly the same tasks ([[decisions#A filter becomes a query only where both mean the same]]).
@@ -731,6 +733,7 @@ The filter bar lies over the top of the board, which pads its content by the bar
 - defines:: [[openspec:main-view#Filter from a search text]]
 - defines:: [[openspec:main-view#Search operator list]]
 - defines:: [[openspec:main-view#Matches in other views]]
+- defines:: [[openspec:main-view#Matching lists]]
 - defines:: [[openspec:main-view#Nothing matches the search or filters]]
 - defines:: [[openspec:main-view#Notice when a change hides a task]]
 - defines:: [[openspec:main-view#Tag filter]]
@@ -834,7 +837,7 @@ Tooltips and accessible names of the view's controls come from `aria-label`, nev
 
 The same text serves both, so screen readers hear what the tooltip shows, shortcuts included. Svelte components write `{@attach tooltip(text, options)}` ([[packages/shared/ui-controls/src/attach.ts#tooltip]]); the imperative dialogs pass `attr: { "aria-label": ... }`. See [[decisions#Tooltips from aria-label]].
 
-The "Matches in other views" section has an `aria-label` only to name the region for screen readers, so it shows no tooltip; see [[decisions#Tooltips turned off with --no-tooltip]].
+The sections "Matches in other views" and "Matching lists" have an `aria-label` only to name the region for screen readers, so they show no tooltip; see [[decisions#Tooltips turned off with --no-tooltip]].
 
 Each tooltip opens where it hides no directly adjacent control, set through Obsidian's `TooltipOptions` (written as `data-tooltip-*` attributes, as `setTooltip()` does). Controls in a row (toolbars, the header, filter bars, task rows, group heads of the sidebar) get their tooltip above or below; items in a column (the sidebar's sections, lists, tags and folders, menu items) get it to the right:
 

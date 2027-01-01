@@ -2711,6 +2711,34 @@ Making `-tag:` in the search work like the pill: short and exact, but existing s
 
 </option>
 
+## Matching lists ignore task operators
+
+"Matching lists" compares the text of a search with list names and lets `list:`, `file:` and `path:` find lists; other operators are ignored. Decided by the user.
+
+`work status:open` still means the list "Work" to someone who wants to open it. Ignored terms are left out of the query instead of counting as true, as they do for memo names, or `work OR status:open` would find every list. A query that only leaves lists out finds none, since `-work` would show nearly all of them (chosen by the agent).
+
+- motivated_by:: [[decisions#Words match list names on every board]] {weight: primary}
+
+<option outcome="rejected">
+
+Hiding the section as soon as the search has an operator.
+
+</option>
+
+<option outcome="rejected">
+
+Leaving out lists the board already shows, as "Matches in other views" does for tasks: a list's card on "All" is not the list's page, and the section would come and go between boards.
+
+</option>
+
+## A matching list opens without the search
+
+A click under "Matching lists" opens the list with all of its tasks: the search and the filters are removed, unlike after a click on a list in the sidebar. Decided by the user.
+
+The search was for the list, so it has done its job once the list is open.
+
+- motivated_by:: [[decisions#Matching lists ignore task operators]] {weight: secondary}
+
 ## Query facts come from the store
 
 Goals, people, blockers and favorite lists are known only to the task store, so compiling a query takes functions that answer for them ([[packages/plugin/src/queryFacts.ts#queryFacts]]); `@quiet-tasks/task-query` keeps no import of the store.
