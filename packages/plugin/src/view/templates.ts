@@ -51,14 +51,19 @@ export function promptSaveListTemplate(app: App, store: TaskStore, list: ListInf
   }).open();
 }
 
-/** The name prompt of a new list, with the list templates to choose from; `onCreated` gets the new list's name */
+/**
+ * The name prompt of a new list, with the list templates to choose from; `onCreated` gets the new list's name. `folder`: the
+ * folder of lists it goes into, and its typed name is relative to
+ */
 // @tg: implements:: [[openspec:task-lists#Creating lists]]
 // @tg: implements:: [[openspec:templates#New list from a template]]
-export async function promptNewListWithTemplates(app: App, store: TaskStore, onCreated?: (name: string) => void) {
+export async function promptNewListWithTemplates(app: App, store: TaskStore, onCreated?: (name: string) => void, folder?: string) {
   const templates = await listTemplates(store);
   new NewListModal(app, {
     templates,
-    onSubmit: async (name, from) => {
+    folder,
+    onSubmit: async (typed, from) => {
+      const name = folder ? `${folder}/${typed}` : typed;
       if (store.list(name)) {
         new Notice(tr("common.aListNamedAlreadyExists", { name }));
         return;

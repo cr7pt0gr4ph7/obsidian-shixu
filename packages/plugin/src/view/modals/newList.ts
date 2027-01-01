@@ -17,6 +17,8 @@ export class NewListModal extends Modal {
     app: App,
     private opts: {
       templates: ListTemplate[];
+      /** The folder the list is for, named in the title */
+      folder?: string;
       onSubmit: (name: string, from: { template: ListTemplate; start: string } | null) => void | Promise<void>;
     }
   ) {
@@ -26,7 +28,7 @@ export class NewListModal extends Modal {
   onOpen() {
     this.contentEl.empty();
     this.contentEl.addClass("qx-modal", "qx-newlist-modal");
-    this.titleEl.setText(tr("common.newList"));
+    this.titleEl.setText(this.opts.folder ? tr("view.newListInFolder", { folder: this.opts.folder }) : tr("common.newList"));
     const input = this.contentEl.createEl("input", { cls: "qx-modal-input", type: "text" });
 
     const { templates } = this.opts;

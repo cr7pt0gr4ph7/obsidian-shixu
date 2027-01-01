@@ -276,7 +276,7 @@ describe("links to a renamed note", () => {
     const manager = new FileManager({ vault: t.vault, metadataCache });
     const left: string[] = [];
     manager.onLinksLeft = (paths) => left.push(...paths);
-    await manager.renameFile(t.file(from), to);
+    await manager.renameFile(t.vault.getAbstractFileByPath(from)!, to);
     return { ...t, left };
   }
 
@@ -319,6 +319,30 @@ describe("links to a renamed note", () => {
     expect((await vault.read(file("A.md"))).split("\n")).toEqual(["---", "a: '[[It''s]]'", 'b: "[[It\'s|x]]"', "c: ['[[It''s]]', \"[[It's]]\"]", "---", "| [[It's\\|x]] |", "- ```js", "  [[Old]]", "  ```", "[[It's]]", "```x``` is code [[It's]]", "> ```", "> [[Old]]", "after [[It's]]"]);
     const back = await rename({ "It's.md": "", "A.md": "---\na: '[[It''s]]'\n---" }, "It's.md", 'Say "hi".md');
     expect(await back.vault.read(back.file("A.md"))).toBe("---\na: '[[Say \"hi\"]]'\n---");
+  });
+  it("follow all notes of a renamed folder, in the notes inside it too", async () => {
+    const { vault, file, left } = await rename(
+      {
+        "Lists/Work/Plan.md": "[[Tax]] [[Work/Admin/Tax]] [t](Admin/Tax.md) [r](/Lists/Work/Admin/Tax.md) [h](../Home.md) [[Home]]",
+        "Lists/Work/Admin/Tax.md": "[p](../Plan.md) [h](../../Home.md)",
+        "Lists/Workshop/Tools.md": "",
+        "Lists/Home.md": "[[Plan]] [[Lists/Work/Plan#A|x]] [p](Work/Plan.md) [t](Workshop/Tools.md) [[Workshop/Tools]] ![](Work/a%20b.png)",
+        "Lists/Work/a b.png": "",
+        "Archive/Old.md": "",
+        "C.canvas": '{"nodes":[{"file":"Lists/Work/Plan.md"},{"file":"Lists/Workshop/Tools.md"}]}',
+      },
+      "Lists/Work",
+      "Archive/Job"
+    );
+    expect(await vault.read(file("Lists/Home.md"))).toBe(
+      "[[Plan]] [[Archive/Job/Plan#A|x]] [p](../Archive/Job/Plan.md) [t](Workshop/Tools.md) [[Workshop/Tools]] ![](../Archive/Job/a%20b.png)"
+    );
+    expect(await vault.read(file("Archive/Job/Plan.md"))).toBe(
+      "[[Tax]] [[Archive/Job/Admin/Tax]] [t](Admin/Tax.md) [r](/Archive/Job/Admin/Tax.md) [h](../../Lists/Home.md) [[Home]]"
+    );
+    expect(await vault.read(file("Archive/Job/Admin/Tax.md"))).toBe("[p](../Plan.md) [h](../../../Lists/Home.md)");
+    expect(await vault.read(file("C.canvas"))).toBe('{"nodes":[{"file":"Archive/Job/Plan.md"},{"file":"Lists/Workshop/Tools.md"}]}');
+    expect(left).toEqual([]);
   });
   it("are left alone and named if they could mean another note", async () => {
     const { vault, file, left } = await rename({ "A/Note.md": "", "B/Note.md": "", "B/x.md": "[[Note]] [[A/Note]]", "C.md": "[[Other]]" }, "A/Note.md", "A/New.md");

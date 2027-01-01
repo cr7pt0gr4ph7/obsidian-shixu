@@ -3,9 +3,9 @@
   import { tr } from "@quiet-tasks/i18n";
   import type { ListInfo } from "@quiet-tasks/task-parser/model";
   import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
-  import { chevron, tooltip } from "@quiet-tasks/ui-controls/attach";
   import { sortItems } from "@quiet-tasks/task-views/sidebarSort";
   import { listOpenCount, railSearchMatches } from "./rail";
+  import RailFolderItem from "./RailFolderItem.svelte";
   import RailListItem from "./RailListItem.svelte";
   import RailNoMatch from "./RailNoMatch.svelte";
   import { listTitle } from "@quiet-tasks/task-store/lists/folders";
@@ -78,15 +78,7 @@
   {#each ordered(node) as child (isFolder(child) ? `f:${child.path}` : `l:${child.name}`)}
     {#if isFolder(child)}
       {@const collapsed = isCollapsed(child.path)}
-      {@const cnt = openCount(child)}
-      <!-- svelte-ignore a11y_click_events_have_key_events -->
-      <div class="qx-rail-item qx-rail-folder-item" role="button" tabindex="0" aria-expanded={!collapsed} {@attach tooltip(child.path, { placement: "right" })} onclick={() => toggleFolder(child.path)}>
-        <div class="qx-rail-left" style:--qx-depth={String(depth)}>
-          <span class="qx-rail-icon" {@attach chevron(!collapsed)}></span>
-          <span class="qx-rail-label">{child.name}</span>
-        </div>
-        {#if cnt > 0}<span class="qx-rail-badge">{cnt}</span>{/if}
-      </div>
+      <RailFolderItem {ctx} path={child.path} name={child.name} {depth} {collapsed} count={openCount(child)} toggle={() => toggleFolder(child.path)} />
       {#if !collapsed}{@render folder(child, depth + 1)}{/if}
     {:else}
       <RailListItem {ctx} list={child} label={leafName(child)} {depth} reorderable={sort === "manual"} />

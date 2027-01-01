@@ -3,20 +3,23 @@ import { Menu, Notice, Platform } from "obsidian";
 import { tr } from "@quiet-tasks/i18n";
 import { ListAppearanceModal } from "#obsidian-plugin/view/modals/appearance";
 import { ConfirmModal } from "@quiet-tasks/ui-obsidian/modals/confirm";
+import { TextPromptModal } from "@quiet-tasks/ui-obsidian/modals/prompt";
 import { ContextModal } from "#obsidian-plugin/view/modals/context";
 import { deleteContext, moveContext, sameContextChoice, type ContextFilter } from "@quiet-tasks/task-views/contexts";
 import { findContext } from "@quiet-tasks/task-store/contexts";
-import { cleanListName } from "@quiet-tasks/task-store/lists/folders";
+import { cleanFolderName, cleanListName, foldersOf, listTitle } from "@quiet-tasks/task-store/lists/folders";
+import { movedList, movedPath } from "@quiet-tasks/task-store/lists/rename";
 import type { ListInfo } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
 import type { TaskHost } from "#obsidian-plugin/view/host.svelte.js";
 import type { RailSort } from "@quiet-tasks/task-views/sidebarSort";
-import { anchorRailRow, isRailTree, RAIL_SORTS, railRowOf, railSort, railSortIcon, setRailSort, toggleRailTree, type SortedRailGroup } from "./rail";
-import { followListInFilters, hasFilter } from "#obsidian-plugin/view/filters";
+import { anchorRailRow, isRailTree, RAIL_SORTS, railRowOf, railSort, revealRailList, railSortIcon, setRailSort, toggleRailTree, type SortedRailGroup } from "./rail";
+import { followListInFilters, hasFilter, renameListsInFilters } from "#obsidian-plugin/view/filters";
 import { toggleRailFilter } from "./filterClicks";
 import { pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
 import { makeLabel, menuShortcut, showMenu } from "@quiet-tasks/ui-obsidian/menu";
 import { addSelectAllItem } from "#obsidian-plugin/view/widgets";
+import { FolderPickerModal } from "#obsidian-plugin/view/modals/folderPicker";
 import { promptNewListWithTemplates, promptSaveListTemplate } from "#obsidian-plugin/view/templates";
 import { hostSupports } from "#obsidian-plugin/hostFeatures";
 
@@ -155,6 +158,114 @@ async function renameShownList(host: TaskHost, views: QxViewContext[], oldName: 
   for (const ctx of new Set<TaskHost>([host, ...views])) if (ctx.lastAddList === oldName) ctx.lastAddList = name;
   new Notice(tr("view.renamedTo", { name }));
   return name;
+}
+
+/** The menu of a folder in "My lists"; `folder`: its path relative to the task folder */
+// @tg: implements:: [[openspec:sidebar#Folder menu]]
+export function openFolderMenu(ctx: QxViewContext, at: MouseEvent | { x: number; y: number }, folder: string) {
+  const menu = new Menu();
+  menu.addItem((m) =>
+    m
+      .setTitle(tr("view.addList"))
+      .setIcon("plus")
+      // The new list can be in a collapsed folder
+      .onClick(() => void promptNewListWithTemplates(ctx.app, ctx.store, (name) => revealRailList(ctx, name), folder))
+  );
+  menu.addSeparator();
+  const targets = moveTargets(ctx, folder);
+  if (targets.length) menu.addItem((m) => m.setTitle(tr("view.moveFolder")).setIcon("folder-input").onClick(() => promptMoveFolder(ctx, folder, targets)));
+  menu.addItem((m) => m.setTitle(tr("view.renameFolder")).setIcon("pencil").onClick(() => promptRenameFolder(ctx, folder)));
+  menu.addSeparator();
+  menu.addItem((m) => m.setTitle(tr("view.deleteFolder")).setIcon("trash-2").onClick(() => confirmDeleteFolder(ctx, folder)));
+  showMenu(menu, at);
+}
+
+/** The folders the folder can move to: not those in it, nor the one it is in. "" is the top level */
+function moveTargets(ctx: QxViewContext, folder: string): string[] {
+  const parent = folder.split("/").slice(0, -1).join("/");
+  return ["", ...foldersOf(ctx.store.lists.map((l) => l.name))].filter((f) => f !== parent && !`${f}/`.startsWith(`${folder}/`));
+}
+
+// @tg: implements:: [[openspec:task-lists#Moving folders]]
+function promptMoveFolder(ctx: QxViewContext, folder: string, targets: string[]) {
+  new FolderPickerModal(ctx.app, targets, async (target) => {
+    const name = listTitle(folder);
+    const to = target ? `${target}/${name}` : name;
+    if (!(await changeFolder(ctx, folder, to))) return;
+    // In sight also if the folder it is in now was collapsed
+    for (const above of foldersOf([to])) ctx.collapsedListFolders.delete(above);
+    new Notice(target ? tr("view.movedFolder", { name, folder: target }) : tr("view.movedFolderToTop", { name }));
+  }).open();
+}
+
+/** Ask for the folder's new name; where it is stays as it is */
+function promptRenameFolder(ctx: QxViewContext, folder: string) {
+  new TextPromptModal(ctx.app, {
+    title: tr("view.renameFolder"),
+    initial: listTitle(folder),
+    onSubmit: async (input) => {
+      const name = cleanFolderName(input);
+      if (!name) new Notice(tr("view.folderNeedsName"));
+      else if (await changeFolder(ctx, folder, [...folder.split("/").slice(0, -1), name].join("/"))) new Notice(tr("view.renamedTo", { name }));
+    },
+  }).open();
+}
+
+// @tg: implements:: [[openspec:task-lists#Deleting folders]]
+function confirmDeleteFolder(ctx: QxViewContext, folder: string) {
+  const inFolder = () => ctx.store.lists.filter((l) => l.name.startsWith(`${folder}/`));
+  const lists = tr("view.listsCount", { count: inFolder().length });
+  const tasks = tr("activity.tasksCount", { count: inFolder().reduce((sum, l) => sum + l.tasks.length, 0) });
+  new ConfirmModal(ctx.app, {
+    title: tr("view.deleteFolder"),
+    message: tr("view.deleteTheFolder", { name: folder, lists, tasks }),
+    confirmText: tr("common.delete"),
+    danger: true,
+    onConfirm: async () => {
+      // Asked before: once the lists are gone, the board of a single list turns to the first one that is left
+      const names = inFolder().map((l) => l.name);
+      const shown = names.some((name) => showsList(ctx, name));
+      try {
+        if (!(await ctx.store.deleteFolder(folder))) return;
+      } catch (e) {
+        new Notice(tr("view.folderFailed", { name: folder, error: e instanceof Error ? e.message : String(e) }));
+        return;
+      }
+      for (const name of names) followListInFilters(ctx, name, null);
+      if (ctx.activeListName && names.includes(ctx.activeListName)) ctx.activeListName = null;
+      if (shown) ctx.section = "all";
+      new Notice(tr("view.deletedList", { name: folder }));
+    },
+  }).open();
+}
+
+/** Rename or move a folder of lists and let the view follow. Returns whether it has the new path now; if that failed, a notice tells why */
+// @tg: implements:: [[openspec:task-lists#Renaming folders]]
+// @tg: implements:: [[openspec:task-lists#Moving folders]]
+async function changeFolder(ctx: QxViewContext, from: string, to: string): Promise<boolean> {
+  if (from === to) return false;
+  // Asked before: once the old name is gone, the board of a single list turns to the first list
+  const shown = ctx.activeListName;
+  try {
+    if (!(await ctx.store.renameFolder(from, to))) {
+      new Notice(tr("view.folderExists", { name: to }));
+      return false;
+    }
+  } catch (e) {
+    new Notice(tr("view.folderFailed", { name: from, error: e instanceof Error ? e.message : String(e) }));
+    return false;
+  }
+  const rename = (name: string) => movedList(name, from, to);
+  renameListsInFilters(ctx, rename);
+  if (shown) ctx.activeListName = rename(shown);
+  if (ctx.lastAddList) ctx.lastAddList = rename(ctx.lastAddList);
+  for (const path of [...ctx.collapsedListFolders]) {
+    const now = movedPath(path, from, to);
+    if (now === path) continue;
+    ctx.collapsedListFolders.delete(path);
+    ctx.collapsedListFolders.add(now);
+  }
+  return true;
 }
 
 export function openTagMenu(ctx: QxViewContext, ev: MouseEvent, tag: string) {

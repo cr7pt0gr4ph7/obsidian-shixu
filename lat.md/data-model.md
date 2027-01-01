@@ -19,6 +19,8 @@ When the vault has no list file at all, the plugin offers a placeholder "Inbox" 
 - defines:: [[openspec:task-lists#List discovery]]
 - defines:: [[openspec:task-lists#Placeholder inbox]]
 - defines:: [[openspec:task-lists#List order]]
+- defines:: [[openspec:task-lists#Renaming folders]]
+- defines:: [[openspec:task-lists#Moving folders]]
 - defines:: [[openspec:task-lists#List color and icon]]
 - defines:: [[openspec:task-lists#Default list icon]]
 

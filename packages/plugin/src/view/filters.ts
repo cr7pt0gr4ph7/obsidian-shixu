@@ -111,6 +111,15 @@ export function followListInFilters(ctx: QxViewContext, from: string, to: string
   ctx.filters = ctx.filters.flatMap((f) => (f.kind !== "list" || f.value !== from ? [f] : to === null ? [] : [{ ...f, value: to }]));
 }
 
+/** Keep the list filters in step with lists that got other names because their folder did */
+// @tg: implements:: [[openspec:main-view#List filter]]
+export function renameListsInFilters(ctx: QxViewContext, rename: (name: string) => string) {
+  if (ctx.quadListFilter) ctx.quadListFilter = rename(ctx.quadListFilter);
+  if (ctx.filters.some((f) => f.kind === "list" && rename(f.value) !== f.value)) {
+    ctx.filters = ctx.filters.map((f) => (f.kind === "list" ? { ...f, value: rename(f.value) } : f));
+  }
+}
+
 /**
  * What a board, card or column without tasks shows: `text`, or "No matches" while a search, a filter or the chosen
  * context narrows the board, so that a filtered board does not read as an empty one

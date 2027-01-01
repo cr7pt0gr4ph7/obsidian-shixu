@@ -486,6 +486,55 @@ Making renames undoable as well: a rename is undone by renaming back, and nothin
 
 - motivated_by:: [[decisions#Undo by file snapshots]] {weight: primary}
 
+## Deleting a folder spares other files
+
+"Delete folder" deletes the lists the sidebar shows in the folder. The folder itself goes to the trash only if it holds nothing else; images, memos and hidden files stay in place.
+
+- motivated_by:: [[decisions#Deleting a list is an undo step with its settings]] {weight: primary}
+
+The dialog counts lists and tasks, because that is what the user sees, and undoing brings back exactly those. A file the sidebar never showed would be gone without a word, and a step can't hold it: snapshots are texts of lists. [[packages/shared/task-store/src/lists/undo.ts#trashPlan]] reads the folder from the disk, as the vault doesn't know hidden files such as a `.git` folder. Files that systems create by themselves, such as `.DS_Store`, don't count.
+
+The step holds one snapshot per list, each with what the settings held about it. They come back in the reverse order, so each list finds the neighbors it had, and each leaves the step once it is written, so a second try doesn't write it twice.
+
+If the trash refuses something halfway, the lists that are gone are written again, as for a rename: either the whole folder is deleted or none of it.
+
+<option outcome="rejected">
+
+Always moving the whole folder to the trash: undoing could not bring back the other files, and how to get them back depends on which trash Obsidian is set up to use.
+
+</option>
+
+<option outcome="rejected">
+
+One undo step per list: a folder with more than 30 lists would push all earlier steps out, and one Ctrl+Z would bring back only one list.
+
+</option>
+
+## Folders are renamed in the vault
+
+Renaming or moving a folder of "My lists" renames the folder itself in one step, not each list in it. Everything that names a list by its path then follows by prefix.
+
+One rename is fast and can't stop halfway, images and notes beside the lists come along, and Obsidian updates the links. [[packages/shared/task-store/src/store.ts#TaskStore#renameFolder]] maps every name and path with [[packages/shared/task-store/src/lists/rename.ts#movedPath]] and, for list names, [[packages/shared/task-store/src/lists/rename.ts#movedList]]: the settings of the lists, the folder and file settings that lead into the folder, and the undo steps. A step would otherwise write the file at its old path again and bring the old folder back.
+
+Two undo steps can come to mean the same path: a list deleted from `Job` earlier, and one of the folder `Work` that is now called `Job`. Undoing the deletion takes the steps of its path along to the free name it gets, so the steps of the renamed list are dropped first.
+
+A move is the same operation with another folder above, also in the activity log, where `rename-folder` holds both paths. So whatever follows renames in the log follows moves without knowing about them.
+
+- motivated_by:: [[decisions#One file per list]] {weight: primary}
+- motivated_by:: [[decisions#Undo by file snapshots]] {weight: secondary}
+
+<option outcome="rejected">
+
+Moving the lists one by one with the operation that renames a list: a failure in the middle would leave the folder in two halves, and its other files would stay behind in the old one.
+
+</option>
+
+<option outcome="rejected">
+
+Joining the folder with one that has the name already: lists with the same name would have to get another one, and nothing could tell the two halves apart afterwards.
+
+</option>
+
 ## List appearance in the settings
 
 A list's color, icon, order position and pin were stored in the settings, keyed by the list's name, and moved along when the list was renamed in the plugin. This is still the default; color and icon go into the list file once the user turns that on.
@@ -881,7 +930,7 @@ A right-click menu cannot be seen, so without a button users don't know it exist
 
 Where it applies:
 
-- Sidebar lists and tags: in place of the count, on hover or focus.
+- Sidebar lists, folders and tags: in place of the count, on hover or focus.
 - Task rows: an overlay over the row's right end on hover or focus, so the title and meta information keep their places. It has an opaque background because row tints are translucent, and stays focusable (transparent, not hidden) so Tab reaches it. Its icon is a CSS mask, so rows need no extra `setIcon()` call. Phones hide it: long-press is the gesture there and a tap would leave a sticky hover.
 - Chips, bars and events of the timeline and events of "Schedule": the same overlay as on task rows, sharing the class `qx-tlb-more`.
 - Task rows on goal cards, with the task's menu; the rest of the card has the goal's.
@@ -7335,7 +7384,7 @@ Files that the browser doesn't show, such as links or names that Windows doesn't
 
 ## Links follow a renamed note in every form
 
-Renaming a list or goal in the web app changes the links to it in all notes: wiki links, embeds, Markdown links, properties and canvases. Links in code are left alone.
+Renaming a list, a folder of lists or a goal in the web app changes the links to it in all notes: wiki links, embeds, Markdown links, properties and canvases. Links in code are left alone.
 
 - motivated_by:: [[constraints#Wikilink target syntax]]
 

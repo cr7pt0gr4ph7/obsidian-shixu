@@ -1448,7 +1448,7 @@ The headers of all cards with a menu (see "Card menus") SHALL show a `⋯` butto
 timeline show theirs on hover or focus. On phones, where long-press is the gesture, row buttons MAY be hidden.
 
 #### Scenario: Items with a menu button
-- **THEN** the title of a list's page, sidebar lists and tags, task rows (those of goal cards included), the rows of subtasks and links in the drawer, the rows of "Recently deleted", memos, the chips, bars and events of the timeline and of "Schedule", list sections of "All" and "Unscheduled", Kanban column headers, the columns of "Recurring", day cards, "Shelved tasks", the cards of "Waiting for", "All day / no time" in "Schedule", the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu
+- **THEN** the title of a list's page, sidebar lists, folders and tags, task rows (those of goal cards included), the rows of subtasks and links in the drawer, the rows of "Recently deleted", memos, the chips, bars and events of the timeline and of "Schedule", list sections of "All" and "Unscheduled", Kanban column headers, the columns of "Recurring", day cards, "Shelved tasks", the cards of "Waiting for", "All day / no time" in "Schedule", the days of "My month" and matrix quadrants each have a `⋯` button that opens their menu
 
 #### Scenario: Menu button of a day card
 - **GIVEN** a day card in "My week" with manually ordered tasks
