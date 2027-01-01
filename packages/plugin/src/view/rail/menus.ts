@@ -7,7 +7,7 @@ import { TextPromptModal } from "@quiet-tasks/ui-obsidian/modals/prompt";
 import { ContextModal } from "#obsidian-plugin/view/modals/context";
 import { deleteContext, moveContext, sameContextChoice, type ContextFilter } from "@quiet-tasks/task-views/contexts";
 import { findContext } from "@quiet-tasks/task-store/contexts";
-import { cleanFolderName, cleanListName, listTitle } from "@quiet-tasks/task-store/lists/folders";
+import { cleanFolderName, cleanListName, foldersOf, listTitle } from "@quiet-tasks/task-store/lists/folders";
 import { movedList, movedPath } from "@quiet-tasks/task-store/lists/rename";
 import type { ListInfo } from "@quiet-tasks/task-parser/model";
 import type { QxViewContext } from "#obsidian-plugin/view/context.svelte.js";
@@ -19,6 +19,7 @@ import { toggleRailFilter } from "./filterClicks";
 import { pasteFromClipboard } from "#obsidian-plugin/view/task/clipboard";
 import { makeLabel, menuShortcut, showMenu } from "@quiet-tasks/ui-obsidian/menu";
 import { addSelectAllItem } from "#obsidian-plugin/view/widgets";
+import { FolderPickerModal } from "#obsidian-plugin/view/modals/folderPicker";
 import { promptNewListWithTemplates, promptSaveListTemplate } from "#obsidian-plugin/view/templates";
 import { hostSupports } from "#obsidian-plugin/hostFeatures";
 
@@ -171,8 +172,28 @@ export function openFolderMenu(ctx: QxViewContext, at: MouseEvent | { x: number;
       .onClick(() => void promptNewListWithTemplates(ctx.app, ctx.store, (name) => revealRailList(ctx, name), folder))
   );
   menu.addSeparator();
+  const targets = moveTargets(ctx, folder);
+  if (targets.length) menu.addItem((m) => m.setTitle(tr("view.moveFolder")).setIcon("folder-input").onClick(() => promptMoveFolder(ctx, folder, targets)));
   menu.addItem((m) => m.setTitle(tr("view.renameFolder")).setIcon("pencil").onClick(() => promptRenameFolder(ctx, folder)));
   showMenu(menu, at);
+}
+
+/** The folders the folder can move to: not those in it, nor the one it is in. "" is the top level */
+function moveTargets(ctx: QxViewContext, folder: string): string[] {
+  const parent = folder.split("/").slice(0, -1).join("/");
+  return ["", ...foldersOf(ctx.store.lists.map((l) => l.name))].filter((f) => f !== parent && !`${f}/`.startsWith(`${folder}/`));
+}
+
+// @tg: implements:: [[openspec:task-lists#Moving folders]]
+function promptMoveFolder(ctx: QxViewContext, folder: string, targets: string[]) {
+  new FolderPickerModal(ctx.app, targets, async (target) => {
+    const name = listTitle(folder);
+    const to = target ? `${target}/${name}` : name;
+    if (!(await changeFolder(ctx, folder, to))) return;
+    // In sight also if the folder it is in now was collapsed
+    for (const above of foldersOf([to])) ctx.collapsedListFolders.delete(above);
+    new Notice(target ? tr("view.movedFolder", { name, folder: target }) : tr("view.movedFolderToTop", { name }));
+  }).open();
 }
 
 /** Ask for the folder's new name; where it is stays as it is */
@@ -190,6 +211,7 @@ function promptRenameFolder(ctx: QxViewContext, folder: string) {
 
 /** Rename or move a folder of lists and let the view follow. Returns whether it has the new path now; if that failed, a notice tells why */
 // @tg: implements:: [[openspec:task-lists#Renaming folders]]
+// @tg: implements:: [[openspec:task-lists#Moving folders]]
 async function changeFolder(ctx: QxViewContext, from: string, to: string): Promise<boolean> {
   if (from === to) return false;
   // Asked before: once the old name is gone, the board of a single list turns to the first list

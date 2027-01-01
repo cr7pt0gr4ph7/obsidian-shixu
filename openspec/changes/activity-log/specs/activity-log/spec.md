@@ -6,7 +6,7 @@ The plugin SHALL add an entry to the activity log for every change it makes to t
 adding, editing, completing, failing, reopening, rescheduling, moving, reordering, resetting the
 order, shelving, unshelving, pasting and deleting a task, changing its blockers, people waited for,
 links and goals, recording focus time, "Fit my day", every batch action, automatic postponing,
-restoring a deleted task, removing deleted tasks for good, creating, renaming and deleting a list, renaming a folder of lists,
+restoring a deleted task, removing deleted tasks for good, creating, renaming and deleting a list, renaming and moving a folder of lists,
 changing a list's goals, undo, and "Revert". It SHALL NOT matter how the change was made: from a menu, by
 drag and drop, with the keyboard or through the plugin API. A batch action and one run of automatic
 postponing SHALL each be one entry that lists the changed tasks. Of a selection moved to another list,

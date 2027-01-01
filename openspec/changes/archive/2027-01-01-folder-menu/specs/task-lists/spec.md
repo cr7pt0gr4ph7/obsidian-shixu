@@ -57,3 +57,37 @@ SHALL be changed.
 #### Scenario: Logged
 - **WHEN** the user renames the folder `Work` to `Job` and opens "Activity"
 - **THEN** it shows the entry `Renamed folder "Work" to "Job"`
+
+### Requirement: Moving folders
+
+"Move folder" in the menu of a folder (see sidebar "Folder menu") SHALL open a picker that filters as the user types. It
+SHALL offer "Top level (no folder)" and the folders in "My lists", but not the folder itself, the folders in it or the one it
+is in. Picking one SHALL move the folder there under its own name, and a notice SHALL say so. The folder SHALL then be in
+sight in the sidebar, with the folders above it expanded.
+
+Everything that carries over when a folder is renamed SHALL carry over here too, and moving SHALL NOT be an undo step either
+(see "Renaming folders"). If the picked folder holds a folder or file of that name, in any case, or the folder cannot be moved,
+a notice SHALL say so and nothing SHALL be changed: two folders are never joined.
+
+#### Scenario: Folders offered
+- **GIVEN** the lists `Work/Admin/Tax/2026`, `Work/Plan` and `Archive/Old/Notes`
+- **WHEN** the user chooses "Move folder" in the menu of `Work/Admin`
+- **THEN** the picker offers "Top level (no folder)", `Archive` and `Archive/Old`
+
+#### Scenario: Move a folder into another one
+- **GIVEN** the rose, pinned list `Work/Plan` is shown, and the folder `Archive` is collapsed
+- **WHEN** the user moves the folder `Work` to `Archive`
+- **THEN** `Archive/Work/Plan` is shown, rose and pinned, `Archive` is expanded, and the notice reads `Moved "Work" to "Archive"`
+
+#### Scenario: Move a folder to the top level
+- **WHEN** the user moves the folder `Work/Admin` to "Top level (no folder)"
+- **THEN** its lists are in `Admin`, and the other lists in `Work` stay where they are
+
+#### Scenario: Target has a folder of that name
+- **GIVEN** the folders `Work` and `Archive/Work`
+- **WHEN** the user moves `Work` to `Archive`
+- **THEN** a notice says that `Archive/Work` already exists, and no file is changed
+
+#### Scenario: Logged
+- **WHEN** the user moves the folder `Work` to `Archive` and opens "Activity"
+- **THEN** it shows the entry `Moved folder "Work" to "Archive"`

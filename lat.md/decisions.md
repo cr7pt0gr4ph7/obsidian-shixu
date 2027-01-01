@@ -488,11 +488,13 @@ Making renames undoable as well: a rename is undone by renaming back, and nothin
 
 ## Folders are renamed in the vault
 
-Renaming a folder of "My lists" renames the folder itself in one step, not each list in it. Everything that names a list by its path then follows by prefix.
+Renaming or moving a folder of "My lists" renames the folder itself in one step, not each list in it. Everything that names a list by its path then follows by prefix.
 
 One rename is fast and can't stop halfway, images and notes beside the lists come along, and Obsidian updates the links. [[packages/shared/task-store/src/store.ts#TaskStore#renameFolder]] maps every name and path with [[packages/shared/task-store/src/lists/rename.ts#movedPath]] and, for list names, [[packages/shared/task-store/src/lists/rename.ts#movedList]]: the settings of the lists, the folder and file settings that lead into the folder, and the undo steps. A step would otherwise write the file at its old path again and bring the old folder back.
 
 Two undo steps can come to mean the same path: a list deleted from `Job` earlier, and one of the folder `Work` that is now called `Job`. Undoing the deletion takes the steps of its path along to the free name it gets, so the steps of the renamed list are dropped first.
+
+A move is the same operation with another folder above, also in the activity log, where `rename-folder` holds both paths. So whatever follows renames in the log follows moves without knowing about them.
 
 - motivated_by:: [[decisions#One file per list]] {weight: primary}
 - motivated_by:: [[decisions#Undo by file snapshots]] {weight: secondary}

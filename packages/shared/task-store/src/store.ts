@@ -1978,6 +1978,7 @@ export class TaskStore<S extends TaskStoreSettings = TaskStoreSettings> extends 
    * follows. Returns false, without a change, if there is no such folder or something else has the new name
    */
   // @tg: implements:: [[openspec:task-lists#Renaming folders]]
+  // @tg: implements:: [[openspec:task-lists#Moving folders]]
   async renameFolder(from: string, to: string): Promise<boolean> {
     this.releaseHolds();
     // Writes queued under the old paths would recreate the files

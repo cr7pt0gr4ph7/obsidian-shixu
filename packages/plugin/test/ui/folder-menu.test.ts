@@ -10,7 +10,7 @@ const TREE = { defaultSection: "all" as const, autoPostpone: false, listTreeView
 const rows = (h: Harness) => h.railLabels(".qx-rail-lists .qx-rail-item");
 const folder = (h: Harness, path: string) => h.$(`.qx-rail-lists [data-rail-folder="${path}"]`)!;
 const entry = (h: Harness, name: string) => h.$(`.qx-rail-lists [data-rail-key="lists:list:${name}"]`)!;
-const menuTitles = (h: Harness) => h.menu.items.map((i) => (i.separator ? "-" : i.title));
+const menuTitles = (h: Harness) => h.menu.items.map((i) => i.title).filter(Boolean);
 
 async function choose(h: Harness, path: string, item: string) {
   await h.contextmenu(folder(h, path));
@@ -39,8 +39,7 @@ describe("the menu of a folder", () => {
   it("opens on a right-click and from the ⋯ button, and doesn't collapse the folder", async () => {
     const h = await setup({ files: { Home: "", "Work/Plan": "- [ ] a" }, settings: TREE });
     await h.contextmenu(folder(h, "Work"));
-    expect(menuTitles(h).slice(0, 1)).toEqual(["Add list"]);
-    expect(menuTitles(h)).toContain("Rename folder");
+    expect(menuTitles(h)).toEqual(["Add list", "Rename folder"]);
     const titles = menuTitles(h);
     await h.click(h.$(".qx-rail-more", folder(h, "Work"))!);
     expect(menuTitles(h)).toEqual(titles);
@@ -224,5 +223,64 @@ describe("renaming a folder", () => {
     await h.click(h.$$("button").find((b) => /Restore/.test(b.getAttribute("aria-label") ?? b.textContent ?? ""))!);
     await settle();
     expect(h.lines("Job/Plan")).toHaveLength(2);
+  });
+});
+
+describe("moving a folder", () => {
+  const offered = (h: Harness) => h.picker.getItems().map((f) => h.picker.getItemText(f));
+  async function moveFolder(h: Harness, path: string, target: string) {
+    await choose(h, path, "Move folder");
+    h.picker.onChooseItem(h.picker.getItems().find((f) => h.picker.getItemText(f) === target)!, {} as never);
+    await settle();
+  }
+
+  // @tg: verifies:: [[openspec:task-lists#Moving folders#Folders offered]]
+  it("offers the top level and the other folders, but not the folder's own or those in it", async () => {
+    const h = await setup({ files: { Home: "", "Work/Admin/Tax/2026": "", "Work/Plan": "", "Archive/Old/Notes": "", "Work 2/x": "" }, settings: TREE });
+    await choose(h, "Work/Admin", "Move folder");
+    expect(offered(h)).toEqual(["Top level (no folder)", "Archive", "Archive/Old", "Work 2"]);
+    await choose(h, "Work", "Move folder");
+    expect(offered(h)).toEqual(["Archive", "Archive/Old", "Work 2"]);
+  });
+
+  // @tg: verifies:: [[openspec:task-lists#Moving folders#Move a folder into another one]]
+  it("moves the folder with its lists, which keep their settings, and shows it", async () => {
+    const h = await setup({
+      files: { Home: "", "Work/Plan": "- [ ] a", "Archive/Old": "" },
+      settings: { ...TREE, listOrder: ["Home", "Work/Plan", "Archive/Old"], listColors: { "Work/Plan": "rose" }, pinnedLists: ["Work/Plan"] },
+    });
+    await h.click(entry(h, "Work/Plan"));
+    await h.click(folder(h, "Archive"));
+    await moveFolder(h, "Work", "Archive");
+    expect(h.lines("Archive/Work/Plan")).toEqual(["- [ ] a"]);
+    expect(h.vault.getAbstractFileByPath(`${TASKS}/Work`)).toBeNull();
+    expect(h.saved.listColors).toMatchObject({ "Archive/Work/Plan": "rose" });
+    expect(h.saved.pinnedLists).toEqual(["Archive/Work/Plan"]);
+    expect(h.view.ctx.activeListName).toBe("Archive/Work/Plan");
+    expect(rows(h)).toEqual(expect.arrayContaining(["Archive", "Work", "Plan", "Old"]));
+    expect(h.notices.at(-1)).toBe('Moved "Work" to "Archive"');
+  });
+
+  // @tg: verifies:: [[openspec:task-lists#Moving folders#Move a folder to the top level]]
+  // @tg: verifies:: [[openspec:task-lists#Moving folders#Logged]]
+  it("moves a folder out of another one, and logs it as moved", async () => {
+    const h = await setup({ files: { Home: "", "Work/Admin/Tax": "- [ ] a", "Work/Plan": "" }, settings: TREE });
+    await moveFolder(h, "Work/Admin", "Top level (no folder)");
+    expect(h.lines("Admin/Tax")).toEqual(["- [ ] a"]);
+    expect(h.file("Work/Plan")).toBeDefined();
+    expect(h.notices.at(-1)).toBe('Moved "Admin" to the top level');
+    await moveFolder(h, "Admin", "Work");
+    await flush(h);
+    await openSection(h, "Activity");
+    expect(h.$$(".qx-log-entry .qx-log-text").map((e) => e.textContent)).toEqual(['Moved folder "Admin" to "Work"', 'Moved folder "Work/Admin" to the top level']);
+  });
+
+  // @tg: verifies:: [[openspec:task-lists#Moving folders#Target has a folder of that name]]
+  it("refuses a folder that already holds one of that name", async () => {
+    const h = await setup({ files: { "Work/Plan": "- [ ] a", "Archive/Work/Plan": "- [ ] b" }, settings: TREE });
+    await moveFolder(h, "Work", "Archive");
+    expect(h.notices.at(-1)).toBe('A folder or file named "Archive/Work" already exists');
+    expect(h.lines("Work/Plan")).toEqual(["- [ ] a"]);
+    expect(h.lines("Archive/Work/Plan")).toEqual(["- [ ] b"]);
   });
 });

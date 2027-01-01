@@ -2,6 +2,7 @@
 
 - [x] 1.1 Menu of a folder with "Add list" and "Rename folder", with a `⋯` button
 - [x] 1.2 Rename the folder in the vault; settings, undo steps, the log and the view follow
+- [x] 1.3 Move the folder to one picked from the other folders
 
 ## 2. Docs and tests
 

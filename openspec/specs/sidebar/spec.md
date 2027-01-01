@@ -495,13 +495,15 @@ every entry, have no `⋯` button.
 
 In tree display, right-clicking a folder in "My lists", clicking its `⋯` button, which takes the place of the count while the
 row is hovered or has the focus, or long-pressing it on a touch device, SHALL open a menu and SHALL NOT collapse or
-expand the folder. It SHALL offer "Add list" and, after a separator, "Rename folder" (see task-lists "Renaming folders").
+expand the folder. It SHALL offer "Add list" and, after a separator, "Move folder" (see task-lists "Moving folders") and
+"Rename folder" (see task-lists "Renaming folders"). "Move folder" SHALL be left out while there is nowhere to move the
+folder to.
 
 "Add list" SHALL open the "New list" dialog (see task-lists "Creating lists"), whose title names the folder. The typed name
 SHALL be taken relative to the folder. The new list SHALL then be in sight in the sidebar, with the folder expanded.
 
 #### Scenario: Menu entries
-- **GIVEN** the list `Work/Plan` and tree display
+- **GIVEN** the list `Work/Plan`, no other folder, and tree display
 - **WHEN** the user right-clicks the folder `Work`, or clicks its `⋯` button
 - **THEN** the menu offers "Add list" and "Rename folder", and the folder stays expanded
 

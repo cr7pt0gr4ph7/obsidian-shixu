@@ -3,6 +3,7 @@
 import { tr } from "@quiet-tasks/i18n";
 import { logRecords, type LogEntry } from "./log";
 import { completedBox, failedBox, isCompletedStatus, isFailedStatus, openBox } from "@quiet-tasks/task-parser/statuses";
+import { listTitle } from "#task-store/lists/folders";
 import { boxLabel } from "#task-store/statusLabels";
 
 /** What "Revert" sets back for an entry, or null if it cannot revert it */
@@ -118,8 +119,12 @@ export function describeEntry(e: LogEntry): string {
       return t("activity.addList", { title });
     case "rename-list":
       return t("activity.renameList", { title, from: f.from });
-    case "rename-folder":
-      return t("activity.renameFolder", { title, from: f.from });
+    case "rename-folder": {
+      // Moved: it has its name, but in another folder
+      const folder = title?.split("/").slice(0, -1).join("/") ?? "";
+      if (title === null || !f.from || listTitle(f.from) !== listTitle(title)) return t("activity.renameFolder", { title, from: f.from });
+      return folder ? t("activity.moveFolder", { from: f.from, folder }) : t("activity.moveFolderToTop", { from: f.from });
+    }
     case "delete-list":
       return t("activity.deleteList", { title, count: Number(f.tasks ?? 0) });
     case "restore":
