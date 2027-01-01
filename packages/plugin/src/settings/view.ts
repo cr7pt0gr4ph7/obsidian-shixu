@@ -13,7 +13,6 @@ import { isValidTag } from "@quiet-tasks/task-parser/text/tags";
 import { GroupingRule, parseGroupMatch } from "@quiet-tasks/task-views/grouping";
 import { hiddenTagProblem, validHiddenTags, type HiddenTag } from "@quiet-tasks/task-views/hiddenTags";
 import { cleanContextTag } from "@quiet-tasks/task-views/contexts";
-import { DURATION_TAG_MINUTES, durationTagProblem, type DurationTag } from "@quiet-tasks/task-views/whatNow";
 import { FolderSuggest } from "@quiet-tasks/ui-obsidian/suggest/folder";
 import { TagSuggest } from "#obsidian-plugin/view/suggest/tag";
 import { ListSuggest } from "#obsidian-plugin/view/suggest/list";
@@ -496,7 +495,7 @@ export class QxSettingTab extends PluginSettingTab {
           id: "planning",
           name: tr("settings.planningPage"),
           desc: tr(hostSupports("statusBar") ? "settings.planningPageDesc" : "settings.planningPageDescNoStatusBar"),
-          items: [this.reminderDefinitions(), this.dayPlanningDefinitions(), ...this.whatNowDefinitions(), this.focusDefinitions(), ...this.motivationDefinitions(), ...this.statusBarDefinitions()],
+          items: [this.reminderDefinitions(), this.dayPlanningDefinitions(), this.whatNowDefinitions(), this.focusDefinitions(), ...this.motivationDefinitions(), ...this.statusBarDefinitions()],
         },
         {
           type: "page",
@@ -1601,111 +1600,26 @@ export class QxSettingTab extends PluginSettingTab {
     return { type: "group", heading: tr("settings.focusHeading"), items };
   }
 
-  /**
-   * "What now?": the day's manual order, then the duration tags as a list with one row per tag (a tag field with tag
-   * suggestions and a number of minutes), added, moved and deleted like the grouping rules. A row whose tag is not a
-   * valid tag or repeats an earlier one, or whose minutes are outside the range, is marked and ignored. The skips of
-   * "Not now" and "Later today" are saved with the settings but not shown here.
-   */
+  /** "What now?": the day's manual order. The skips of "Not now" and "Later today" are saved with the settings but not shown here. */
   // @tg: implements:: [[openspec:settings#What now settings]]
-  private whatNowDefinitions(): SettingDefinitionItem[] {
-    const rows = this.plugin.settings.durationTags;
-    const changed = () => {
-      this.saveAndUpdate();
-      this.refresh();
-    };
-    const addTag = (button: HTMLElement) => {
-      rows.push({ tag: "", minutes: 15 });
-      changed();
-      this.focusLast(button, ".qx-duration-tag-input");
-    };
-    const problemText = { tag: tr("settings.durationTagInvalid"), repeated: tr("settings.durationTagRepeated"), minutes: tr("settings.durationMinutesInvalid") };
-
-    const rowDefinition = (row: DurationTag, i: number): SettingDefinition => ({
-      id: `duration-tag-${i}`,
-      name: "",
-      searchable: false,
-      render: (setting) => {
-        setting.setClass("qx-duration-tag");
-        setting.settingEl.setAttr("role", "group");
-        setting.settingEl.setAttr("aria-label", tr("settings.durationTagRow", { n: i + 1 }));
-        const hint = setting.settingEl.createDiv({ cls: "qx-group-hint qx-duration-hint" });
-        const inputs: HTMLInputElement[] = [];
-        // Every row is checked again: a change can make a later row a repeat, or stop it being one
-        const showValidity = () => {
-          const rowsEls = setting.settingEl.parentElement?.querySelectorAll<HTMLElement>(".qx-duration-tag");
-          rowsEls?.forEach((el, k) => {
-            const problem = k < rows.length ? durationTagProblem(rows, k) : null;
-            el.querySelectorAll("input").forEach((input) => input.toggleClass("is-invalid", !!problem));
-            const h = el.querySelector(".qx-duration-hint");
-            h?.toggleClass("is-invalid", !!problem);
-            if (h) h.textContent = problem ? problemText[problem] : "";
-          });
-        };
-        setting.addText((text) => {
-          text.setPlaceholder(tr("settings.durationTagPlaceholder")).setValue(row.tag);
-          text.inputEl.setAttr("aria-label", tr("settings.durationTag"));
-          text.inputEl.addClass("qx-duration-tag-input");
-          inputs.push(text.inputEl);
-          const setTag = (v: string) => {
-            row.tag = v;
-            showValidity();
-            this.saveAndUpdate();
-          };
-          text.onChange(setTag);
-          this.suggestTag(text, setTag);
-        });
-        setting.addText((text) => {
-          text.inputEl.type = "number";
-          text.inputEl.min = String(DURATION_TAG_MINUTES.min);
-          text.inputEl.max = String(DURATION_TAG_MINUTES.max);
-          text.inputEl.setAttr("aria-label", tr("settings.durationMinutes"));
-          text.inputEl.addClass("qx-duration-minutes-input");
-          text.setValue(String(row.minutes));
-          inputs.push(text.inputEl);
-          text.onChange((v) => {
-            row.minutes = v.trim() === "" ? 0 : Number(v);
-            showValidity();
-            this.saveAndUpdate();
-          });
-        });
-        window.setTimeout(showValidity);
-        return () => hint.remove();
-      },
-    });
-
-    return [
-      {
-        type: "group",
-        heading: tr("settings.whatNowHeading"),
-        items: [
-          groupDescription(tr("settings.whatNowDesc")),
-          {
-            name: tr("settings.whatNowManualOrder"),
-            desc: trHtml("settings.whatNowManualOrderDesc"),
-            control: {
-              type: "dropdown",
-              key: "whatNowManualOrder",
-              defaultValue: DEFAULT_SETTINGS.whatNowManualOrder,
-              options: { tie: tr("settings.whatNowManualOrderTie"), first: tr("settings.whatNowManualOrderFirst") },
-            },
+  private whatNowDefinitions(): SettingDefinitionItem {
+    return {
+      type: "group",
+      heading: tr("settings.whatNowHeading"),
+      items: [
+        groupDescription(tr("settings.whatNowDesc")),
+        {
+          name: tr("settings.whatNowManualOrder"),
+          desc: trHtml("settings.whatNowManualOrderDesc"),
+          control: {
+            type: "dropdown",
+            key: "whatNowManualOrder",
+            defaultValue: DEFAULT_SETTINGS.whatNowManualOrder,
+            options: { tie: tr("settings.whatNowManualOrderTie"), first: tr("settings.whatNowManualOrderFirst") },
           },
-          {
-            id: "durationTags",
-            name: tr("settings.durationTags"),
-            desc: tr("settings.durationTagsDesc"),
-            render: (setting) => this.addRowButton(setting, tr("settings.durationTagAdd"), addTag),
-          },
-        ],
-      },
-      {
-        type: "list",
-        id: "duration-tags",
-        cls: "qx-attached-list",
-        items: rows.map(rowDefinition),
-        ...this.listEdits(rows, changed),
-      },
-    ];
+        },
+      ],
+    };
   }
 
   /** A focus length, break length or session count: within its range, else a notice and the previous value */
@@ -2016,7 +1930,7 @@ export class QxSettingTab extends PluginSettingTab {
       changed();
       this.focusLast(button, ".qx-hidden-tag-input");
     };
-    const problemText = { empty: "", invalid: tr("settings.durationTagInvalid"), repeated: tr("settings.durationTagRepeated") };
+    const problemText = { empty: "", invalid: tr("settings.hiddenTagInvalid"), repeated: tr("settings.hiddenTagRepeated") };
 
     const rowDefinition = (row: HiddenTag, i: number): SettingDefinition => ({
       id: `hidden-tag-${i}`,
@@ -2039,7 +1953,7 @@ export class QxSettingTab extends PluginSettingTab {
         };
         setting.addText((text) => {
           text.setPlaceholder(tr("settings.groupMatchPlaceholder")).setValue(row.tag && `#${row.tag}`);
-          text.inputEl.setAttr("aria-label", tr("settings.durationTag"));
+          text.inputEl.setAttr("aria-label", tr("settings.hiddenTag"));
           text.inputEl.addClass("qx-hidden-tag-input");
           const setTag = (v: string) => {
             row.tag = cleanContextTag(v);

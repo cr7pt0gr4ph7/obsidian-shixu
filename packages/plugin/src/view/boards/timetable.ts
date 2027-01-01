@@ -3,7 +3,7 @@
 import { Menu, Notice } from "obsidian";
 import { addDays, fmtDate, parseDateOrToday, today } from "@quiet-tasks/utilities/dates";
 import { humanDate } from "@quiet-tasks/task-views/dateLabels";
-import { plannedLength, taskLength, validDurationTags } from "@quiet-tasks/task-views/whatNow";
+import { plannedLength, taskLength } from "@quiet-tasks/task-views/whatNow";
 import { tr } from "@quiet-tasks/i18n";
 import { fmtClock, placeTasks, planningOptions, parseClock, type BlockMove } from "#obsidian-plugin/features/planning/planning";
 import type { TaskHit } from "@quiet-tasks/task-parser/model";
@@ -82,8 +82,7 @@ export function openTimetable(ctx: QxViewContext): boolean {
 /**
  * The proposal of the open preview for the shown day, or null: computed from the current task lists, so a change to a
  * list file places the blocks again, keeping what the user moved or removed. A block is as long as its task still needs,
- * a fixed task is busy for its whole planned length; the default length is for tasks that have neither estimate nor
- * duration tag.
+ * a fixed task is busy for its whole planned length; the default length is for tasks without an estimate.
  */
 // @tg: implements:: [[openspec:planning-boards#Timetable placement rule]]
 // @tg: implements:: [[openspec:planning-boards#Timetable preview]]
@@ -93,7 +92,6 @@ export function computeTimetable(ctx: QxViewContext): TimetableProposal | null {
   if (!tt || tt.date !== date) return null;
   const settings = ctx.store.getSettings();
   const opts = planningOptions(settings);
-  const tags = validDurationTags(settings.durationTags);
   const candidates = fitCandidates(ctx, date, isToday);
   const planned = new Set(candidates.map((r) => r.task.id));
   // A blocked or waiting task's proposed time is no busy time, and "Apply" removes it like a removed block
@@ -103,11 +101,11 @@ export function computeTimetable(ctx: QxViewContext): TimetableProposal | null {
     .filter((r) => isOpenStatus(r.task.status) && r.task.time && !planned.has(r.task.id))
     .flatMap(({ task }) => {
       const start = parseClock(task.time!);
-      return start === null ? [] : [{ start, end: start + (plannedLength(task, tags) ?? opts.length) }];
+      return start === null ? [] : [{ start, end: start + (plannedLength(task) ?? opts.length) }];
     });
   const removed = new Set(tt.removed);
   const items = candidates.filter((r) => !removed.has(r.task.id));
-  const lengths = new Map(items.map((r) => [r.task.id, taskLength(r.task, tags) ?? opts.length]));
+  const lengths = new Map(items.map((r) => [r.task.id, taskLength(r.task) ?? opts.length]));
   const { starts, notFit } = placeTasks({
     items: items.map((r) => ({ id: r.task.id, length: lengths.get(r.task.id)!, move: tt.moves[r.task.id] })),
     busy,

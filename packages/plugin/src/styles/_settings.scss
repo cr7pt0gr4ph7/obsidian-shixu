@@ -52,10 +52,9 @@
 // Grouping rules: the rule's fields and buttons on one line, then a hint on a full-width line below. The rule has no
 // visible name, so the text fields start at the left edge and share the free width; the switch and buttons stay right.
 // The hint is always there and only turns red for a match that is not a #tag, so marking it never moves anything.
-// Only phones wrap the controls. The duration tags of "What now?" and the hidden tags are laid out the same way.
+// Only phones wrap the controls. The hidden tags are laid out the same way.
 .qx-group-rule,
-.qx-hidden-tag,
-.qx-duration-tag {
+.qx-hidden-tag {
   flex-wrap: wrap;
   align-items: center;
   row-gap: var(--size-4-1);
@@ -76,17 +75,9 @@
     flex: 2 1 0;
     min-width: 80px;
   }
-  .qx-duration-tag-input,
   .qx-hidden-tag-input {
     flex: 3 1 0;
     min-width: 90px;
-  }
-  .qx-duration-minutes-input {
-    flex: 0 0 80px;
-  }
-  .qx-duration-tag-input,
-  .qx-duration-minutes-input,
-  .qx-hidden-tag-input {
     &.is-invalid {
       border-color: var(--text-error);
     }
@@ -131,7 +122,7 @@
   }
 }
 
-// A list of rows that belongs to the row above it (the duration tags, the grouping rules, the hidden tags, the calendars) continues that
+// A list of rows that belongs to the row above it (the grouping rules, the hidden tags, the calendars) continues that
 // row's box instead of standing apart as a box of its own.
 .setting-group:has(+ .setting-group.qx-attached-list) > .setting-items {
   border-end-start-radius: 0;

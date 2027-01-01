@@ -4889,7 +4889,7 @@ How long a block is, and how long a fixed task is busy, follows [[decisions#Time
 
 ## Timetable lengths from the estimate
 
-"Fit my day" plans a task with the length "What now?" gives it: its remaining estimate, else its shortest duration tag. Only a task with neither gets the "Default task length in minutes".
+"Fit my day" plans a task with the length "What now?" gives it: its remaining estimate. Only a task without an estimate gets the "Default task length in minutes".
 
 Both features ask how much time a task still needs, so [[packages/shared/task-views/src/whatNow.ts#taskLength]] answers for both. An estimate that is used up counts as 5 minutes there and here: the task is still open, and the preview shows it.
 
@@ -4909,7 +4909,7 @@ Splitting a long task over several periods: a task has one time in its line, so 
 
 </option>
 
-- motivated_by:: [[decisions#Length from the estimate, then from duration tags]] {weight: primary}
+- motivated_by:: [[decisions#Length only from the estimate]] {weight: primary}
 - motivated_by:: [[decisions#First fit for the timetable]]
 - motivated_by:: [[data-model#Time fields]]
 
@@ -5803,21 +5803,21 @@ Boards, counts and the matrix place only top-level tasks; a subtask shown alone 
 
 - motivated_by:: [[decisions#Count top-level tasks in statistics]] {weight: primary}
 
-## Length from the estimate, then from duration tags
+## Length only from the estimate
 
-For the time hint a task's length is its remaining estimate; without an estimate, the minutes of its shortest duration tag; otherwise unknown. Tasks of unknown length are not hidden, only ranked after those known to fit.
+For the time hint a task's length is its remaining estimate; without an estimate it is unknown. Tasks of unknown length are not hidden, only ranked after those known to fit.
 
-The estimate is the plugin's field for a planned length and is already entered in the drawer. Tags such as `#5min` are how users mark short tasks without opening the drawer, and the user asked for them. Hiding tasks of unknown length would empty the screen for anyone who estimates nothing.
+The estimate is the plugin's field for a planned length and is already entered in the drawer. Hiding tasks of unknown length would empty the screen for anyone who estimates nothing. Code: [[packages/shared/task-views/src/whatNow.ts#taskLength]].
 
-<option outcome="rejected">
+<option id="duration-tags" outcome="rejected">
 
-"Default task length in minutes" of the day planning settings for tasks without an estimate: every such task would count as 30 minutes and vanish under "15 min".
+Tags with a length, such as `#5min` for 5 minutes, declared in a setting "Duration tags" and read for tasks without an estimate. The plugin had them until the user removed them on 2027-01-01: they were a second way to write what the estimate says. Such tags are ordinary tags now. No task line is rewritten ([[decisions#Settings never rewrite list files]]), and a saved `durationTags` stays in `data.json` unused, as in [[decisions#Removed settings keep their default]].
 
 </option>
 
 <option outcome="rejected">
 
-Recognizing any tag that looks like a duration without a setting: nothing to configure, but a tag like `#2h` could mean something else, and other languages write durations differently.
+"Default task length in minutes" of the day planning settings for tasks without an estimate: every such task would count as 30 minutes and vanish under "15 min".
 
 </option>
 

@@ -2571,10 +2571,10 @@ describe("fit my day", () => {
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#Length from the estimate]]
-    it("plans a task with its estimate, then its duration tag, then the default length", async () => {
+    it("plans a task with its estimate, or the default length without one, whatever its tags", async () => {
       const h = await schedule("- [ ] a 📅 2026-12-21 [estimate::1h30m]\n- [ ] b #15min 📅 2026-12-21\n- [ ] c 📅 2026-12-21");
       await h.click(fitBtn(h));
-      expect(blocks(h).map((b) => b.replace(/ ?#15min/, ""))).toEqual(["09:00–10:30 a", "10:40–10:55 b", "11:05–11:35 c"]);
+      expect(blocks(h).map((b) => b.replace(/ ?#15min/, ""))).toEqual(["09:00–10:30 a", "10:40–11:10 b", "11:20–11:50 c"]);
     });
 
     // @tg: verifies:: [[openspec:planning-boards#Timetable placement rule#Time already spent]]

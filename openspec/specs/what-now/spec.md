@@ -342,8 +342,7 @@ The screen SHALL offer the chips "15 min", "1 hour" and "An afternoon" (240 minu
 SHALL choose it and clicking the chosen one SHALL clear it. No chip SHALL be chosen when the screen
 opens, unless it was opened with a hint from the menu of the "What now?" button (see main-view
 "Header button menus"). A task's length SHALL be its estimate as shown on its row (see task-rows "Time on rows") less
-the time spent, but at least 5 minutes; without an estimate, the minutes of the shortest of its
-duration tags (see settings "What now settings"); otherwise unknown. While a hint is chosen, tasks
+the time spent, but at least 5 minutes; without an estimate, it SHALL be unknown, whatever tags the task has. While a hint is chosen, tasks
 longer than it SHALL NOT be candidates and tasks of unknown length SHALL come after those known to
 fit (see "Suggested task"). Choosing a hint SHALL re-pick the suggestion at once.
 
@@ -356,9 +355,9 @@ fit (see "Suggested task"). Choosing a hint SHALL re-pick the suggestion at once
 - **GIVEN** today is 2026-12-22, "15 min" is chosen, and the open tasks `- [ ] Slides 📅 2026-12-22 [important::yes]` and `- [ ] Call bank 📅 2026-12-22 [estimate::10m]`
 - **THEN** `Call bank` is suggested, then `Slides`
 
-#### Scenario: Duration tag
-- **GIVEN** the duration tag `5min` stands for 5 minutes, "15 min" is chosen, and `- [ ] Water plants #5min 📅 2026-12-22` is open
-- **THEN** `Water plants` has a known length and fits
+#### Scenario: Tags are no length
+- **GIVEN** today is 2026-12-22, "15 min" is chosen, and the open tasks `- [ ] Water plants #5min 📅 2026-12-22 [important::yes]` and `- [ ] Call bank 📅 2026-12-22 [estimate::10m]`
+- **THEN** `Call bank` is suggested, then `Water plants`, whose length is unknown
 
 #### Scenario: Remaining time
 - **GIVEN** `- [ ] Report 📅 2026-12-22 [estimate::2h] [spent::1h15m]` and the hint "1 hour"

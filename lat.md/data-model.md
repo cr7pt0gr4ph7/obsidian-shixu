@@ -370,14 +370,6 @@ Loading drops malformed skips and those of another day ([[packages/shared/task-v
 - defines:: [[openspec:what-now#Later today]]
 - defines:: [[openspec:what-now#Skips are remembered]]
 
-## Duration tag
-
-A tag the user declares as a task length, such as `#5min` for 5 minutes. The "What now?" time hint and "Fit my day" read it for tasks without an estimate.
-
-The tags and their minutes are the setting `durationTags`, initially `#5min`, `#15min`, `#30min` and `#1h`. A task's length for both is its remaining estimate (at least 5 minutes), otherwise the minutes of its shortest duration tag, otherwise unknown ([[packages/shared/task-views/src/whatNow.ts#taskLength]]). "Fit my day" plans a task of unknown length with its default length. See [[decisions#Length from the estimate, then from duration tags]] and [[decisions#Timetable lengths from the estimate]].
-
-- defines:: [[openspec:what-now#Time hint]]
-
 ## Repeat rule
 
 The text after `🔁` that tells how a task recurs. A standard rule is `every [N] day|weekday|week|month|year[s]`; anything else is a custom rule, kept verbatim and treated as "next day".
