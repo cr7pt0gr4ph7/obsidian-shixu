@@ -56,7 +56,7 @@ Every change is saved at once. Changing a folder re-reads the lists from the new
 
 - defines:: [[openspec:settings#Usage hint settings]]
 
-Right before "Usage hints", "One-time questions" opens a page of the one-time dialogs, showing "None yet" or how many were answered ([[decisions#One-time dialogs on their own page]]). "Adding tasks from the outside", first on the page "Adding & editing tasks", holds "Default list for incoming tasks" ([[task-lifecycle#Task lifecycle#Creating a task#Default list for incoming tasks]]), "Add tasks from links without asking" and "Replace selection with link", the toggles both off; the dialog's toggle changes the latter.
+Right before "Usage hints", "One-time questions" opens a page of the one-time dialogs, showing "None yet" or how many were answered; there each answer is chosen in a dropdown, and this answer alone decides ([[decisions#One-time dialogs on their own page]]). "Adding tasks from the outside", first on the page "Adding & editing tasks", holds "Default list for incoming tasks" ([[task-lifecycle#Task lifecycle#Creating a task#Default list for incoming tasks]]) and "Replace selection with link" (off), which the dialog's toggle changes too.
 
 - defines:: [[openspec:settings#Capture settings]]
 - defines:: [[openspec:settings#One-time questions page]]

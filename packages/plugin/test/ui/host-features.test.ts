@@ -219,7 +219,6 @@ describe("host features", () => {
         statusBarClick: "day",
         focusStatusBar: false,
         incomingTaskList: "From outside",
-        addFromLinksWithoutAsking: true,
         replaceSelectionWithLink: true,
         dialogs: { addingFromLinks: "add" },
       };

@@ -209,7 +209,6 @@
     "state": {}
   },
   "incomingTaskList": "Inbox",
-  "addFromLinksWithoutAsking": false,
   "replaceSelectionWithLink": false,
   "dialogs": {},
   "focusMode": "countdown",

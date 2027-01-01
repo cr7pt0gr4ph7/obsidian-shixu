@@ -58,7 +58,7 @@ The link opens the "New task" dialog with everything filled in, so you can check
 
 ### Add without the dialog
 
-Any app or web page can open such a link, so Quiet Tasks asks you the first time: **Always ask** keeps the dialog, and **Add without asking** adds tasks right away from then on. You can change your answer with **Add tasks from links without asking** in the [settings](settings.md). The dialog still opens when the list in the link does not exist.
+Any app or web page can open such a link, so Quiet Tasks asks you the first time: **Always ask** keeps the dialog, and **Add without asking** adds tasks right away from then on. You can change your answer under **One-time questions** in the [settings](settings.md). The dialog still opens when the list in the link does not exist.
 
 ## Examples
 
